@@ -1,0 +1,128 @@
+import json
+
+import pytest
+
+from app import catalogo as c, fuentes as f, panel as p, transforma as t
+
+
+@pytest.fixture
+def sin_red(monkeypatch, tmp_path):
+    monkeypatch.setattr(f, "RUTA_CACHE", tmp_path / "c.sqlite")
+    monkeypatch.setattr(f.time, "sleep", lambda s: None)
+    for v in ("BANXICO_TOKEN", "INEGI_TOKEN", "BLS_KEY", "BEA_KEY", "EIA_KEY"):
+        monkeypatch.delenv(v, raising=False)
+    monkeypatch.setattr(f.httpx, "get", lambda *a, **k: pytest.fail("no debía llamar a la red"))
+    return monkeypatch
+
+
+class Respuesta:
+    def __init__(self, contenido):
+        self.content = contenido
+
+    def raise_for_status(self):
+        pass
+
+
+# ---------------------------------------------------------------- transformaciones
+def test_corre_cruza_el_anio():
+    assert [t.corre("2026-01", 1), t.corre("2026-Q1", 4), t.corre("2024", 2), t.corre("2026-01-q1", 1)] == ["2025-12", "2025-Q1", "2022", "2025-12-q2"]
+
+
+def test_variacion_no_rellena_huecos():
+    assert t.variacion({"2025-01": 100.0, "2026-01": 104.0, "2026-02": 105.0}, 12) == {"2026-01": pytest.approx(4.0)}
+
+
+def test_suma_movil_exige_ventana_completa():
+    assert t.suma_movil({f"2025-{m:02d}": 1.0 for m in range(1, 13)}) == {"2025-12": 12.0}
+
+
+def test_deflacta():
+    assert t.deflacta({"2026-09": 7.0}, {"2026-09": 7.0})["2026-09"] == pytest.approx(0)
+
+
+# ---------------------------------------------------------------- lectores
+def test_lee_banxico():
+    j = {"bmx": {"series": [{"idSerie": "SF43718", "datos": [{"fecha": "02/01/2026", "dato": "1,020.5"}, {"fecha": "01/01/2026", "dato": "N/E"}]}]}}
+    assert f.lee_banxico(j) == {"2026-01-02": 1020.5}
+
+
+@pytest.mark.parametrize("frec, periodo, esperado", [("Quincenal", "2026/12/01", "2026-12-q1"), ("Mensual", "2026/11", "2026-11"), ("Trimestral", "2026/03", "2026-Q3"), ("Anual", "2025", "2025")])
+def test_lee_inegi(frec, periodo, esperado):
+    xml = f'''<?xml version="1.0"?><DATASET><METADATA><Freq>x</Freq><Freq>{frec}</Freq><LastUpdate>23/12/2026</LastUpdate></METADATA>
+              <SERIE><Obs TimePeriod="{periodo}" CurrentValue="4.68"/></SERIE></DATASET>'''
+    assert f.lee_inegi(xml.encode("utf-8-sig")) == ({esperado: 4.68}, "2026-12-23")
+
+
+def test_lee_bea(sin_red):
+    sin_red.setenv("BEA_KEY", "x")
+    datos = [dict(LineNumber="1", TimePeriod="2026Q3", DataValue="24,663,360"), dict(LineNumber="2", TimePeriod="2026Q3", DataValue="1")]
+    sin_red.setattr(f.httpx, "get", lambda *a, **k: Respuesta(json.dumps(dict(BEAAPI=dict(Results=dict(Data=datos)))).encode()))
+    assert f.bea_pib() == {"2026-Q3": 24663360.0}
+
+
+# ---------------------------------------------------------------- robustez
+def test_sin_clave_no_llama_a_la_red(sin_red):
+    for leer in (lambda: f.banxico("SF61745"), lambda: f.inegi_api("1"), f.bea_pib):
+        with pytest.raises(f.SinClave):
+            leer()
+
+
+def test_usa_respaldo_si_la_fuente_cae(sin_red):
+    crudo = json.dumps(dict(response=dict(data=[dict(period="2026-01-02", value="80.5")]))).encode()
+    sin_red.setattr(f.httpx, "get", lambda *a, **k: Respuesta(crudo))
+    assert f.eia_wti() == {"2026-01-02": 80.5}
+    sin_red.setitem(f.VIGENCIA, "eia", 0)
+
+    def cae(*a, **k):
+        raise f.httpx.ConnectError("caída")
+    sin_red.setattr(f.httpx, "get", cae)
+    assert f.eia_wti() == {"2026-01-02": 80.5} and f.estado()["eia"]["ok"] is False
+
+
+def test_un_200_con_error_no_se_guarda(sin_red):
+    sin_red.setattr(f.httpx, "post", lambda *a, **k: Respuesta(b'{"status": "REQUEST_NOT_PROCESSED"}'))
+    with pytest.raises(RuntimeError):
+        f.bls("LNS14000000")
+
+
+def test_una_serie_caida_conserva_su_copia(sin_red):
+    def cae(*a, **k):
+        raise f.httpx.ConnectError("sin red")
+    sin_red.setattr(f.httpx, "get", cae)
+    sin_red.setattr(f.httpx, "post", cae)
+    antes, ahora = json.loads(p.SEMILLA.read_text()), p.construye()
+    inflacion = next(s for s in ahora["series"] if s["id"] == "mx_inflacion")
+    assert len(ahora["series"]) >= 40 and "última copia" in inflacion["avisos"][-1] and ahora["calendario"] == antes["calendario"]
+
+
+def test_las_claves_no_quedan_guardadas(sin_red):
+    sin_red.setenv("EIA_KEY", "SECRETO")
+    sin_red.setattr(f.httpx, "get", lambda *a, **k: Respuesta(b'{"response": {"data": []}}'))
+    f.eia_wti()
+    assert b"SECRETO" not in f.RUTA_CACHE.read_bytes() and "SECRETO" not in json.dumps(f.estado())
+
+
+# ---------------------------------------------------------------- cifras contra lo publicado
+def test_microdatos_reproducen_lo_publicado_por_inegi():
+    """ENIGH 2024 (comunicado 112/25) y ENOE, tercer trimestre de 2026 (boletín del 25 de noviembre de 2026)."""
+    media, deciles = f.microdatos("enigh", "promedio")["2024"], f.microdatos("enigh", "deciles")["2024"]
+    assert (round(media), round(deciles[0]), round(deciles[9])) == (77864, 16795, 236095)
+    publicado = dict(desocupacion=2.9, informalidad=55.0, subocupacion=6.9, participacion=59.0)
+    assert {k: round(f.microdatos("enoe", k)["2026-Q3"], 1) for k in publicado} == publicado
+
+
+def test_catalogo_completo():
+    ids = [s["id"] for s in c.SERIES]
+    assert len(ids) == len(set(ids)) and set(c.DERIVADAS) <= set(ids)
+    assert all(s["mide"] and s["lee"] and s["ojo"] and s["origenes"] for s in c.SERIES)
+
+
+def test_copia_guardada_es_valida():
+    d = json.loads(p.SEMILLA.read_text())
+    assert len(d["series"]) > 40 and all(s["datos"] == sorted(s["datos"]) for s in d["series"])
+
+
+@pytest.mark.red
+def test_boletin_de_inegi_coincide_con_la_serie():
+    """INPC, boletín 807/26: primera quincena de diciembre de 2026."""
+    assert f.inegi("INPCVI_Q_O")["2026-12-q1"] == pytest.approx(4.68) and f.inegi("INPCVSI_Q_O")["2026-12-q1"] == pytest.approx(3.77)

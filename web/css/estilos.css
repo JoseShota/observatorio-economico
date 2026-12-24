@@ -1,0 +1,119 @@
+/* Colores y texto. light-dark() resuelve los dos temas en una sola línea. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#eaf0f0);--mut:light-dark(#5a6268,#9fabad);--rule:light-dark(#d9dddf,#2a3639);--soft:light-dark(#eef4f4,#142023);--band:light-dark(#0b5d63,#0a3f44);--link:light-dark(#0b5d63,#6fc9ce);--s1:light-dark(#0088a0,#1fa3a8);--s2:light-dark(#e0602a,#e76624);--s3:light-dark(#8b6fd6,#9887ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,48px)}h2{font-size:clamp(23px,2.6vw,30px)}h3{font-size:17px;font-weight:600;line-height:1.3;margin:0}
+p{margin:0;max-width:68ch}a{color:var(--link)}
+.w{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+.scroll{overflow-x:auto}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Encabezado */
+header{background:var(--band);color:#fff}
+header .top{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:baseline;padding-block:16px 6px}
+header strong{font:400 20px "Libre Caslon Text",Georgia,serif}
+#estado{font-size:14px;color:#d5e8e9}
+nav{display:flex;margin-inline:-11px;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:11px;font-size:15px;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:#fff;font-weight:600}
+nav a:focus-visible{outline-color:#fff;outline-offset:-3px}
+main{padding-block:32px 72px;min-height:70vh}
+
+/* Bloques */
+section{margin-top:56px}section.junta{margin-top:28px}section>h2{margin-bottom:6px}.sub{color:var(--mut);margin-bottom:20px}
+.arriba{margin-top:20px}.g17{font-size:17px}
+.lead{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px 48px;align-items:start}
+.lead .txt{color:var(--mut);margin-top:12px;font-size:17px}
+.fecha{color:var(--mut);font-size:14px;margin-bottom:8px}
+.nota{color:var(--mut);font-size:14px;margin-top:12px}.nota.g17{font-size:17px}
+.lee{font-size:17px;margin-top:14px}
+.invita{margin-top:28px;font-size:17px}.invita a{font-weight:600}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 48px}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 40px;background:var(--soft);margin-inline:calc(50% - 50vw);padding:36px calc(50vw - 50%)}
+.tres h3{margin-bottom:6px}.tres .nota{grid-column:1/-1;margin:0}
+.fig{border-top:1px solid var(--rule);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline}
+.fig b{font:400 27px/1.1 "Libre Caslon Text",Georgia,serif;font-variant-numeric:tabular-nums;grid-row:span 2;align-self:center;white-space:nowrap}
+.fig b small{font:400 14px Inter,sans-serif;color:var(--mut)}
+.fig span{font-weight:500}.fig em{font-style:normal;font-size:14px;color:var(--mut);grid-column:1;grid-row:2}
+.fecha-c{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--rule);font-size:15px}
+.fecha-c b{font-weight:600;font-variant-numeric:tabular-nums}
+
+/* Tablas */
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--mut);font-size:14px;text-align:right;padding:8px 0 8px 14px;border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{text-align:right;padding:11px 0 11px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+th:first-child,td:first-child{text-align:left;padding-left:0}.izq th,.izq td{text-align:left}
+td small{display:block;color:var(--mut);font-size:13px;line-height:1.4}td.obs{font-weight:600}
+
+/* Barras */
+.barras{max-width:820px}
+.barra{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:12px;align-items:center;padding:7px 0;font-size:15px}
+.barra i{display:block;height:16px;background:var(--s1);border-radius:0 4px 4px 0;min-width:2px}.barra b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+
+/* Controles */
+.barraop{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin:20px 0 8px}
+.fila{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.seg button,.btn{background:none;border:0;padding:0 16px;min-height:44px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+.btn{border:1px solid var(--rule);border-radius:6px;font-size:14px;padding:0 12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--s1);margin:0}
+
+/* Fichas de indicadores */
+.card{border-top:1px solid var(--ink);padding-top:14px}
+.card .cab{display:flex;justify-content:space-between;gap:16px;align-items:start}.card .cab>div{flex:1}
+.card .val{flex:none;font:400 26px/1.1 "Libre Caslon Text",Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card .uni{color:var(--mut);font-size:14px}
+dl{margin:10px 0 0;font-size:15px}dl div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:5px 0}
+dt{color:var(--mut)}dd{margin:0}
+.pie{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px;font-size:14px;color:var(--mut)}
+.aviso{font-size:14px;margin-top:8px;padding:6px 10px;border-left:3px solid var(--s2);background:var(--soft)}
+details{font-size:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--link)}
+.tabla{max-height:260px;overflow:auto}.tabla td{padding-block:5px}
+code{background:var(--soft);padding:2px 6px;border-radius:4px;font-size:14px;overflow-wrap:anywhere}
+
+/* Gráficas */
+.leyenda{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;margin:10px 0 0}
+.leyenda i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+.g{position:relative;margin-top:10px}.g svg{display:block;width:100%;touch-action:pan-y}
+.g text,#gr text{font:13px Inter,sans-serif;fill:var(--mut)}.g text.v,#gr text.v{fill:var(--ink);font-weight:600}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 10px;font-size:14px;line-height:1.4;box-shadow:0 2px 10px #0002;white-space:nowrap}
+.tip i{display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle}
+
+/* Cómo leerla: circuito */
+.circ{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px 40px;align-items:start}
+#mapa{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:56px 34px;padding:4px 30px 4px 4px}
+#mapa>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#mapa button{grid-column:var(--c);grid-row:var(--f);position:relative;text-align:left;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;min-height:104px;display:flex;flex-direction:column;gap:2px}
+#mapa button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+#mapa span{font-size:14px;font-weight:500;line-height:1.25}#mapa b{font:400 22px/1.2 "Libre Caslon Text",Georgia,serif;font-variant-numeric:tabular-nums}
+#mapa small{font-size:13px;line-height:1.3;color:var(--mut)}#mapa [aria-pressed=true] small{color:#d5e8e9}
+#ficha{border-top:1px solid var(--ink);padding-top:12px;min-height:420px}#ficha h3 small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+#ficha h4{font-size:15px;font-weight:600;margin:14px 0 2px}#ficha h4 i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+#ficha ul{list-style:none;margin:0;padding:0;font-size:15px}#ficha li{padding:5px 0}
+.lig{background:none;border:0;padding:4px 0;color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* Cómo leerla: termómetro */
+.ter{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 9.5em;gap:20px;align-items:center;padding:13px 0;border-bottom:1px solid var(--rule)}
+.ter b{font-weight:500}.ter small{display:block;color:var(--mut);font-size:13px}
+.ter>span{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.ter>span small{font-weight:400}
+.pista{position:relative;height:24px}.pista::before{content:"";position:absolute;inset:11px 0;background:var(--rule)}
+.pista u{position:absolute;top:5px;height:14px;background:color-mix(in oklab,var(--s1) 32%,var(--bg));border-radius:4px}
+.pista s{position:absolute;top:2px;height:20px;width:2px;background:var(--s1)}
+.pista i{position:absolute;top:4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--s2);box-shadow:0 0 0 2px var(--bg)}
+.leyenda .ran{height:12px;border-radius:3px;background:color-mix(in oklab,var(--s1) 32%,var(--bg))}.leyenda .med{width:2px;height:16px;background:var(--s1)}.leyenda .hoy{width:13px;height:13px;border-radius:50%;background:var(--s2)}
+#gr{display:block;width:100%}#ciclo .lee{margin:0 0 14px;min-height:5em}#ciclo .fila{margin-top:8px}
+
+@media(max-width:1000px){.circ{grid-template-columns:minmax(0,1fr)}#ficha{min-height:0}}
+@media(max-width:860px){.lead,.dos,.tres{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+  #mapa{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 30px;padding:4px}#mapa button{grid-column:auto;grid-row:auto;min-height:92px}
+  .ter{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.pista{grid-column:1/-1;grid-row:2}
+  table{font-size:14px}.scroll .name{position:sticky;left:0;background:var(--bg);width:40vw}th,td{padding-left:10px}
+  main{padding-top:24px}section{margin-top:44px}.barra{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2.6em}
+}

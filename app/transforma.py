@@ -1,0 +1,64 @@
+"""Transformaciones de series {periodo: valor}. Si falta una observación, el resultado se omite: nunca se rellena."""
+
+
+def corre(p, n):
+    """Periodo n pasos antes de p."""
+    if "Q" in p:
+        t = int(p[:4]) * 4 + int(p[-1]) - 1 - n
+        return f"{t // 4}-Q{t % 4 + 1}"
+    if len(p) == 4:
+        return str(int(p) - n)
+    if "q" in p:  # quincenas: 2026-12-q1
+        t = (int(p[:4]) * 12 + int(p[5:7]) - 1) * 2 + int(p[-1]) - 1 - n
+        return f"{t // 24}-{t // 2 % 12 + 1:02d}-q{t % 2 + 1}"
+    t = int(p[:4]) * 12 + int(p[5:7]) - 1 - n
+    return f"{t // 12}-{t % 12 + 1:02d}"
+
+
+def mensual(d, como="promedio"):
+    g = {}
+    for f, v in d.items():
+        g.setdefault(f[:7], []).append(v)
+    return {k: (v[-1] if como == "cierre" else sum(v) / len(v)) for k, v in g.items()}
+
+
+def variacion(d, n):
+    return {p: (v / d[corre(p, n)] - 1) * 100 for p, v in d.items() if d.get(corre(p, n))}
+
+
+def diferencia(d, n=1):
+    return {p: v - d[corre(p, n)] for p, v in d.items() if corre(p, n) in d}
+
+
+def suma_movil(d, n=12):
+    return {p: sum(d[corre(p, i)] for i in range(n)) for p in d if all(corre(p, i) in d for i in range(n))}
+
+
+def razon(a, b):
+    return {p: a[p] / b[p] * 100 for p in a if b.get(p)}
+
+
+def resta(a, b):
+    return {p: a[p] - b[p] for p in a if p in b}
+
+
+def deflacta(crecimiento, inflacion):
+    """Crecimiento real a partir de crecimiento nominal e inflación, ambos en % anual."""
+    return {p: ((1 + g / 100) / (1 + inflacion[p] / 100) - 1) * 100 for p, g in crecimiento.items() if p in inflacion}
+
+
+def aplica(d, nombre):
+    """Transformaciones que puede pedir un usuario de la API sobre cualquier serie."""
+    if nombre in (None, "", "nivel"):
+        return d
+    p = next(iter(d))
+    ciclo = 4 if "Q" in p else 24 if "q" in p else 1 if len(p) == 4 else 12
+    if nombre == "diferencia":
+        return diferencia(d, 1)
+    if nombre == "diferencia_anual":
+        return diferencia(d, ciclo)
+    if nombre == "variacion":
+        return variacion(d, 1)
+    if nombre == "variacion_anual":
+        return variacion(d, ciclo)
+    raise ValueError("transformación desconocida: usa nivel, diferencia, diferencia_anual, variacion o variacion_anual")

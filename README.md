@@ -1,0 +1,103 @@
+# Observatorio económico de México
+
+La economía mexicana con datos oficiales en vivo, y una sección visual para aprender a leerla.
+
+Hecho por [José Bustamante](https://github.com/JoseShota), economista (CIDE).
+
+> **In English.** A live dashboard and visual primer on the Mexican economy. A FastAPI service reads 48 series directly from statistical agencies and central banks (INEGI, Banxico, BLS, Census, NY Fed, ECB and others), falls back to a second official source when one is down, validates every series, and serves them as a web page, a REST API and an MCP server for language models. It also computes informality, inequality and income deciles from INEGI survey microdata, tested against INEGI's published figures. Python, FastAPI, vanilla JavaScript and SVG, deployed on Vercel.
+
+![Mapa de conexiones entre indicadores](docs/leer.png)
+
+## Qué tiene
+
+- **Hoy:** la última lectura de inflación en contexto, lo más nuevo de INEGI y su calendario de publicaciones.
+- **Cómo leerla:** cinco preguntas para entender cualquier dato, con un mapa de cómo se conectan los indicadores, un termómetro histórico, un reloj del ciclo económico y ejercicios sobre efecto base y valores reales.
+- **Seis temas:** precios, tasas y peso, producción, empleo, sector externo y bienestar. Cada serie dice qué mide, cómo se lee y con qué hay que tener cuidado.
+- **México y el mundo:** comparación con siete economías.
+
+![Portada](docs/portada.png)
+
+## De dónde salen los datos
+
+Primero se consulta al organismo que produce el dato. Si no responde o falta su clave, se usa el mismo dato oficial reproducido por otro organismo, y la página lo dice.
+
+| Fuente | Qué aporta | Clave |
+|---|---|---|
+| INEGI, series abiertas | Precios, IGAE, PIB, industria, inversión, consumo, empleo, balanza, calendario | No |
+| INEGI, microdatos | ENOE y ENIGH: informalidad, subocupación, Gini, deciles | No |
+| Banco de México, SIE | Tasa objetivo, FIX, Cetes, reservas, remesas | `BANXICO_TOKEN` |
+| BLS | Inflación, desempleo y nómina de EUA | `BLS_KEY`, opcional |
+| BEA | PIB de EUA | `BEA_KEY` |
+| EIA | Petróleo | `EIA_KEY`, opcional |
+| Census, Fed de Nueva York, Tesoro de EUA | Comercio por país, tasa de la Fed, bonos | No |
+| BCE, Eurostat, Banco de Canadá, StatCan, Banco Central de Brasil | Comparación internacional | No |
+| OCDE, BIS, Banco Mundial | Comparables y respaldo | No |
+
+FRED no se usa: sus términos prohíben guardar copias de los datos y emplearlos con modelos de lenguaje.
+
+## Correrlo
+
+```bash
+git clone https://github.com/JoseShota/observatorio-economico.git
+cd observatorio-economico
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+Abre http://localhost:8000. Muestra al instante la última copia guardada y la cambia por datos en vivo en menos de un minuto.
+
+Las claves son gratuitas y opcionales. `.env.example` dice dónde pedir cada una. Van en variables de entorno, nunca en el código. Para comprobarlas sin mostrarlas:
+
+```bash
+set -a; source .env; set +a
+python -m app.claves
+```
+
+## Desplegarlo en Vercel
+
+Importa el repositorio en [vercel.com/new](https://vercel.com/new), agrega las claves en *Environment Variables* y despliega. No necesita configuración. La red de Vercel guarda la respuesta diez minutos y la renueva en segundo plano, así que nadie espera a las fuentes.
+
+## Usarlo desde un programa o un modelo
+
+| Dirección | Qué da |
+|---|---|
+| `/api/series` | Catálogo con la ficha de cada serie |
+| `/api/series/mx_inflacion?desde=2020-01&formato=csv` | Una serie, en JSON o CSV |
+| `/api/series/mx_igae_indice?transformacion=variacion_anual` | Con transformación: `nivel`, `diferencia`, `diferencia_anual`, `variacion`, `variacion_anual` |
+| `/docs` | Documentación interactiva |
+| `/mcp` | Conector MCP con las herramientas `panorama`, `catalogo` y `serie` |
+| `/llms.txt` | Resumen para modelos de lenguaje |
+
+## Cómo está hecho
+
+```
+app/fuentes.py      un lector por organismo, con memoria en SQLite y respaldo
+app/catalogo.py     las series, sus fuentes en orden de preferencia y su ficha de lectura
+app/transforma.py   variaciones, deflactado y sumas móviles; nunca rellena huecos
+app/microdatos.py   indicadores calculados con ENOE y ENIGH
+app/panel.py        arma, valida y renueva el panel
+app/main.py         página, API y MCP
+web/                página sin dependencias: módulos de JavaScript y SVG
+datos/notas.json    consenso y análisis con fecha; se escriben a mano
+```
+
+## Pruebas
+
+```bash
+pip install pytest
+python -m pytest            # sin red
+python -m pytest -m red     # contra INEGI
+```
+
+Las cifras de la ENOE y la ENIGH se comparan con los boletines de INEGI.
+
+## Límites
+
+- El consenso de analistas no tiene una API abierta: se captura a mano en `datos/notas.json`.
+- Los microdatos se procesan cuando sale un levantamiento nuevo, con `python -m app.microdatos`.
+- Las relaciones del mapa son las típicas de los libros de texto, no estimaciones de este proyecto.
+
+## Licencia
+
+Código bajo licencia MIT. Los datos pertenecen a cada organismo y conservan sus propios términos de uso.

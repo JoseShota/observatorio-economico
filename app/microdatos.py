@@ -1,0 +1,92 @@
+"""Indicadores calculados con los microdatos que publica INEGI (ENOE y ENIGH). No requiere clave.
+
+Los microdatos de un periodo no cambian, así que el resultado se guarda en datos/microdatos.json
+y solo se descargan los periodos nuevos: python3 -m app.microdatos
+"""
+import csv, io, json, sys, tempfile, zipfile
+from pathlib import Path
+
+import httpx
+
+BASE = "https://www.inegi.org.mx/contenidos/programas"
+SALIDA = Path(__file__).parent.parent / "datos" / "microdatos.json"
+ENOE = [(a, q) for a in range(2023, 2027) for q in (1, 2, 3, 4) if (a, q) <= (2026, 3)]
+ENIGH = [2016, 2018, 2020, 2022, 2024]
+
+
+def _baja(url):
+    tmp = tempfile.TemporaryFile()
+    with httpx.stream("GET", url, timeout=300, follow_redirects=True) as r:
+        r.raise_for_status()
+        for b in r.iter_bytes(1 << 20):
+            tmp.write(b)
+    return zipfile.ZipFile(tmp)
+
+
+def _filas(z, contiene, columnas):
+    nombre = next(n for n in z.namelist() if contiene in n.lower() and n.lower().endswith(".csv"))
+    with z.open(nombre) as fh:
+        lector = csv.reader(io.TextIOWrapper(fh, "latin-1"))
+        cab = [c.strip().lower().lstrip("ï»¿").strip('"') for c in next(lector)]
+        ix = [cab.index(c) for c in columnas]
+        for r in lector:
+            yield [r[i].strip() for i in ix]
+
+
+def enoe(anio, trim):
+    """Población de 15 años y más, con los criterios de INEGI para la tabla SDEM."""
+    z = _baja(f"{BASE}/enoe/15ymas/microdatos/enoe_{anio}_trim{trim}_csv.zip")
+    pea = ocu = des = inf = sub = pob = 0
+    for r_def, c_res, eda, c1, c2, emp, so, fac in _filas(z, "sdemt", ["r_def", "c_res", "eda", "clase1", "clase2", "emp_ppal", "sub_o", "fac_tri"]):
+        if int(r_def or 9) != 0 or c_res not in ("1", "3") or not eda or not 15 <= int(eda) <= 98:
+            continue
+        w = int(fac); pob += w
+        if c1 == "1":
+            pea += w
+        if c2 == "1":
+            ocu += w; inf += w * (emp == "1"); sub += w * (so == "1")
+        elif c2 == "2":
+            des += w
+    return dict(desocupacion=des / pea * 100, informalidad=inf / ocu * 100, subocupacion=sub / ocu * 100,
+                participacion=pea / pob * 100, ocupados=ocu / 1e6)
+
+
+def enigh(anio):
+    """Ingreso corriente trimestral por hogar, deciles de hogares y Gini."""
+    z = _baja(f"{BASE}/enigh/nc/{anio}/microdatos/enigh{anio}_ns_concentradohogar_csv.zip")
+    h = sorted((float(i), int(f)) for i, f in _filas(z, "concentradohogar", ["ing_cor", "factor"]))
+    N, Y = sum(f for _, f in h), sum(i * f for i, f in h)
+    dec, acum, k = [0.0] * 10, 0, 0
+    for i, f in h:  # un hogar en la frontera se reparte entre los dos deciles
+        while f:
+            toma = min(f, max(1, round(N * (k + 1) / 10) - acum)) if k < 9 else f
+            dec[k] += i * toma; acum += toma; f -= toma
+            if k < 9 and acum >= round(N * (k + 1) / 10):
+                k += 1
+    # Gini sobre hogares ordenados por ingreso
+    s = area = 0.0
+    for i, f in h:
+        s2 = s + i * f; area += f * (s + s2) / 2; s = s2
+    prom = [d / (N / 10) for d in dec]
+    return dict(promedio=Y / N, deciles=prom, razon=prom[9] / prom[0], gini=(1 - 2 * area / (N * Y)) * 100, hogares=N / 1e6,
+                gini_deciles=(1 - sum((sum(dec[:j]) + sum(dec[:j + 1])) / Y / 10 for j in range(10))) * 100)
+
+
+def main():
+    r = json.loads(SALIDA.read_text()) if SALIDA.exists() else dict(enoe={}, enigh={})
+    for grupo, claves, calcula in (("enigh", [(a,) for a in ENIGH], enigh), ("enoe", ENOE, enoe)):
+        for c in claves:
+            k = str(c[0]) if len(c) == 1 else f"{c[0]}-Q{c[1]}"
+            if k in r[grupo]:
+                continue
+            try:
+                r[grupo][k] = calcula(*c)
+                print(grupo, k, {a: (round(b, 2) if isinstance(b, float) else [round(x) for x in b]) for a, b in r[grupo][k].items()}, flush=True)
+            except Exception as e:
+                print(grupo, k, "ERROR", type(e).__name__, e, flush=True)
+            r[grupo] = dict(sorted(r[grupo].items()))
+            SALIDA.write_text(json.dumps(r, indent=1))
+
+
+if __name__ == "__main__":
+    main()
