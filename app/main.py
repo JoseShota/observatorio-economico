@@ -84,8 +84,9 @@ app = FastAPI(title="Observatorio económico de México", version="0.2", lifespa
 
 @app.get("/api/panel", summary="Todo lo que usa la página en una sola respuesta")
 def api_panel(respuesta: Response):
-    respuesta.headers["Cache-Control"] = CACHE
-    return p.panel()
+    x = p.panel()
+    respuesta.headers["Cache-Control"] = "no-store" if p.vencido() else CACHE  # una copia vieja no se guarda en la red
+    return x
 
 
 @app.get("/api/estado", summary="Hora de la última actualización y estado de cada fuente")

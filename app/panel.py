@@ -16,7 +16,7 @@ INICIO = {"A": "1990", "T": "2000", "M": "2000", "Q": "2000"}
 ATRASO = {"Q": 45, "M": 130, "T": 230, "A": 1500}  # días sin dato nuevo antes de avisar
 
 _panel = json.loads(SEMILLA.read_text()) if SEMILLA.exists() else dict(series=[], estado={})
-_intento = 0.0
+_falla = 0.0
 _obra = threading.Lock()
 
 
@@ -119,25 +119,25 @@ def construye():
                 estado=dict(actualizado=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), fuentes=f.estado(), fallas=fallas))
 
 
-def _vencido():
+def vencido():
     hecho = _panel["estado"].get("actualizado")
     return not hecho or (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(hecho)).total_seconds() > VENCE
 
 
 def panel():
-    """Panel vigente. Si venció, una sola petición lo rearma y las demás esperan ese resultado."""
-    global _panel, _intento
-    if _vencido() and time.time() - _intento > 60:
+    """Panel vigente. Si venció, una petición lo rearma y las demás esperan ese resultado.
+    Tras una falla completa se entrega el anterior y no se vuelve a intentar durante un minuto."""
+    global _panel, _falla
+    if vencido():
         with _obra:
-            if _vencido() and time.time() - _intento > 60:
-                _intento = time.time()
+            if vencido() and time.time() - _falla > 60:
                 try:
                     nuevo = construye()
-                    if len(nuevo["series"]) >= len(_panel["series"]) * 0.8:  # no cambiar un panel completo por uno roto
-                        _panel = nuevo
-                    else:
-                        _panel["estado"]["fallas"] = nuevo["estado"]["fallas"]
+                    if len(nuevo["series"]) < len(_panel["series"]) * 0.8:  # no cambiar un panel completo por uno roto
+                        raise RuntimeError("; ".join(nuevo["estado"]["fallas"][:5]))
+                    _panel = nuevo
                 except Exception as e:
+                    _falla = time.time()
                     _panel["estado"]["fallas"] = [f"{type(e).__name__}: {e}"]
     return _panel
 

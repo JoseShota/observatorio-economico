@@ -6,8 +6,8 @@ import {aprender, detiene} from './aprender.js';
 
 VISTAS.leer = aprender;
 const MENU = [['hoy', 'Hoy'], ['leer', 'Cómo leerla'], ...Object.entries(TEMAS).map(([k, t]) => [k, t[0]]), ['mundo', 'México y el mundo'], ['datos', 'Datos y conexiones']];
-const RENUEVA = 10 * 60 * 1000;
-let P, S = {}, vivo = false;
+const MIN = 60 * 1000, RENUEVA = 10 * MIN;
+let P, S = {}, vivo = false, espera = null;
 
 function va() {
   const h = location.hash.slice(1), id = VISTAS[h] ? h : 'hoy', m = document.createElement('main');
@@ -38,7 +38,11 @@ async function renueva() {
   try {
     const n = await baja('api/panel');
     if (!vivo || n.estado.actualizado !== P.estado.actualizado) pon(n, true);
-    dice(`En vivo, revisado a las ${hora().toLocaleTimeString('es-MX', {hour: '2-digit', minute: '2-digit'})}`);
+    const h = hora().toLocaleTimeString('es-MX', {hour: '2-digit', minute: '2-digit'}), viejo = Date.now() - hora() > 15 * MIN;
+    // tras un rato sin visitas, la red entrega la última respuesta mientras el servidor consulta las fuentes
+    dice(viejo ? `Revisado el ${hora().toLocaleDateString('es-MX', {day: 'numeric', month: 'short'})} a las ${h}. Actualizando…` : `En vivo, revisado a las ${h}`);
+    clearTimeout(espera);
+    if (viejo) espera = setTimeout(renueva, MIN);
   } catch { if (!vivo) dice(P ? copia() : 'Sin datos'); }
 }
 

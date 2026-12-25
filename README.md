@@ -2,6 +2,8 @@
 
 La economía mexicana con datos oficiales en vivo, y una sección visual para aprender a leerla.
 
+**[Ver en vivo](https://observatorio-economico-nine.vercel.app/)**
+
 Hecho por [José Bustamante](https://github.com/JoseShota), economista (CIDE).
 
 > **In English.** A live dashboard and visual primer on the Mexican economy. A FastAPI service reads 48 series directly from statistical agencies and central banks (INEGI, Banxico, BLS, Census, NY Fed, ECB and others), falls back to a second official source when one is down, validates every series, and serves them as a web page, a REST API and an MCP server for language models. It also computes informality, inequality and income deciles from INEGI survey microdata, tested against INEGI's published figures. Python, FastAPI, vanilla JavaScript and SVG, deployed on Vercel.

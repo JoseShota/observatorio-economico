@@ -122,6 +122,37 @@ def test_copia_guardada_es_valida():
     assert len(d["series"]) > 40 and all(s["datos"] == sorted(s["datos"]) for s in d["series"])
 
 
+def test_las_visitas_simultaneas_esperan_el_dato_nuevo(monkeypatch):
+    import datetime as dt, threading, time
+    viejo = dict(series=[], estado=dict(actualizado="2020-01-01T00:00:00+00:00"))
+    veces = []
+
+    def lento():
+        veces.append(1)
+        time.sleep(.2)
+        return dict(series=[], estado=dict(actualizado=dt.datetime.now(dt.timezone.utc).isoformat()))
+    monkeypatch.setattr(p, "_panel", viejo)
+    monkeypatch.setattr(p, "_falla", 0.0)
+    monkeypatch.setattr(p, "construye", lento)
+    salidas = []
+    hilos = [threading.Thread(target=lambda: salidas.append(p.panel())) for _ in range(5)]
+    [h.start() for h in hilos]
+    [h.join() for h in hilos]
+    assert len(veces) == 1 and all(s is not viejo for s in salidas)
+
+
+def test_si_todo_falla_entrega_lo_anterior_sin_insistir(monkeypatch):
+    viejo, veces = dict(series=[], estado=dict(actualizado="2020-01-01T00:00:00+00:00")), []
+
+    def cae():
+        veces.append(1)
+        raise RuntimeError("sin red")
+    monkeypatch.setattr(p, "_panel", viejo)
+    monkeypatch.setattr(p, "_falla", 0.0)
+    monkeypatch.setattr(p, "construye", cae)
+    assert p.panel() is viejo and p.panel() is viejo and len(veces) == 1 and p.vencido()
+
+
 @pytest.mark.red
 def test_boletin_de_inegi_coincide_con_la_serie():
     """INPC, boletín 807/26: primera quincena de diciembre de 2026."""
