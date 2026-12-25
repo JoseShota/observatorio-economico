@@ -68,9 +68,9 @@ def _consulta(con, fuente, url, headers, cuerpo, revisa, clave):
         _anota(fuente, ok=True, consultado=fila[1], error=None)
         return fila[0]
     error = None
-    for intento in range(3):
+    for intento in range(2):
         try:
-            r = httpx.post(url, json=cuerpo, timeout=60) if cuerpo else httpx.get(url, headers=headers, timeout=60, follow_redirects=True)
+            r = httpx.post(url, json=cuerpo, timeout=25) if cuerpo else httpx.get(url, headers=headers, timeout=25, follow_redirects=True)
             r.raise_for_status()
             error = revisa and revisa(r.content)
             if error:
