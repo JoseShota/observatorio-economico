@@ -105,7 +105,7 @@ def construye():
         fila["avisos"] = valida(fila)
         series.append(fila)
     extras = {}
-    for nombre, hace in dict(comparacion=lambda: c.comparacion({s["id"]: s for s in series}), calendario=_calendario, expectativas=c.expectativas).items():
+    for nombre, hace in dict(comparacion=lambda: c.comparacion({s["id"]: s for s in series}), calendario=_calendario, expectativas=c.expectativas, estados=c.estados).items():
         try:
             extras[nombre] = hace()
         except Exception as e:

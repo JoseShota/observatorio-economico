@@ -56,6 +56,18 @@ td small{display:block;color:var(--mut);font-size:13px;line-height:1.4}td.obs{fo
 .barra{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:12px;align-items:center;padding:7px 0;font-size:15px}
 .barra i{display:block;height:16px;background:var(--s1);border-radius:0 4px 4px 0;min-width:2px}.barra b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
 
+/* Por estado */
+.est{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 48px;align-items:start;margin-top:28px}
+.fijo{position:sticky;top:20px}
+.elige{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mut)}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 10px}
+.rank button{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 2.8em 3em;gap:12px;align-items:center;width:100%;background:none;border:0;border-radius:6px;padding:0 8px;min-height:34px;font-size:15px;text-align:left;font-variant-numeric:tabular-nums}
+.rank b,.rank small{text-align:right;font-size:15px;font-weight:500}.rank small{color:var(--mut);font-weight:400}
+.rank [aria-pressed=true]{background:var(--soft)}.rank [aria-pressed=true] span{font-weight:600}
+.riel{position:relative;height:16px}.riel i{display:block;height:100%;border-radius:0 4px 4px 0;background:color-mix(in oklab,var(--s1) 45%,var(--bg))}
+.rank button:hover i,.rank [aria-pressed=true] i{background:var(--s1)}
+.riel u{position:absolute;top:-9px;bottom:-9px;width:2px;background:var(--s2)}.nal{display:inline-block;width:2px;height:16px;background:var(--s2);vertical-align:middle;margin:0 4px}
+
 /* Controles */
 .barraop{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin:20px 0 8px}
 .fila{display:flex;flex-wrap:wrap;gap:8px}
@@ -111,10 +123,10 @@ code{background:var(--soft);padding:2px 6px;border-radius:4px;font-size:14px;ove
 #gr{display:block;width:100%}#ciclo .lee{margin:0 0 14px;min-height:5em}#ciclo .fila{margin-top:8px}
 
 @media(max-width:1000px){.circ{grid-template-columns:minmax(0,1fr)}#ficha{min-height:0}}
-@media(max-width:860px){.lead,.dos,.tres{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.lead,.dos,.tres,.est{grid-template-columns:minmax(0,1fr)}.fijo{position:static}}
 @media(max-width:700px){
   #mapa{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 30px;padding:4px}#mapa button{grid-column:auto;grid-row:auto;min-height:92px}
   .ter{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.pista{grid-column:1/-1;grid-row:2}
   table{font-size:14px}.scroll .name{position:sticky;left:0;background:var(--bg);width:40vw}th,td{padding-left:10px}
-  main{padding-top:24px}section{margin-top:44px}.barra{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2.6em}
+  main{padding-top:24px}section{margin-top:44px}.barra{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2.6em}.rank button{grid-template-columns:minmax(0,8.8em) minmax(0,1fr) 2.5em 2.6em;gap:8px;padding:0 4px;font-size:14px}.rank b,.rank small{font-size:14px}
 }

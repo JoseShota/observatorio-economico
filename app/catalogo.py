@@ -361,6 +361,38 @@ DERIVADAS = {
     "mx_salario_real": lambda d: t.deflacta(d["mx_salario_nominal"], d["mx_inflacion"]),
 }
 
+# Indicadores de las 32 entidades, calculados con los microdatos de la ENOE. La clave es la del catálogo de entidades de INEGI; 00 es el país.
+ENTIDADES = {f"{i:02d}": n for i, n in enumerate((
+    "Nacional", "Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Coahuila", "Colima", "Chiapas", "Chihuahua", "Ciudad de México",
+    "Durango", "Guanajuato", "Guerrero", "Hidalgo", "Jalisco", "Estado de México", "Michoacán", "Morelos", "Nayarit", "Nuevo León", "Oaxaca", "Puebla",
+    "Querétaro", "Quintana Roo", "San Luis Potosí", "Sinaloa", "Sonora", "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz", "Yucatán", "Zacatecas"))}
+ESTATALES = [
+    dict(id="informalidad", nombre="Informalidad laboral", unidad="% de los ocupados", dec=1,
+         mide="Ocupados sin la protección de la ley laboral o sin seguridad social, como parte de todos los ocupados del estado.",
+         lee="Compara cada estado con la tasa nacional y con su propio pasado. Las distancias entre estados son enormes y cambian despacio.",
+         ojo="Sale de una encuesta: unas décimas de diferencia entre dos estados pueden ser solo azar de la muestra. Son datos originales, sin ajuste estacional."),
+    dict(id="desocupacion", nombre="Desocupación", unidad="% de la PEA", dec=1,
+         mide="Personas de 15 años y más que no trabajaron y buscaron empleo, como parte de la población económicamente activa del estado.",
+         lee="Una tasa baja no siempre es buena noticia: en varios estados convive con una informalidad muy alta. Mira las dos juntas.",
+         ojo="En cada estado la muestra capta pocos desocupados, así que la tasa brinca de un trimestre a otro. Es dato original: no la compares con la tasa mensual del tema Empleo, que lleva ajuste estacional."),
+]
+
+# Avisos que INEGI publicó sobre un estado y un trimestre en particular.
+NOTAS_ESTATALES = [
+    dict(clave="12", periodo="2023-Q4", url="https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2024/enoe/enoe2024_02.pdf",
+         texto="El huracán Otis interrumpió la encuesta en Guerrero el 25 de octubre de 2023. El dato del cuarto trimestre de 2023 sale sobre todo de las entrevistas de octubre y no refleja el impacto del huracán."),
+]
+
+
+def estados():
+    """Desocupación e informalidad por entidad y trimestre. La primera fila es el país."""
+    enoe = f.microdatos("enoe", "estados")
+    pais = {i["id"]: f.microdatos("enoe", i["id"]) for i in ESTATALES}
+    return dict(fuente="INEGI, microdatos de la ENOE", url="https://www.inegi.org.mx/programas/enoe/15ymas/", periodos=list(enoe), indicadores=ESTATALES, notas=NOTAS_ESTATALES,
+                filas=[dict(clave=k, nombre=n, **{i["id"]: [round(pais[i["id"]][p] if k == "00" else enoe[p][k][i["id"]], 4) for p in enoe] for i in ESTATALES})
+                       for k, n in ENTIDADES.items()])
+
+
 # Último dato diario para la portada, con sus fuentes en orden de preferencia.
 DIARIAS = {
     "usdmxn": [lambda: f.banxico("SF43718"), f.bce_usdmxn],
