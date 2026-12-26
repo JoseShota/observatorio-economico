@@ -37,6 +37,22 @@ def banxico(serie, como="promedio", calcula=lambda d: d):
     return O("banxico", "Banco de México", serie, SIE_URL, lambda: calcula(t.mensual(f.banxico(serie), como)))
 
 
+def tasa_objetivo():
+    """Banxico publica su tasa objetivo desde 2008, cuando adoptó ese instrumento; antes, la serie del BIS."""
+    propia = t.mensual(f.banxico("SF61745"), "cierre")
+    try:
+        antes = t.mensual(f.bis_tasa("MX"), "cierre")
+    except RuntimeError:
+        antes = {}
+    return {**{p: v for p, v in antes.items() if p < min(propia)}, **propia}
+
+
+def esperada_12m():
+    """En diciembre la encuesta no repite la pregunta a doce meses, porque equivale al cierre del año siguiente: se toma esa."""
+    cierre = t.mensual(f.banxico("SR14146"))
+    return dict(sorted({**{p: v for p, v in cierre.items() if p.endswith("-12")}, **t.mensual(f.banxico("SR14195"))}.items()))
+
+
 def bls(serie, calcula, respaldo):
     """BLS manda; los años que no entrega sin clave se completan con el mismo dato reproducido por la OCDE."""
     def leer():
@@ -97,7 +113,7 @@ SERIES = [
       "Lo observado menos lo esperado. Positivo: los precios subieron más de lo previsto.",
       "Varias sorpresas seguidas del mismo signo dicen que los pronósticos van atrasados respecto a la realidad.",
       "Una sorpresa aislada suele venir de alimentos o energía."),
-    S("mx_esperada_12m", "precios", "Inflación esperada a 12 meses", "% anual", "M", [banxico("SR14195")],
+    S("mx_esperada_12m", "precios", "Inflación esperada a 12 meses", "% anual", "M", [O("banxico", "Banco de México", "SR14195; en diciembre, SR14146", SIE_URL, esperada_12m)],
       "Mediana de lo que esperan los especialistas para los próximos doce meses.",
       "Si se aleja de 3 %, Banxico pierde credibilidad y necesita tasas más altas.",
       "Son analistas, no empresas ni hogares, que son quienes fijan precios y salarios."),
@@ -114,7 +130,7 @@ SERIES = [
 
     # -------------------------------------------------------------- monetaria
     S("mx_tasa_objetivo", "monetaria", "Tasa objetivo de Banxico", "%", "M",
-      [banxico("SF61745", "cierre"), O("bis", "BIS con datos de Banxico", "WS_CBPOL/D.MX", BIS_URL, lambda: t.mensual(f.bis_tasa("MX"), "cierre"), False)],
+      [O("banxico", "Banco de México", "SF61745; antes de 2008, BIS", SIE_URL, tasa_objetivo), O("bis", "BIS con datos de Banxico", "WS_CBPOL/D.MX", BIS_URL, lambda: t.mensual(f.bis_tasa("MX"), "cierre"), False)],
       "La tasa a la que Banxico quiere que los bancos se presten a un día. Es su instrumento principal.",
       "Lo que frena o impulsa la economía es la tasa real: la objetivo menos la inflación esperada.",
       "Sus efectos sobre los precios tardan varios trimestres."),
@@ -355,22 +371,21 @@ DIARIAS = {
 }
 
 # Encuesta de Banxico a especialistas, medianas. La tasa va del cierre del trimestre actual a ocho trimestres adelante.
-ENCUESTA = dict(inflacion="SR14195", subyacente="SR14202", pib="SR14448", pib_sig="SR14455", dolar="SR14770", dolar_sig="SR14777")
+ENCUESTA = [("Inflación al cierre de {0}", "SR14139", " %"), ("Inflación al cierre de {1}", "SR14146", " %"), ("Subyacente al cierre de {1}", "SR14174", " %"),
+            ("PIB de {0}", "SR14448", " %"), ("PIB de {1}", "SR14455", " %"), ("Dólar al cierre de {0}", "SR14770", " pesos"), ("Dólar al cierre de {1}", "SR14777", " pesos")]
 ENCUESTA_TASA = ["SR14659", "SR14666", "SR14673", "SR14680", "SR14687", "SR14694", "SR14701", "SR14708", "SR14715"]
 
 
 def expectativas():
     try:
-        u = f.banxico_ultimos([*ENCUESTA.values(), *ENCUESTA_TASA])
+        u = f.banxico_ultimos([*(s for _, s, _ in ENCUESTA), *ENCUESTA_TASA])
     except f.SinClave:
         return None
-    fecha = u[ENCUESTA["inflacion"]][0]
+    fecha = max(p for p, _ in u.values())
+    u = {s: v for s, (p, v) in u.items() if p == fecha}  # solo la encuesta más reciente
     anio, trim = int(fecha[:4]), f"{fecha[:4]}-Q{(int(fecha[5:7]) - 1) // 3 + 1}"
-    v = {k: u[s][1] for k, s in ENCUESTA.items() if s in u}
-    filas = [("Inflación a 12 meses", "inflacion", " %"), ("Subyacente a 12 meses", "subyacente", " %"), (f"PIB de {anio}", "pib", " %"), (f"PIB de {anio + 1}", "pib_sig", " %"),
-             (f"Dólar al cierre de {anio}", "dolar", " pesos"), (f"Dólar al cierre de {anio + 1}", "dolar_sig", " pesos")]
-    return dict(fecha=fecha[:7], filas=[dict(nombre=n, valor=v[k], unidad=x) for n, k, x in filas if k in v],
-                tasa=[[t.corre(trim, -i), u[s][1]] for i, s in enumerate(ENCUESTA_TASA) if s in u])
+    return dict(fecha=fecha[:7], filas=[dict(nombre=n.format(anio, anio + 1), valor=u[s], unidad=x) for n, s, x in ENCUESTA if s in u],
+                tasa=[[t.corre(trim, -i), u[s]] for i, s in enumerate(ENCUESTA_TASA) if s in u])
 
 
 # Cómo llamar en el calendario a cada familia de nemónicos de INEGI.

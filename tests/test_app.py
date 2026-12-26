@@ -122,10 +122,22 @@ def test_expectativas_y_sorpresa_con_clave(sin_red):
         return Respuesta(json.dumps(dict(bmx=dict(series=[fila(i) for i in ids]))).encode())
     sin_red.setattr(f.httpx, "get", responde)
     e = c.expectativas()
-    assert e["fecha"] == "2026-12" and [x["nombre"] for x in e["filas"]][2:4] == ["PIB de 2026", "PIB de 2027"]
+    assert e["fecha"] == "2026-12" and [x["nombre"] for x in e["filas"]][3:5] == ["PIB de 2026", "PIB de 2027"]
     assert e["tasa"][0] == ["2026-Q4", 6.25] and e["tasa"][-1][0] == "2028-Q4"
     esperada = next(s for s in c.SERIES if s["id"] == "mx_esperada_mes")["origenes"][0]["leer"]()
     assert c.DERIVADAS["mx_sorpresa"](dict(mx_inflacion_mes={"2026-11": 0.62}, mx_esperada_mes=esperada)) == {"2026-11": pytest.approx(0.12)}
+
+
+def test_diciembre_de_la_encuesta_usa_el_cierre_del_anio_siguiente(monkeypatch):
+    datos = dict(SR14195={"2026-11-01": 3.9, "2027-01-01": 3.8}, SR14146={"2026-11-01": 3.7, "2026-12-01": 3.87})
+    monkeypatch.setattr(f, "banxico", lambda s: datos[s])
+    assert c.esperada_12m() == {"2026-11": 3.9, "2026-12": 3.87, "2027-01": 3.8}
+
+
+def test_expectativas_tolera_series_sin_dato(monkeypatch):
+    monkeypatch.setattr(f, "banxico_ultimos", lambda ids: {"SR14139": ("2026-12-01", 4.01), "SR14659": ("2026-12-01", 6.25), "SR14455": ("2026-11-01", 2.0)})
+    e = c.expectativas()
+    assert [x["nombre"] for x in e["filas"]] == ["Inflación al cierre de 2026"] and e["tasa"] == [["2026-Q4", 6.25]]
 
 
 def test_revisiones_distingue_nuevo_de_corregido():
