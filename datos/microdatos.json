@@ -5,105 +5,2055 @@
    "informalidad": 55.06409700341547,
    "subocupacion": 7.27460137113156,
    "participacion": 60.24143328180922,
-   "ocupados": 58.492126
+   "ocupados": 58.492126,
+   "estados": {
+    "01": {
+     "desocupacion": 3.0196,
+     "informalidad": 40.9003
+    },
+    "02": {
+     "desocupacion": 1.7122,
+     "informalidad": 37.7548
+    },
+    "03": {
+     "desocupacion": 2.7594,
+     "informalidad": 37.7618
+    },
+    "04": {
+     "desocupacion": 1.7624,
+     "informalidad": 61.565
+    },
+    "05": {
+     "desocupacion": 3.6283,
+     "informalidad": 34.573
+    },
+    "06": {
+     "desocupacion": 2.1348,
+     "informalidad": 48.578
+    },
+    "07": {
+     "desocupacion": 2.488,
+     "informalidad": 73.8927
+    },
+    "08": {
+     "desocupacion": 2.7844,
+     "informalidad": 34.0615
+    },
+    "09": {
+     "desocupacion": 3.7526,
+     "informalidad": 46.2311
+    },
+    "10": {
+     "desocupacion": 2.9874,
+     "informalidad": 50.4162
+    },
+    "11": {
+     "desocupacion": 2.8961,
+     "informalidad": 56.3951
+    },
+    "12": {
+     "desocupacion": 1.7972,
+     "informalidad": 79.2824
+    },
+    "13": {
+     "desocupacion": 2.5106,
+     "informalidad": 71.051
+    },
+    "14": {
+     "desocupacion": 2.1536,
+     "informalidad": 46.9058
+    },
+    "15": {
+     "desocupacion": 3.3704,
+     "informalidad": 56.3004
+    },
+    "16": {
+     "desocupacion": 1.6612,
+     "informalidad": 67.1314
+    },
+    "17": {
+     "desocupacion": 1.4576,
+     "informalidad": 64.6767
+    },
+    "18": {
+     "desocupacion": 1.9011,
+     "informalidad": 58.9123
+    },
+    "19": {
+     "desocupacion": 3.1237,
+     "informalidad": 36.6769
+    },
+    "20": {
+     "desocupacion": 1.3527,
+     "informalidad": 79.9929
+    },
+    "21": {
+     "desocupacion": 2.1502,
+     "informalidad": 69.8446
+    },
+    "22": {
+     "desocupacion": 2.4838,
+     "informalidad": 43.129
+    },
+    "23": {
+     "desocupacion": 2.5306,
+     "informalidad": 46.8436
+    },
+    "24": {
+     "desocupacion": 2.0048,
+     "informalidad": 53.2707
+    },
+    "25": {
+     "desocupacion": 2.0087,
+     "informalidad": 46.7668
+    },
+    "26": {
+     "desocupacion": 2.8623,
+     "informalidad": 41.7082
+    },
+    "27": {
+     "desocupacion": 3.8291,
+     "informalidad": 62.1178
+    },
+    "28": {
+     "desocupacion": 2.7685,
+     "informalidad": 44.1197
+    },
+    "29": {
+     "desocupacion": 3.2464,
+     "informalidad": 70.2132
+    },
+    "30": {
+     "desocupacion": 2.4166,
+     "informalidad": 68.4463
+    },
+    "31": {
+     "desocupacion": 1.9465,
+     "informalidad": 61.0347
+    },
+    "32": {
+     "desocupacion": 3.3693,
+     "informalidad": 60.3396
+    }
+   }
   },
   "2023-Q2": {
    "desocupacion": 2.8139196291138604,
    "informalidad": 55.181643686415995,
    "subocupacion": 8.02696046392134,
    "participacion": 60.18586781074967,
-   "ocupados": 58.52199
+   "ocupados": 58.52199,
+   "estados": {
+    "01": {
+     "desocupacion": 3.198,
+     "informalidad": 40.8613
+    },
+    "02": {
+     "desocupacion": 2.3074,
+     "informalidad": 37.5146
+    },
+    "03": {
+     "desocupacion": 2.7007,
+     "informalidad": 37.6772
+    },
+    "04": {
+     "desocupacion": 1.759,
+     "informalidad": 61.789
+    },
+    "05": {
+     "desocupacion": 3.7027,
+     "informalidad": 35.0188
+    },
+    "06": {
+     "desocupacion": 2.2066,
+     "informalidad": 48.1796
+    },
+    "07": {
+     "desocupacion": 1.8391,
+     "informalidad": 75.9561
+    },
+    "08": {
+     "desocupacion": 2.4785,
+     "informalidad": 35.121
+    },
+    "09": {
+     "desocupacion": 4.3695,
+     "informalidad": 46.2819
+    },
+    "10": {
+     "desocupacion": 2.872,
+     "informalidad": 51.5691
+    },
+    "11": {
+     "desocupacion": 3.4081,
+     "informalidad": 52.8898
+    },
+    "12": {
+     "desocupacion": 0.9491,
+     "informalidad": 78.0753
+    },
+    "13": {
+     "desocupacion": 2.7417,
+     "informalidad": 71.7297
+    },
+    "14": {
+     "desocupacion": 2.4555,
+     "informalidad": 46.7489
+    },
+    "15": {
+     "desocupacion": 3.6444,
+     "informalidad": 56.2685
+    },
+    "16": {
+     "desocupacion": 1.9952,
+     "informalidad": 67.2459
+    },
+    "17": {
+     "desocupacion": 1.8108,
+     "informalidad": 64.9264
+    },
+    "18": {
+     "desocupacion": 2.1495,
+     "informalidad": 58.1974
+    },
+    "19": {
+     "desocupacion": 3.3742,
+     "informalidad": 36.1219
+    },
+    "20": {
+     "desocupacion": 1.2209,
+     "informalidad": 80.3135
+    },
+    "21": {
+     "desocupacion": 2.2419,
+     "informalidad": 70.4434
+    },
+    "22": {
+     "desocupacion": 3.2732,
+     "informalidad": 44.0126
+    },
+    "23": {
+     "desocupacion": 2.4018,
+     "informalidad": 45.9693
+    },
+    "24": {
+     "desocupacion": 2.8123,
+     "informalidad": 54.7487
+    },
+    "25": {
+     "desocupacion": 2.2265,
+     "informalidad": 48.3101
+    },
+    "26": {
+     "desocupacion": 2.5887,
+     "informalidad": 43.2784
+    },
+    "27": {
+     "desocupacion": 4.0539,
+     "informalidad": 63.3626
+    },
+    "28": {
+     "desocupacion": 3.1517,
+     "informalidad": 44.8537
+    },
+    "29": {
+     "desocupacion": 3.4059,
+     "informalidad": 70.5098
+    },
+    "30": {
+     "desocupacion": 2.1384,
+     "informalidad": 69.557
+    },
+    "31": {
+     "desocupacion": 1.5768,
+     "informalidad": 61.6941
+    },
+    "32": {
+     "desocupacion": 2.9379,
+     "informalidad": 61.0298
+    }
+   }
   },
   "2023-Q3": {
    "desocupacion": 2.9924842769626014,
    "informalidad": 55.12127170145109,
    "subocupacion": 7.973257671039249,
    "participacion": 60.63026755218175,
-   "ocupados": 59.167472
+   "ocupados": 59.167472,
+   "estados": {
+    "01": {
+     "desocupacion": 3.1774,
+     "informalidad": 41.8891
+    },
+    "02": {
+     "desocupacion": 2.4389,
+     "informalidad": 36.7204
+    },
+    "03": {
+     "desocupacion": 3.1862,
+     "informalidad": 37.9332
+    },
+    "04": {
+     "desocupacion": 1.8192,
+     "informalidad": 59.9144
+    },
+    "05": {
+     "desocupacion": 3.8774,
+     "informalidad": 33.8153
+    },
+    "06": {
+     "desocupacion": 2.5597,
+     "informalidad": 49.3158
+    },
+    "07": {
+     "desocupacion": 2.4788,
+     "informalidad": 75.3917
+    },
+    "08": {
+     "desocupacion": 2.815,
+     "informalidad": 36.1105
+    },
+    "09": {
+     "desocupacion": 4.0665,
+     "informalidad": 46.4936
+    },
+    "10": {
+     "desocupacion": 3.0969,
+     "informalidad": 51.5002
+    },
+    "11": {
+     "desocupacion": 3.175,
+     "informalidad": 53.3888
+    },
+    "12": {
+     "desocupacion": 1.1498,
+     "informalidad": 77.3617
+    },
+    "13": {
+     "desocupacion": 2.6103,
+     "informalidad": 73.0747
+    },
+    "14": {
+     "desocupacion": 2.9604,
+     "informalidad": 47.762
+    },
+    "15": {
+     "desocupacion": 4.0276,
+     "informalidad": 56.5763
+    },
+    "16": {
+     "desocupacion": 1.9652,
+     "informalidad": 67.1297
+    },
+    "17": {
+     "desocupacion": 2.3304,
+     "informalidad": 65.6233
+    },
+    "18": {
+     "desocupacion": 2.3066,
+     "informalidad": 59.6905
+    },
+    "19": {
+     "desocupacion": 3.2164,
+     "informalidad": 36.9461
+    },
+    "20": {
+     "desocupacion": 1.935,
+     "informalidad": 81.5303
+    },
+    "21": {
+     "desocupacion": 2.6394,
+     "informalidad": 69.5316
+    },
+    "22": {
+     "desocupacion": 2.9151,
+     "informalidad": 44.5956
+    },
+    "23": {
+     "desocupacion": 2.7402,
+     "informalidad": 45.3212
+    },
+    "24": {
+     "desocupacion": 3.0664,
+     "informalidad": 54.2481
+    },
+    "25": {
+     "desocupacion": 3.0103,
+     "informalidad": 47.3176
+    },
+    "26": {
+     "desocupacion": 2.9375,
+     "informalidad": 40.792
+    },
+    "27": {
+     "desocupacion": 3.9828,
+     "informalidad": 62.2051
+    },
+    "28": {
+     "desocupacion": 3.3172,
+     "informalidad": 43.0908
+    },
+    "29": {
+     "desocupacion": 3.6841,
+     "informalidad": 70.9382
+    },
+    "30": {
+     "desocupacion": 1.984,
+     "informalidad": 66.5918
+    },
+    "31": {
+     "desocupacion": 2.0937,
+     "informalidad": 60.1375
+    },
+    "32": {
+     "desocupacion": 2.3583,
+     "informalidad": 60.948
+    }
+   }
   },
   "2023-Q4": {
    "desocupacion": 2.6850283557640906,
    "informalidad": 54.76697701585385,
    "subocupacion": 7.819655485181817,
    "participacion": 60.53463265966476,
-   "ocupados": 59.403947
+   "ocupados": 59.403947,
+   "estados": {
+    "01": {
+     "desocupacion": 3.5058,
+     "informalidad": 38.7856
+    },
+    "02": {
+     "desocupacion": 2.2454,
+     "informalidad": 38.3782
+    },
+    "03": {
+     "desocupacion": 2.2633,
+     "informalidad": 37.3813
+    },
+    "04": {
+     "desocupacion": 1.7151,
+     "informalidad": 59.3049
+    },
+    "05": {
+     "desocupacion": 4.3397,
+     "informalidad": 35.536
+    },
+    "06": {
+     "desocupacion": 2.3034,
+     "informalidad": 49.1506
+    },
+    "07": {
+     "desocupacion": 1.7348,
+     "informalidad": 73.2047
+    },
+    "08": {
+     "desocupacion": 1.9298,
+     "informalidad": 34.4046
+    },
+    "09": {
+     "desocupacion": 3.909,
+     "informalidad": 45.7685
+    },
+    "10": {
+     "desocupacion": 2.8204,
+     "informalidad": 50.7795
+    },
+    "11": {
+     "desocupacion": 3.0618,
+     "informalidad": 53.0287
+    },
+    "12": {
+     "desocupacion": 0.7668,
+     "informalidad": 78.2262
+    },
+    "13": {
+     "desocupacion": 1.8216,
+     "informalidad": 71.7992
+    },
+    "14": {
+     "desocupacion": 2.2022,
+     "informalidad": 47.0439
+    },
+    "15": {
+     "desocupacion": 3.5291,
+     "informalidad": 55.0702
+    },
+    "16": {
+     "desocupacion": 2.0919,
+     "informalidad": 66.7718
+    },
+    "17": {
+     "desocupacion": 1.8469,
+     "informalidad": 66.286
+    },
+    "18": {
+     "desocupacion": 2.0541,
+     "informalidad": 59.628
+    },
+    "19": {
+     "desocupacion": 2.6862,
+     "informalidad": 37.0249
+    },
+    "20": {
+     "desocupacion": 1.5407,
+     "informalidad": 81.0555
+    },
+    "21": {
+     "desocupacion": 2.608,
+     "informalidad": 69.9318
+    },
+    "22": {
+     "desocupacion": 2.9074,
+     "informalidad": 46.8136
+    },
+    "23": {
+     "desocupacion": 2.6115,
+     "informalidad": 45.3822
+    },
+    "24": {
+     "desocupacion": 3.1109,
+     "informalidad": 52.5949
+    },
+    "25": {
+     "desocupacion": 2.2773,
+     "informalidad": 47.6467
+    },
+    "26": {
+     "desocupacion": 2.8216,
+     "informalidad": 41.2001
+    },
+    "27": {
+     "desocupacion": 3.8485,
+     "informalidad": 62.0836
+    },
+    "28": {
+     "desocupacion": 3.2594,
+     "informalidad": 42.931
+    },
+    "29": {
+     "desocupacion": 3.0042,
+     "informalidad": 71.4385
+    },
+    "30": {
+     "desocupacion": 1.8954,
+     "informalidad": 68.075
+    },
+    "31": {
+     "desocupacion": 1.7769,
+     "informalidad": 60.9972
+    },
+    "32": {
+     "desocupacion": 2.8225,
+     "informalidad": 60.0681
+    }
+   }
   },
   "2024-Q1": {
    "desocupacion": 2.5422612618671776,
    "informalidad": 54.34668329248343,
    "subocupacion": 6.755448009464672,
    "participacion": 59.97884534499707,
-   "ocupados": 59.120905
+   "ocupados": 59.120905,
+   "estados": {
+    "01": {
+     "desocupacion": 3.0004,
+     "informalidad": 38.9456
+    },
+    "02": {
+     "desocupacion": 2.1257,
+     "informalidad": 37.4124
+    },
+    "03": {
+     "desocupacion": 2.2208,
+     "informalidad": 37.6465
+    },
+    "04": {
+     "desocupacion": 1.5626,
+     "informalidad": 58.6098
+    },
+    "05": {
+     "desocupacion": 4.167,
+     "informalidad": 33.7655
+    },
+    "06": {
+     "desocupacion": 2.1058,
+     "informalidad": 47.7452
+    },
+    "07": {
+     "desocupacion": 1.6976,
+     "informalidad": 70.9016
+    },
+    "08": {
+     "desocupacion": 2.2384,
+     "informalidad": 34.5035
+    },
+    "09": {
+     "desocupacion": 3.9708,
+     "informalidad": 46.4946
+    },
+    "10": {
+     "desocupacion": 3.0459,
+     "informalidad": 49.7943
+    },
+    "11": {
+     "desocupacion": 3.1376,
+     "informalidad": 54.2892
+    },
+    "12": {
+     "desocupacion": 1.1699,
+     "informalidad": 78.5618
+    },
+    "13": {
+     "desocupacion": 2.163,
+     "informalidad": 70.9035
+    },
+    "14": {
+     "desocupacion": 1.4208,
+     "informalidad": 47.8848
+    },
+    "15": {
+     "desocupacion": 3.6474,
+     "informalidad": 54.338
+    },
+    "16": {
+     "desocupacion": 1.7173,
+     "informalidad": 65.4444
+    },
+    "17": {
+     "desocupacion": 1.5702,
+     "informalidad": 65.7326
+    },
+    "18": {
+     "desocupacion": 1.9702,
+     "informalidad": 58.4037
+    },
+    "19": {
+     "desocupacion": 2.9441,
+     "informalidad": 36.0357
+    },
+    "20": {
+     "desocupacion": 1.4219,
+     "informalidad": 81.1221
+    },
+    "21": {
+     "desocupacion": 1.7336,
+     "informalidad": 70.103
+    },
+    "22": {
+     "desocupacion": 2.6459,
+     "informalidad": 43.5262
+    },
+    "23": {
+     "desocupacion": 2.1841,
+     "informalidad": 46.0402
+    },
+    "24": {
+     "desocupacion": 2.3052,
+     "informalidad": 51.9498
+    },
+    "25": {
+     "desocupacion": 1.8596,
+     "informalidad": 49.4188
+    },
+    "26": {
+     "desocupacion": 2.6155,
+     "informalidad": 40.3866
+    },
+    "27": {
+     "desocupacion": 3.4194,
+     "informalidad": 62.0555
+    },
+    "28": {
+     "desocupacion": 3.0852,
+     "informalidad": 42.0324
+    },
+    "29": {
+     "desocupacion": 3.1498,
+     "informalidad": 69.4778
+    },
+    "30": {
+     "desocupacion": 1.6554,
+     "informalidad": 66.5391
+    },
+    "31": {
+     "desocupacion": 1.6349,
+     "informalidad": 59.2782
+    },
+    "32": {
+     "desocupacion": 2.7216,
+     "informalidad": 59.8648
+    }
+   }
   },
   "2024-Q2": {
    "desocupacion": 2.6683390860688974,
    "informalidad": 54.259619805505274,
    "subocupacion": 7.380899281528068,
    "participacion": 60.24748537244085,
-   "ocupados": 59.327161
+   "ocupados": 59.327161,
+   "estados": {
+    "01": {
+     "desocupacion": 3.3599,
+     "informalidad": 40.3551
+    },
+    "02": {
+     "desocupacion": 2.7377,
+     "informalidad": 36.548
+    },
+    "03": {
+     "desocupacion": 2.4134,
+     "informalidad": 36.9245
+    },
+    "04": {
+     "desocupacion": 1.9978,
+     "informalidad": 58.0659
+    },
+    "05": {
+     "desocupacion": 3.7141,
+     "informalidad": 35.0424
+    },
+    "06": {
+     "desocupacion": 2.1114,
+     "informalidad": 46.3457
+    },
+    "07": {
+     "desocupacion": 1.5747,
+     "informalidad": 74.7536
+    },
+    "08": {
+     "desocupacion": 2.5347,
+     "informalidad": 35.5757
+    },
+    "09": {
+     "desocupacion": 4.0402,
+     "informalidad": 45.3155
+    },
+    "10": {
+     "desocupacion": 2.8125,
+     "informalidad": 48.9354
+    },
+    "11": {
+     "desocupacion": 2.9186,
+     "informalidad": 53.4974
+    },
+    "12": {
+     "desocupacion": 1.0426,
+     "informalidad": 77.2533
+    },
+    "13": {
+     "desocupacion": 2.4433,
+     "informalidad": 72.8543
+    },
+    "14": {
+     "desocupacion": 2.2027,
+     "informalidad": 48.087
+    },
+    "15": {
+     "desocupacion": 3.2837,
+     "informalidad": 53.1626
+    },
+    "16": {
+     "desocupacion": 1.7213,
+     "informalidad": 65.8171
+    },
+    "17": {
+     "desocupacion": 1.5768,
+     "informalidad": 66.9937
+    },
+    "18": {
+     "desocupacion": 2.1534,
+     "informalidad": 58.4574
+    },
+    "19": {
+     "desocupacion": 2.5979,
+     "informalidad": 35.3551
+    },
+    "20": {
+     "desocupacion": 1.1996,
+     "informalidad": 80.2426
+    },
+    "21": {
+     "desocupacion": 2.3299,
+     "informalidad": 69.652
+    },
+    "22": {
+     "desocupacion": 2.7486,
+     "informalidad": 42.5828
+    },
+    "23": {
+     "desocupacion": 2.6329,
+     "informalidad": 44.8088
+    },
+    "24": {
+     "desocupacion": 2.6448,
+     "informalidad": 53.611
+    },
+    "25": {
+     "desocupacion": 2.4114,
+     "informalidad": 47.7809
+    },
+    "26": {
+     "desocupacion": 3.6201,
+     "informalidad": 42.4798
+    },
+    "27": {
+     "desocupacion": 4.018,
+     "informalidad": 63.2655
+    },
+    "28": {
+     "desocupacion": 3.43,
+     "informalidad": 42.1703
+    },
+    "29": {
+     "desocupacion": 2.4488,
+     "informalidad": 69.1135
+    },
+    "30": {
+     "desocupacion": 2.0119,
+     "informalidad": 68.2732
+    },
+    "31": {
+     "desocupacion": 1.7534,
+     "informalidad": 59.9502
+    },
+    "32": {
+     "desocupacion": 2.8723,
+     "informalidad": 60.9719
+    }
+   }
   },
   "2024-Q3": {
    "desocupacion": 3.0015886828968537,
    "informalidad": 54.636834690030945,
    "subocupacion": 8.037525175652318,
    "participacion": 60.391468020131455,
-   "ocupados": 59.528249
+   "ocupados": 59.528249,
+   "estados": {
+    "01": {
+     "desocupacion": 4.2346,
+     "informalidad": 40.6875
+    },
+    "02": {
+     "desocupacion": 2.7233,
+     "informalidad": 36.4443
+    },
+    "03": {
+     "desocupacion": 2.5205,
+     "informalidad": 35.5173
+    },
+    "04": {
+     "desocupacion": 1.9509,
+     "informalidad": 59.7928
+    },
+    "05": {
+     "desocupacion": 4.1488,
+     "informalidad": 34.6273
+    },
+    "06": {
+     "desocupacion": 2.3396,
+     "informalidad": 46.7099
+    },
+    "07": {
+     "desocupacion": 1.9699,
+     "informalidad": 76.0808
+    },
+    "08": {
+     "desocupacion": 2.6246,
+     "informalidad": 35.9081
+    },
+    "09": {
+     "desocupacion": 3.9647,
+     "informalidad": 45.2589
+    },
+    "10": {
+     "desocupacion": 3.2947,
+     "informalidad": 49.6502
+    },
+    "11": {
+     "desocupacion": 3.3509,
+     "informalidad": 54.2909
+    },
+    "12": {
+     "desocupacion": 1.3172,
+     "informalidad": 78.3021
+    },
+    "13": {
+     "desocupacion": 1.9093,
+     "informalidad": 70.4921
+    },
+    "14": {
+     "desocupacion": 2.6268,
+     "informalidad": 47.5582
+    },
+    "15": {
+     "desocupacion": 3.9943,
+     "informalidad": 53.6095
+    },
+    "16": {
+     "desocupacion": 2.2302,
+     "informalidad": 66.7024
+    },
+    "17": {
+     "desocupacion": 1.9295,
+     "informalidad": 66.2985
+    },
+    "18": {
+     "desocupacion": 2.7178,
+     "informalidad": 59.1405
+    },
+    "19": {
+     "desocupacion": 3.5591,
+     "informalidad": 34.8703
+    },
+    "20": {
+     "desocupacion": 1.0452,
+     "informalidad": 81.127
+    },
+    "21": {
+     "desocupacion": 2.598,
+     "informalidad": 69.4925
+    },
+    "22": {
+     "desocupacion": 2.3946,
+     "informalidad": 44.1716
+    },
+    "23": {
+     "desocupacion": 2.5897,
+     "informalidad": 43.8424
+    },
+    "24": {
+     "desocupacion": 3.6596,
+     "informalidad": 55.1587
+    },
+    "25": {
+     "desocupacion": 2.7633,
+     "informalidad": 48.1091
+    },
+    "26": {
+     "desocupacion": 3.5719,
+     "informalidad": 40.3889
+    },
+    "27": {
+     "desocupacion": 4.428,
+     "informalidad": 63.8186
+    },
+    "28": {
+     "desocupacion": 3.34,
+     "informalidad": 44.4103
+    },
+    "29": {
+     "desocupacion": 3.6146,
+     "informalidad": 70.0624
+    },
+    "30": {
+     "desocupacion": 2.441,
+     "informalidad": 70.1087
+    },
+    "31": {
+     "desocupacion": 2.0699,
+     "informalidad": 59.2634
+    },
+    "32": {
+     "desocupacion": 2.5526,
+     "informalidad": 61.0816
+    }
+   }
   },
   "2024-Q4": {
    "desocupacion": 2.5677942140374626,
    "informalidad": 54.45005917709229,
    "subocupacion": 8.219854959221212,
    "participacion": 59.89543805564548,
-   "ocupados": 59.487546
+   "ocupados": 59.487546,
+   "estados": {
+    "01": {
+     "desocupacion": 2.2646,
+     "informalidad": 41.2713
+    },
+    "02": {
+     "desocupacion": 2.4591,
+     "informalidad": 37.4285
+    },
+    "03": {
+     "desocupacion": 1.8889,
+     "informalidad": 37.1785
+    },
+    "04": {
+     "desocupacion": 1.8974,
+     "informalidad": 60.0003
+    },
+    "05": {
+     "desocupacion": 3.5022,
+     "informalidad": 35.3542
+    },
+    "06": {
+     "desocupacion": 2.2342,
+     "informalidad": 45.8172
+    },
+    "07": {
+     "desocupacion": 2.7597,
+     "informalidad": 77.4391
+    },
+    "08": {
+     "desocupacion": 2.1213,
+     "informalidad": 35.2215
+    },
+    "09": {
+     "desocupacion": 3.9892,
+     "informalidad": 45.4733
+    },
+    "10": {
+     "desocupacion": 3.0621,
+     "informalidad": 50.7015
+    },
+    "11": {
+     "desocupacion": 2.2987,
+     "informalidad": 54.962
+    },
+    "12": {
+     "desocupacion": 1.2923,
+     "informalidad": 77.4748
+    },
+    "13": {
+     "desocupacion": 1.8124,
+     "informalidad": 70.6714
+    },
+    "14": {
+     "desocupacion": 2.1289,
+     "informalidad": 46.4777
+    },
+    "15": {
+     "desocupacion": 2.9007,
+     "informalidad": 53.7419
+    },
+    "16": {
+     "desocupacion": 1.4583,
+     "informalidad": 67.1239
+    },
+    "17": {
+     "desocupacion": 2.124,
+     "informalidad": 67.747
+    },
+    "18": {
+     "desocupacion": 2.0096,
+     "informalidad": 60.1093
+    },
+    "19": {
+     "desocupacion": 2.6078,
+     "informalidad": 33.2857
+    },
+    "20": {
+     "desocupacion": 1.8734,
+     "informalidad": 77.9796
+    },
+    "21": {
+     "desocupacion": 2.2253,
+     "informalidad": 70.7373
+    },
+    "22": {
+     "desocupacion": 2.0693,
+     "informalidad": 41.1538
+    },
+    "23": {
+     "desocupacion": 2.6682,
+     "informalidad": 44.1895
+    },
+    "24": {
+     "desocupacion": 3.1512,
+     "informalidad": 55.783
+    },
+    "25": {
+     "desocupacion": 2.1046,
+     "informalidad": 45.9835
+    },
+    "26": {
+     "desocupacion": 2.9039,
+     "informalidad": 40.1918
+    },
+    "27": {
+     "desocupacion": 4.1385,
+     "informalidad": 66.5198
+    },
+    "28": {
+     "desocupacion": 3.0148,
+     "informalidad": 45.6838
+    },
+    "29": {
+     "desocupacion": 2.5606,
+     "informalidad": 70.3158
+    },
+    "30": {
+     "desocupacion": 2.2954,
+     "informalidad": 70.1307
+    },
+    "31": {
+     "desocupacion": 1.5609,
+     "informalidad": 58.1818
+    },
+    "32": {
+     "desocupacion": 2.6886,
+     "informalidad": 58.8311
+    }
+   }
   },
   "2025-Q1": {
    "desocupacion": 2.4635403790317723,
    "informalidad": 54.30876444841816,
    "subocupacion": 6.614364849251984,
    "participacion": 59.154544022095756,
-   "ocupados": 59.001009
+   "ocupados": 59.001009,
+   "estados": {
+    "01": {
+     "desocupacion": 2.1431,
+     "informalidad": 40.9258
+    },
+    "02": {
+     "desocupacion": 2.1642,
+     "informalidad": 37.2406
+    },
+    "03": {
+     "desocupacion": 2.8283,
+     "informalidad": 37.4672
+    },
+    "04": {
+     "desocupacion": 2.0664,
+     "informalidad": 60.2524
+    },
+    "05": {
+     "desocupacion": 3.5469,
+     "informalidad": 33.0759
+    },
+    "06": {
+     "desocupacion": 2.4336,
+     "informalidad": 47.6108
+    },
+    "07": {
+     "desocupacion": 2.4743,
+     "informalidad": 76.0236
+    },
+    "08": {
+     "desocupacion": 2.0453,
+     "informalidad": 33.6463
+    },
+    "09": {
+     "desocupacion": 3.4304,
+     "informalidad": 44.662
+    },
+    "10": {
+     "desocupacion": 3.4472,
+     "informalidad": 50.0115
+    },
+    "11": {
+     "desocupacion": 2.5425,
+     "informalidad": 54.7337
+    },
+    "12": {
+     "desocupacion": 0.8829,
+     "informalidad": 76.4788
+    },
+    "13": {
+     "desocupacion": 1.9482,
+     "informalidad": 71.6591
+    },
+    "14": {
+     "desocupacion": 1.6904,
+     "informalidad": 46.9396
+    },
+    "15": {
+     "desocupacion": 2.7359,
+     "informalidad": 54.0975
+    },
+    "16": {
+     "desocupacion": 1.1714,
+     "informalidad": 67.8281
+    },
+    "17": {
+     "desocupacion": 1.0504,
+     "informalidad": 66.1396
+    },
+    "18": {
+     "desocupacion": 2.4334,
+     "informalidad": 58.9228
+    },
+    "19": {
+     "desocupacion": 2.7545,
+     "informalidad": 32.5466
+    },
+    "20": {
+     "desocupacion": 1.6322,
+     "informalidad": 76.2729
+    },
+    "21": {
+     "desocupacion": 2.5123,
+     "informalidad": 71.9915
+    },
+    "22": {
+     "desocupacion": 1.9777,
+     "informalidad": 40.1302
+    },
+    "23": {
+     "desocupacion": 2.382,
+     "informalidad": 42.6819
+    },
+    "24": {
+     "desocupacion": 3.1847,
+     "informalidad": 55.176
+    },
+    "25": {
+     "desocupacion": 2.7455,
+     "informalidad": 46.5623
+    },
+    "26": {
+     "desocupacion": 2.5652,
+     "informalidad": 40.8434
+    },
+    "27": {
+     "desocupacion": 4.9394,
+     "informalidad": 66.6977
+    },
+    "28": {
+     "desocupacion": 3.3904,
+     "informalidad": 45.5459
+    },
+    "29": {
+     "desocupacion": 2.5397,
+     "informalidad": 70.9418
+    },
+    "30": {
+     "desocupacion": 1.9637,
+     "informalidad": 70.1252
+    },
+    "31": {
+     "desocupacion": 1.5278,
+     "informalidad": 57.0221
+    },
+    "32": {
+     "desocupacion": 2.8809,
+     "informalidad": 57.7871
+    }
+   }
   },
   "2025-Q2": {
    "desocupacion": 2.6598622238711025,
    "informalidad": 54.82612941018924,
    "subocupacion": 7.215250949012092,
    "participacion": 59.50873262440653,
-   "ocupados": 59.44076
+   "ocupados": 59.44076,
+   "estados": {
+    "01": {
+     "desocupacion": 3.0195,
+     "informalidad": 41.8783
+    },
+    "02": {
+     "desocupacion": 2.314,
+     "informalidad": 38.3883
+    },
+    "03": {
+     "desocupacion": 2.3577,
+     "informalidad": 37.3662
+    },
+    "04": {
+     "desocupacion": 2.6121,
+     "informalidad": 59.8126
+    },
+    "05": {
+     "desocupacion": 3.7645,
+     "informalidad": 34.207
+    },
+    "06": {
+     "desocupacion": 1.7634,
+     "informalidad": 48.2017
+    },
+    "07": {
+     "desocupacion": 2.2812,
+     "informalidad": 77.964
+    },
+    "08": {
+     "desocupacion": 2.3308,
+     "informalidad": 34.3209
+    },
+    "09": {
+     "desocupacion": 3.9586,
+     "informalidad": 44.1095
+    },
+    "10": {
+     "desocupacion": 2.6602,
+     "informalidad": 51.2
+    },
+    "11": {
+     "desocupacion": 2.507,
+     "informalidad": 54.6955
+    },
+    "12": {
+     "desocupacion": 0.9675,
+     "informalidad": 76.0457
+    },
+    "13": {
+     "desocupacion": 1.8527,
+     "informalidad": 70.7712
+    },
+    "14": {
+     "desocupacion": 2.7051,
+     "informalidad": 45.2906
+    },
+    "15": {
+     "desocupacion": 2.9197,
+     "informalidad": 55.8562
+    },
+    "16": {
+     "desocupacion": 1.6062,
+     "informalidad": 69.5219
+    },
+    "17": {
+     "desocupacion": 1.6691,
+     "informalidad": 64.9005
+    },
+    "18": {
+     "desocupacion": 2.4973,
+     "informalidad": 59.7584
+    },
+    "19": {
+     "desocupacion": 2.8365,
+     "informalidad": 33.6943
+    },
+    "20": {
+     "desocupacion": 1.0818,
+     "informalidad": 78.534
+    },
+    "21": {
+     "desocupacion": 2.9104,
+     "informalidad": 71.0799
+    },
+    "22": {
+     "desocupacion": 2.078,
+     "informalidad": 42.104
+    },
+    "23": {
+     "desocupacion": 2.7851,
+     "informalidad": 43.9192
+    },
+    "24": {
+     "desocupacion": 3.737,
+     "informalidad": 56.666
+    },
+    "25": {
+     "desocupacion": 2.2149,
+     "informalidad": 46.5593
+    },
+    "26": {
+     "desocupacion": 2.5115,
+     "informalidad": 43.7054
+    },
+    "27": {
+     "desocupacion": 4.3666,
+     "informalidad": 66.9505
+    },
+    "28": {
+     "desocupacion": 3.6527,
+     "informalidad": 46.4384
+    },
+    "29": {
+     "desocupacion": 2.3328,
+     "informalidad": 72.1772
+    },
+    "30": {
+     "desocupacion": 2.3069,
+     "informalidad": 70.0727
+    },
+    "31": {
+     "desocupacion": 1.9429,
+     "informalidad": 58.6446
+    },
+    "32": {
+     "desocupacion": 1.9726,
+     "informalidad": 58.8481
+    }
+   }
   },
   "2025-Q3": {
    "desocupacion": 2.88696905245896,
    "informalidad": 55.414625818168204,
    "subocupacion": 7.237334762849033,
    "participacion": 59.478251108208724,
-   "ocupados": 59.533449
+   "ocupados": 59.533449,
+   "estados": {
+    "01": {
+     "desocupacion": 3.1663,
+     "informalidad": 42.03
+    },
+    "02": {
+     "desocupacion": 2.6921,
+     "informalidad": 38.6647
+    },
+    "03": {
+     "desocupacion": 2.6728,
+     "informalidad": 39.1047
+    },
+    "04": {
+     "desocupacion": 2.9031,
+     "informalidad": 59.5709
+    },
+    "05": {
+     "desocupacion": 3.9463,
+     "informalidad": 33.3321
+    },
+    "06": {
+     "desocupacion": 2.5056,
+     "informalidad": 48.2252
+    },
+    "07": {
+     "desocupacion": 2.47,
+     "informalidad": 77.0014
+    },
+    "08": {
+     "desocupacion": 2.3032,
+     "informalidad": 36.498
+    },
+    "09": {
+     "desocupacion": 3.88,
+     "informalidad": 46.7991
+    },
+    "10": {
+     "desocupacion": 2.9506,
+     "informalidad": 52.356
+    },
+    "11": {
+     "desocupacion": 3.355,
+     "informalidad": 54.095
+    },
+    "12": {
+     "desocupacion": 1.1712,
+     "informalidad": 77.1635
+    },
+    "13": {
+     "desocupacion": 2.3127,
+     "informalidad": 71.5875
+    },
+    "14": {
+     "desocupacion": 2.4983,
+     "informalidad": 46.979
+    },
+    "15": {
+     "desocupacion": 3.6786,
+     "informalidad": 57.1912
+    },
+    "16": {
+     "desocupacion": 1.9255,
+     "informalidad": 68.0943
+    },
+    "17": {
+     "desocupacion": 1.6445,
+     "informalidad": 64.6645
+    },
+    "18": {
+     "desocupacion": 2.4943,
+     "informalidad": 57.0118
+    },
+    "19": {
+     "desocupacion": 3.2394,
+     "informalidad": 34.1649
+    },
+    "20": {
+     "desocupacion": 1.6589,
+     "informalidad": 80.0554
+    },
+    "21": {
+     "desocupacion": 2.4723,
+     "informalidad": 70.1682
+    },
+    "22": {
+     "desocupacion": 2.1955,
+     "informalidad": 41.2687
+    },
+    "23": {
+     "desocupacion": 3.1441,
+     "informalidad": 43.5054
+    },
+    "24": {
+     "desocupacion": 3.1048,
+     "informalidad": 56.9163
+    },
+    "25": {
+     "desocupacion": 2.5975,
+     "informalidad": 47.4281
+    },
+    "26": {
+     "desocupacion": 3.4948,
+     "informalidad": 43.4772
+    },
+    "27": {
+     "desocupacion": 4.831,
+     "informalidad": 67.188
+    },
+    "28": {
+     "desocupacion": 3.2275,
+     "informalidad": 44.8928
+    },
+    "29": {
+     "desocupacion": 2.8661,
+     "informalidad": 72.0828
+    },
+    "30": {
+     "desocupacion": 2.2104,
+     "informalidad": 69.4844
+    },
+    "31": {
+     "desocupacion": 1.5426,
+     "informalidad": 58.7894
+    },
+    "32": {
+     "desocupacion": 2.8932,
+     "informalidad": 59.8752
+    }
+   }
   },
   "2025-Q4": {
    "desocupacion": 2.546689143391684,
    "informalidad": 55.00435771980442,
    "subocupacion": 6.932971133940814,
    "participacion": 59.283391701564284,
-   "ocupados": 59.785854
+   "ocupados": 59.785854,
+   "estados": {
+    "01": {
+     "desocupacion": 2.7355,
+     "informalidad": 42.6284
+    },
+    "02": {
+     "desocupacion": 2.726,
+     "informalidad": 37.6083
+    },
+    "03": {
+     "desocupacion": 2.3206,
+     "informalidad": 38.5789
+    },
+    "04": {
+     "desocupacion": 2.9099,
+     "informalidad": 61.1047
+    },
+    "05": {
+     "desocupacion": 3.1185,
+     "informalidad": 33.3322
+    },
+    "06": {
+     "desocupacion": 1.4995,
+     "informalidad": 48.6099
+    },
+    "07": {
+     "desocupacion": 2.6268,
+     "informalidad": 74.8957
+    },
+    "08": {
+     "desocupacion": 2.2422,
+     "informalidad": 36.1871
+    },
+    "09": {
+     "desocupacion": 3.3177,
+     "informalidad": 45.7116
+    },
+    "10": {
+     "desocupacion": 2.3186,
+     "informalidad": 54.3875
+    },
+    "11": {
+     "desocupacion": 2.9695,
+     "informalidad": 53.823
+    },
+    "12": {
+     "desocupacion": 1.3619,
+     "informalidad": 75.7298
+    },
+    "13": {
+     "desocupacion": 2.2365,
+     "informalidad": 71.2548
+    },
+    "14": {
+     "desocupacion": 3.0645,
+     "informalidad": 48.9578
+    },
+    "15": {
+     "desocupacion": 2.6914,
+     "informalidad": 54.5449
+    },
+    "16": {
+     "desocupacion": 1.4139,
+     "informalidad": 68.5196
+    },
+    "17": {
+     "desocupacion": 2.1504,
+     "informalidad": 64.7122
+    },
+    "18": {
+     "desocupacion": 1.8881,
+     "informalidad": 56.1789
+    },
+    "19": {
+     "desocupacion": 2.7811,
+     "informalidad": 35.3972
+    },
+    "20": {
+     "desocupacion": 1.3232,
+     "informalidad": 80.0562
+    },
+    "21": {
+     "desocupacion": 1.9282,
+     "informalidad": 72.1115
+    },
+    "22": {
+     "desocupacion": 2.4227,
+     "informalidad": 40.7001
+    },
+    "23": {
+     "desocupacion": 2.9794,
+     "informalidad": 44.7424
+    },
+    "24": {
+     "desocupacion": 2.6761,
+     "informalidad": 56.388
+    },
+    "25": {
+     "desocupacion": 2.4707,
+     "informalidad": 47.5932
+    },
+    "26": {
+     "desocupacion": 3.5362,
+     "informalidad": 45.5814
+    },
+    "27": {
+     "desocupacion": 4.2045,
+     "informalidad": 67.0319
+    },
+    "28": {
+     "desocupacion": 2.6391,
+     "informalidad": 45.8611
+    },
+    "29": {
+     "desocupacion": 2.8071,
+     "informalidad": 70.3155
+    },
+    "30": {
+     "desocupacion": 1.9467,
+     "informalidad": 68.983
+    },
+    "31": {
+     "desocupacion": 1.4721,
+     "informalidad": 59.9017
+    },
+    "32": {
+     "desocupacion": 1.9908,
+     "informalidad": 60.646
+    }
+   }
   },
   "2026-Q1": {
    "desocupacion": 2.553773964667004,
    "informalidad": 54.784911370877474,
    "subocupacion": 6.623336388332612,
    "participacion": 58.720855034762884,
-   "ocupados": 59.55266
+   "ocupados": 59.55266,
+   "estados": {
+    "01": {
+     "desocupacion": 2.1639,
+     "informalidad": 44.3669
+    },
+    "02": {
+     "desocupacion": 2.3812,
+     "informalidad": 37.6106
+    },
+    "03": {
+     "desocupacion": 2.0859,
+     "informalidad": 38.8552
+    },
+    "04": {
+     "desocupacion": 2.7887,
+     "informalidad": 60.2643
+    },
+    "05": {
+     "desocupacion": 3.3925,
+     "informalidad": 34.2438
+    },
+    "06": {
+     "desocupacion": 1.6769,
+     "informalidad": 47.4001
+    },
+    "07": {
+     "desocupacion": 2.4465,
+     "informalidad": 75.3194
+    },
+    "08": {
+     "desocupacion": 2.1505,
+     "informalidad": 34.8519
+    },
+    "09": {
+     "desocupacion": 3.975,
+     "informalidad": 44.186
+    },
+    "10": {
+     "desocupacion": 3.1893,
+     "informalidad": 55.2403
+    },
+    "11": {
+     "desocupacion": 3.1469,
+     "informalidad": 54.7864
+    },
+    "12": {
+     "desocupacion": 1.3996,
+     "informalidad": 76.375
+    },
+    "13": {
+     "desocupacion": 1.5075,
+     "informalidad": 71.2264
+    },
+    "14": {
+     "desocupacion": 1.6023,
+     "informalidad": 48.6122
+    },
+    "15": {
+     "desocupacion": 3.1018,
+     "informalidad": 55.3921
+    },
+    "16": {
+     "desocupacion": 1.7656,
+     "informalidad": 67.9937
+    },
+    "17": {
+     "desocupacion": 1.9222,
+     "informalidad": 63.6039
+    },
+    "18": {
+     "desocupacion": 2.0418,
+     "informalidad": 57.8333
+    },
+    "19": {
+     "desocupacion": 2.8172,
+     "informalidad": 34.8563
+    },
+    "20": {
+     "desocupacion": 1.1563,
+     "informalidad": 79.9254
+    },
+    "21": {
+     "desocupacion": 1.8031,
+     "informalidad": 70.8891
+    },
+    "22": {
+     "desocupacion": 2.1625,
+     "informalidad": 39.004
+    },
+    "23": {
+     "desocupacion": 2.6302,
+     "informalidad": 42.4011
+    },
+    "24": {
+     "desocupacion": 3.0231,
+     "informalidad": 55.6886
+    },
+    "25": {
+     "desocupacion": 2.5897,
+     "informalidad": 48.7341
+    },
+    "26": {
+     "desocupacion": 3.0185,
+     "informalidad": 42.7217
+    },
+    "27": {
+     "desocupacion": 3.5284,
+     "informalidad": 66.1561
+    },
+    "28": {
+     "desocupacion": 2.6748,
+     "informalidad": 44.2911
+    },
+    "29": {
+     "desocupacion": 2.5267,
+     "informalidad": 71.1642
+    },
+    "30": {
+     "desocupacion": 2.3279,
+     "informalidad": 68.868
+    },
+    "31": {
+     "desocupacion": 1.5474,
+     "informalidad": 59.3205
+    },
+    "32": {
+     "desocupacion": 2.962,
+     "informalidad": 60.8142
+    }
+   }
   },
   "2026-Q2": {
    "desocupacion": 2.6535207834894146,
    "informalidad": 55.10263691459244,
    "subocupacion": 6.854902658879915,
    "participacion": 59.131091501998824,
-   "ocupados": 60.040094
+   "ocupados": 60.040094,
+   "estados": {
+    "01": {
+     "desocupacion": 2.6226,
+     "informalidad": 42.5366
+    },
+    "02": {
+     "desocupacion": 2.9026,
+     "informalidad": 36.1877
+    },
+    "03": {
+     "desocupacion": 2.2702,
+     "informalidad": 39.6138
+    },
+    "04": {
+     "desocupacion": 2.7405,
+     "informalidad": 61.359
+    },
+    "05": {
+     "desocupacion": 3.7447,
+     "informalidad": 35.5383
+    },
+    "06": {
+     "desocupacion": 1.5814,
+     "informalidad": 46.2437
+    },
+    "07": {
+     "desocupacion": 2.2012,
+     "informalidad": 76.881
+    },
+    "08": {
+     "desocupacion": 2.6758,
+     "informalidad": 35.0907
+    },
+    "09": {
+     "desocupacion": 4.1821,
+     "informalidad": 45.2977
+    },
+    "10": {
+     "desocupacion": 2.9127,
+     "informalidad": 55.5154
+    },
+    "11": {
+     "desocupacion": 3.2057,
+     "informalidad": 54.7727
+    },
+    "12": {
+     "desocupacion": 1.136,
+     "informalidad": 77.6042
+    },
+    "13": {
+     "desocupacion": 2.2022,
+     "informalidad": 71.9538
+    },
+    "14": {
+     "desocupacion": 2.4292,
+     "informalidad": 46.5387
+    },
+    "15": {
+     "desocupacion": 3.0657,
+     "informalidad": 55.2652
+    },
+    "16": {
+     "desocupacion": 1.775,
+     "informalidad": 71.3274
+    },
+    "17": {
+     "desocupacion": 1.6754,
+     "informalidad": 67.2283
+    },
+    "18": {
+     "desocupacion": 2.4129,
+     "informalidad": 58.8991
+    },
+    "19": {
+     "desocupacion": 2.5374,
+     "informalidad": 34.825
+    },
+    "20": {
+     "desocupacion": 0.7958,
+     "informalidad": 80.1372
+    },
+    "21": {
+     "desocupacion": 1.8008,
+     "informalidad": 70.2536
+    },
+    "22": {
+     "desocupacion": 2.2958,
+     "informalidad": 39.18
+    },
+    "23": {
+     "desocupacion": 2.4194,
+     "informalidad": 44.9711
+    },
+    "24": {
+     "desocupacion": 3.1639,
+     "informalidad": 54.8859
+    },
+    "25": {
+     "desocupacion": 3.0635,
+     "informalidad": 49.0073
+    },
+    "26": {
+     "desocupacion": 2.763,
+     "informalidad": 43.8886
+    },
+    "27": {
+     "desocupacion": 4.0339,
+     "informalidad": 66.2221
+    },
+    "28": {
+     "desocupacion": 3.1797,
+     "informalidad": 44.4019
+    },
+    "29": {
+     "desocupacion": 3.4273,
+     "informalidad": 72.0124
+    },
+    "30": {
+     "desocupacion": 1.908,
+     "informalidad": 69.0519
+    },
+    "31": {
+     "desocupacion": 1.7123,
+     "informalidad": 59.1362
+    },
+    "32": {
+     "desocupacion": 2.4411,
+     "informalidad": 61.2452
+    }
+   }
   },
   "2026-Q3": {
    "desocupacion": 2.9051109314110874,
    "informalidad": 55.035380711441206,
    "subocupacion": 6.8768435297224135,
    "participacion": 59.03215069132352,
-   "ocupados": 60.162442
+   "ocupados": 60.162442,
+   "estados": {
+    "01": {
+     "desocupacion": 2.8312,
+     "informalidad": 41.9887
+    },
+    "02": {
+     "desocupacion": 3.3494,
+     "informalidad": 35.9888
+    },
+    "03": {
+     "desocupacion": 2.7858,
+     "informalidad": 38.6936
+    },
+    "04": {
+     "desocupacion": 2.7762,
+     "informalidad": 60.9446
+    },
+    "05": {
+     "desocupacion": 3.4177,
+     "informalidad": 34.7788
+    },
+    "06": {
+     "desocupacion": 1.6248,
+     "informalidad": 48.0025
+    },
+    "07": {
+     "desocupacion": 2.2566,
+     "informalidad": 77.4189
+    },
+    "08": {
+     "desocupacion": 2.4324,
+     "informalidad": 35.9185
+    },
+    "09": {
+     "desocupacion": 4.3233,
+     "informalidad": 44.5565
+    },
+    "10": {
+     "desocupacion": 3.8015,
+     "informalidad": 55.9449
+    },
+    "11": {
+     "desocupacion": 3.57,
+     "informalidad": 53.6171
+    },
+    "12": {
+     "desocupacion": 1.076,
+     "informalidad": 79.1333
+    },
+    "13": {
+     "desocupacion": 2.3415,
+     "informalidad": 71.7358
+    },
+    "14": {
+     "desocupacion": 2.3584,
+     "informalidad": 48.5032
+    },
+    "15": {
+     "desocupacion": 3.2152,
+     "informalidad": 55.2705
+    },
+    "16": {
+     "desocupacion": 1.8183,
+     "informalidad": 70.6028
+    },
+    "17": {
+     "desocupacion": 1.3824,
+     "informalidad": 65.7501
+    },
+    "18": {
+     "desocupacion": 3.1655,
+     "informalidad": 60.0394
+    },
+    "19": {
+     "desocupacion": 2.8939,
+     "informalidad": 35.0093
+    },
+    "20": {
+     "desocupacion": 1.3744,
+     "informalidad": 80.5903
+    },
+    "21": {
+     "desocupacion": 2.0501,
+     "informalidad": 69.6984
+    },
+    "22": {
+     "desocupacion": 2.2447,
+     "informalidad": 39.1265
+    },
+    "23": {
+     "desocupacion": 3.4679,
+     "informalidad": 43.9775
+    },
+    "24": {
+     "desocupacion": 3.1602,
+     "informalidad": 55.7004
+    },
+    "25": {
+     "desocupacion": 3.6242,
+     "informalidad": 47.5706
+    },
+    "26": {
+     "desocupacion": 4.3024,
+     "informalidad": 44.0166
+    },
+    "27": {
+     "desocupacion": 4.2053,
+     "informalidad": 66.0955
+    },
+    "28": {
+     "desocupacion": 2.8363,
+     "informalidad": 43.1878
+    },
+    "29": {
+     "desocupacion": 3.6463,
+     "informalidad": 69.1348
+    },
+    "30": {
+     "desocupacion": 3.0181,
+     "informalidad": 70.0509
+    },
+    "31": {
+     "desocupacion": 1.9784,
+     "informalidad": 59.0304
+    },
+    "32": {
+     "desocupacion": 2.3627,
+     "informalidad": 60.4033
+    }
+   }
   }
  },
  "enigh": {

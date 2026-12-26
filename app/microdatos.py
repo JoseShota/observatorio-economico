@@ -25,31 +25,40 @@ def _baja(url):
 
 
 def _filas(z, contiene, columnas):
+    """Una columna que cambió de nombre entre levantamientos se pide con todos sus nombres: ("cve_ent", "ent")."""
     nombre = next(n for n in z.namelist() if contiene in n.lower() and n.lower().endswith(".csv"))
     with z.open(nombre) as fh:
         lector = csv.reader(io.TextIOWrapper(fh, "latin-1"))
         cab = [c.strip().lower().lstrip("ï»¿").strip('"') for c in next(lector)]
-        ix = [cab.index(c) for c in columnas]
+        ix = [cab.index(c if isinstance(c, str) else next(n for n in c if n in cab)) for c in columnas]
         for r in lector:
             yield [r[i].strip() for i in ix]
 
 
 def enoe(anio, trim):
-    """Población de 15 años y más, con los criterios de INEGI para la tabla SDEM."""
+    """Población de 15 años y más, con los criterios de INEGI para la tabla SDEM. Nacional y por entidad federativa."""
     z = _baja(f"{BASE}/enoe/15ymas/microdatos/enoe_{anio}_trim{trim}_csv.zip")
-    pea = ocu = des = inf = sub = pob = 0
-    for r_def, c_res, eda, c1, c2, emp, so, fac in _filas(z, "sdemt", ["r_def", "c_res", "eda", "clase1", "clase2", "emp_ppal", "sub_o", "fac_tri"]):
+    return tasas_enoe(_filas(z, "sdemt", ["r_def", "c_res", "eda", "clase1", "clase2", "emp_ppal", "sub_o", "fac_tri", ("cve_ent", "ent")]))
+
+
+def tasas_enoe(filas):
+    ent = {}
+    for r_def, c_res, eda, c1, c2, emp, so, fac, e in filas:
         if int(r_def or 9) != 0 or c_res not in ("1", "3") or not eda or not 15 <= int(eda) <= 98:
             continue
-        w = int(fac); pob += w
+        x, w = ent.setdefault(e.zfill(2), dict.fromkeys(("pob", "pea", "ocu", "des", "inf", "sub"), 0)), int(fac)
+        x["pob"] += w
         if c1 == "1":
-            pea += w
+            x["pea"] += w
         if c2 == "1":
-            ocu += w; inf += w * (emp == "1"); sub += w * (so == "1")
+            x["ocu"] += w; x["inf"] += w * (emp == "1"); x["sub"] += w * (so == "1")
         elif c2 == "2":
-            des += w
-    return dict(desocupacion=des / pea * 100, informalidad=inf / ocu * 100, subocupacion=sub / ocu * 100,
-                participacion=pea / pob * 100, ocupados=ocu / 1e6)
+            x["des"] += w
+    t = {k: sum(x[k] for x in ent.values()) for k in ("pob", "pea", "ocu", "des", "inf", "sub")}
+    return dict(desocupacion=t["des"] / t["pea"] * 100, informalidad=t["inf"] / t["ocu"] * 100, subocupacion=t["sub"] / t["ocu"] * 100,
+                participacion=t["pea"] / t["pob"] * 100, ocupados=t["ocu"] / 1e6,
+                estados={e: dict(desocupacion=round(x["des"] / x["pea"] * 100, 4), informalidad=round(x["inf"] / x["ocu"] * 100, 4))
+                         for e, x in sorted(ent.items())})
 
 
 def enigh(anio):
@@ -82,7 +91,7 @@ def main():
                 continue
             try:
                 r[grupo][k] = calcula(*c)
-                print(grupo, k, {a: (round(b, 2) if isinstance(b, float) else [round(x) for x in b]) for a, b in r[grupo][k].items()}, flush=True)
+                print(grupo, k, {a: (round(b, 2) if isinstance(b, float) else [round(x) for x in b]) for a, b in r[grupo][k].items() if a != "estados"}, flush=True)
             except (httpx.HTTPError, zipfile.BadZipFile):
                 print(grupo, k, "todavía no se publica", flush=True)
                 continue

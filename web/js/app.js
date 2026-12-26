@@ -5,7 +5,7 @@ import {VISTAS, TEMAS, rango} from './vistas.js';
 import {aprender, detiene} from './aprender.js';
 
 VISTAS.leer = aprender;
-const MENU = [['hoy', 'Hoy'], ['leer', 'Cómo leerla'], ...Object.entries(TEMAS).map(([k, t]) => [k, t[0]]), ['mundo', 'México y el mundo'], ['datos', 'Datos y conexiones']];
+const MENU = [['hoy', 'Hoy'], ['leer', 'Cómo leerla'], ...Object.entries(TEMAS).map(([k, t]) => [k, t[0]]), ['estados', 'Por estado'], ['mundo', 'México y el mundo'], ['datos', 'Datos y conexiones']];
 const MIN = 60 * 1000, RENUEVA = 10 * MIN;
 let P, S = {}, vivo = false, espera = null;
 

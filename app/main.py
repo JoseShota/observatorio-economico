@@ -1,5 +1,5 @@
 """Servidor: página web, API para programas y conector MCP para modelos de lenguaje."""
-import contextlib, csv, io
+import contextlib, csv, io, unicodedata
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Response
@@ -36,6 +36,21 @@ def consulta(id, desde=None, hasta=None, transformacion="nivel"):
     return ficha(s) | dict(transformacion=transformacion, datos=[[k, v] for k, v in d.items()])
 
 
+def _llano(texto):
+    return "".join(x for x in unicodedata.normalize("NFD", texto.strip().lower()) if not unicodedata.combining(x))
+
+
+def consulta_estados(estado=None, desde=None, hasta=None):
+    """Una fila por entidad y trimestre. `estado` es el nombre, con o sin acentos, o la clave de INEGI; 00 es el país."""
+    e = p.panel()["estados"]
+    filas = [x for x in e["filas"] if not estado or _llano(estado) in (_llano(x["nombre"]), x["clave"])]
+    if not filas:
+        raise KeyError(f"No existe el estado '{estado}'. Opciones: {', '.join(x['nombre'] for x in e['filas'])}.")
+    return dict(fuente=e["fuente"], url=e["url"], indicadores=e["indicadores"],
+                datos=[dict(clave=x["clave"], estado=x["nombre"], periodo=q) | {i["id"]: x[i["id"]][n] for i in e["indicadores"]}
+                       for x in filas for n, q in enumerate(e["periodos"]) if (not desde or q >= desde) and (not hasta or q <= hasta + "~")])
+
+
 # ---------------------------------------------------------------- MCP
 mcp = MCPServer("Observatorio económico de México", instructions=(
     "Series oficiales de la economía mexicana y de sus principales socios. Empieza por `panorama` o `catalogo`. "
@@ -55,6 +70,14 @@ def serie(id: str, desde: str | None = None, hasta: str | None = None, transform
     transformacion: nivel, diferencia, diferencia_anual, variacion o variacion_anual.
     Ojo: varias series ya vienen en variación anual; mira la unidad antes de transformar."""
     return consulta(id, desde, hasta, transformacion)
+
+
+@mcp.tool()
+def estados(estado: str | None = None, periodo: str | None = None) -> dict:
+    """Desocupación e informalidad laboral de las 32 entidades y del país, por trimestre desde 2023-Q1. Datos originales, sin ajuste estacional.
+    Sin `estado`: todas las entidades en `periodo` (2026-Q3) o en el último disponible. Con `estado` (nombre o clave de INEGI): su historia completa."""
+    q = periodo or (None if estado else p.panel()["estados"]["periodos"][-1])
+    return consulta_estados(estado, q, q)
 
 
 @mcp.tool()
@@ -121,6 +144,18 @@ def api_serie(id: str, desde: str | None = None, hasta: str | None = None, trans
     return PlainTextResponse(b.getvalue(), media_type="text/csv")
 
 
+@app.get("/api/estados", summary="Desocupación e informalidad por entidad federativa, en JSON o CSV")
+def api_estados(estado: str | None = None, desde: str | None = None, hasta: str | None = None, formato: str = Query("json", pattern="^(json|csv)$")):
+    try:
+        r = consulta_estados(estado, desde, hasta)
+    except KeyError as e:
+        raise HTTPException(404, e.args[0])
+    if formato == "json":
+        return r
+    b = io.StringIO(); w = csv.DictWriter(b, ["clave", "estado", "periodo"] + [i["id"] for i in r["indicadores"]]); w.writeheader(); w.writerows(r["datos"])
+    return PlainTextResponse(b.getvalue(), media_type="text/csv")
+
+
 @app.get("/api/revisiones", summary="Datos nuevos y cifras corregidas, con la fecha en que se detectaron")
 def api_revisiones(serie: str | None = None):
     return registro.lee(serie)
@@ -130,7 +165,7 @@ def api_revisiones(serie: str | None = None):
 def llms():
     filas = "\n".join(f"- {s['id']}: {s['nombre']} ({s['unidad']}), hasta {s['datos'][-1][0]}" for s in p.panel()["series"] if s["datos"])
     return ("# Observatorio económico de México\n\nConector MCP: /mcp\nEsquema OpenAPI: /openapi.json\n"
-            "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\n\n## Series\n" + filas + "\n")
+            "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\n\n## Series\n" + filas + "\n")
 
 
 app.router.routes.extend(mcp_app.routes)  # atiende /mcp sin redirecciones
