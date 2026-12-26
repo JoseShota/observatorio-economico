@@ -1,17 +1,18 @@
 """Indicadores calculados con los microdatos que publica INEGI (ENOE y ENIGH). No requiere clave.
 
 Los microdatos de un periodo no cambian, así que el resultado se guarda en datos/microdatos.json
-y solo se descargan los periodos nuevos: python3 -m app.microdatos
+y solo se descargan los periodos nuevos: python -m app.microdatos
 """
-import csv, io, json, sys, tempfile, zipfile
+import csv, io, json, tempfile, time, zipfile
 from pathlib import Path
 
 import httpx
 
 BASE = "https://www.inegi.org.mx/contenidos/programas"
 SALIDA = Path(__file__).parent.parent / "datos" / "microdatos.json"
-ENOE = [(a, q) for a in range(2023, 2027) for q in (1, 2, 3, 4) if (a, q) <= (2026, 3)]
-ENIGH = [2016, 2018, 2020, 2022, 2024]
+HOY = time.gmtime()
+ENOE = [(a, q) for a in range(2023, HOY.tm_year + 1) for q in (1, 2, 3, 4) if (a, q * 3) < (HOY.tm_year, HOY.tm_mon)]  # trimestres ya terminados
+ENIGH = list(range(2016, HOY.tm_year, 2))
 
 
 def _baja(url):
@@ -82,8 +83,9 @@ def main():
             try:
                 r[grupo][k] = calcula(*c)
                 print(grupo, k, {a: (round(b, 2) if isinstance(b, float) else [round(x) for x in b]) for a, b in r[grupo][k].items()}, flush=True)
-            except Exception as e:
-                print(grupo, k, "ERROR", type(e).__name__, e, flush=True)
+            except (httpx.HTTPError, zipfile.BadZipFile):
+                print(grupo, k, "todavía no se publica", flush=True)
+                continue
             r[grupo] = dict(sorted(r[grupo].items()))
             SALIDA.write_text(json.dumps(r, indent=1))
 

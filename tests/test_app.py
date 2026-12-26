@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from app import catalogo as c, fuentes as f, panel as p, transforma as t
+from app import catalogo as c, fuentes as f, panel as p, revisiones, transforma as t
 
 
 @pytest.fixture
@@ -109,6 +109,30 @@ def test_microdatos_reproducen_lo_publicado_por_inegi():
     assert (round(media), round(deciles[0]), round(deciles[9])) == (77864, 16795, 236095)
     publicado = dict(desocupacion=2.9, informalidad=55.0, subocupacion=6.9, participacion=59.0)
     assert {k: round(f.microdatos("enoe", k)["2026-Q3"], 1) for k in publicado} == publicado
+
+
+def test_expectativas_y_sorpresa_con_clave(sin_red):
+    """Con el formato documentado de la API de Banxico, sin red."""
+    sin_red.setenv("BANXICO_TOKEN", "x")
+
+    def responde(url, headers=None, **k):
+        assert headers["Bmx-Token"] == "x"
+        ids = url.split("/series/")[1].split("/")[0].split(",")
+        fila = lambda i: dict(idSerie=i, titulo="t", datos=[dict(fecha="01/11/2026", dato="0.50"), dict(fecha="01/12/2026", dato="6.25")])
+        return Respuesta(json.dumps(dict(bmx=dict(series=[fila(i) for i in ids]))).encode())
+    sin_red.setattr(f.httpx, "get", responde)
+    e = c.expectativas()
+    assert e["fecha"] == "2026-12" and [x["nombre"] for x in e["filas"]][2:4] == ["PIB de 2026", "PIB de 2027"]
+    assert e["tasa"][0] == ["2026-Q4", 6.25] and e["tasa"][-1][0] == "2028-Q4"
+    esperada = next(s for s in c.SERIES if s["id"] == "mx_esperada_mes")["origenes"][0]["leer"]()
+    assert c.DERIVADAS["mx_sorpresa"](dict(mx_inflacion_mes={"2026-11": 0.62}, mx_esperada_mes=esperada)) == {"2026-11": pytest.approx(0.12)}
+
+
+def test_revisiones_distingue_nuevo_de_corregido():
+    serie = lambda datos, **k: dict(dict(id="a", directa=True, dec=1, datos=datos), **k)
+    viejo = dict(series=[serie([["2026-09", 3.0], ["2026-10", 3.1]]), serie([["2026-10", 1.0]], id="calc", directa=None)])
+    nuevo = dict(series=[serie([["2026-09", 3.2], ["2026-10", 3.1004], ["2026-11", 2.9], ["2026-12", 9.9]]), serie([["2026-10", 5.0]], id="calc", directa=None), serie([["2026-10", 7.0]], id="otra")])
+    assert revisiones.compara(viejo, nuevo, "2026-12-26") == [["2026-12-26", "a", "2026-09", 3.0, 3.2], ["2026-12-26", "a", "2026-11", "", 2.9]]
 
 
 def test_catalogo_completo():

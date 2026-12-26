@@ -1,0 +1,45 @@
+# Guía para trabajar en este proyecto
+
+Observatorio económico de México: página, API y conector MCP con series oficiales en vivo y una sección para aprender a leerlas. En línea en https://observatorio-economico-nine.vercel.app
+
+## Principios
+
+1. **Fuente oficial primero.** Cada serie declara sus orígenes en orden: el organismo que la produce y luego respaldos. La página dice siempre cuál se usó.
+2. **Nunca inventar ni rellenar.** Un hueco se queda como hueco y se avisa. Un dato simulado no entra al repositorio.
+3. **Comprobar contra lo publicado.** Todo cálculo propio lleva una prueba que lo compara con una cifra de un boletín oficial.
+4. **Claves solo en variables de entorno.** Ni en el código, ni en la bitácora, ni en la memoria local.
+5. **FRED no se usa.** Sus términos prohíben guardar copias y emplear los datos con modelos de lenguaje.
+6. **Explicar para alguien que decide.** Cada serie tiene tres frases: qué mide, cómo se lee y con qué tener cuidado. Español de México, claro, sin adornos.
+
+## Cómo agregar una serie
+
+1. Confirma la clave y el título en el catálogo del organismo. No la tomes de memoria.
+2. Agrégala a `SERIES` en `app/catalogo.py` con sus orígenes y sus tres frases. Si se calcula con otras, va también en `DERIVADAS`.
+3. Corre `python -m app.panel` y revisa el último dato contra la fuente.
+4. Si es un cálculo nuevo, agrega su prueba.
+
+## Órdenes
+
+```bash
+python -m pytest            # pruebas sin red
+python -m pytest -m red     # contra INEGI
+python -m app.panel         # arma el panel y actualiza la copia inicial
+python -m app.claves        # comprueba las claves sin mostrarlas
+python -m app.microdatos    # busca trimestres nuevos de la ENOE y años nuevos de la ENIGH
+python -m app.revisiones    # compara el sitio con la última copia y anota los cambios
+uvicorn app.main:app --reload
+```
+
+## Despliegue
+
+Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y guarda datos nuevos y revisiones; `pruebas.yml` corre con cada cambio.
+
+## Interfaz
+
+Módulos de JavaScript sin dependencias. Colores y tipografía en `web/css/estilos.css`: una serie es `--s1`, la segunda `--s2`, la tercera `--s3`. Nunca dos ejes verticales en una gráfica. Todo debe leerse a 380 px de ancho y en tema oscuro. Los textos que vienen de datos pasan por `esc()`.
+
+## Lo que sigue
+
+1. Laboratorio: pronósticos con evaluación fuera de muestra que use el historial de revisiones, no los datos ya corregidos.
+2. Datos por estado con la API de INEGI.
+3. Fechas de las decisiones de Banxico y de la Fed en el calendario.

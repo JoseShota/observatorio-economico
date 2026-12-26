@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import panel as p, transforma as t
+from app import panel as p, revisiones as registro, transforma as t
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -63,7 +63,14 @@ def panorama() -> dict:
     x = p.panel()
     return dict(ultimos=[dict(id=s["id"], nombre=s["nombre"], unidad=s["unidad"], periodo=s["datos"][-1][0], valor=s["datos"][-1][1],
                               previo=s["datos"][-2][1], fuente=s["fuente"], avisos=s["avisos"]) for s in x["series"] if len(s["datos"]) > 1],
-                diarios=x["diarios"], comparacion=x["comparacion"], calendario=x["calendario"], notas=x["notas"], estado=x["estado"])
+                diarios=x["diarios"], comparacion=x["comparacion"], calendario=x["calendario"], expectativas=x.get("expectativas"), notas=x["notas"], estado=x["estado"])
+
+
+@mcp.tool()
+def revisiones(id: str | None = None) -> list[dict]:
+    """Historial de cambios desde diciembre de 2026: datos nuevos (`antes` vacío) y cifras corregidas por su fuente, con la fecha en que se detectaron.
+    Sirve para saber qué se conocía en una fecha dada."""
+    return registro.lee(id)[-500:]
 
 
 # Datos públicos y de solo lectura: se admite cualquier host.
@@ -78,7 +85,7 @@ async def vida(_):
 
 
 # ---------------------------------------------------------------- API
-app = FastAPI(title="Observatorio económico de México", version="0.2", lifespan=vida,
+app = FastAPI(title="Observatorio económico de México", version="0.3", lifespan=vida,
               description="Series económicas de fuentes oficiales, con ficha de lectura y avisos de calidad.")
 
 
@@ -112,6 +119,11 @@ def api_serie(id: str, desde: str | None = None, hasta: str | None = None, trans
         return r
     b = io.StringIO(); w = csv.writer(b); w.writerow(["periodo", id]); w.writerows(r["datos"])
     return PlainTextResponse(b.getvalue(), media_type="text/csv")
+
+
+@app.get("/api/revisiones", summary="Datos nuevos y cifras corregidas, con la fecha en que se detectaron")
+def api_revisiones(serie: str | None = None):
+    return registro.lee(serie)
 
 
 @app.get("/llms.txt", response_class=PlainTextResponse, include_in_schema=False)

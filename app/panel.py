@@ -7,10 +7,10 @@ import datetime as dt, json, os, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from app import catalogo as c, fuentes as f, transforma as t
+from app import catalogo as c, fuentes as f, revisiones, transforma as t
 
 RAIZ = Path(__file__).parent.parent
-SEMILLA = RAIZ / "web" / "datos" / "panel.json"
+SEMILLA = revisiones.SEMILLA
 VENCE = int(os.environ.get("SEGUNDOS_VIGENCIA", 600))
 INICIO = {"A": "1990", "T": "2000", "M": "2000", "Q": "2000"}
 ATRASO = {"Q": 45, "M": 130, "T": 230, "A": 1500}  # días sin dato nuevo antes de avisar
@@ -87,7 +87,8 @@ def construye():
             try:
                 datos, origen = c.DERIVADAS[s["id"]](crudos), s["origenes"][0]
             except KeyError as e:
-                fallas.append(f"{s['id']}: falta {e}")
+                if leidas.get(e.args[0], (0, 0, 1))[2]:  # si solo falta una clave no es una falla
+                    fallas.append(f"{s['id']}: falta {e}")
                 continue
         else:
             datos, origen, _ = leidas[s["id"]]
@@ -104,18 +105,18 @@ def construye():
         fila["avisos"] = valida(fila)
         series.append(fila)
     extras = {}
-    for nombre, hace in dict(comparacion=lambda: c.comparacion({s["id"]: s for s in series}), calendario=_calendario).items():
+    for nombre, hace in dict(comparacion=lambda: c.comparacion({s["id"]: s for s in series}), calendario=_calendario, expectativas=c.expectativas).items():
         try:
             extras[nombre] = hace()
         except Exception as e:
-            extras[nombre] = _panel.get(nombre, [])
+            extras[nombre] = _panel.get(nombre)
             fallas.append(f"{nombre}: {type(e).__name__}: {e}")
     encuestas = json.loads((RAIZ / "datos" / "microdatos.json").read_text())["enigh"]
     anio = max(encuestas)
     pendientes = [dict(id=s["id"], nombre=s["nombre"], fuente=s["origenes"][0]["etiqueta"]) for s in c.SERIES if s["id"] not in {x["id"] for x in series}]
     return dict(series=series, **extras, diarios=diarios, pendientes=pendientes,
                 deciles=dict(anio=anio, valores=[round(x) for x in encuestas[anio]["deciles"]], promedio=round(encuestas[anio]["promedio"])),
-                notas=json.loads((RAIZ / "datos" / "notas.json").read_text()),
+                revisiones=revisiones.ultimas(60), notas=json.loads((RAIZ / "datos" / "notas.json").read_text()),
                 estado=dict(actualizado=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), fuentes=f.estado(), fallas=fallas))
 
 
@@ -143,12 +144,9 @@ def panel():
 
 
 def guarda():
-    """Copia fechada del panel, una serie por línea."""
+    """Arma el panel aquí mismo y lo deja como copia inicial de la página."""
     p = construye()
-    partes = ['"series":[\n' + ",\n".join(json.dumps(s, ensure_ascii=False, separators=(",", ":")) for s in p["series"]) + "\n]"]
-    partes += [f'"{k}":' + json.dumps(v, ensure_ascii=False) for k, v in p.items() if k != "series"]
-    SEMILLA.parent.mkdir(exist_ok=True)
-    SEMILLA.write_text("{" + ",\n".join(partes) + "}\n")
+    revisiones.escribe(p)
     return p
 
 

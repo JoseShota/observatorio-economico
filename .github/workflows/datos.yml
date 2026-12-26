@@ -1,0 +1,41 @@
+# Cada día, poco después de la hora en que publica INEGI (6:00 en el centro de México):
+# 1. busca microdatos nuevos de la ENOE y la ENIGH;
+# 2. compara el sitio en línea con la última copia y anota los datos nuevos o corregidos;
+# 3. falla, y GitHub avisa por correo, si una fuente dejó de responder.
+name: Datos diarios
+on:
+  schedule:
+    - cron: "23 13 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: datos
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m app.microdatos
+      - id: datos
+        run: python -m app.revisiones
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos web/datos
+          git diff --cached --quiet || git commit -m "Datos del $(date -u +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Avisar si algo falló
+        if: steps.datos.outputs.avisos != ''
+        env:
+          AVISOS: ${{ steps.datos.outputs.avisos }}
+        run: |
+          echo "::error::$AVISOS"
+          exit 1

@@ -6,7 +6,7 @@ La economía mexicana con datos oficiales en vivo, y una sección visual para ap
 
 Hecho por [José Bustamante](https://github.com/JoseShota), economista (CIDE).
 
-> **In English.** A live dashboard and visual primer on the Mexican economy. A FastAPI service reads 48 series directly from statistical agencies and central banks (INEGI, Banxico, BLS, Census, NY Fed, ECB and others), falls back to a second official source when one is down, validates every series, and serves them as a web page, a REST API and an MCP server for language models. It also computes informality, inequality and income deciles from INEGI survey microdata, tested against INEGI's published figures. Python, FastAPI, vanilla JavaScript and SVG, deployed on Vercel.
+> **In English.** A live dashboard and visual primer on the Mexican economy. A FastAPI service reads about 50 series directly from statistical agencies and central banks (INEGI, Banxico, BLS, Census, NY Fed, ECB and others), falls back to a second official source when one is down, validates every series, and serves them as a web page, a REST API and an MCP server for language models. It also computes informality, inequality and income deciles from INEGI survey microdata, tested against INEGI's published figures, and logs every data revision so past decisions can be judged with what was known at the time. Python, FastAPI, vanilla JavaScript and SVG, deployed on Vercel.
 
 ![Mapa de conexiones entre indicadores](docs/leer.png)
 
@@ -16,6 +16,7 @@ Hecho por [José Bustamante](https://github.com/JoseShota), economista (CIDE).
 - **Cómo leerla:** cinco preguntas para entender cualquier dato, con un mapa de cómo se conectan los indicadores, un termómetro histórico, un reloj del ciclo económico y ejercicios sobre efecto base y valores reales.
 - **Seis temas:** precios, tasas y peso, producción, empleo, sector externo y bienestar. Cada serie dice qué mide, cómo se lee y con qué hay que tener cuidado.
 - **México y el mundo:** comparación con siete economías.
+- **Historial de revisiones:** cada día se anota qué cifra es nueva y cuál corrigió su fuente. Sirve para juzgar una decisión, o probar un pronóstico, con lo que se sabía en esa fecha.
 
 ![Portada](docs/portada.png)
 
@@ -27,7 +28,7 @@ Primero se consulta al organismo que produce el dato. Si no responde o falta su 
 |---|---|---|
 | INEGI, series abiertas | Precios, IGAE, PIB, industria, inversión, consumo, empleo, balanza, calendario | No |
 | INEGI, microdatos | ENOE y ENIGH: informalidad, subocupación, Gini, deciles | No |
-| Banco de México, SIE | Tasa objetivo, FIX, Cetes, reservas, remesas | `BANXICO_TOKEN` |
+| Banco de México, SIE | Tasa objetivo, FIX, Cetes, reservas, remesas y encuesta de expectativas | `BANXICO_TOKEN` |
 | BLS | Inflación, desempleo y nómina de EUA | `BLS_KEY`, opcional |
 | BEA | PIB de EUA | `BEA_KEY` |
 | EIA | Petróleo | `EIA_KEY`, opcional |
@@ -67,8 +68,9 @@ Importa el repositorio en [vercel.com/new](https://vercel.com/new), agrega las c
 | `/api/series` | Catálogo con la ficha de cada serie |
 | `/api/series/mx_inflacion?desde=2020-01&formato=csv` | Una serie, en JSON o CSV |
 | `/api/series/mx_igae_indice?transformacion=variacion_anual` | Con transformación: `nivel`, `diferencia`, `diferencia_anual`, `variacion`, `variacion_anual` |
+| `/api/revisiones?serie=mx_igae` | Datos nuevos y cifras corregidas, con su fecha |
 | `/docs` | Documentación interactiva |
-| `/mcp` | Conector MCP con las herramientas `panorama`, `catalogo` y `serie` |
+| `/mcp` | Conector MCP con las herramientas `panorama`, `catalogo`, `serie` y `revisiones` |
 | `/llms.txt` | Resumen para modelos de lenguaje |
 
 ## Cómo está hecho
@@ -79,6 +81,7 @@ app/catalogo.py     las series, sus fuentes en orden de preferencia y su ficha d
 app/transforma.py   variaciones, deflactado y sumas móviles; nunca rellena huecos
 app/microdatos.py   indicadores calculados con ENOE y ENIGH
 app/panel.py        arma, valida y renueva el panel
+app/revisiones.py   historial de datos nuevos y corregidos
 app/main.py         página, API y MCP
 web/                página sin dependencias: módulos de JavaScript y SVG
 datos/notas.json    consenso y análisis con fecha; se escriben a mano
@@ -96,8 +99,8 @@ Las cifras de la ENOE y la ENIGH se comparan con los boletines de INEGI.
 
 ## Límites
 
-- El consenso de analistas no tiene una API abierta: se captura a mano en `datos/notas.json`.
-- Los microdatos se procesan cuando sale un levantamiento nuevo, con `python -m app.microdatos`.
+- La sorpresa mensual se mide contra la encuesta de Banxico y necesita `BANXICO_TOKEN`. El consenso previo a cada quincena no tiene una API abierta: se captura a mano en `datos/notas.json`.
+- El historial de revisiones empieza el 26 de diciembre de 2026.
 - Las relaciones del mapa son las típicas de los libros de texto, no estimaciones de este proyecto.
 
 ## Licencia

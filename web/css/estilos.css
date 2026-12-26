@@ -40,6 +40,7 @@ section{margin-top:56px}section.junta{margin-top:28px}section>h2{margin-bottom:6
 .fig b{font:400 27px/1.1 "Libre Caslon Text",Georgia,serif;font-variant-numeric:tabular-nums;grid-row:span 2;align-self:center;white-space:nowrap}
 .fig b small{font:400 14px Inter,sans-serif;color:var(--mut)}
 .fig span{font-weight:500}.fig em{font-style:normal;font-size:14px;color:var(--mut);grid-column:1;grid-row:2}
+.fig.una em{display:none}.fig.una{align-items:center}
 .fecha-c{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--rule);font-size:15px}
 .fecha-c b{font-weight:600;font-variant-numeric:tabular-nums}
 
@@ -74,7 +75,7 @@ dt{color:var(--mut)}dd{margin:0}
 .pie{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px;font-size:14px;color:var(--mut)}
 .aviso{font-size:14px;margin-top:8px;padding:6px 10px;border-left:3px solid var(--s2);background:var(--soft)}
 details{font-size:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--link)}
-.tabla{max-height:260px;overflow:auto}.tabla td{padding-block:5px}
+.tabla{max-height:260px;overflow:auto}.tabla.alta{max-height:420px}.tabla td{padding-block:5px}
 code{background:var(--soft);padding:2px 6px;border-radius:4px;font-size:14px;overflow-wrap:anywhere}
 
 /* Gráficas */

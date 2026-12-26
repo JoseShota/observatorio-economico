@@ -261,6 +261,18 @@ def lee_banxico(j):
     return dict(sorted(d.items()))
 
 
+def banxico_ultimos(series):
+    """Último dato de varias series en una sola consulta: {serie: (periodo, valor)}."""
+    llave = _llave("banxico", "BANXICO_TOKEN")
+    url = "https://www.banxico.org.mx/SieAPIRest/service/v1/series/" + ",".join(series) + "/datos/oportuno"
+    salida = {}
+    for s in json.loads(_traer("banxico", url, {"Bmx-Token": llave}))["bmx"]["series"]:
+        d = lee_banxico(dict(bmx=dict(series=[s])))
+        if d:
+            salida[s["idSerie"]] = list(d.items())[-1]
+    return salida
+
+
 INEGI_XML = "https://www.inegi.org.mx/servicios/xml/"
 
 

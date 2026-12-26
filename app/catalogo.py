@@ -84,6 +84,23 @@ SERIES = [
       "La inflación de fondo, medida cada quincena.",
       "Si la general salta y esta no, el movimiento viene de productos volátiles.",
       "INEGI publica esta serie en abierto solo desde agosto de 2024.", nem="INPCVSI_Q_O"),
+    S("mx_inflacion_mes", "precios", "Inflación del mes, México", "% mensual", "M", inegi("INPCM_M_O"),
+      "Cuánto subieron los precios de un mes al siguiente.",
+      "Es la cifra que pronostican los especialistas, así que sirve para medir sorpresas.",
+      "Tiene estacionalidad: abril y mayo suelen ser bajos por las tarifas eléctricas de verano, y noviembre alto.", nem="INPCM_M_O"),
+    S("mx_esperada_mes", "precios", "Inflación del mes esperada por especialistas", "% mensual", "M", [banxico("SR14223")],
+      "Mediana de lo que pronostican para el mes en curso los especialistas que encuesta Banxico.",
+      "Es la vara para saber si el dato publicado fue bueno o malo.",
+      "La encuesta se levanta a mitad del mes, cuando ya se conoce parte de la información."),
+    S("mx_sorpresa", "precios", "Sorpresa de inflación mensual", "puntos porcentuales", "M",
+      [O("inegi", "Cálculo propio: INEGI menos la encuesta de Banxico", "mx_inflacion_mes - mx_esperada_mes", INEGI_URL, None, None)],
+      "Lo observado menos lo esperado. Positivo: los precios subieron más de lo previsto.",
+      "Varias sorpresas seguidas del mismo signo dicen que los pronósticos van atrasados respecto a la realidad.",
+      "Una sorpresa aislada suele venir de alimentos o energía."),
+    S("mx_esperada_12m", "precios", "Inflación esperada a 12 meses", "% anual", "M", [banxico("SR14195")],
+      "Mediana de lo que esperan los especialistas para los próximos doce meses.",
+      "Si se aleja de 3 %, Banxico pierde credibilidad y necesita tasas más altas.",
+      "Son analistas, no empresas ni hogares, que son quienes fijan precios y salarios."),
     S("mx_inflacion_alimentos", "precios", "Inflación de alimentos, México", "% anual", "M",
       [ocde("OCDE con datos de INEGI", "DF_PRICES_C2018_ALL/MEX.M.N.CPI.PA.CP01.N.GY", alimentos)],
       "Cambio anual en el precio de alimentos y bebidas no alcohólicas.",
@@ -111,6 +128,11 @@ SERIES = [
       "Tasa objetivo menos la inflación anual del mismo mes.",
       "Compárala con la tasa neutral que estima Banxico: por encima frena, por debajo estimula.",
       "Usa inflación pasada. La teoría pide la esperada, que puede contar otra historia cuando hay un salto temporal."),
+    S("mx_tasa_real_ex", "monetaria", "Tasa real esperada, México", "%", "M",
+      [O("banxico", "Cálculo propio: tasa objetivo menos inflación esperada a 12 meses", "mx_tasa_objetivo - mx_esperada_12m", SIE_URL, None, None)],
+      "Tasa objetivo menos la inflación que esperan los especialistas a doce meses.",
+      "Es la medida que usa Banxico para decir si su postura es restrictiva.",
+      "Depende de que la encuesta refleje lo que piensan quienes toman decisiones."),
     S("dif_tasas", "monetaria", "Diferencial de tasas, México menos Estados Unidos", "puntos porcentuales", "M",
       [O("ny_fed", "Cálculo propio: Banxico menos Fed", "mx_tasa_objetivo - us_tasa_fed", BIS_URL, None, None)],
       "Cuánto más paga la tasa de política en México que en Estados Unidos.",
@@ -317,6 +339,8 @@ for _id, _ind, _nom, _uni, _dec, _mide, _lee, _ojo in [
 # Series que se calculan con otras ya cargadas.
 DERIVADAS = {
     "mx_tasa_real": lambda d: t.resta(d["mx_tasa_objetivo"], d["mx_inflacion"]),
+    "mx_tasa_real_ex": lambda d: t.resta(d["mx_tasa_objetivo"], d["mx_esperada_12m"]),
+    "mx_sorpresa": lambda d: t.resta(d["mx_inflacion_mes"], d["mx_esperada_mes"]),
     "dif_tasas": lambda d: t.resta(d["mx_tasa_objetivo"], d["us_tasa_fed"]),
     "mx_salario_real": lambda d: t.deflacta(d["mx_salario_nominal"], d["mx_inflacion"]),
 }
@@ -329,6 +353,25 @@ DIARIAS = {
     "us_bono10": [f.tesoro_10],
     "petroleo_wti": [f.eia_wti],
 }
+
+# Encuesta de Banxico a especialistas, medianas. La tasa va del cierre del trimestre actual a ocho trimestres adelante.
+ENCUESTA = dict(inflacion="SR14195", subyacente="SR14202", pib="SR14448", pib_sig="SR14455", dolar="SR14770", dolar_sig="SR14777")
+ENCUESTA_TASA = ["SR14659", "SR14666", "SR14673", "SR14680", "SR14687", "SR14694", "SR14701", "SR14708", "SR14715"]
+
+
+def expectativas():
+    try:
+        u = f.banxico_ultimos([*ENCUESTA.values(), *ENCUESTA_TASA])
+    except f.SinClave:
+        return None
+    fecha = u[ENCUESTA["inflacion"]][0]
+    anio, trim = int(fecha[:4]), f"{fecha[:4]}-Q{(int(fecha[5:7]) - 1) // 3 + 1}"
+    v = {k: u[s][1] for k, s in ENCUESTA.items() if s in u}
+    filas = [("Inflación a 12 meses", "inflacion", " %"), ("Subyacente a 12 meses", "subyacente", " %"), (f"PIB de {anio}", "pib", " %"), (f"PIB de {anio + 1}", "pib_sig", " %"),
+             (f"Dólar al cierre de {anio}", "dolar", " pesos"), (f"Dólar al cierre de {anio + 1}", "dolar_sig", " pesos")]
+    return dict(fecha=fecha[:7], filas=[dict(nombre=n, valor=v[k], unidad=x) for n, k, x in filas if k in v],
+                tasa=[[t.corre(trim, -i), u[s][1]] for i, s in enumerate(ENCUESTA_TASA) if s in u])
+
 
 # Cómo llamar en el calendario a cada familia de nemónicos de INEGI.
 CALENDARIO = [("INPCVI", "Inflación quincenal"), ("INPCA_", "Inflación del mes"), ("IGAE", "Actividad económica (IGAE)"), ("PIBPCEO", "PIB, estimación oportuna"),

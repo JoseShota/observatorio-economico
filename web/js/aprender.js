@@ -86,7 +86,7 @@ function circuito(m, S, dibuja) {
 const TERMO = ['mx_inflacion', 'mx_subyacente', 'mx_tasa_objetivo', 'mx_tasa_real', 'mx_igae', 'mx_consumo', 'mx_inversion', 'mx_desempleo', 'mx_confianza'];
 function termometro(m, S) {
   const cuantil = (v, q) => { const i = (v.length - 1) * q, b = Math.floor(i); return v[b] + (v[Math.min(b + 1, v.length - 1)] - v[b]) * (i - b); };
-  $('#termo', m).innerHTML = TERMO.filter(k => S[k]).map(k => {
+  $('#termo', m).innerHTML = TERMO.map(k => k === 'mx_tasa_real' && S.mx_tasa_real_ex ? 'mx_tasa_real_ex' : k).filter(k => S[k]).map(k => {
     const s = S[k], v = s.datos.filter(o => o[0] >= '2006').map(o => o[1]).sort((a, b) => a - b), x = fin(s)[1];
     const [a, lo, med, hi, b] = [.02, .1, .5, .9, .98].map(q => cuantil(v, q)), min = Math.min(a, x), max = Math.max(b, x), P = y => (y - min) / (max - min) * 100;
     const pc = Math.round(v.filter(y => y < x).length / v.length * 100);
