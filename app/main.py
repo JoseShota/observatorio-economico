@@ -47,6 +47,7 @@ def consulta_estados(estado=None, desde=None, hasta=None):
     if not filas:
         raise KeyError(f"No existe el estado '{estado}'. Opciones: {', '.join(x['nombre'] for x in e['filas'])}.")
     return dict(fuente=e["fuente"], url=e["url"], indicadores=e["indicadores"],
+                notas=[x for x in e["notas"] if x["clave"] in {y["clave"] for y in filas} and (not desde or x["periodo"] >= desde) and (not hasta or x["periodo"] <= hasta + "~")],
                 datos=[dict(clave=x["clave"], estado=x["nombre"], periodo=q) | {i["id"]: x[i["id"]][n] for i in e["indicadores"]}
                        for x in filas for n, q in enumerate(e["periodos"]) if (not desde or q >= desde) and (not hasta or q <= hasta + "~")])
 

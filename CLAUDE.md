@@ -41,5 +41,5 @@ Módulos de JavaScript sin dependencias. Colores y tipografía en `web/css/estil
 ## Lo que sigue
 
 1. Laboratorio: pronósticos con evaluación fuera de muestra que use el historial de revisiones, no los datos ya corregidos.
-2. Datos por estado con la API de INEGI.
+2. Más datos por estado. Ya están desocupación e informalidad, con los microdatos de la ENOE (`estados()` en `app/catalogo.py`); falta su error de muestreo y otros temas con la API de INEGI.
 3. Fechas de las decisiones de Banxico y de la Fed en el calendario.

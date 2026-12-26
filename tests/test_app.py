@@ -1,8 +1,10 @@
-import json
+import csv, json
+from pathlib import Path
 
 import pytest
+from fastapi import HTTPException
 
-from app import catalogo as c, fuentes as f, panel as p, revisiones, transforma as t
+from app import catalogo as c, fuentes as f, main, microdatos, panel as p, revisiones, transforma as t
 
 
 @pytest.fixture
@@ -111,6 +113,39 @@ def test_microdatos_reproducen_lo_publicado_por_inegi():
     assert {k: round(f.microdatos("enoe", k)["2026-Q3"], 1) for k in publicado} == publicado
 
 
+def test_estados_reproducen_todos_los_boletines_de_la_enoe():
+    """Las 32 entidades y el país, del primer trimestre de 2023 al tercero de 2026. Las cifras de enoe_boletines.csv se copiaron de los
+    comunicados 279/23, 490/23, 711/23, 133/24, 313/24, 504/24 y 695/24 y los boletines 96/25, 265/25, 433/25, 636/25, 97/26, 301/26, 503/26 y 703/26."""
+    e = c.estados()
+    propio = {(q, x["clave"]): (round(x["desocupacion"][n], 1), round(x["informalidad"][n], 1)) for x in e["filas"] for n, q in enumerate(e["periodos"])}
+    with (Path(__file__).parent / "enoe_boletines.csv").open() as fh:
+        publicado = {(r["periodo"], r["clave"]): (float(r["desocupacion"]), float(r["informalidad"])) for r in csv.DictReader(fh)}
+    assert len(publicado) == 15 * 33 and {k: propio[k] for k in publicado} == publicado
+
+
+def test_enoe_por_estado_aplica_los_criterios_de_inegi():
+    """Columnas: r_def, c_res, eda, clase1, clase2, emp_ppal, sub_o, fac_tri, entidad."""
+    r = microdatos.tasas_enoe([
+        ["0", "1", "30", "1", "1", "1", "0", "30", "9"], ["00", "3", "40", "1", "1", "2", "1", "60", "09"], ["0", "1", "50", "1", "2", "0", "0", "10", "09"],
+        ["0", "1", "30", "1", "1", "2", "0", "100", "20"],
+        ["0", "2", "30", "1", "2", "0", "0", "999", "20"], ["1", "1", "30", "1", "2", "0", "0", "999", "20"], ["0", "1", "14", "1", "2", "0", "0", "999", "20"], ["0", "1", "99", "1", "2", "0", "0", "999", "20"]])
+    assert r["estados"] == {"09": dict(desocupacion=10.0, informalidad=33.3333), "20": dict(desocupacion=0.0, informalidad=0.0)}
+    assert r["desocupacion"] == pytest.approx(5) and r["informalidad"] == pytest.approx(30 / 190 * 100)
+
+
+def test_consulta_de_estados(monkeypatch):
+    monkeypatch.setattr(p, "panel", lambda: dict(estados=c.estados()))
+    oaxaca = main.estados("oaxaca")
+    assert [x["periodo"] for x in oaxaca["datos"]][:2] == ["2023-Q1", "2023-Q2"] and not oaxaca["notas"]
+    assert main.consulta_estados("20")["datos"] == oaxaca["datos"] and main.estados("Michoacan", "2026-Q3")["datos"][0]["clave"] == "16"
+    corte = main.estados(periodo="2026-Q3")["datos"]
+    assert len(corte) == 33 and corte[0]["estado"] == "Nacional"
+    assert main.estados("Guerrero")["notas"][0]["periodo"] == "2023-Q4" and not main.estados("Guerrero", "2026-Q3")["notas"]
+    assert main.api_estados("Oaxaca", "2026-Q3", None, "csv").body.decode().split() == ["clave,estado,periodo,informalidad,desocupacion", "20,Oaxaca,2026-Q3,80.5903,1.3744"]
+    with pytest.raises(HTTPException):
+        main.api_estados("Atlantis")
+
+
 def test_expectativas_y_sorpresa_con_clave(sin_red):
     """Con el formato documentado de la API de Banxico, sin red."""
     sin_red.setenv("BANXICO_TOKEN", "x")
@@ -155,7 +190,7 @@ def test_catalogo_completo():
 
 def test_copia_guardada_es_valida():
     d = json.loads(p.SEMILLA.read_text())
-    assert len(d["series"]) > 40 and all(s["datos"] == sorted(s["datos"]) for s in d["series"])
+    assert len(d["series"]) > 40 and all(s["datos"] == sorted(s["datos"]) for s in d["series"]) and len(d["estados"]["filas"]) == 33
 
 
 def test_las_visitas_simultaneas_esperan_el_dato_nuevo(monkeypatch):

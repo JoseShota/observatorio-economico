@@ -377,12 +377,18 @@ ESTATALES = [
          ojo="En cada estado la muestra capta pocos desocupados, así que la tasa brinca de un trimestre a otro. Es dato original: no la compares con la tasa mensual del tema Empleo, que lleva ajuste estacional."),
 ]
 
+# Avisos que INEGI publicó sobre un estado y un trimestre en particular.
+NOTAS_ESTATALES = [
+    dict(clave="12", periodo="2023-Q4", url="https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2024/enoe/enoe2024_02.pdf",
+         texto="El huracán Otis interrumpió la encuesta en Guerrero el 25 de octubre de 2023. El dato del cuarto trimestre de 2023 sale sobre todo de las entrevistas de octubre y no refleja el impacto del huracán."),
+]
+
 
 def estados():
     """Desocupación e informalidad por entidad y trimestre. La primera fila es el país."""
     enoe = f.microdatos("enoe", "estados")
     pais = {i["id"]: f.microdatos("enoe", i["id"]) for i in ESTATALES}
-    return dict(fuente="INEGI, microdatos de la ENOE", url="https://www.inegi.org.mx/programas/enoe/15ymas/", periodos=list(enoe), indicadores=ESTATALES,
+    return dict(fuente="INEGI, microdatos de la ENOE", url="https://www.inegi.org.mx/programas/enoe/15ymas/", periodos=list(enoe), indicadores=ESTATALES, notas=NOTAS_ESTATALES,
                 filas=[dict(clave=k, nombre=n, **{i["id"]: [round(pais[i["id"]][p] if k == "00" else enoe[p][k][i["id"]], 4) for p in enoe] for i in ESTATALES})
                        for k, n in ENTIDADES.items()])
 

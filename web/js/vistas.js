@@ -75,7 +75,7 @@ function estados(m, P) {
   m.innerHTML = `<h1>Un país, 32 mercados de trabajo</h1><p class="nota g17">La tasa nacional esconde diferencias enormes. Elige un indicador y un estado para verlo contra el país.</p>
     <div class="barraop"><div class="seg" role="group" aria-label="Indicador">${E.indicadores.map(i => `<button data-ind="${i.id}">${esc(i.nombre)}</button>`).join('')}</div>
       <label class="elige">Estado <select>${[...filas].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(f => `<option value="${f.clave}">${esc(f.nombre)}</option>`).join('')}</select></label></div>
-    <div class="est"><div class="fijo"><h2 id="et"></h2><p class="sub" id="er"></p><div id="el"></div><div id="eg"></div><dl id="ed"></dl>
+    <div class="est"><div class="fijo"><h2 id="et"></h2><p class="sub" id="er"></p><div id="el"></div><div id="eg"></div><div id="en"></div><dl id="ed"></dl>
       <div class="pie"><span>Calculado aquí con <a href="${liga(E.url)}">${esc(E.fuente)}</a></span><a href="api/estados?formato=csv" download="estados.csv">Descargar CSV</a></div></div>
     <div><h2>Los 32 estados, de mayor a menor</h2><p class="sub" id="es"></p><div class="rank" id="ek"></div></div></div>`;
   const pinta = () => {
@@ -88,6 +88,7 @@ function estados(m, P) {
     $('#er').textContent = `${I.nombre}, ${per(q, true)}, ${I.unidad}. ${Math.abs(brecha) < .05 ? 'Igual que la tasa nacional' : `${num(Math.abs(brecha), 1)} puntos ${brecha > 0 ? 'arriba' : 'abajo'} de la tasa nacional`}, que es de ${num(v(pais), I.dec)} %.${antes < 0 ? '' : ` Hace un año, en el estado: ${num(f[I.id][antes], I.dec)} %.`}`;
     $('#el').innerHTML = leyenda([f.nombre, 'Nacional']);
     grafica($('#eg'), [serie(f), serie(pais)], {alto: 270});
+    $('#en').innerHTML = E.notas.filter(x => x.clave === f.clave).map(x => `<p class="aviso">Aviso de INEGI: ${esc(x.texto)} <a href="${liga(x.url)}">Ver boletín</a></p>`).join('');
     $('#ed').innerHTML = [['Mide', I.mide], ['Se lee', I.lee], ['Cuidado', I.ojo]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
     $('#es').innerHTML = `La línea <i class="nal"></i> marca la tasa nacional.${antes < 0 ? '' : ` La última columna es el cambio contra el ${per(E.periodos[antes], true)}, en puntos.`}`;
     $('#ek').innerHTML = orden.map(x => `<button data-e="${x.clave}" aria-pressed="${x === f}"><span>${esc(x.nombre)}</span><span class="riel"><i style="width:${v(x) / tope * 100}%"></i><u style="left:${v(pais) / tope * 100}%"></u></span><b>${num(v(x), I.dec)}</b><small>${dif(x) == null ? '' : signo(+dif(x).toFixed(1), 1)}</small></button>`).join('');
