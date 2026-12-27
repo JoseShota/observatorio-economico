@@ -3,12 +3,12 @@ import contextlib, csv, io, unicodedata
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Response
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import panel as p, revisiones as registro, transforma as t
+from app import boletin, panel as p, revisiones as registro, transforma as t
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -160,6 +160,40 @@ def api_estados(estado: str | None = None, desde: str | None = None, hasta: str 
 @app.get("/api/revisiones", summary="Datos nuevos y cifras corregidas, con la fecha en que se detectaron")
 def api_revisiones(serie: str | None = None):
     return registro.lee(serie)
+
+
+def _edicion(id):
+    """`ultima` es la más reciente."""
+    todas = boletin.ediciones()
+    if id == "ultima" and todas:
+        return todas[0]
+    if id not in todas:
+        raise HTTPException(404, f"No existe la edición '{id}'.")
+    return id
+
+
+@app.get("/api/boletin", summary="Ediciones del boletín mensual, de la más nueva a la más vieja")
+def api_boletines(respuesta: Response):
+    respuesta.headers["Cache-Control"] = CACHE
+    return [boletin.resumen(i) for i in boletin.ediciones()]
+
+
+@app.get("/api/boletin/{edicion}", summary="Una edición, con el origen de cada cifra y los datos como estaban al cierre")
+def api_boletin(edicion: str, respuesta: Response):
+    r = boletin.consulta(_edicion(edicion))
+    respuesta.headers["Cache-Control"] = CACHE
+    return r
+
+
+@app.get("/boletin.xml", include_in_schema=False)
+def rss():
+    return Response(boletin.rss(), media_type="application/rss+xml", headers={"Cache-Control": CACHE})
+
+
+@app.get("/boletin", response_class=HTMLResponse, include_in_schema=False)
+@app.get("/boletin/{edicion}", response_class=HTMLResponse, include_in_schema=False)
+def pagina_boletin(edicion: str = "ultima"):
+    return HTMLResponse(boletin.pagina(_edicion(edicion)), headers={"Cache-Control": CACHE})
 
 
 @app.get("/llms.txt", response_class=PlainTextResponse, include_in_schema=False)
