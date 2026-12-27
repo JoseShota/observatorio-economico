@@ -3,14 +3,16 @@ import {$, num, per} from './util.js';
 import {limpia} from './grafica.js';
 import {VISTAS, TEMAS, rango} from './vistas.js';
 import {aprender, detiene} from './aprender.js';
+import {boletin, enRuta} from './boletin.js';
 
 VISTAS.leer = aprender;
-const MENU = [['hoy', 'Hoy'], ['leer', 'Cómo leerla'], ...Object.entries(TEMAS).map(([k, t]) => [k, t[0]]), ['estados', 'Por estado'], ['mundo', 'México y el mundo'], ['datos', 'Datos y conexiones']];
+VISTAS.boletin = boletin;
+const MENU = [['hoy', 'Hoy'], ['boletin', 'Boletín'], ['leer', 'Cómo leerla'], ...Object.entries(TEMAS).map(([k, t]) => [k, t[0]]), ['estados', 'Por estado'], ['mundo', 'México y el mundo'], ['datos', 'Datos y conexiones']];
 const MIN = 60 * 1000, RENUEVA = 10 * MIN;
 let P, S = {}, vivo = false, espera = null;
 
 function va() {
-  const h = location.hash.slice(1), id = VISTAS[h] ? h : 'hoy', m = document.createElement('main');
+  const h = location.hash.slice(1), id = VISTAS[h] ? h : enRuta() ? 'boletin' : 'hoy', m = document.createElement('main');
   detiene();
   limpia();
   m.id = 'main'; m.className = 'w';

@@ -68,6 +68,18 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
 .rank button:hover i,.rank [aria-pressed=true] i{background:var(--s1)}
 .riel u{position:absolute;top:-9px;bottom:-9px;width:2px;background:var(--s2)}.nal{display:inline-block;width:2px;height:16px;background:var(--s2);vertical-align:middle;margin:0 4px}
 
+/* Boletín */
+.entrada{font-size:20px;line-height:1.5;margin-top:16px}
+.cifra{color:inherit;text-decoration:underline dotted var(--s1) 2px;text-underline-offset:4px;white-space:nowrap}.cifra:hover{color:var(--link)}
+.hecho .lead{margin-top:20px}.hecho dl{margin:0}.hecho dl div{display:block;padding:9px 0;border-top:1px solid var(--rule)}.hecho dt{color:var(--ink);font-weight:600}
+.cierre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px;margin-top:20px;font-size:15px}.cierre h3{font-size:15px}
+.esperado{max-width:640px;margin-top:12px}
+.valora{background:var(--soft);margin-inline:calc(50% - 50vw);padding:36px calc(50vw - 50%)}
+.fuentes ul{margin:0;padding-left:1.1em;font-size:15px;max-width:80ch}.fuentes li{padding:4px 0;overflow-wrap:anywhere}
+.fuentes tr:target,.fuentes tr.vista{background:var(--soft)}.fuentes td:first-child{width:8.5em;font-weight:600}.fuentes .lig{display:block}
+article .dos h2{margin-bottom:10px}
+.archivo{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+
 /* Controles */
 .barraop{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin:20px 0 8px}
 .fila{display:flex;flex-wrap:wrap;gap:8px}
@@ -123,7 +135,7 @@ code{background:var(--soft);padding:2px 6px;border-radius:4px;font-size:14px;ove
 #gr{display:block;width:100%}#ciclo .lee{margin:0 0 14px;min-height:5em}#ciclo .fila{margin-top:8px}
 
 @media(max-width:1000px){.circ{grid-template-columns:minmax(0,1fr)}#ficha{min-height:0}}
-@media(max-width:860px){.lead,.dos,.tres,.est{grid-template-columns:minmax(0,1fr)}.fijo{position:static}}
+@media(max-width:860px){.lead,.dos,.tres,.est,.cierre{grid-template-columns:minmax(0,1fr)}.fijo{position:static}}
 @media(max-width:700px){
   #mapa{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 30px;padding:4px}#mapa button{grid-column:auto;grid-row:auto;min-height:92px}
   .ter{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.pista{grid-column:1/-1;grid-row:2}

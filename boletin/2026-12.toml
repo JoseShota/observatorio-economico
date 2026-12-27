@@ -1,0 +1,140 @@
+edicion = "2026-12"
+cierre = "2026-12-27"
+titulo = "El jitomate llevó la inflación a [4.68 %](mx_inflacion_q@2026-12-q1)"
+entrada = "Diciembre deja tres noticias: un salto de precios que viene de pocos productos, un dólar más caro después de que la Fed subió su tasa y Banxico no, y una economía que crece contra hace un año pero no avanza desde agosto."
+valoracion = "El salto de precios no basta para cambiar de rumbo: viene sobre todo de un producto y la tendencia se movió poco. Lo que pide cuidado es la combinación de un dólar más caro con una tasa que ya no frena con claridad. Si en enero el jitomate cede y la subyacente se queda quieta, esperar habrá sido lo correcto. Si la subyacente sigue subiendo, el voto por subir la tasa dejará de verse solitario."
+
+[[hechos]]
+titulo = "Un solo producto explica la mitad del salto de precios"
+texto = "En la primera quincena de diciembre los precios subieron [1.02 %](inpc:1.02). El jitomate, que se encareció [58.2 %](inpc:58.20), aportó [0.50 puntos](inpc:0.502). La inflación anual pasó de [3.80](mx_inflacion_q@2026-11-q2) a [4.68 %](mx_inflacion_q@2026-12-q1): quedó [1.68 puntos](mx_inflacion_q@2026-12-q1 - programa:3) arriba de la meta de Banxico, que acepta desviaciones de un punto."
+encaja = "El clima y las cosechas mueven al jitomate. El jitomate mueve el gasto en comida, que pesa más en los hogares con menos ingreso."
+alto = "Alto. Es la inflación quincenal más alta desde la [segunda quincena de octubre de 2024](mayor_desde mx_inflacion_q@2026-12-q1)."
+cambio = "Las dos cosas. En la misma quincena de 2025 los precios subieron solo [0.17 %](inpc:0.17), así que la tasa anual compara contra una base baja."
+rumbo = "La subyacente, que marca la tendencia, subió mucho menos: de [3.62](mx_subyacente_q@2026-11-q2) a [3.77 %](mx_subyacente_q@2026-12-q1)."
+real = "Es la vara que separa lo nominal de lo real: un salario que subió menos de [4.68 %](mx_inflacion_q@2026-12-q1) en el año hoy compra menos."
+sorpresa = "Los economistas que consultó Bloomberg esperaban [4 %](bloomberg:4). El dato salió [0.7 puntos](mx_inflacion_q@2026-12-q1 - bloomberg:4) arriba."
+banxico = "Se conoció seis días después de su decisión. Ya preveía un cierre de año más alto: subió su pronóstico del cuarto trimestre de [3.7](banxico:3.7) a [4.0 %](banxico:4.0)."
+[hechos.grafica]
+series = ["mx_inflacion_q", "mx_subyacente_q"]
+corto = ["General", "Subyacente"]
+desde = "2024-09"
+refs = [{ v = 3, t = "Meta" }]
+nota = "Inflación anual de cada quincena. INEGI publica estas series en abierto desde agosto de 2024."
+
+[[hechos]]
+titulo = "La ventaja de invertir en pesos es la menor en casi veinte años"
+texto = "La Reserva Federal subió su tasa el 9 de diciembre, hasta un tope de [4.25 %](us_tasa_fed@2026-12). Banxico dejó la suya en [6.25 %](mx_tasa_objetivo@2026-12) el 17 de diciembre. La diferencia quedó en [2.00 puntos](dif_tasas@2026-12) y el dólar, en [19.85 pesos](usdmxn@2026-12-24) el 24 de diciembre."
+encaja = "Con menos ventaja llega menos capital de corto plazo y el peso tiende a perder valor. Un dólar más caro encarece lo importado, con meses de retraso."
+alto = "La diferencia de tasas es la más baja desde [marzo de 2007](menor_desde dif_tasas@2026-12). El dólar no está en un extremo: en diciembre de 2024 promedió [20.27 pesos](usdmxn@2024-12)."
+cambio = "Importa el cambio. El dólar cuesta [16.3 %](usdmxn@2026-12-24 contra usdmxn@2026-08) más que el promedio de agosto, que fue de [17.07 pesos](usdmxn@2026-08)."
+rumbo = "Los especialistas que encuesta Banxico lo ven en [19.50 pesos](encuesta:19.50) al cierre de 2027."
+real = "Es nominal. Pero la inflación anual de noviembre fue parecida aquí ([3.88 %](mx_inflacion@2026-11)) y en Estados Unidos ([3.68 %](us_inflacion@2026-11)), así que casi toda la depreciación es también real."
+sorpresa = "La pausa de Banxico no sorprendió: la encuesta ya tenía [6.25 %](encuesta:6.25) al cierre del año. Lo que se movió fue el dólar esperado."
+banxico = "La Junta no votó unida: Jonathan Heath pidió subir a [6.50 %](banxico:6.50). El comunicado promete vigilar cuánto del dólar pasa a los precios."
+[hechos.grafica]
+series = ["dif_tasas"]
+corto = ["Banxico menos Fed"]
+desde = "2005-01"
+refs = []
+nota = "Tasa de Banxico menos el tope de la Fed, en puntos porcentuales. Antes de 2008 la tasa de México es la que reporta el Banco de Pagos Internacionales."
+
+[[hechos]]
+titulo = "La economía crece contra hace un año, pero no avanza desde agosto"
+texto = "La actividad económica de octubre fue [3.1 %](mx_igae@2026-10) mayor que la de un año antes y [0.5 %](mx_igae_indice@2026-10/variacion) mayor que la de septiembre. Con ese repunte apenas recuperó lo perdido: el índice está en [109.1](mx_igae_indice@2026-10), igual que en agosto ([109.1](mx_igae_indice@2026-08))."
+encaja = "La inversión, que reacciona a las tasas y a la incertidumbre, ayudó: en septiembre creció [7.7 %](mx_inversion@2026-09) anual, lo más desde [abril de 2024](mayor_desde mx_inversion@2026-09)."
+alto = "Alto. El máximo de toda la serie es de [agosto de 2026](maximo mx_igae_indice) y octubre quedó casi igual."
+cambio = "Cuidado con la base. 2025 fue casi plano: el índice lo empezó en [104.9](mx_igae_indice@2025-01) y abrió 2026 en [105.3](mx_igae_indice@2026-01). Contra un año así, crecer se ve fácil."
+rumbo = "INEGI anticipa que en noviembre la actividad bajó [0.1 %](ioae_dic:0.1) contra octubre, con un margen de error amplio."
+real = "Es real: mide cantidades, sin inflación, y ya descuenta los efectos de la temporada."
+sorpresa = "INEGI había estimado [2.3 %](ioae_nov:2.3) anual para octubre. El dato salió [0.8 puntos](mx_igae@2026-10 - ioae_nov:2.3) arriba."
+banxico = "Su comunicado habla de moderación en el cuarto trimestre y de holgura. Por el lado de la actividad no ve presión sobre los precios."
+[hechos.grafica]
+series = ["mx_igae_indice"]
+corto = ["IGAE"]
+desde = "2022-01"
+refs = []
+nota = "Índice del IGAE con ajuste estacional, promedio de 2018 igual a cien."
+
+[esperado]
+texto = "La encuesta de Banxico casi no se movió, salvo en el dólar. Pero se levantó del 4 al 10 de diciembre, antes de conocer el salto de precios."
+columnas = ["Noviembre", "Diciembre"]
+filas = [
+  ["Inflación al cierre de 2026, %", "[4.00](encuesta:4.00)", "[4.01](encuesta:4.01)"],
+  ["Inflación al cierre de 2027, %", "[3.88](encuesta:3.88)", "[3.87](encuesta:3.87)"],
+  ["Subyacente al cierre de 2026, %", "[3.80](encuesta:3.80)", "[3.72](encuesta:3.72)"],
+  ["Crecimiento del PIB en 2026, %", "[1.90](encuesta:1.90)", "[1.90](encuesta:1.90)"],
+  ["Crecimiento del PIB en 2027, %", "[2.00](encuesta:2.00)", "[2.00](encuesta:2.00)"],
+  ["Tasa de Banxico al cierre de 2027, %", "[6.25](encuesta:6.25)", "[6.25](encuesta:6.25)"],
+  ["Dólar al cierre de 2026, pesos", "[18.93](encuesta:18.93)", "[19.40](encuesta:19.40)"],
+  ["Dólar al cierre de 2027, pesos", "[19.13](encuesta:19.13)", "[19.50](encuesta:19.50)"],
+]
+nota = "Esta edición no trae pronósticos propios: solo los de la encuesta."
+
+# Concepto del temario: política monetaria y tasa real (temas 9 y 13).
+[concepto]
+titulo = "La tasa real: una misma tasa, dos respuestas"
+texto = "La tasa real es lo que rinde el dinero después de la inflación. Si a [6.25 %](mx_tasa_objetivo@2026-12) le restas la inflación de hoy, quedan [1.57 puntos](mx_tasa_objetivo@2026-12 - mx_inflacion_q@2026-12-q1). Si le restas la que se espera a un año, [3.87 %](mx_esperada_12m@2026-12), quedan [2.38 puntos](mx_tasa_objetivo@2026-12 - mx_esperada_12m@2026-12). Quien pide un crédito piensa en lo que viene, así que Banxico usa la segunda. Estima además que entre [1.8](informe:1.8) y [3.6 %](informe:3.6) la tasa real ni frena ni empuja. Con [2.38](mx_tasa_objetivo@2026-12 - mx_esperada_12m@2026-12), la suya ya está ahí dentro."
+
+[[vigilar]]
+fecha = "2027-01-07"
+texto = "Inflación de todo diciembre y minuta de Banxico. La minuta dirá qué tan dividida está la Junta."
+[[vigilar]]
+fecha = "2027-01-22"
+texto = "Inflación de la primera quincena de enero: si el jitomate cede y la subyacente se queda quieta."
+[[vigilar]]
+fecha = "2027-01-27"
+texto = "Decisión de la Fed. Otra alza achicaría más la ventaja del peso."
+[[vigilar]]
+fecha = "2027-01-29"
+texto = "Primera estimación del PIB del cuarto trimestre."
+[[vigilar]]
+fecha = "2027-02-11"
+texto = "Siguiente decisión de Banxico."
+
+# Lo que no está en el catálogo del observatorio. `cita` es copia literal del documento, y en los cuadros la fila completa:
+# ahí debe aparecer cada cifra que se ancle a él. En la encuesta: media de noviembre y diciembre, mediana de noviembre y diciembre.
+[documentos.inpc]
+nombre = "INEGI, boletín 807/26, INPC de la primera quincena de diciembre de 2026"
+referencia = "Instituto Nacional de Estadística y Geografía. «Índice Nacional de Precios al Consumidor (INPC). Primera quincena». Boletín de indicador 807/26, 23 de diciembre de 2026."
+url = "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/inpc/inpc_1q2026_12.pdf"
+cita = "aumentó 1.02 % respecto a la quincena anterior. […] En el mismo periodo de 2025, la inflación quincenal fue de 0.17 % […] Jitomate 58.20 0.502"
+[documentos.banxico]
+nombre = "Banxico, anuncio de política monetaria del 17 de diciembre de 2026"
+referencia = "Banco de México. «Anuncio de Política Monetaria». Comunicado de prensa, 17 de diciembre de 2026."
+url = "https://www.banxico.org.mx/publicaciones-y-prensa/anuncios-de-las-decisiones-de-politica-monetaria/%7B14AC4FB4-390E-3B0C-BA3D-C035E78959FF%7D.pdf"
+cita = "Votó a favor de incrementar en 25 puntos base el objetivo para la Tasa de Interés Interbancaria a un día a un nivel de 6.50% Jonathan Heath. […] INPC Actual (17/12/2026)1/ 4.1 3.9 3.3 4.0 3.8 3.3 3.2 3.0 […] Anterior (05/11/2026) 2/ 4.1 3.9 3.3 3.7 3.4 3.3 3.2 3.0"
+[documentos.fed]
+nombre = "Reserva Federal, comunicado del 9 de diciembre de 2026"
+referencia = "Board of Governors of the Federal Reserve System. «Federal Reserve issues FOMC statement». Comunicado de prensa, 9 de diciembre de 2026."
+url = "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+cita = "The Committee decided to raise the target range for the federal funds rate by 1/4 percentage point to 4 to 4-1/4 percent"
+[documentos.encuesta]
+nombre = "Banxico, encuesta a especialistas de diciembre de 2026, cuadro 1, medianas"
+referencia = "Banco de México. «Encuesta sobre las Expectativas de los Especialistas en Economía del Sector Privado: Diciembre de 2026». 15 de diciembre de 2026."
+url = "https://www.banxico.org.mx/publicaciones-y-prensa/encuestas-sobre-las-expectativas-de-los-especialis/%7B73AEE819-ADD0-ADD5-6102-83EBC6A66290%7D.pdf"
+cita = "Expectativa para 2026 4.01 4.06 4.00 4.01 […] Expectativa para 2027 3.89 3.87 3.88 3.87 […] Expectativa para 2026 3.79 3.74 3.80 3.72 […] Expectativa para 2026 1.90 1.93 1.90 1.90 […] Expectativa para 2027 1.96 1.98 2.00 2.00 […] Expectativa para 2026 18.94 19.25 18.93 19.40 […] Expectativa para 2027 19.19 19.47 19.13 19.50 […] Expectativa para 2026 6.25 6.26 6.25 6.25 […] Expectativa para 2027 6.24 6.23 6.25 6.25"
+[documentos.informe]
+nombre = "Banxico, Informe Trimestral de julio a septiembre de 2026"
+referencia = "Banco de México. «Informe Trimestral Julio - Septiembre 2026»."
+url = "https://www.banxico.org.mx/publicaciones-y-prensa/informes-trimestrales/%7B86A3ED7D-A51D-F541-E160-2FF96DFF2373%7D.pdf"
+cita = "La tasa de interés real ex ante se ubica en el intervalo de neutralidad de 1.8 a 3.6%, con un punto medio de 2.7%"
+[documentos.programa]
+nombre = "Banxico, Programa Monetario 2026"
+referencia = "Banco de México. «Programa Monetario 2026»."
+url = "https://gaceta.diputados.gob.mx/PDF/66/2026/feb/Banxico-20260201.pdf"
+cita = "una variación anual de 3% del Índice Nacional de Precios al Consumidor (INPC). […] la Junta de Gobierno estableció un intervalo de variabilidad de más/menos un punto porcentual alrededor de la meta referida."
+[documentos.ioae_nov]
+nombre = "INEGI, boletín 695/26, estimación oportuna de octubre"
+referencia = "Instituto Nacional de Estadística y Geografía. «Indicador Oportuno de la Actividad Económica (IOAE)». Boletín de indicador 695/26, 19 de noviembre de 2026."
+url = "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/ioae/ioae2026_11.pdf"
+cita = "Para octubre de 2026, el IOAE estima un crecimiento anual de 2.3 % en el IGAE."
+[documentos.ioae_dic]
+nombre = "INEGI, boletín 801/26, estimación oportuna de noviembre"
+referencia = "Instituto Nacional de Estadística y Geografía. «Indicador Oportuno de la Actividad Económica (IOAE)». Boletín de indicador 801/26, 18 de diciembre de 2026."
+url = "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/ioae/ioae2026_12.pdf"
+cita = "El IOAE anticipa un aumento anual de 2.8 % y un descenso mensual de 0.1 % del IGAE, para noviembre de 2026"
+[documentos.bloomberg]
+nombre = "Bloomberg, mediana de economistas, en La República"
+referencia = "Bloomberg. «Inflación de México se acelera más de lo previsto y pone a prueba la pausa de Banxico». La República, 23 de diciembre de 2026."
+url = "https://www.larepublica.co/globoeconomia/inflacion-de-mexico-se-acelera-mas-de-lo-previsto-y-pone-a-prueba-la-pausa-de-banxico-4553263"
+cita = "La lectura superó la mediana de las estimaciones de los economistas consultados por Bloomberg, de 4%"
