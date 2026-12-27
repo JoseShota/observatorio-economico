@@ -1,0 +1,243 @@
+{
+ "hasta": "2026-11",
+ "objetivos": [
+  {
+   "id": "inflacion_mes",
+   "nombre": "Inflación del mes en curso",
+   "serie": "mx_inflacion_mes",
+   "unidad": "% mensual",
+   "meses_adelante": 0,
+   "rivales": {
+    "encuesta": "Encuesta de Banxico, mediana",
+    "mismo_mes": "Promedio del mismo mes en los cinco años previos"
+   },
+   "historial": [
+    {
+     "muestra": "todo",
+     "nombre": "Desde 2005",
+     "n": 263,
+     "desde": "2005-01",
+     "hasta": "2026-11",
+     "rivales": {
+      "encuesta": {
+       "n": 263,
+       "recm": 0.0972,
+       "eam": 0.0719,
+       "sesgo": -0.0033,
+       "cobertura50": 53.2319,
+       "cobertura80": 81.3688,
+       "n_banda": 263
+      },
+      "mismo_mes": {
+       "n": 263,
+       "recm": 0.2713,
+       "eam": 0.2063,
+       "sesgo": -0.0088,
+       "cobertura50": 48.2759,
+       "cobertura80": 78.8177,
+       "n_banda": 203
+      }
+     },
+     "diebold_mariano": {
+      "estadistico": -7.2806,
+      "p": 0.0,
+      "nucleo": "uniforme"
+     },
+     "menor_error": "encuesta",
+     "distinguible": true
+    },
+    {
+     "muestra": "sin_pandemia",
+     "nombre": "Desde 2005, sin 2020 ni 2021",
+     "n": 239,
+     "desde": "2005-01",
+     "hasta": "2026-11",
+     "rivales": {
+      "encuesta": {
+       "n": 239,
+       "recm": 0.09,
+       "eam": 0.0672,
+       "sesgo": -0.0065,
+       "cobertura50": 54.8117,
+       "cobertura80": 84.1004,
+       "n_banda": 239
+      },
+      "mismo_mes": {
+       "n": 239,
+       "recm": 0.2568,
+       "eam": 0.195,
+       "sesgo": -0.019,
+       "cobertura50": 51.9553,
+       "cobertura80": 81.5642,
+       "n_banda": 179
+      }
+     },
+     "diebold_mariano": {
+      "estadistico": -6.6273,
+      "p": 0.0,
+      "nucleo": "uniforme"
+     },
+     "menor_error": "encuesta",
+     "distinguible": true
+    },
+    {
+     "muestra": "desde_2020",
+     "nombre": "Desde 2020",
+     "n": 83,
+     "desde": "2020-01",
+     "hasta": "2026-11",
+     "rivales": {
+      "encuesta": {
+       "n": 83,
+       "recm": 0.1142,
+       "eam": 0.0888,
+       "sesgo": 0.0008,
+       "cobertura50": 44.5783,
+       "cobertura80": 74.6988,
+       "n_banda": 83
+      },
+      "mismo_mes": {
+       "n": 83,
+       "recm": 0.3225,
+       "eam": 0.2645,
+       "sesgo": 0.005,
+       "cobertura50": 31.3253,
+       "cobertura80": 69.8795,
+       "n_banda": 83
+      }
+     },
+     "diebold_mariano": {
+      "estadistico": -5.8633,
+      "p": 0.0,
+      "nucleo": "uniforme"
+     },
+     "menor_error": "encuesta",
+     "distinguible": true
+    }
+   ],
+   "sellados": {
+    "guardados": 0,
+    "n": 0
+   }
+  },
+  {
+   "id": "inflacion_12m",
+   "nombre": "Inflación anual a 12 meses",
+   "serie": "mx_inflacion",
+   "unidad": "% anual",
+   "meses_adelante": 12,
+   "rivales": {
+    "encuesta": "Encuesta de Banxico, mediana",
+    "sin_cambio": "Sin cambio: la última inflación anual conocida"
+   },
+   "historial": [
+    {
+     "muestra": "todo",
+     "nombre": "Desde 2005",
+     "n": 263,
+     "desde": "2005-01",
+     "hasta": "2026-11",
+     "rivales": {
+      "encuesta": {
+       "n": 263,
+       "recm": 1.4611,
+       "eam": 1.0048,
+       "sesgo": 0.5007,
+       "cobertura50": 51.8828,
+       "cobertura80": 74.8954,
+       "n_banda": 239
+      },
+      "sin_cambio": {
+       "n": 263,
+       "recm": 1.658,
+       "eam": 1.2987,
+       "sesgo": -0.0422,
+       "cobertura50": 52.521,
+       "cobertura80": 76.8908,
+       "n_banda": 238
+      }
+     },
+     "diebold_mariano": {
+      "estadistico": -0.8387,
+      "p": 0.402417,
+      "nucleo": "uniforme"
+     },
+     "menor_error": "encuesta",
+     "distinguible": false
+    },
+    {
+     "muestra": "sin_pandemia",
+     "nombre": "Desde 2005, sin 2020 ni 2021",
+     "n": 239,
+     "desde": "2005-01",
+     "hasta": "2026-11",
+     "rivales": {
+      "encuesta": {
+       "n": 239,
+       "recm": 1.4276,
+       "eam": 0.9681,
+       "sesgo": 0.4685,
+       "cobertura50": 52.5581,
+       "cobertura80": 77.6744,
+       "n_banda": 215
+      },
+      "sin_cambio": {
+       "n": 239,
+       "recm": 1.6258,
+       "eam": 1.2697,
+       "sesgo": -0.1418,
+       "cobertura50": 53.271,
+       "cobertura80": 78.972,
+       "n_banda": 214
+      }
+     },
+     "diebold_mariano": {
+      "estadistico": -0.7543,
+      "p": 0.451422,
+      "nucleo": "uniforme"
+     },
+     "menor_error": "encuesta",
+     "distinguible": false
+    },
+    {
+     "muestra": "desde_2020",
+     "nombre": "Desde 2020",
+     "n": 83,
+     "desde": "2020-01",
+     "hasta": "2026-11",
+     "rivales": {
+      "encuesta": {
+       "n": 83,
+       "recm": 2.0392,
+       "eam": 1.3424,
+       "sesgo": 0.9863,
+       "cobertura50": 60.241,
+       "cobertura80": 67.4699,
+       "n_banda": 83
+      },
+      "sin_cambio": {
+       "n": 83,
+       "recm": 2.0192,
+       "eam": 1.5787,
+       "sesgo": 0.0069,
+       "cobertura50": 53.012,
+       "cobertura80": 65.0602,
+       "n_banda": 83
+      }
+     },
+     "diebold_mariano": {
+      "estadistico": 0.0336,
+      "p": 0.973313,
+      "nucleo": "uniforme"
+     },
+     "menor_error": "sin_cambio",
+     "distinguible": false
+    }
+   ],
+   "sellados": {
+    "guardados": 0,
+    "n": 0
+   }
+  }
+ ]
+}

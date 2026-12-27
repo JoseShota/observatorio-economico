@@ -1,0 +1,55 @@
+# Banco de pruebas
+
+Aquí se decide, con reglas fijadas de antemano, si un pronóstico sirve. Los resultados están en [`pronosticos/`](../pronosticos/README.md).
+
+```bash
+python -m lab.sello                           # vista previa de la ronda abierta
+python -m lab.sello --revisa                  # comprueba que ningún sello cambió
+python -m lab.califica                        # recalcula las calificaciones
+python -m lab.versiones mx_pib 2024-10-01     # qué se sabía del PIB ese día
+```
+
+| Archivo | Qué hace |
+|---|---|
+| `versiones.py` | Dada una serie y una fecha, devuelve lo que se sabía entonces |
+| `rivales.py` | Qué se pronostica y quién compite |
+| `metricas.py` | Error, sesgo, banda, cobertura y prueba de Diebold y Mariano |
+| `sello.py` | Guarda cada pronóstico antes del dato y vigila que no cambie |
+| `califica.py` | Compara con el dato y escribe los resultados |
+
+## Reglas, fijadas el 27 de diciembre de 2026
+
+- **Información.** Cada ronda es un mes de la encuesta de Banxico y se corta el día 5 del mes siguiente: la encuesta ya salió y el INPC de ese mes, no.
+- **Competidores.** Inflación del mes: la encuesta contra el promedio del mismo mes en los cinco años previos. Inflación a 12 meses: la encuesta contra suponer que nada cambia.
+- **Error.** Dato observado menos pronóstico. Se reporta con todos los meses desde 2005, sin 2020 ni 2021, y desde 2020.
+- **Banda.** El intervalo que habría contenido 50 u 80 % de los errores propios de los últimos diez años que ya se conocían en el corte. Pide al menos cinco años.
+- **Comparación.** Prueba de Diebold y Mariano (1995) sobre el error cuadrático, con la corrección de Harvey, Leybourne y Newbold (1997). Una diferencia cuenta como distinguible del azar con p menor que 0.05.
+- **Historial y sellados van aparte.** El historial se reconstruye hoy; los sellados se guardaron de verdad antes del dato.
+
+Agregar un competidor o cambiar una regla se anota aquí, con fecha y motivo.
+
+| Fecha | Cambio |
+|---|---|
+| 2026-12-27 | Primera versión |
+
+## Cómo comprobar un sello
+
+Cada archivo de `pronosticos/sellados/` dice cuándo se guardó, con qué datos, qué versión del código lo hizo y en qué corrida de GitHub Actions.
+
+1. **Que existía antes del dato:** `gh attestation verify ARCHIVO --repo JoseShota/observatorio-economico` muestra la firma con fecha, guardada en un registro público fuera de este repositorio.
+2. **Que no ha cambiado:** `python -m lab.sello --revisa` lo compara con el archivo original en la historia de git.
+3. **Que sale del código:** `python -m lab.sello --repite ARCHIVO` lo vuelve a calcular con la copia de los datos que había en el commit que indica `codigo`.
+
+## Contra qué se comprobó
+
+- **Encuesta.** Capistrán y López-Moctezuma ([Banco de México, documento 2008-11](https://ideas.repec.org/p/bdm/wpaper/2008-11.html), cuadro 2) la calificaron de enero de 2002 a abril de 2008. Mismos 76 meses: en el mes en curso reportan una raíz del error cuadrático medio de 0.102 y aquí sale 0.096; a 12 meses, 0.970 y 0.937. No es idéntico porque ellos usan el promedio de los especialistas y este sitio la mediana.
+- **Versiones del PIB.** El crecimiento anual que se conocía a mediados de 2024, a finales de septiembre y a finales de diciembre coincide con los comunicados 309/24, 490/24 y 677/24 de INEGI: 1.9, 1.0 y 1.6 %.
+- **Diebold y Mariano.** El estadístico y su probabilidad coinciden con los de statsmodels y scipy sobre los mismos datos.
+
+## Límites
+
+- La fecha de la encuesta está comprobada con los calendarios de Banxico de 2025 a 2027. Para los años anteriores se supone la misma regla.
+- La OCDE solo dice el mes de cada edición, así que se da por conocida hasta el mes siguiente. Desde 2015, la primera cifra de cada trimestre que trae suele ser la estimación oportuna, no el PIB completo.
+- De la OCDE no se guarda copia aquí: se consulta cada vez.
+- El registro propio empieza el 26 de diciembre de 2026. No anota el mes en curso, los cambios que no se notan con los decimales de la página ni la fecha en que una serie nueva entró al sitio.
+- En la inflación del mes, la encuesta conoce ya la primera quincena y la regla simple no. Un modelo propio tendrá que compararse con la misma información que la encuesta.
