@@ -76,6 +76,20 @@ def test_borrar_o_alterar_el_futuro_no_cambia_el_pronostico(ronda):
         assert completo["bandas"] and completo == pronostico(alterado, o, r) == pronostico(borrado, o, r, ahora=ronda), (o, r)
 
 
+def test_antes_de_la_quincena_tampoco_ve_el_futuro():
+    """En ese momento ni siquiera se conoce la encuesta de la ronda."""
+    ronda, visto = "2026-11", {}
+    alterado = {s: {p: v if p < ronda else v + 99 for p, v in DATOS[s].items()} for s in rivales.INSUMOS}
+    mira = lambda d, m: visto.update({m: max(max(d[s], default="") for s in rivales.INSUMOS)})  # anota lo más nuevo que ve y no pronostica
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setitem(rivales.OBJETIVOS["inflacion_mes"]["rivales"], "mirón", dict(calcula=mira))
+        rivales.recorre("inflacion_mes", "mirón", DATOS, momento="antes")
+    assert visto[ronda] == "2026-10" and all(v < m for m, v in visto.items() if m > "2000-01")
+    for o, r in (("inflacion_mes", "mismo_mes"), ("inflacion_12m", "sin_cambio")):
+        a, b = ({k: v for k, v in next(x for x in rivales.recorre(o, r, d, momento="antes") if x["ronda"] == ronda).items() if k != "observado"} for d in (DATOS, alterado))
+        assert a == b
+
+
 def test_un_competidor_tramposo_no_encuentra_el_dato(monkeypatch):
     trampa = dict(nombre="Tramposo", usa="mx_inflacion_mes", calcula=lambda d, m: d["mx_inflacion_mes"].get(m))
     monkeypatch.setitem(rivales.OBJETIVOS["inflacion_mes"]["rivales"], "trampa", trampa)
@@ -135,7 +149,7 @@ def test_los_resultados_publicados_se_repiten():
 # ---------------------------------------------------------------- el sello
 def test_sella_a_todos_los_competidores_antes_del_dato(monkeypatch, tmp_path):
     monkeypatch.setattr(sello, "CARPETA", tmp_path)
-    sellos, _ = sello.arma(panel_de_diciembre(), AHORA, "abc", CORRIDA)
+    sellos = sello.arma(panel_de_diciembre(), AHORA, "abc", CORRIDA)
     assert len(sellos) == len(COMPETIDORES) and sello.guarda(sellos) == list(sellos) and sello.invalidos() == []
     x = json.loads((tmp_path / "2026-12" / "inflacion_mes--encuesta.json").read_text())
     assert (x["valor"], x["periodo"], x["dato_desde"], x["insumos"]["mx_inflacion_mes"]["ultimo"]) == (.41, "2026-12", "2027-01-07", "2026-11")
@@ -149,8 +163,39 @@ def test_no_sella_si_el_dato_pudo_haber_salido():
     con_dato = copy.deepcopy(p)
     next(s for s in con_dato["series"] if s["id"] == "mx_inflacion_mes")["datos"].append(["2026-12", 0.4])
     # El día de la publicación, y después con una copia vieja del sitio: el siguiente INPC del calendario ya es de otro mes.
-    tarde = [sello.arma(p, dt.datetime(2027, 1, dia, tzinfo=dt.timezone.utc))[0] for dia in (7, 8, 20)]
-    assert tarde == [{}, {}, {}] and sello.arma(con_dato, AHORA)[0] == {} and sello.arma(panel_de_diciembre(calendario=None), AHORA)[0] == {}
+    tarde = [sello.arma(p, dt.datetime(2027, 1, dia, tzinfo=dt.timezone.utc)) for dia in (7, 8, 20)]
+    assert tarde == [{}, {}, {}] and sello.arma(con_dato, AHORA) == {} and sello.arma(panel_de_diciembre(calendario=None), AHORA) == {}
+
+
+def panel_de_enero(**mas):
+    """Ya salió el INPC de diciembre, el día 7; la primera quincena de enero se publica el 22. Las cifras de diciembre son de la prueba."""
+    p = panel_de_diciembre(calendario=[dict(fecha="2027-01-22", nombres=["Inflación quincenal"]), dict(fecha="2027-02-09", nombres=["Inflación quincenal", "Inflación del mes"])])
+    for s in p["series"]:
+        s["datos"] = [x for x in s["datos"] if x[0] < "2027"] if s["id"] == "mx_inflacion_q" else s["datos"]
+        s["datos"] += [[k, v] for k, v in dict(mx_inflacion={"2026-12": 4.5}, mx_inflacion_mes={"2026-12": .5}).get(s["id"], {}).items()] + mas.get(s["id"], [])
+    return p
+
+
+def test_sella_antes_de_la_primera_quincena(monkeypatch, tmp_path):
+    """La meta de enero: guardar el pronóstico antes del 22, sin esperar a la encuesta, que sale el 2 de febrero."""
+    monkeypatch.setattr(sello, "CARPETA", tmp_path)
+    dia = lambda d, mes=1: dt.datetime(2027, mes, d, 14, tzinfo=dt.timezone.utc)
+    sellos = sello.arma(panel_de_enero(), dia(8), "abc", CORRIDA)
+    assert list(sellos) == ["2027-01/inflacion_mes--mismo_mes--antes.json", "2027-01/inflacion_12m--sin_cambio--antes.json"]
+    x = sellos["2027-01/inflacion_mes--mismo_mes--antes.json"]
+    assert (x["periodo"], x["dato_desde"], x["insumos"]["mx_inflacion_mes"]["ultimo"]) == ("2027-01", "2027-01-22", "2026-12")
+    sello.guarda(sellos)
+    assert sello.invalidos() == [] and sello.arma(panel_de_enero(), dia(21)) and sello.arma(panel_de_enero(), dia(22)) == {}
+    assert sello.arma(panel_de_enero(mx_inflacion_q=[["2027-01-q1", 4.4]]), dia(21)) == {}
+    con_encuesta = sello.arma(panel_de_enero(mx_esperada_mes=[["2027-01", .4]], mx_esperada_12m=[["2027-01", 3.8]]), dia(3, 2), "abc", CORRIDA)
+    assert len(con_encuesta) == len(COMPETIDORES) and not set(con_encuesta) & set(sellos)
+
+
+def test_un_sello_sin_momento_se_sigue_leyendo(monkeypatch, tmp_path):
+    """Los primeros se guardaron antes de que hubiera dos momentos, y un sello no se reescribe."""
+    monkeypatch.setattr(sello, "CARPETA", tmp_path)
+    sello.guarda({r: {k: v for k, v in x.items() if k != "momento"} for r, x in sello.arma(panel_de_diciembre(), AHORA, "abc", CORRIDA).items()})
+    assert sello.invalidos() == [] and {x["momento"] for x in sello.lee()} == {"encuesta"}
 
 
 def test_solo_github_actions_guarda(monkeypatch, tmp_path, capsys):
@@ -158,7 +203,7 @@ def test_solo_github_actions_guarda(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(sello.sys, "argv", ["sello"])
     diciembre = panel_de_diciembre()
     monkeypatch.setattr(versiones, "panel", lambda: diciembre)
-    monkeypatch.setattr(sello, "ronda_abierta", lambda p, hoy: ("2026-12", "2027-01-07"))
+    monkeypatch.setattr(sello, "ventanas", lambda p, hoy: [("2026-12", "encuesta", "2027-01-07")])
     entorno = dict(GITHUB_ACTIONS="true", GITHUB_REF="refs/heads/otra", GITHUB_SERVER_URL="https://github.com", GITHUB_REPOSITORY="JoseShota/observatorio-economico",
                    GITHUB_RUN_ID="1", GITHUB_SHA="abc", GITHUB_OUTPUT=str(tmp_path / "salida"))
     for k, v in entorno.items():
@@ -171,7 +216,7 @@ def test_solo_github_actions_guarda(monkeypatch, tmp_path, capsys):
 
 
 def test_detecta_un_sello_mal_hecho(tmp_path):
-    ruta, x = next(iter(sello.arma(panel_de_diciembre(), AHORA, "abc", None)[0].items()))
+    ruta, x = next(iter(sello.arma(panel_de_diciembre(), AHORA, "abc", None).items()))
     a = tmp_path / "2026-11" / ruta.split("/")[1]
     a.parent.mkdir()
     a.write_text(json.dumps(x | dict(sellado="2027-01-07T12:30:00+00:00")))
@@ -205,12 +250,12 @@ def test_los_sellos_del_repositorio_estan_intactos():
 
 
 def test_califica_lo_sellado_cuando_sale_el_dato():
-    sellos = list(sello.arma(panel_de_diciembre(), AHORA, "abc", CORRIDA)[0].values())
+    sellos = list(sello.arma(panel_de_diciembre(), AHORA, "abc", CORRIDA).values())
     antes = versiones.series(panel_de_diciembre())
     despues = copy.deepcopy(antes)
     despues["mx_inflacion_mes"]["2026-12"] = 0.51
-    c = {k: califica.califica(d, sellos=sellos)[0]["objetivos"][0]["sellados"] for k, d in dict(antes=antes, despues=despues).items()}
-    assert c["antes"] == dict(guardados=2, n=0) and c["despues"]["n"] == 1
+    c = {k: califica.califica(d, sellos=sellos)[0]["objetivos"][0]["sellados"][1] for k, d in dict(antes=antes, despues=despues).items()}
+    assert c["antes"] == dict(momento="encuesta", nombre="Con la encuesta ya publicada", guardados=2, n=0) and c["despues"]["n"] == 1
     assert c["despues"]["rivales"]["encuesta"]["sesgo"] == pytest.approx(.10) and c["despues"]["diebold_mariano"] is None and not c["despues"]["distinguible"]
 
 

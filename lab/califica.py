@@ -20,15 +20,17 @@ MUESTRAS = {"todo": ("Desde 2005", lambda p: p >= "2005"), "sin_pandemia": ("Des
 
 
 def compara(objetivo, filas):
-    """Califica a los competidores sobre los mismos periodos. `filas` es {rival: [pronósticos]}."""
+    """Califica a los competidores sobre los mismos periodos. `filas` es {rival: [pronósticos]}. Con uno solo no hay comparación."""
     listas = {r: {x["periodo"]: x for x in v if x["observado"] is not None} for r, v in filas.items()}
     comunes = sorted(set.intersection(*map(set, listas.values()))) if listas else []
     if not comunes:
         return dict(n=0)
-    (a, fa), (b, fb) = listas.items()
+    r = {k: metricas.resumen([v[p] for p in comunes]) for k, v in listas.items()}
+    if len(r) == 1:
+        return dict(n=len(comunes), desde=comunes[0], hasta=comunes[-1], rivales=r)
+    fa, fb = listas.values()
     perdida = lambda x: (x["observado"] - x["valor"]) ** 2
     dm = metricas.diebold_mariano({p: perdida(fa[p]) - perdida(fb[p]) for p in comunes}, rivales.OBJETIVOS[objetivo]["pasos"])
-    r = {k: metricas.resumen([v[p] for p in comunes]) for k, v in listas.items()}
     menor = min(r, key=lambda k: r[k]["recm"])
     return dict(n=len(comunes), desde=comunes[0], hasta=comunes[-1], rivales=r, diebold_mariano=dm, menor_error=menor, distinguible=bool(dm and dm["p"] < .05))
 
@@ -40,11 +42,12 @@ def historial(datos, cambios=()):
 def califica(datos, cambios=(), sellos=()):
     h, objetivos = historial(datos, cambios), []
     for o, x in rivales.OBJETIVOS.items():
-        guardados = {r: [s | dict(observado=datos[x["serie"]].get(s["periodo"])) for s in sellos if (s["objetivo"], s["rival"]) == (o, r)] for r in x["rivales"]}
+        guardados = {k: {r: [s | dict(observado=datos[x["serie"]].get(s["periodo"])) for s in sellos if (s["objetivo"], s["rival"], s["momento"]) == (o, r, k)]
+                         for r, y in x["rivales"].items() if k in y["momentos"]} for k in rivales.MOMENTOS}
         objetivos.append(dict(
             id=o, nombre=x["nombre"], serie=x["serie"], unidad=x["unidad"], meses_adelante=x["adelante"], rivales={r: y["nombre"] for r, y in x["rivales"].items()},
             historial=[dict(muestra=k, nombre=nombre, **compara(o, {r: [f for f in v if dentro(f["periodo"])] for r, v in h[o].items()})) for k, (nombre, dentro) in MUESTRAS.items()],
-            sellados=dict(guardados=sum(map(len, guardados.values())), **compara(o, guardados))))
+            sellados=[dict(momento=k, nombre=rivales.MOMENTOS[k], guardados=sum(map(len, v.values())), **compara(o, v)) for k, v in guardados.items()]))
     return dict(hasta=max(datos["mx_inflacion_mes"]), objetivos=objetivos), h
 
 
@@ -79,12 +82,11 @@ def en_texto(c):
             for r, x in m["rivales"].items():
                 cobertura = "sin banda" if x["cobertura80"] is None else f"{x['cobertura80']:.0f} de 100" + (f" ({x['n_banda']} meses)" if x["n_banda"] < x["n"] else "")
                 lineas.append(f"| {m['nombre']} | {o['rivales'][r]} | {x['n']} | {x['recm']:.3f} | {x['eam']:.3f} | {x['sesgo']:+.3f} | {cobertura} |")
-        s = o["sellados"]
-        lineas += [""] + ["- " + _frase(m, o["rivales"]) for m in o["historial"]] + ["", f"Sellados antes del dato: {s['guardados']}. " + (
-            f"Ya calificados: {s['n']} por competidor." if s["n"] else "Todavía ninguno tiene su dato.")]
-        if s["n"]:
-            lineas += ["", "| Competidor | Meses | RECM | EAM | Sesgo |", "|---|---:|---:|---:|---:|"]
-            lineas += [f"| {o['rivales'][r]} | {x['n']} | {x['recm']:.3f} | {x['eam']:.3f} | {x['sesgo']:+.3f} |" for r, x in s["rivales"].items()]
+        lineas += [""] + ["- " + _frase(m, o["rivales"]) for m in o["historial"]] + ["", "**Sellados antes del dato**", ""]
+        lineas += [f"- {s['nombre']}: " + ("ninguno todavía." if not s["guardados"] else f"{s['guardados']}, " + (f"con {s['n']} ya calificados por competidor." if s["n"] else "a la espera del dato.")) for s in o["sellados"]]
+        if any(s["n"] for s in o["sellados"]):
+            lineas += ["", "| Momento | Competidor | Meses | RECM | EAM | Sesgo |", "|---|---|---:|---:|---:|---:|"]
+            lineas += [f"| {s['nombre']} | {o['rivales'][r]} | {x['n']} | {x['recm']:.3f} | {x['eam']:.3f} | {x['sesgo']:+.3f} |" for s in o["sellados"] if s["n"] for r, x in s["rivales"].items()]
         lineas.append("")
     return "\n".join(lineas)
 
