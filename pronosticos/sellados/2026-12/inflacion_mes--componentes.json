@@ -1,0 +1,71 @@
+{
+ "objetivo": "inflacion_mes",
+ "rival": "componentes",
+ "ronda": "2026-12",
+ "momento": "encuesta",
+ "serie": "mx_inflacion_mes",
+ "periodo": "2026-12",
+ "unidad": "% mensual",
+ "valor": 0.4171,
+ "bandas": {
+  "50": [
+   0.3712,
+   0.463
+  ],
+  "80": [
+   0.3085,
+   0.5257
+  ]
+ },
+ "sellado": "2026-12-28T23:46:25+00:00",
+ "dato_desde": "2027-01-07",
+ "insumos": {
+  "mx_inflacion_mes": {
+   "ultimo": "2026-11",
+   "valor": 0.78
+  },
+  "q_alimentos": {
+   "ultimo": "2026-11-q2",
+   "valor": 169.13121
+  },
+  "q_educacion": {
+   "ultimo": "2026-11-q2",
+   "valor": 149.13867
+  },
+  "q_energeticos": {
+   "ultimo": "2026-11-q2",
+   "valor": 132.4031
+  },
+  "q_frutas_verduras": {
+   "ultimo": "2026-11-q2",
+   "valor": 191.1113
+  },
+  "q_inpc": {
+   "ultimo": "2026-11-q2",
+   "valor": 148.242
+  },
+  "q_mercancias": {
+   "ultimo": "2026-11-q2",
+   "valor": 137.03792
+  },
+  "q_otros_servicios": {
+   "ultimo": "2026-11-q2",
+   "valor": 150.5789
+  },
+  "q_pecuarios": {
+   "ultimo": "2026-11-q2",
+   "valor": 158.15617
+  },
+  "q_tarifas": {
+   "ultimo": "2026-11-q2",
+   "valor": 142.86803
+  },
+  "q_vivienda": {
+   "ultimo": "2026-11-q2",
+   "valor": 129.12178
+  }
+ },
+ "datos_del_sitio": "2026-12-28T23:27:09+00:00",
+ "codigo": "38d443d1460c361eca91860f52676150c4d49e2b",
+ "corrida": "https://github.com/JoseShota/observatorio-economico/actions/runs/52411089923"
+}
