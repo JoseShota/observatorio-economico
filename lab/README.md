@@ -7,7 +7,10 @@ python -m lab.sello                           # vista previa de lo que toca sell
 python -m lab.sello --revisa                  # comprueba que ningún sello cambió
 python -m lab.califica                        # recalcula las calificaciones
 python -m lab.versiones mx_pib 2024-10-01     # qué se sabía del PIB ese día
+python -m lab.inflacion.datos                 # baja las quincenas nuevas del INPC y sus subcomponentes
 ```
+
+Necesita `pip install -r requirements.txt -r requirements-lab.txt`. La página no usa nada de esta carpeta.
 
 | Archivo | Qué hace |
 |---|---|
@@ -16,6 +19,7 @@ python -m lab.versiones mx_pib 2024-10-01     # qué se sabía del PIB ese día
 | `metricas.py` | Error, sesgo, banda, cobertura y prueba de Diebold y Mariano |
 | `sello.py` | Guarda cada pronóstico antes del dato y vigila que no cambie |
 | `califica.py` | Compara con el dato y escribe los resultados |
+| `inflacion/` | Los modelos propios de inflación, sus insumos y la [ficha de cada uno](inflacion/README.md) |
 
 ## Reglas, fijadas el 27 de diciembre de 2026
 
@@ -40,7 +44,7 @@ El flujo revisa cada día, pero casi siempre no hay nada que guardar. Escribe en
 
 | Qué se publica | Cuándo | Qué hace |
 |---|---|---|
-| INPC del mes (INEGI) | Entre el 7 y el 10 | Califica el mes que cerró y sella el que empieza |
+| INPC del mes (INEGI) | Entre el 7 y el 10 | Califica el mes que cerró y sella el que empieza: la regla simple y los modelos propios |
 | Encuesta de Banxico | Los primeros días del mes siguiente; la de diciembre, a mediados de ese mes | Sella a todos los competidores |
 
 El día en que INEGI publica ya no se sella nada para ese dato.
@@ -57,6 +61,8 @@ Cada archivo de `pronosticos/sellados/` dice cuándo se guardó, con qué datos,
 
 - **Encuesta.** Capistrán y López-Moctezuma ([Banco de México, documento 2008-11](https://ideas.repec.org/p/bdm/wpaper/2008-11.html), cuadro 2) la calificaron de enero de 2002 a abril de 2008. Mismos 76 meses: en el mes en curso reportan una raíz del error cuadrático medio de 0.102 y aquí sale 0.096; a 12 meses, 0.970 y 0.937. No es idéntico porque ellos usan el promedio de los especialistas y este sitio la mediana.
 - **Versiones del PIB.** El crecimiento anual que se conocía a mediados de 2024, a finales de septiembre y a finales de diciembre coincide con los comunicados 309/24, 490/24 y 677/24 de INEGI: 1.9, 1.0 y 1.6 %.
+- **Modelo estacional.** El de Capistrán, Constandse y Ramos-Francia ([Banco de México, documento 2009-05](https://ideas.repec.org/p/bdm/wpaper/2009-05.html), cuadro 2), repetido con su especificación y los datos de hoy: reportan un error a 12 meses de 0.725 con tendencia y 1.121 en diferencias; aquí salen 0.731 y 1.134.
+- **Pesos de los subcomponentes.** Con ellos la suma da el INPC en todas las quincenas desde 2002, con una diferencia máxima de 8 millonésimas. Coinciden con los publicados por INEGI para 2010, 2018 y 2024.
 - **Diebold y Mariano.** El estadístico y su probabilidad coinciden con los de statsmodels y scipy sobre los mismos datos.
 
 ## Límites
@@ -65,4 +71,5 @@ Cada archivo de `pronosticos/sellados/` dice cuándo se guardó, con qué datos,
 - La OCDE solo dice el mes de cada edición, así que se da por conocida hasta el mes siguiente. Desde 2015, la primera cifra de cada trimestre que trae suele ser la estimación oportuna, no el PIB completo.
 - De la OCDE no se guarda copia aquí: se consulta cada vez.
 - El registro propio empieza el 26 de diciembre de 2026. No anota el mes en curso, los cambios que no se notan con los decimales de la página ni la fecha en que una serie nueva entró al sitio.
-- En la inflación del mes, la encuesta conoce ya la primera quincena, salvo en diciembre, y la regla simple no. Un modelo propio tendrá que compararse con la misma información que la encuesta.
+- En la inflación del mes, la encuesta conoce ya la primera quincena, salvo en diciembre, y la regla simple no. Los modelos propios usan esa misma información. Las respuestas se reciben en la segunda mitad del mes: alguna pudo enviarse antes de la quincena, y eso favorecería un poco a los modelos.
+- De los subcomponentes del INPC no hay versiones pasadas: el historial usa los índices como están hoy. En la inflación general la diferencia es de milésimas; por subcomponente no se ha medido.

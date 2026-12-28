@@ -34,6 +34,49 @@ La ecuación es la misma a propósito: así la diferencia entre los dos dice cu�
 - Diez años es el mismo tramo con que el laboratorio mide sus bandas. Deja que la media y la estacionalidad cambien despacio.
 - Se trabaja por quincena y no por mes porque la segunda quincena del mes anterior ya trae parte de la inflación del mes que empieza.
 
+## Fichas
+
+Los errores son la raíz del error cuadrático medio, en puntos porcentuales, sobre 263 meses de enero de 2005 a noviembre de 2026. La tabla completa y al día está en [`pronosticos/README.md`](../../pronosticos/README.md).
+
+| Error | Regla simple | Encuesta de Banxico | Estacional | Por componentes | Promedio |
+|---|---:|---:|---:|---:|---:|
+| Mes en curso, antes de la primera quincena | 0.271 | no existe aún | 0.236 | 0.232 | 0.231 |
+| Mes en curso, con la encuesta ya publicada | 0.271 | 0.097 | 0.096 | 0.094 | 0.093 |
+| A 12 meses, con la encuesta ya publicada | 1.658 | 1.461 | 1.388 | 1.378 | 1.380 |
+
+En el mes en curso, los modelos le ganan a la regla simple y es difícil atribuirlo al azar. Con la encuesta empatan. A 12 meses ninguna diferencia se distingue del azar.
+
+### Estacional
+
+- **Para qué sirve.** Un primer pronóstico del mes en curso cuando todavía no sale la primera quincena, y una vara para los demás modelos: si uno más complejo no le gana, sobra.
+- **Datos.** Solo el INPC quincenal de INEGI.
+- **Cuándo no usarlo.** Cuando se anuncia algo que no está en el pasado, como un cambio de impuestos o de tarifas. Su peor error es de enero de 2017, cuando subió la gasolina: esperaba 1.3 puntos menos.
+
+### Por componentes
+
+- **Para qué sirve.** Lo mismo, y además deja ver de dónde viene la inflación esperada. Desagregar ayuda poco: el error baja 2 % en el mes en curso.
+- **Datos.** Los índices quincenales de los nueve subcomponentes y el peso de cada uno en la canasta vigente.
+- **Cuándo no usarlo.** En los meses que siguen a un cambio de canasta conviene revisarlo: usa los pesos nuevos con una historia hecha con los anteriores.
+
+### Promedio
+
+- **Para qué sirve.** Es el pronóstico oficial del observatorio. Promediar protege de escoger el modelo equivocado.
+- **Datos.** Los de los otros dos. Si a uno le falta un dato, ese mes no hay promedio.
+- **Cuándo no usarlo.** Cuando los dos fallan por lo mismo, promediar no corrige nada, y estos dos comparten ecuación.
+
+### Lo que comparten los tres
+
+- **A 12 meses regresan a lo normal de los últimos diez años**, que hoy es 4.9 % anual porque incluye 2021 y 2022. No saben nada de la tasa de Banxico, de su meta de 3 % ni de la actividad económica. Por eso hoy dan cerca de un punto más que la encuesta.
+- **No ven venir un episodio como el de 2022.** Un año antes esperaban 4.5 puntos menos de inflación para agosto de 2022. La encuesta se quedó corta por 5.1.
+- **Diciembre es su mes más difícil** en el momento de la encuesta, porque ahí no usan la primera quincena: 0.21 y 0.23, contra 0.18 de la encuesta.
+- **La banda de 80 % se queda corta desde 2020**: ha contenido entre 67 y 75 de cada cien datos.
+
+## Los pesos de cada canasta
+
+INEGI ha cambiado los pesos cuatro veces desde 2002, con empalmes en diciembre de 2010, marzo de 2013, julio de 2018 y julio de 2024. No los publica todos con la misma precisión, así que se despejaron del propio INPC: son los que hacen que los nueve subcomponentes lo sumen en cada quincena. Si un día dejan de sumar, `python -m lab.inflacion.datos` conserva la última copia y avisa, y los modelos dejan de sellar hasta que se agreguen los pesos nuevos en `PESOS` (`datos.py`).
+
+## Cambios
+
 | Fecha | Cambio |
 |---|---|
 | 2026-12-28 | Primera versión |

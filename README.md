@@ -19,7 +19,7 @@ Hecho por [José Bustamante](https://github.com/JoseShota), economista (CIDE).
 - **Por estado:** desocupación e informalidad de las 32 entidades, por trimestre desde 2023, frente a la tasa nacional.
 - **México y el mundo:** comparación con siete economías.
 - **Boletín mensual:** qué pasó y qué importa, con cada cifra atada a su dato. Una prueba falla si un número no coincide con su fuente.
-- **Banco de pruebas de pronósticos:** cada pronóstico se guarda y se firma antes de que salga el dato, y se califica después. La primera calificada es la encuesta de Banxico: [resultados](pronosticos/README.md) y [reglas](lab/README.md).
+- **Banco de pruebas de pronósticos:** cada pronóstico se guarda y se firma antes de que salga el dato, y se califica después. Compiten la encuesta de Banxico, una regla simple y dos [modelos propios de inflación](lab/inflacion/README.md): [resultados](pronosticos/README.md) y [reglas](lab/README.md).
 - **Historial de revisiones:** cada día se anota qué cifra es nueva y cuál corrigió su fuente. Sirve para juzgar una decisión, o probar un pronóstico, con lo que se sabía en esa fecha.
 
 ![Portada](docs/portada.png)
@@ -98,13 +98,14 @@ web/                página sin dependencias: módulos de JavaScript y SVG
 datos/notas.json    consenso y análisis con fecha; se escriben a mano
 app/boletin.py      revisa y cierra cada edición de boletin/
 lab/                banco de pruebas: qué se sabía en cada fecha, sello, métricas y calificación
+lab/inflacion/      modelos propios de inflación, sus insumos y sus fichas
 pronosticos/        pronósticos sellados y sus resultados; los escribe GitHub Actions
 ```
 
 ## Pruebas
 
 ```bash
-pip install pytest
+pip install -r requirements-lab.txt pytest
 python -m pytest            # sin red
 python -m pytest -m red     # contra INEGI
 ```

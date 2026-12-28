@@ -70,6 +70,12 @@ def catalogo():
                                  canasta_basica=r["canasta_basica"] == "1", consumo_minimo=r["consumo_minimo"] == "1") for r in csv.DictReader(fh)}
 
 
+def ultimos(n):
+    """{periodo: valor} de los tres últimos datos que trae cada serie de la estructura."""
+    return {f"{x['periodoAño']}-{int(x['periodoMes']):02d}" + (f"-q{x['otroPeriodo']}" if x["otroPeriodo"] != "0" else ""): x["valorNumerico"]
+            for x in n["ultimos_3Datos"] if x["valorNumerico"] is not None}
+
+
 def lee_estructura(j):
     """{clave: (serie, nombre, últimos periodos)}. El cuadro trae los productos en tres clasificaciones: se usa la de objeto del gasto."""
     d = {}
@@ -77,9 +83,7 @@ def lee_estructura(j):
         m = re.match(r"(\d{3}) (.+)", n["descripcion"].strip())
         if "por objeto del gasto" not in (n["tematica"] or "") or not (m or n["descripcion"] == "Índice general"):
             continue
-        ultimos = {f"{x['periodoAño']}-{int(x['periodoMes']):02d}" + (f"-q{x['otroPeriodo']}" if x["otroPeriodo"] != "0" else ""): x["valorNumerico"]
-                   for x in n["ultimos_3Datos"] if x["valorNumerico"] is not None}
-        d[m[1] if m else GENERAL] = (str(n["numeroSerie"]), m[2] if m else n["descripcion"], ultimos)
+        d[m[1] if m else GENERAL] = (str(n["numeroSerie"]), m[2] if m else n["descripcion"], ultimos(n))
     return d
 
 
@@ -104,9 +108,13 @@ def _estructura(frec):
 
 
 def _exporta(frec, series):
-    cuadro = CUADROS[frec]
+    return exporta(CUADROS[frec], series, DESDE[frec])
+
+
+def exporta(cuadro, series, desde):
+    """Historia de varias series de un cuadro, desde un año."""
     r = httpx.post(f"{SERVICIO}/indicesdeprecios/Exportacion.aspx?INPtipoExporta=XML", timeout=180, data=dict(
-        _anioI=DESDE[frec], _anioF=dt.date.today().year, _orient="vertical", _meta="0", _tipo="Niveles", _info="Índices", _formato="XML",
+        _anioI=desde, _anioF=dt.date.today().year, _orient="vertical", _meta="0", _tipo="Niveles", _info="Índices", _formato="XML",
         _series="e|" + ",".join(series), idEstructura=cuadro, cuadro=cuadro, cvEstructura=cuadro, esquema="INP", pf="inp", titulo="INPC", st="INPC"))
     r.raise_for_status()
     return lee_exportacion(r.content)
