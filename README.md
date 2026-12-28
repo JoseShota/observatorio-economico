@@ -6,7 +6,7 @@ La economía mexicana con datos oficiales en vivo, y una sección visual para ap
 
 Hecho por [José Bustamante](https://github.com/JoseShota), economista (CIDE).
 
-> **In English.** A live dashboard and visual primer on the Mexican economy. A FastAPI service reads about 50 series directly from statistical agencies and central banks (INEGI, Banxico, BLS, Census, NY Fed, ECB and others), falls back to a second official source when one is down, validates every series, and serves them as a web page, a REST API and an MCP server for language models. It also computes informality, inequality and income deciles from INEGI survey microdata, tested against INEGI's published figures, and logs every data revision so past decisions can be judged with what was known at the time. Python, FastAPI, vanilla JavaScript and SVG, deployed on Vercel.
+> **In English.** A live dashboard and visual primer on the Mexican economy. A FastAPI service reads about 50 series directly from statistical agencies and central banks (INEGI, Banxico, BLS, Census, NY Fed, ECB and others), falls back to a second official source when one is down, validates every series, and serves them as a web page, a REST API and an MCP server for language models. It also computes informality, inequality and income deciles from INEGI survey microdata, tested against INEGI's published figures, and logs every data revision so past decisions can be judged with what was known at the time. A forecast test bench seals each forecast before the data release and scores it afterwards. Python, FastAPI, vanilla JavaScript and SVG, deployed on Vercel.
 
 ![Mapa de conexiones entre indicadores](docs/leer.png)
 
@@ -17,6 +17,8 @@ Hecho por [José Bustamante](https://github.com/JoseShota), economista (CIDE).
 - **Seis temas:** precios, tasas y peso, producción, empleo, sector externo y bienestar. Cada serie dice qué mide, cómo se lee y con qué hay que tener cuidado.
 - **Por estado:** desocupación e informalidad de las 32 entidades, por trimestre desde 2023, frente a la tasa nacional.
 - **México y el mundo:** comparación con siete economías.
+- **Boletín mensual:** qué pasó y qué importa, con cada cifra atada a su dato. Una prueba falla si un número no coincide con su fuente.
+- **Banco de pruebas de pronósticos:** cada pronóstico se guarda y se firma antes de que salga el dato, y se califica después. La primera calificada es la encuesta de Banxico: [resultados](pronosticos/README.md) y [reglas](lab/README.md).
 - **Historial de revisiones:** cada día se anota qué cifra es nueva y cuál corrigió su fuente. Sirve para juzgar una decisión, o probar un pronóstico, con lo que se sabía en esa fecha.
 
 ![Portada](docs/portada.png)
@@ -87,6 +89,9 @@ app/revisiones.py   historial de datos nuevos y corregidos
 app/main.py         página, API y MCP
 web/                página sin dependencias: módulos de JavaScript y SVG
 datos/notas.json    consenso y análisis con fecha; se escriben a mano
+app/boletin.py      revisa y cierra cada edición de boletin/
+lab/                banco de pruebas: qué se sabía en cada fecha, sello, métricas y calificación
+pronosticos/        pronósticos sellados y sus resultados; los escribe GitHub Actions
 ```
 
 ## Pruebas

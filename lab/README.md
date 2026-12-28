@@ -3,7 +3,7 @@
 Aquí se decide, con reglas fijadas de antemano, si un pronóstico sirve. Los resultados están en [`pronosticos/`](../pronosticos/README.md).
 
 ```bash
-python -m lab.sello                           # vista previa de la ronda abierta
+python -m lab.sello                           # vista previa de lo que toca sellar hoy
 python -m lab.sello --revisa                  # comprueba que ningún sello cambió
 python -m lab.califica                        # recalcula las calificaciones
 python -m lab.versiones mx_pib 2024-10-01     # qué se sabía del PIB ese día
@@ -19,7 +19,7 @@ python -m lab.versiones mx_pib 2024-10-01     # qué se sabía del PIB ese día
 
 ## Reglas, fijadas el 27 de diciembre de 2026
 
-- **Información.** Cada ronda es un mes de la encuesta de Banxico y se corta el día 5 del mes siguiente: la encuesta ya salió y el INPC de ese mes, no.
+- **Información.** Cada mes se pronostica en dos momentos. Uno es antes de la primera quincena, cuando lo último que se conoce es el INPC del mes anterior. El otro es con la encuesta de Banxico ya publicada y el INPC del mes todavía no. Solo se comparan pronósticos del mismo momento.
 - **Competidores.** Inflación del mes: la encuesta contra el promedio del mismo mes en los cinco años previos. Inflación a 12 meses: la encuesta contra suponer que nada cambia.
 - **Error.** Dato observado menos pronóstico. Se reporta con todos los meses desde 2005, sin 2020 ni 2021, y desde 2020.
 - **Banda.** El intervalo que habría contenido 50 u 80 % de los errores propios de los últimos diez años que ya se conocían en el corte. Pide al menos cinco años.
@@ -31,6 +31,18 @@ Agregar un competidor o cambiar una regla se anota aquí, con fecha y motivo.
 | Fecha | Cambio |
 |---|---|
 | 2026-12-27 | Primera versión |
+| 2026-12-28 | Se agrega el momento anterior a la primera quincena, donde compiten las reglas simples. Con un solo momento, un modelo propio no podía sellarse antes de que se conociera la mitad del mes. No cambia ninguna calificación. |
+
+## Cuándo corre
+
+El flujo revisa cada día, pero casi siempre no hay nada que guardar. Escribe en `main` cuando se abre una ventana o sale un dato:
+
+| Qué se publica | Cuándo | Qué hace |
+|---|---|---|
+| INPC del mes (INEGI) | Entre el 7 y el 10 | Califica el mes que cerró y sella el que empieza |
+| Encuesta de Banxico | Los primeros días del mes siguiente; la de diciembre, a mediados de ese mes | Sella a todos los competidores |
+
+El día en que INEGI publica ya no se sella nada para ese dato.
 
 ## Cómo comprobar un sello
 
@@ -52,4 +64,4 @@ Cada archivo de `pronosticos/sellados/` dice cuándo se guardó, con qué datos,
 - La OCDE solo dice el mes de cada edición, así que se da por conocida hasta el mes siguiente. Desde 2015, la primera cifra de cada trimestre que trae suele ser la estimación oportuna, no el PIB completo.
 - De la OCDE no se guarda copia aquí: se consulta cada vez.
 - El registro propio empieza el 26 de diciembre de 2026. No anota el mes en curso, los cambios que no se notan con los decimales de la página ni la fecha en que una serie nueva entró al sitio.
-- En la inflación del mes, la encuesta conoce ya la primera quincena y la regla simple no. Un modelo propio tendrá que compararse con la misma información que la encuesta.
+- En la inflación del mes, la encuesta conoce ya la primera quincena, salvo en diciembre, y la regla simple no. Un modelo propio tendrá que compararse con la misma información que la encuesta.
