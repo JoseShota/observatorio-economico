@@ -5,11 +5,13 @@ import {VISTAS, TEMAS, rango} from './vistas.js';
 import {aprender, detiene} from './aprender.js';
 import {boletin, enRuta} from './boletin.js';
 import {productos} from './productos.js';
+import {laboratorio} from './laboratorio.js';
 
 VISTAS.leer = aprender;
 VISTAS.boletin = boletin;
 VISTAS.productos = productos;
-const MENU = [['hoy', 'Hoy'], ['boletin', 'Boletín'], ['leer', 'Cómo leerla'], ...Object.entries(TEMAS).flatMap(([k, t]) => [[k, t[0]], ...(k === 'precios' ? [['productos', 'Por producto']] : [])]), ['estados', 'Por estado'], ['mundo', 'México y el mundo'], ['datos', 'Datos y conexiones']];
+VISTAS.laboratorio = laboratorio;
+const MENU = [['hoy', 'Hoy'], ['boletin', 'Boletín'], ['leer', 'Cómo leerla'], ...Object.entries(TEMAS).flatMap(([k, t]) => [[k, t[0]], ...(k === 'precios' ? [['productos', 'Por producto']] : [])]), ['estados', 'Por estado'], ['mundo', 'Mundo'], ['laboratorio', 'Laboratorio'], ['datos', 'Datos']];
 const MIN = 60 * 1000, RENUEVA = 10 * MIN;
 let P, S = {}, vivo = false, espera = null;
 

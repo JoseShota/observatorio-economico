@@ -1,5 +1,5 @@
 // Los 292 productos del INPC: cuánto pesan, cuánto cambian y cuánto aportan a la inflación (app/canasta.py hace las cuentas).
-import {$, esc, num, signo as conSigno, per, liga} from './util.js';
+import {$, esc, num, signo as conSigno, per, liga, ya, baja} from './util.js';
 import {grafica, leyenda} from './grafica.js';
 
 const PERIODOS = 'api/canasta/periodos';
@@ -7,17 +7,6 @@ const HORIZONTES = [['anual', 'En un año'], ['periodo', 'En el periodo']];
 const CANASTAS = [['inpc', 'Todo'], ['consumo_minimo', 'Consumo mínimo'], ['canasta_basica', 'Canasta básica']];
 const COLUMNAS = [['producto', 'Producto'], ['peso', 'Peso, %'], ['variacion', 'Cambio, %'], ['incidencia', 'Puntos'], ['parte', 'Parte, %']];
 const elegido = {horizonte: 'anual', canasta: 'inpc', periodo: '', clave: null, grupo: '', texto: '', orden: 'incidencia', sube: false}; // se conserva cuando la página se renueva sola
-
-// Lo ya descargado se dibuja sin esperar, para que la página no salte cuando se renueva sola.
-const bajado = new Map();
-const ya = u => { const x = bajado.get(u); return x && Date.now() - x.hora < 36e5 ? x.v : null; };
-async function baja(u) {
-  const r = await fetch(u);
-  if (!r.ok) throw Error(r.status);
-  const v = await r.json();
-  bajado.set(u, {v, hora: Date.now()});
-  return v;
-}
 
 const signo = (v, d = 2) => conSigno(+v.toFixed(d), d); // sin +0.00
 const llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

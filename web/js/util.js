@@ -38,3 +38,14 @@ export function cambio(datos, n) {
   };
   return datos.filter(([p]) => d.has(atras(p))).map(([p, v]) => [p, (v / d.get(atras(p)) - 1) * 100]);
 }
+
+// Lo ya descargado se dibuja sin esperar, para que la página no salte cuando se renueva sola.
+const bajado = new Map();
+export const ya = u => { const x = bajado.get(u); return x && Date.now() - x.hora < 36e5 ? x.v : null; };
+export async function baja(u) {
+  const r = await fetch(u);
+  if (!r.ok) throw Error(r.status);
+  const v = await r.json();
+  bajado.set(u, {v, hora: Date.now()});
+  return v;
+}

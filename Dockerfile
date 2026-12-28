@@ -6,4 +6,5 @@ COPY app app
 COPY web web
 COPY datos datos
 COPY boletin boletin
+COPY pronosticos pronosticos
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
