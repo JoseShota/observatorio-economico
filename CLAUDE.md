@@ -26,9 +26,16 @@ python -m pytest -m red     # contra INEGI
 python -m app.panel         # arma el panel y actualiza la copia inicial
 python -m app.claves        # comprueba las claves sin mostrarlas
 python -m app.microdatos    # busca trimestres nuevos de la ENOE y años nuevos de la ENIGH
+python -m app.canasta       # guarda los índices nuevos de los 292 productos del INPC
 python -m app.revisiones    # compara el sitio con la última copia y anota los cambios
 uvicorn app.main:app --reload
 ```
+
+## Inflación por producto
+
+`app/canasta.py` calcula peso, variación e incidencia con el método de INEGI. `datos/inpc_canasta_2024.csv` tiene los ponderadores, los componentes y las canastas; `datos/inpc_canasta.json`, los índices. No van en el panel: la página los pide a `/api/canasta`.
+
+Si INEGI cambia la canasta, `python -m app.canasta` conserva la última copia y avisa. Hay que hacer un CSV nuevo con los ponderadores del documento metodológico, mover `EMPALME` y volver a comparar con los boletines. Nunca se suman incidencias de dos canastas distintas.
 
 ## Despliegue
 

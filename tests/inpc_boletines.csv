@@ -1,0 +1,121 @@
+boletin,periodo,producto,variacion,incidencia
+7/25,2024-12,Transporte aéreo,26.27,0.074
+7/25,2024-12,"Loncherías, fondas, torterías y taquerías",0.90,0.046
+7/25,2024-12,Pollo,2.29,0.039
+7/25,2024-12,Vivienda propia,0.25,0.034
+7/25,2024-12,Gas doméstico LP,1.90,0.027
+7/25,2024-12,Restaurantes y similares,0.92,0.026
+7/25,2024-12,Carne de res,1.35,0.023
+7/25,2024-12,Taxi,1.87,0.018
+7/25,2024-12,Uva,20.27,0.017
+7/25,2024-12,Servicios turísticos en paquete,8.32,0.016
+7/25,2024-12,Otros chiles frescos,-8.38,-0.007
+7/25,2024-12,Plátanos,-5.26,-0.010
+7/25,2024-12,Nopales,-9.76,-0.011
+7/25,2024-12,Zanahoria,-10.17,-0.012
+7/25,2024-12,Chile serrano,-13.99,-0.014
+7/25,2024-12,Huevo,-1.56,-0.017
+7/25,2024-12,Papa y otros tubérculos,-6.26,-0.020
+7/25,2024-12,Cebolla,-6.86,-0.021
+7/25,2024-12,Tomate verde,-13.93,-0.023
+7/25,2024-12,Papaya,-25.80,-0.041
+427/25,2025-08-q1,"Loncherías, fondas, torterías y taquerías",0.38,0.020
+427/25,2025-08-q1,Vivienda propia,0.14,0.019
+427/25,2025-08-q1,Universidad,1.11,0.013
+427/25,2025-08-q1,Chile serrano,12.87,0.010
+427/25,2025-08-q1,Carne de res,0.50,0.010
+427/25,2025-08-q1,Detergentes,0.89,0.008
+427/25,2025-08-q1,Limón,5.93,0.005
+427/25,2025-08-q1,Cremas para la piel,1.45,0.005
+427/25,2025-08-q1,Papel higiénico y pañuelos desechables,0.66,0.005
+427/25,2025-08-q1,Tomate verde,3.98,0.005
+427/25,2025-08-q1,Crema y productos para higiene dental,-1.10,-0.005
+427/25,2025-08-q1,Automóviles,-0.23,-0.006
+427/25,2025-08-q1,Suavizantes y limpiadores,-1.05,-0.008
+427/25,2025-08-q1,Chayote,-13.10,-0.008
+427/25,2025-08-q1,Plátanos,-4.15,-0.009
+427/25,2025-08-q1,Huevo,-1.30,-0.014
+427/25,2025-08-q1,Cine,-10.01,-0.015
+427/25,2025-08-q1,Transporte aéreo,-8.42,-0.022
+427/25,2025-08-q1,Pollo,-2.47,-0.045
+427/25,2025-08-q1,Jitomate,-8.78,-0.046
+718/25,2025-11,Electricidad,20.70,0.280
+718/25,2025-11,Colectivo,4.90,0.077
+718/25,2025-11,Jitomate,14.34,0.064
+718/25,2025-11,"Loncherías, fondas, torterías y taquerías",0.82,0.044
+718/25,2025-11,Vivienda propia,0.23,0.032
+718/25,2025-11,Chile serrano,24.76,0.028
+718/25,2025-11,Servicios profesionales,10.93,0.024
+718/25,2025-11,Restaurantes y similares,0.70,0.021
+718/25,2025-11,Calabacita,17.05,0.020
+718/25,2025-11,Productos para el cabello,2.00,0.014
+718/25,2025-11,Naranja,-3.97,-0.005
+718/25,2025-11,Frijol,-1.28,-0.005
+718/25,2025-11,Limón,-7.46,-0.006
+718/25,2025-11,Pantalones para hombre,-1.75,-0.006
+718/25,2025-11,Plátanos,-2.93,-0.006
+718/25,2025-11,Tequila,-2.65,-0.007
+718/25,2025-11,Papa y otros tubérculos,-3.68,-0.009
+718/25,2025-11,Ron,-5.43,-0.009
+718/25,2025-11,Aguacate,-7.28,-0.010
+718/25,2025-11,Vino de mesa,-4.29,-0.011
+684/26,2026-10,Electricidad,18.51,0.215
+684/26,2026-10,Transporte aéreo,26.36,0.068
+684/26,2026-10,Jitomate,9.68,0.055
+684/26,2026-10,Gas doméstico LP,3.67,0.051
+684/26,2026-10,Tomate verde,35.58,0.040
+684/26,2026-10,Vivienda propia,0.26,0.036
+684/26,2026-10,Calabacita,23.22,0.024
+684/26,2026-10,Servicios profesionales,9.88,0.021
+684/26,2026-10,Huevo,2.16,0.017
+684/26,2026-10,Servicios turísticos en paquete,8.72,0.016
+684/26,2026-10,Leche pasteurizada y fresca,-0.37,-0.004
+684/26,2026-10,Aguacate,-7.20,-0.009
+684/26,2026-10,Chile serrano,-8.98,-0.009
+684/26,2026-10,Taxi,-0.88,-0.009
+684/26,2026-10,Plátanos,-4.83,-0.010
+684/26,2026-10,Automóviles,-0.47,-0.011
+684/26,2026-10,Naranja,-8.90,-0.012
+684/26,2026-10,Limón,-16.53,-0.019
+684/26,2026-10,Papa y otros tubérculos,-6.29,-0.022
+684/26,2026-10,"Paquetes de internet, telefonía y televisión de paga",-2.48,-0.026
+788/26,2026-11,Electricidad,20.74,0.283
+788/26,2026-11,Jitomate,41.39,0.258
+788/26,2026-11,Tomate verde,58.66,0.088
+788/26,2026-11,Huevo,8.94,0.071
+788/26,2026-11,Pollo,2.34,0.038
+788/26,2026-11,Vivienda propia,0.24,0.033
+788/26,2026-11,Gas doméstico LP,1.73,0.024
+788/26,2026-11,Chile serrano,24.60,0.023
+788/26,2026-11,"Loncherías, fondas, torterías y taquerías",0.37,0.021
+788/26,2026-11,Servicios profesionales,7.36,0.017
+788/26,2026-11,Servicio de televisión de paga,-2.21,-0.006
+788/26,2026-11,Papel higiénico y pañuelos desechables,-0.88,-0.006
+788/26,2026-11,Colchones,-3.77,-0.006
+788/26,2026-11,Ropa de abrigo,-1.95,-0.006
+788/26,2026-11,Pantalones para hombre,-1.55,-0.006
+788/26,2026-11,Vino de mesa,-2.56,-0.007
+788/26,2026-11,Calabacita,-8.20,-0.010
+788/26,2026-11,Naranja,-9.03,-0.011
+788/26,2026-11,Transporte aéreo,-5.11,-0.017
+788/26,2026-11,Cebolla,-23.01,-0.088
+807/26,2026-12-q1,Jitomate,58.20,0.502
+807/26,2026-12-q1,Transporte aéreo,24.49,0.072
+807/26,2026-12-q1,Papa y otros tubérculos,11.20,0.038
+807/26,2026-12-q1,"Loncherías, fondas, torterías y taquerías",0.55,0.030
+807/26,2026-12-q1,Calabacita,24.33,0.027
+807/26,2026-12-q1,Vivienda propia,0.17,0.024
+807/26,2026-12-q1,Nopales,22.67,0.022
+807/26,2026-12-q1,Servicios turísticos en paquete,11.09,0.021
+807/26,2026-12-q1,Taxi,1.81,0.018
+807/26,2026-12-q1,Servicio de televisión de paga,6.31,0.018
+807/26,2026-12-q1,Piña,-2.75,-0.001
+807/26,2026-12-q1,Tequila,-0.46,-0.001
+807/26,2026-12-q1,Artículos de maquillaje,-0.66,-0.001
+807/26,2026-12-q1,Melón,-3.50,-0.002
+807/26,2026-12-q1,Otros alimentos cocinados,-0.08,-0.002
+807/26,2026-12-q1,Hoteles,-0.87,-0.002
+807/26,2026-12-q1,Papaya,-3.48,-0.003
+807/26,2026-12-q1,Naranja,-2.66,-0.003
+807/26,2026-12-q1,Automóviles,-0.16,-0.004
+807/26,2026-12-q1,Tomate verde,-3.10,-0.008

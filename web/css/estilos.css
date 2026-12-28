@@ -21,6 +21,7 @@ header strong{font:400 20px "Libre Caslon Text",Georgia,serif}
 nav{display:flex;margin-inline:-11px;scrollbar-width:none}
 nav a{flex:none;color:#fff;text-decoration:none;padding:11px;font-size:15px;border-bottom:3px solid transparent}
 nav a[aria-current]{border-color:#fff;font-weight:600}
+@media(min-width:1200px){nav{margin-inline:-7px}nav a{padding-inline:7px;font-size:14px}}
 nav a:focus-visible{outline-color:#fff;outline-offset:-3px}
 main{padding-block:32px 72px;min-height:70vh}
 
@@ -68,6 +69,19 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
 .rank button:hover i,.rank [aria-pressed=true] i{background:var(--s1)}
 .riel u{position:absolute;top:-9px;bottom:-9px;width:2px;background:var(--s2)}.nal{display:inline-block;width:2px;height:16px;background:var(--s2);vertical-align:middle;margin:0 4px}
 
+/* Por producto: barras a los dos lados del cero */
+.eje{position:relative;height:16px}.eje i{position:absolute;top:0;height:100%;min-width:2px;background:var(--s2);border-radius:0 4px 4px 0}.eje i.resta{background:var(--s1);border-radius:4px 0 0 4px}
+.eje u{position:absolute;top:-9px;bottom:-9px;width:1px;background:var(--mut)}
+.grupos{margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}.grupos div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:12px;align-items:center;min-height:40px;line-height:1.25}.grupos b{text-align:right;font-weight:500}
+#ph{min-height:260px}
+.lead.par{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rank.incid button{grid-template-columns:minmax(0,12em) minmax(0,1fr) 3.6em 5em;min-height:38px;line-height:1.25}.rank hr{border:0;border-top:1px solid var(--rule);margin:8px}
+.rank.incid button:hover{background:var(--soft)}.rank .eje i{background:var(--s2)}.rank .eje i.resta{background:var(--s1)}.rank.incid small{white-space:nowrap}
+input[type=search]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 10px;width:15em}
+.fija thead th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px var(--ink);border:0}
+.ord{background:none;border:0;padding:4px 0;text-align:inherit;min-height:32px}[aria-sort=ascending] .ord,[aria-sort=descending] .ord{color:var(--ink);font-weight:600}[aria-sort=ascending] .ord::after{content:" ↑"}[aria-sort=descending] .ord::after{content:" ↓"}
+td .lig{padding:0;text-align:left;text-decoration:none;font-weight:500}td .lig:hover{text-decoration:underline}
+
 /* Boletín */
 .entrada{font-size:20px;line-height:1.5;margin-top:16px}
 .cifra{color:inherit;text-decoration:underline dotted var(--s1) 2px;text-underline-offset:4px;white-space:nowrap}.cifra:hover{color:var(--link)}
@@ -99,7 +113,7 @@ dt{color:var(--mut)}dd{margin:0}
 .pie{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px;font-size:14px;color:var(--mut)}
 .aviso{font-size:14px;margin-top:8px;padding:6px 10px;border-left:3px solid var(--s2);background:var(--soft)}
 details{font-size:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--link)}
-.tabla{max-height:260px;overflow:auto}.tabla.alta{max-height:420px}.tabla td{padding-block:5px}
+.tabla{max-height:260px;overflow:auto}.tabla.alta{max-height:420px}.tabla.fija{max-height:620px}.tabla td{padding-block:5px}
 code{background:var(--soft);padding:2px 6px;border-radius:4px;font-size:14px;overflow-wrap:anywhere}
 
 /* Gráficas */
@@ -135,10 +149,12 @@ code{background:var(--soft);padding:2px 6px;border-radius:4px;font-size:14px;ove
 #gr{display:block;width:100%}#ciclo .lee{margin:0 0 14px;min-height:5em}#ciclo .fila{margin-top:8px}
 
 @media(max-width:1000px){.circ{grid-template-columns:minmax(0,1fr)}#ficha{min-height:0}}
-@media(max-width:860px){.lead,.dos,.tres,.est,.cierre{grid-template-columns:minmax(0,1fr)}.fijo{position:static}}
+@media(max-width:860px){.lead,.lead.par,.dos,.tres,.est,.cierre{grid-template-columns:minmax(0,1fr)}.fijo{position:static}}
 @media(max-width:700px){
   #mapa{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 30px;padding:4px}#mapa button{grid-column:auto;grid-row:auto;min-height:92px}
   .ter{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.pista{grid-column:1/-1;grid-row:2}
   table{font-size:14px}.scroll .name{position:sticky;left:0;background:var(--bg);width:40vw}th,td{padding-left:10px}
   main{padding-top:24px}section{margin-top:44px}.barra{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2.6em}.rank button{grid-template-columns:minmax(0,8.8em) minmax(0,1fr) 2.5em 2.6em;gap:8px;padding:0 4px;font-size:14px}.rank b,.rank small{font-size:14px}
+  .rank.incid button{grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em}.rank.incid small{display:none}.grupos div{grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3em}
+  .fija thead .name{z-index:2}
 }

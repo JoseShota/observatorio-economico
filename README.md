@@ -15,11 +15,14 @@ Hecho por [José Bustamante](https://github.com/JoseShota), economista (CIDE).
 - **Hoy:** la última lectura de inflación en contexto, lo más nuevo de INEGI y su calendario de publicaciones.
 - **Cómo leerla:** cinco preguntas para entender cualquier dato, con un mapa de cómo se conectan los indicadores, un termómetro histórico, un reloj del ciclo económico y ejercicios sobre efecto base y valores reales.
 - **Seis temas:** precios, tasas y peso, producción, empleo, sector externo y bienestar. Cada serie dice qué mide, cómo se lee y con qué hay que tener cuidado.
+- **Por producto:** los 292 productos y servicios del INPC, con su peso en el gasto, su cambio de precio y los puntos que aporta cada uno a la inflación, por mes y por quincena. También para la canasta de consumo mínimo y la canasta básica.
 - **Por estado:** desocupación e informalidad de las 32 entidades, por trimestre desde 2023, frente a la tasa nacional.
 - **México y el mundo:** comparación con siete economías.
 - **Historial de revisiones:** cada día se anota qué cifra es nueva y cuál corrigió su fuente. Sirve para juzgar una decisión, o probar un pronóstico, con lo que se sabía en esa fecha.
 
 ![Portada](docs/portada.png)
+
+![Inflación por producto](docs/productos.png)
 
 ## De dónde salen los datos
 
@@ -27,6 +30,7 @@ Primero se consulta al organismo que produce el dato. Si no responde o falta su 
 
 | Fuente | Qué aporta | Clave |
 |---|---|---|
+| INEGI, índices de precios | Los 292 productos del INPC: índices, ponderadores y canastas | No |
 | INEGI, series abiertas | Precios, IGAE, PIB, industria, inversión, consumo, empleo, balanza, calendario | No |
 | INEGI, microdatos | ENOE y ENIGH: informalidad, subocupación, datos por estado, Gini, deciles | No |
 | Banco de México, SIE | Tasa objetivo, FIX, Cetes, reservas, remesas y encuesta de expectativas | `BANXICO_TOKEN` |
@@ -70,9 +74,11 @@ Importa el repositorio en [vercel.com/new](https://vercel.com/new), agrega las c
 | `/api/series/mx_inflacion?desde=2020-01&formato=csv` | Una serie, en JSON o CSV |
 | `/api/series/mx_igae_indice?transformacion=variacion_anual` | Con transformación: `nivel`, `diferencia`, `diferencia_anual`, `variacion`, `variacion_anual` |
 | `/api/estados?estado=Oaxaca&formato=csv` | Desocupación e informalidad por entidad; sin `estado`, las 32 y el país |
+| `/api/canasta?periodo=2026-11&horizonte=anual&formato=csv` | Peso, variación e incidencia de cada producto del INPC. `horizonte`: `anual` o `periodo`; `canasta`: `inpc`, `consumo_minimo` o `canasta_basica` |
+| `/api/canasta/jitomate` | Historia mensual de un producto desde 2015, por nombre o clave de INEGI |
 | `/api/revisiones?serie=mx_igae` | Datos nuevos y cifras corregidas, con su fecha |
 | `/docs` | Documentación interactiva |
-| `/mcp` | Conector MCP con las herramientas `panorama`, `catalogo`, `serie`, `estados` y `revisiones` |
+| `/mcp` | Conector MCP con las herramientas `panorama`, `catalogo`, `serie`, `estados`, `productos` y `revisiones` |
 | `/llms.txt` | Resumen para modelos de lenguaje |
 
 ## Cómo está hecho
@@ -82,6 +88,7 @@ app/fuentes.py      un lector por organismo, con memoria en SQLite y respaldo
 app/catalogo.py     las series, sus fuentes en orden de preferencia y su ficha de lectura
 app/transforma.py   variaciones, deflactado y sumas móviles; nunca rellena huecos
 app/microdatos.py   indicadores calculados con ENOE y ENIGH, nacionales y por estado
+app/canasta.py      peso, variación e incidencia de los 292 productos del INPC
 app/panel.py        arma, valida y renueva el panel
 app/revisiones.py   historial de datos nuevos y corregidos
 app/main.py         página, API y MCP
@@ -99,10 +106,15 @@ python -m pytest -m red     # contra INEGI
 
 Las cifras de la ENOE y la ENIGH se comparan con los boletines de INEGI. Las estatales, con el cuadro por entidad de los 15 boletines trimestrales de 2023-Q1 a 2026-Q3 (`tests/enoe_boletines.csv`).
 
+La inflación por producto se compara con 120 productos de seis boletines (`tests/inpc_boletines.csv`), con la incidencia oficial de cada componente en todas las quincenas y los meses desde agosto de 2024 (`tests/inpc_incidencias.csv`) y con los índices oficiales de las dos canastas (`tests/inpc_canastas.csv`).
+
 ## Límites
 
 - La sorpresa mensual se mide contra la encuesta de Banxico y necesita `BANXICO_TOKEN`. El consenso previo a cada quincena no tiene una API abierta: se captura a mano en `datos/notas.json`.
 - Los datos por estado son originales, sin ajuste estacional, y no traen su error de muestreo: una diferencia de décimas entre dos estados puede ser azar de la muestra.
+- La incidencia por producto empieza con la canasta vigente: septiembre de 2024 la mensual y agosto de 2025 la anual. Antes se muestra el cambio de precio, sin incidencia.
+- El componente de cada producto del INPC se dedujo de los documentos de INEGI y se comprobó contra sus índices oficiales. En la canasta de consumo mínimo, dos de los 170 productos se dedujeron igual (claves 130 y 143).
+- Con una inflación menor que 0.5 % en valor absoluto no se calcula qué parte explica cada producto: el porcentaje se dispara y no dice nada.
 - El historial de revisiones empieza el 26 de diciembre de 2026.
 - Las relaciones del mapa son las típicas de los libros de texto, no estimaciones de este proyecto.
 
