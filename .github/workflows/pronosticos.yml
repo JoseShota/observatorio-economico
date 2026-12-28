@@ -29,7 +29,7 @@ jobs:
   sella:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     concurrency: pronosticos
     permissions:
       contents: write

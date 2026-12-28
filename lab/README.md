@@ -7,10 +7,10 @@ python -m lab.sello                           # vista previa de lo que toca sell
 python -m lab.sello --revisa                  # comprueba que ningún sello cambió
 python -m lab.califica                        # recalcula las calificaciones
 python -m lab.versiones mx_pib 2024-10-01     # qué se sabía del PIB ese día
-python -m lab.inflacion.datos                 # baja las quincenas nuevas del INPC y sus subcomponentes
+python -m lab.inflacion.datos                 # baja las quincenas nuevas del INPC, sus subcomponentes y sus clases
 ```
 
-Necesita `pip install -r requirements.txt -r requirements-lab.txt`. La página no usa nada de esta carpeta.
+Necesita `pip install -r requirements.txt -r requirements-lab.txt`. La página no usa nada de esta carpeta. Calificar tarda dos o tres minutos, porque los modelos se vuelven a estimar en cada mes desde 2005.
 
 | Archivo | Qué hace |
 |---|---|
@@ -73,4 +73,4 @@ Cada archivo de `pronosticos/sellados/` dice cuándo se guardó, con qué datos,
 - De la OCDE no se guarda copia aquí: se consulta cada vez.
 - El registro propio empieza el 26 de diciembre de 2026. No anota el mes en curso, los cambios que no se notan con los decimales de la página ni la fecha en que una serie nueva entró al sitio.
 - En la inflación del mes, la encuesta conoce ya la primera quincena, salvo en diciembre, y la regla simple no. Los modelos propios usan esa misma información. Las respuestas se reciben en la segunda mitad del mes: alguna pudo enviarse antes de la quincena, y eso favorecería un poco a los modelos.
-- De los subcomponentes del INPC no hay versiones pasadas: el historial usa los índices como están hoy. En la inflación general la diferencia es de milésimas; por subcomponente no se ha medido.
+- De los subcomponentes y las clases del INPC no hay versiones pasadas: el historial usa los índices como están hoy. En la inflación general la diferencia es de milésimas; por subcomponente y por clase no se ha medido. Las 70 clases son las que tienen historia completa hasta hoy, algo que en 2005 no se podía saber.

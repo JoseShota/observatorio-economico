@@ -2,7 +2,7 @@
 
 Un pronóstico solo se puede juzgar con la información que existía cuando se hizo. `conocido(serie, fecha)` la reconstruye:
 
-1. Inflación y encuesta de Banxico: no se corrigen, así que basta quitar lo que aún no se publicaba. Las quincenas del INPC las recorta lab/rivales.py.
+1. Inflación, encuesta de Banxico, tipo de cambio y tasa objetivo: no se corrigen, así que basta quitar lo que aún no se publicaba. Las quincenas del INPC las recorta lab/rivales.py.
 2. Desde el 26 de diciembre de 2026: el registro propio (datos/revisiones.csv), deshaciendo los cambios posteriores.
 3. Antes de esa fecha: las ediciones mensuales que guarda la OCDE desde febrero de 1999.
 
@@ -18,7 +18,8 @@ from lab.inflacion import datos as inpc
 INICIO_REGISTRO = "2026-12-26"
 # Día del mes siguiente en que el dato ya es público, a más tardar. INPC: el Código Fiscal (art. 20) obliga a publicarlo en los
 # primeros diez días. Encuesta: los calendarios de Banxico de 2025 a 2027 nunca pasan del día 4, salvo diciembre, que sale antes.
-REZAGO = {"mx_inflacion": 10, "mx_inflacion_mes": 10, "mx_esperada_mes": 5, "mx_esperada_12m": 5}
+# Tipo de cambio y tasa objetivo: son diarios, así que el mes completo se conoce en cuanto termina.
+REZAGO = {"mx_inflacion": 10, "mx_inflacion_mes": 10, "mx_esperada_mes": 5, "mx_esperada_mes_siguiente": 5, "mx_esperada_12m": 5, "usdmxn": 1, "mx_tasa_objetivo": 1}
 OCDE = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES_REVISIONS@DF_STES_REVISIONS,4.0/{}?format=csvfile"
 # Clave en la OCDE y a cuántos periodos se mide la variación (0: el dato ya es una tasa). El INPC se congeló en julio de 2024.
 EDICIONES = {"mx_pib": ("MEX.Q.B1GQ_Q...", 4), "mx_industria": ("MEX.M.PRVM.IX.BTE.", 12), "mx_menudeo": ("MEX.M.TOVM...", 12),
@@ -33,9 +34,9 @@ def panel():
     return json.loads(revisiones.SEMILLA.read_text())
 
 
-def series(p=None, componentes=None):
-    """Las series del sitio que no se calculan aquí, más las quincenales del INPC y sus subcomponentes. Se puede pasar otra copia de cada archivo."""
-    return {s["id"]: dict(s["datos"]) for s in (p or panel())["series"] if s["directa"] is not None} | inpc.series(componentes)
+def series(p=None, componentes=None, clases=None):
+    """Las series del sitio que no se calculan aquí, más las quincenales del INPC, sus subcomponentes y sus clases. Se puede pasar otra copia de cada archivo."""
+    return {s["id"]: dict(s["datos"]) for s in (p or panel())["series"] if s["directa"] is not None} | inpc.series(componentes, clases)
 
 
 @functools.cache

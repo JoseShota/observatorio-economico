@@ -8,7 +8,8 @@ El historial se reconstruye hoy con lo que se sabía en cada fecha; los sellados
 
     python -m lab.califica
 """
-import csv, io, json
+import csv, functools, io, json, multiprocessing
+from concurrent.futures import ProcessPoolExecutor
 
 from app import revisiones
 from lab import metricas, rivales, sello, versiones
@@ -49,10 +50,15 @@ def compara(objetivo, filas, mismos_meses=True):
                 comparaciones=[x for x in parejas if x])
 
 
+def _un_momento(datos, cambios, momento):
+    return rivales.recorre_varios(rivales.compiten(momento), datos, cambios, momento=momento)
+
+
 def historial(datos, cambios=()):
-    """{objetivo: {momento: {rival: [pronósticos]}}}"""
-    return {o: {k: {r: rivales.recorre(o, r, datos, cambios, momento=k) for r, y in x["rivales"].items() if k in y["momentos"]} for k in rivales.MOMENTOS}
-            for o, x in rivales.OBJETIVOS.items()}
+    """{objetivo: {momento: {rival: [pronósticos]}}}. Los momentos no dependen uno del otro: cada uno se calcula en su propio proceso."""
+    with ProcessPoolExecutor(len(rivales.MOMENTOS), multiprocessing.get_context("spawn")) as procesos:
+        partes = dict(zip(rivales.MOMENTOS, procesos.map(functools.partial(_un_momento, datos, cambios), rivales.MOMENTOS)))
+    return {o: {k: {r: v for (de, r), v in partes[k].items() if de == o} for k in rivales.MOMENTOS} for o in rivales.OBJETIVOS}
 
 
 def califica(datos, cambios=(), sellos=()):

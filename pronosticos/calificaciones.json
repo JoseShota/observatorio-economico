@@ -13,6 +13,7 @@
     "mismo_mes": "Promedio del mismo mes en los cinco años previos",
     "estacional": "Estacional",
     "componentes": "Por componentes",
+    "factores": "Factores",
     "promedio": "Promedio de los modelos propios"
    },
    "historial": [
@@ -51,13 +52,22 @@
        "cobertura80": 80.0,
        "n_banda": 215
       },
+      "factores": {
+       "n": 263,
+       "recm": 0.2341,
+       "eam": 0.1748,
+       "sesgo": 0.0023,
+       "cobertura50": 51.6279,
+       "cobertura80": 79.0698,
+       "n_banda": 215
+      },
       "promedio": {
        "n": 263,
-       "recm": 0.2314,
-       "eam": 0.1723,
-       "sesgo": 0.0001,
-       "cobertura50": 50.6977,
-       "cobertura80": 79.0698,
+       "recm": 0.2317,
+       "eam": 0.1726,
+       "sesgo": 0.0008,
+       "cobertura50": 51.6279,
+       "cobertura80": 78.6047,
        "n_banda": 215
       }
      },
@@ -87,11 +97,23 @@
        "distinguible": true
       },
       {
+       "rival": "factores",
+       "contra": "mismo_mes",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -3.5538,
+        "p": 0.00045,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": true
+      },
+      {
        "rival": "promedio",
        "contra": "mismo_mes",
        "n": 263,
        "diebold_mariano": {
-        "estadistico": -3.7596,
+        "estadistico": -3.7593,
         "p": 0.00021,
         "nucleo": "uniforme"
        },
@@ -135,13 +157,22 @@
        "cobertura80": 83.2461,
        "n_banda": 191
       },
-      "promedio": {
+      "factores": {
        "n": 239,
-       "recm": 0.2132,
-       "eam": 0.1592,
-       "sesgo": -0.0041,
+       "recm": 0.2185,
+       "eam": 0.1631,
+       "sesgo": -0.0016,
        "cobertura50": 55.4974,
        "cobertura80": 81.6754,
+       "n_banda": 191
+      },
+      "promedio": {
+       "n": 239,
+       "recm": 0.2143,
+       "eam": 0.1599,
+       "sesgo": -0.0033,
+       "cobertura50": 55.4974,
+       "cobertura80": 81.1518,
        "n_banda": 191
       }
      },
@@ -171,12 +202,24 @@
        "distinguible": true
       },
       {
+       "rival": "factores",
+       "contra": "mismo_mes",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -3.704,
+        "p": 0.000264,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": true
+      },
+      {
        "rival": "promedio",
        "contra": "mismo_mes",
        "n": 239,
        "diebold_mariano": {
-        "estadistico": -4.1965,
-        "p": 3.8e-05,
+        "estadistico": -4.1092,
+        "p": 5.5e-05,
         "nucleo": "uniforme"
        },
        "menor_error": "promedio",
@@ -219,13 +262,22 @@
        "cobertura80": 72.2892,
        "n_banda": 83
       },
+      "factores": {
+       "n": 83,
+       "recm": 0.265,
+       "eam": 0.2137,
+       "sesgo": 0.0262,
+       "cobertura50": 34.9398,
+       "cobertura80": 71.0843,
+       "n_banda": 83
+      },
       "promedio": {
        "n": 83,
-       "recm": 0.2723,
-       "eam": 0.221,
-       "sesgo": 0.0254,
-       "cobertura50": 32.5301,
-       "cobertura80": 69.8795,
+       "recm": 0.2693,
+       "eam": 0.2182,
+       "sesgo": 0.0257,
+       "cobertura50": 33.7349,
+       "cobertura80": 68.6747,
        "n_banda": 83
       }
      },
@@ -255,12 +307,24 @@
        "distinguible": true
       },
       {
+       "rival": "factores",
+       "contra": "mismo_mes",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -2.6289,
+        "p": 0.010224,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": true
+      },
+      {
        "rival": "promedio",
        "contra": "mismo_mes",
        "n": 83,
        "diebold_mariano": {
-        "estadistico": -2.3245,
-        "p": 0.022573,
+        "estadistico": -2.4605,
+        "p": 0.015976,
         "nucleo": "uniforme"
        },
        "menor_error": "promedio",
@@ -312,13 +376,22 @@
        "cobertura80": 76.7442,
        "n_banda": 215
       },
+      "factores": {
+       "n": 263,
+       "recm": 0.0949,
+       "eam": 0.0643,
+       "sesgo": 0.0049,
+       "cobertura50": 48.8372,
+       "cobertura80": 79.5349,
+       "n_banda": 215
+      },
       "promedio": {
        "n": 263,
-       "recm": 0.0935,
-       "eam": 0.0612,
-       "sesgo": 0.0019,
+       "recm": 0.0936,
+       "eam": 0.062,
+       "sesgo": 0.0029,
        "cobertura50": 49.7674,
-       "cobertura80": 77.6744,
+       "cobertura80": 78.6047,
        "n_banda": 215
       }
      },
@@ -360,11 +433,23 @@
        "distinguible": true
       },
       {
+       "rival": "factores",
+       "contra": "mismo_mes",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -7.2386,
+        "p": 0.0,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": true
+      },
+      {
        "rival": "promedio",
        "contra": "mismo_mes",
        "n": 263,
        "diebold_mariano": {
-        "estadistico": -7.2339,
+        "estadistico": -7.2441,
         "p": 0.0,
         "nucleo": "uniforme"
        },
@@ -396,12 +481,24 @@
        "distinguible": false
       },
       {
+       "rival": "factores",
+       "contra": "encuesta",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -0.3108,
+        "p": 0.756235,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
        "rival": "promedio",
        "contra": "encuesta",
        "n": 263,
        "diebold_mariano": {
-        "estadistico": -0.474,
-        "p": 0.635901,
+        "estadistico": -0.4735,
+        "p": 0.63626,
         "nucleo": "uniforme"
        },
        "menor_error": "promedio",
@@ -453,13 +550,22 @@
        "cobertura80": 79.0576,
        "n_banda": 191
       },
+      "factores": {
+       "n": 239,
+       "recm": 0.0826,
+       "eam": 0.0588,
+       "sesgo": 0.0048,
+       "cobertura50": 52.356,
+       "cobertura80": 81.6754,
+       "n_banda": 191
+      },
       "promedio": {
        "n": 239,
        "recm": 0.0813,
-       "eam": 0.0559,
-       "sesgo": 0.0021,
-       "cobertura50": 52.356,
-       "cobertura80": 80.1047,
+       "eam": 0.0566,
+       "sesgo": 0.003,
+       "cobertura50": 52.8796,
+       "cobertura80": 81.1518,
        "n_banda": 191
       }
      },
@@ -501,11 +607,23 @@
        "distinguible": true
       },
       {
+       "rival": "factores",
+       "contra": "mismo_mes",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -6.7381,
+        "p": 0.0,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": true
+      },
+      {
        "rival": "promedio",
        "contra": "mismo_mes",
        "n": 239,
        "diebold_mariano": {
-        "estadistico": -6.7294,
+        "estadistico": -6.7411,
         "p": 0.0,
         "nucleo": "uniforme"
        },
@@ -537,12 +655,24 @@
        "distinguible": false
       },
       {
+       "rival": "factores",
+       "contra": "encuesta",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -1.0804,
+        "p": 0.281071,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
        "rival": "promedio",
        "contra": "encuesta",
        "n": 239,
        "diebold_mariano": {
-        "estadistico": -1.1939,
-        "p": 0.233698,
+        "estadistico": -1.2284,
+        "p": 0.220524,
         "nucleo": "uniforme"
        },
        "menor_error": "promedio",
@@ -594,12 +724,21 @@
        "cobertura80": 74.6988,
        "n_banda": 83
       },
+      "factores": {
+       "n": 83,
+       "recm": 0.123,
+       "eam": 0.0804,
+       "sesgo": 0.0115,
+       "cobertura50": 44.5783,
+       "cobertura80": 74.6988,
+       "n_banda": 83
+      },
       "promedio": {
        "n": 83,
-       "recm": 0.1226,
-       "eam": 0.0758,
-       "sesgo": 0.002,
-       "cobertura50": 45.7831,
+       "recm": 0.1223,
+       "eam": 0.077,
+       "sesgo": 0.0052,
+       "cobertura50": 44.5783,
        "cobertura80": 74.6988,
        "n_banda": 83
       }
@@ -642,11 +781,23 @@
        "distinguible": true
       },
       {
+       "rival": "factores",
+       "contra": "mismo_mes",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -5.511,
+        "p": 0.0,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": true
+      },
+      {
        "rival": "promedio",
        "contra": "mismo_mes",
        "n": 83,
        "diebold_mariano": {
-        "estadistico": -5.474,
+        "estadistico": -5.4966,
         "p": 0.0,
         "nucleo": "uniforme"
        },
@@ -678,12 +829,893 @@
        "distinguible": false
       },
       {
+       "rival": "factores",
+       "contra": "encuesta",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": 0.6329,
+        "p": 0.528582,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": false
+      },
+      {
        "rival": "promedio",
        "contra": "encuesta",
        "n": 83,
        "diebold_mariano": {
-        "estadistico": 0.5612,
-        "p": 0.576173,
+        "estadistico": 0.5585,
+        "p": 0.578005,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": false
+      }
+     ]
+    }
+   ],
+   "sellados": [
+    {
+     "momento": "antes",
+     "nombre": "Antes de la primera quincena",
+     "guardados": 0,
+     "n": 0
+    },
+    {
+     "momento": "encuesta",
+     "nombre": "Con la encuesta ya publicada",
+     "guardados": 0,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "id": "inflacion_mes_siguiente",
+   "nombre": "Inflación del mes siguiente",
+   "serie": "mx_inflacion_mes",
+   "unidad": "% mensual",
+   "meses_adelante": 1,
+   "regla": "mismo_mes",
+   "rivales": {
+    "encuesta": "Encuesta de Banxico, mediana",
+    "mismo_mes": "Promedio del mismo mes en los cinco años previos",
+    "estacional": "Estacional",
+    "componentes": "Por componentes",
+    "factores": "Factores",
+    "promedio": "Promedio de los modelos propios"
+   },
+   "historial": [
+    {
+     "momento": "antes",
+     "muestra": "todo",
+     "nombre": "Desde 2005",
+     "n": 263,
+     "desde": "2005-01",
+     "hasta": "2026-11",
+     "rivales": {
+      "mismo_mes": {
+       "n": 263,
+       "recm": 0.2713,
+       "eam": 0.2063,
+       "sesgo": -0.0088,
+       "cobertura50": 48.5149,
+       "cobertura80": 78.7129,
+       "n_banda": 202
+      },
+      "estacional": {
+       "n": 263,
+       "recm": 0.2695,
+       "eam": 0.2046,
+       "sesgo": 0.0014,
+       "cobertura50": 49.7653,
+       "cobertura80": 76.9953,
+       "n_banda": 213
+      },
+      "componentes": {
+       "n": 263,
+       "recm": 0.2612,
+       "eam": 0.1987,
+       "sesgo": -0.0062,
+       "cobertura50": 48.3568,
+       "cobertura80": 77.4648,
+       "n_banda": 213
+      },
+      "factores": {
+       "n": 263,
+       "recm": 0.2693,
+       "eam": 0.2046,
+       "sesgo": 0.0014,
+       "cobertura50": 50.7042,
+       "cobertura80": 77.9343,
+       "n_banda": 213
+      },
+      "promedio": {
+       "n": 263,
+       "recm": 0.2649,
+       "eam": 0.2015,
+       "sesgo": -0.0011,
+       "cobertura50": 50.7042,
+       "cobertura80": 78.4038,
+       "n_banda": 213
+      }
+     },
+     "comparaciones": [
+      {
+       "rival": "estacional",
+       "contra": "mismo_mes",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -0.318,
+        "p": 0.750718,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "estacional",
+       "distinguible": false
+      },
+      {
+       "rival": "componentes",
+       "contra": "mismo_mes",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -1.7061,
+        "p": 0.089173,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "componentes",
+       "distinguible": false
+      },
+      {
+       "rival": "factores",
+       "contra": "mismo_mes",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -0.3118,
+        "p": 0.755463,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "promedio",
+       "contra": "mismo_mes",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -1.1241,
+        "p": 0.262008,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "promedio",
+       "distinguible": false
+      }
+     ]
+    },
+    {
+     "momento": "antes",
+     "muestra": "sin_pandemia",
+     "nombre": "Desde 2005, sin 2020 ni 2021",
+     "n": 239,
+     "desde": "2005-01",
+     "hasta": "2026-11",
+     "rivales": {
+      "mismo_mes": {
+       "n": 239,
+       "recm": 0.2568,
+       "eam": 0.195,
+       "sesgo": -0.019,
+       "cobertura50": 52.2472,
+       "cobertura80": 81.4607,
+       "n_banda": 178
+      },
+      "estacional": {
+       "n": 239,
+       "recm": 0.2523,
+       "eam": 0.1913,
+       "sesgo": -0.0089,
+       "cobertura50": 53.9683,
+       "cobertura80": 80.9524,
+       "n_banda": 189
+      },
+      "componentes": {
+       "n": 239,
+       "recm": 0.243,
+       "eam": 0.1853,
+       "sesgo": -0.016,
+       "cobertura50": 51.8519,
+       "cobertura80": 80.9524,
+       "n_banda": 189
+      },
+      "factores": {
+       "n": 239,
+       "recm": 0.2529,
+       "eam": 0.1918,
+       "sesgo": -0.0085,
+       "cobertura50": 53.9683,
+       "cobertura80": 80.9524,
+       "n_banda": 189
+      },
+      "promedio": {
+       "n": 239,
+       "recm": 0.2474,
+       "eam": 0.1882,
+       "sesgo": -0.0112,
+       "cobertura50": 54.4974,
+       "cobertura80": 82.5397,
+       "n_banda": 189
+      }
+     },
+     "comparaciones": [
+      {
+       "rival": "estacional",
+       "contra": "mismo_mes",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -0.6885,
+        "p": 0.491832,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "estacional",
+       "distinguible": false
+      },
+      {
+       "rival": "componentes",
+       "contra": "mismo_mes",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -2.082,
+        "p": 0.038407,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "componentes",
+       "distinguible": true
+      },
+      {
+       "rival": "factores",
+       "contra": "mismo_mes",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -0.5267,
+        "p": 0.598866,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "promedio",
+       "contra": "mismo_mes",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -1.4578,
+        "p": 0.14621,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "promedio",
+       "distinguible": false
+      }
+     ]
+    },
+    {
+     "momento": "antes",
+     "muestra": "desde_2020",
+     "nombre": "Desde 2020",
+     "n": 83,
+     "desde": "2020-01",
+     "hasta": "2026-11",
+     "rivales": {
+      "mismo_mes": {
+       "n": 83,
+       "recm": 0.3225,
+       "eam": 0.2645,
+       "sesgo": 0.005,
+       "cobertura50": 31.3253,
+       "cobertura80": 69.8795,
+       "n_banda": 83
+      },
+      "estacional": {
+       "n": 83,
+       "recm": 0.3277,
+       "eam": 0.2641,
+       "sesgo": 0.0465,
+       "cobertura50": 36.1446,
+       "cobertura80": 63.8554,
+       "n_banda": 83
+      },
+      "componentes": {
+       "n": 83,
+       "recm": 0.3169,
+       "eam": 0.2555,
+       "sesgo": 0.0357,
+       "cobertura50": 37.3494,
+       "cobertura80": 67.4699,
+       "n_banda": 83
+      },
+      "factores": {
+       "n": 83,
+       "recm": 0.3178,
+       "eam": 0.2578,
+       "sesgo": 0.0386,
+       "cobertura50": 37.3494,
+       "cobertura80": 67.4699,
+       "n_banda": 83
+      },
+      "promedio": {
+       "n": 83,
+       "recm": 0.3188,
+       "eam": 0.2584,
+       "sesgo": 0.0403,
+       "cobertura50": 37.3494,
+       "cobertura80": 67.4699,
+       "n_banda": 83
+      }
+     },
+     "comparaciones": [
+      {
+       "rival": "estacional",
+       "contra": "mismo_mes",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": 0.4861,
+        "p": 0.628167,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "mismo_mes",
+       "distinguible": false
+      },
+      {
+       "rival": "componentes",
+       "contra": "mismo_mes",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -0.5079,
+        "p": 0.612856,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "componentes",
+       "distinguible": false
+      },
+      {
+       "rival": "factores",
+       "contra": "mismo_mes",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -0.3591,
+        "p": 0.720419,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "promedio",
+       "contra": "mismo_mes",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -0.3437,
+        "p": 0.73197,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "promedio",
+       "distinguible": false
+      }
+     ]
+    },
+    {
+     "momento": "encuesta",
+     "muestra": "todo",
+     "nombre": "Desde 2005",
+     "n": 263,
+     "desde": "2005-01",
+     "hasta": "2026-11",
+     "rivales": {
+      "encuesta": {
+       "n": 263,
+       "recm": 0.2507,
+       "eam": 0.192,
+       "sesgo": 0.0116,
+       "cobertura50": 50.3846,
+       "cobertura80": 81.5385,
+       "n_banda": 260
+      },
+      "mismo_mes": {
+       "n": 263,
+       "recm": 0.2713,
+       "eam": 0.2063,
+       "sesgo": -0.0088,
+       "cobertura50": 48.5149,
+       "cobertura80": 78.7129,
+       "n_banda": 202
+      },
+      "estacional": {
+       "n": 263,
+       "recm": 0.2644,
+       "eam": 0.1998,
+       "sesgo": 0.001,
+       "cobertura50": 49.7653,
+       "cobertura80": 79.3427,
+       "n_banda": 213
+      },
+      "componentes": {
+       "n": 263,
+       "recm": 0.2545,
+       "eam": 0.1924,
+       "sesgo": -0.0039,
+       "cobertura50": 48.8263,
+       "cobertura80": 77.4648,
+       "n_banda": 213
+      },
+      "factores": {
+       "n": 263,
+       "recm": 0.2654,
+       "eam": 0.1997,
+       "sesgo": -0.0018,
+       "cobertura50": 50.2347,
+       "cobertura80": 78.4038,
+       "n_banda": 213
+      },
+      "promedio": {
+       "n": 263,
+       "recm": 0.2592,
+       "eam": 0.1953,
+       "sesgo": -0.0016,
+       "cobertura50": 49.2958,
+       "cobertura80": 78.8732,
+       "n_banda": 213
+      }
+     },
+     "comparaciones": [
+      {
+       "rival": "encuesta",
+       "contra": "mismo_mes",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -2.3292,
+        "p": 0.020609,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": true
+      },
+      {
+       "rival": "estacional",
+       "contra": "mismo_mes",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -1.1916,
+        "p": 0.234494,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "estacional",
+       "distinguible": false
+      },
+      {
+       "rival": "componentes",
+       "contra": "mismo_mes",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -2.7744,
+        "p": 0.005928,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "componentes",
+       "distinguible": true
+      },
+      {
+       "rival": "factores",
+       "contra": "mismo_mes",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -0.8156,
+        "p": 0.415465,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "promedio",
+       "contra": "mismo_mes",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -2.0233,
+        "p": 0.044058,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "promedio",
+       "distinguible": true
+      },
+      {
+       "rival": "estacional",
+       "contra": "encuesta",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": 1.95,
+        "p": 0.052248,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": false
+      },
+      {
+       "rival": "componentes",
+       "contra": "encuesta",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": 0.5743,
+        "p": 0.56625,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": false
+      },
+      {
+       "rival": "factores",
+       "contra": "encuesta",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": 2.0708,
+        "p": 0.039356,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": true
+      },
+      {
+       "rival": "promedio",
+       "contra": "encuesta",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": 1.3279,
+        "p": 0.185362,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": false
+      }
+     ]
+    },
+    {
+     "momento": "encuesta",
+     "muestra": "sin_pandemia",
+     "nombre": "Desde 2005, sin 2020 ni 2021",
+     "n": 239,
+     "desde": "2005-01",
+     "hasta": "2026-11",
+     "rivales": {
+      "encuesta": {
+       "n": 239,
+       "recm": 0.2278,
+       "eam": 0.1754,
+       "sesgo": -0.0028,
+       "cobertura50": 52.9661,
+       "cobertura80": 86.0169,
+       "n_banda": 236
+      },
+      "mismo_mes": {
+       "n": 239,
+       "recm": 0.2568,
+       "eam": 0.195,
+       "sesgo": -0.019,
+       "cobertura50": 52.2472,
+       "cobertura80": 81.4607,
+       "n_banda": 178
+      },
+      "estacional": {
+       "n": 239,
+       "recm": 0.2471,
+       "eam": 0.1868,
+       "sesgo": -0.0085,
+       "cobertura50": 53.4392,
+       "cobertura80": 82.5397,
+       "n_banda": 189
+      },
+      "componentes": {
+       "n": 239,
+       "recm": 0.236,
+       "eam": 0.1788,
+       "sesgo": -0.0136,
+       "cobertura50": 52.9101,
+       "cobertura80": 81.4815,
+       "n_banda": 189
+      },
+      "factores": {
+       "n": 239,
+       "recm": 0.2481,
+       "eam": 0.1874,
+       "sesgo": -0.0099,
+       "cobertura50": 53.4392,
+       "cobertura80": 80.4233,
+       "n_banda": 189
+      },
+      "promedio": {
+       "n": 239,
+       "recm": 0.2413,
+       "eam": 0.1821,
+       "sesgo": -0.0107,
+       "cobertura50": 53.4392,
+       "cobertura80": 82.0106,
+       "n_banda": 189
+      }
+     },
+     "comparaciones": [
+      {
+       "rival": "encuesta",
+       "contra": "mismo_mes",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -2.9419,
+        "p": 0.003584,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": true
+      },
+      {
+       "rival": "estacional",
+       "contra": "mismo_mes",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -1.4912,
+        "p": 0.137221,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "estacional",
+       "distinguible": false
+      },
+      {
+       "rival": "componentes",
+       "contra": "mismo_mes",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -3.0581,
+        "p": 0.002482,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "componentes",
+       "distinguible": true
+      },
+      {
+       "rival": "factores",
+       "contra": "mismo_mes",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -1.1091,
+        "p": 0.268498,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "promedio",
+       "contra": "mismo_mes",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -2.3356,
+        "p": 0.020346,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "promedio",
+       "distinguible": true
+      },
+      {
+       "rival": "estacional",
+       "contra": "encuesta",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": 2.5559,
+        "p": 0.011214,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": true
+      },
+      {
+       "rival": "componentes",
+       "contra": "encuesta",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": 1.1651,
+        "p": 0.245158,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": false
+      },
+      {
+       "rival": "factores",
+       "contra": "encuesta",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": 2.9703,
+        "p": 0.00328,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": true
+      },
+      {
+       "rival": "promedio",
+       "contra": "encuesta",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": 2.0587,
+        "p": 0.040612,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": true
+      }
+     ]
+    },
+    {
+     "momento": "encuesta",
+     "muestra": "desde_2020",
+     "nombre": "Desde 2020",
+     "n": 83,
+     "desde": "2020-01",
+     "hasta": "2026-11",
+     "rivales": {
+      "encuesta": {
+       "n": 83,
+       "recm": 0.3075,
+       "eam": 0.2484,
+       "sesgo": 0.0561,
+       "cobertura50": 44.5783,
+       "cobertura80": 71.0843,
+       "n_banda": 83
+      },
+      "mismo_mes": {
+       "n": 83,
+       "recm": 0.3225,
+       "eam": 0.2645,
+       "sesgo": 0.005,
+       "cobertura50": 31.3253,
+       "cobertura80": 69.8795,
+       "n_banda": 83
+      },
+      "estacional": {
+       "n": 83,
+       "recm": 0.3181,
+       "eam": 0.2538,
+       "sesgo": 0.043,
+       "cobertura50": 37.3494,
+       "cobertura80": 68.6747,
+       "n_banda": 83
+      },
+      "componentes": {
+       "n": 83,
+       "recm": 0.307,
+       "eam": 0.2472,
+       "sesgo": 0.0357,
+       "cobertura50": 40.9639,
+       "cobertura80": 67.4699,
+       "n_banda": 83
+      },
+      "factores": {
+       "n": 83,
+       "recm": 0.3094,
+       "eam": 0.2475,
+       "sesgo": 0.0339,
+       "cobertura50": 37.3494,
+       "cobertura80": 72.2892,
+       "n_banda": 83
+      },
+      "promedio": {
+       "n": 83,
+       "recm": 0.3088,
+       "eam": 0.2479,
+       "sesgo": 0.0376,
+       "cobertura50": 38.5542,
+       "cobertura80": 69.8795,
+       "n_banda": 83
+      }
+     },
+     "comparaciones": [
+      {
+       "rival": "encuesta",
+       "contra": "mismo_mes",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -0.9106,
+        "p": 0.365156,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": false
+      },
+      {
+       "rival": "estacional",
+       "contra": "mismo_mes",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -0.4136,
+        "p": 0.680253,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "estacional",
+       "distinguible": false
+      },
+      {
+       "rival": "componentes",
+       "contra": "mismo_mes",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -1.4204,
+        "p": 0.159286,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "componentes",
+       "distinguible": false
+      },
+      {
+       "rival": "factores",
+       "contra": "mismo_mes",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -0.8391,
+        "p": 0.403881,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "promedio",
+       "contra": "mismo_mes",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -1.1881,
+        "p": 0.238229,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "promedio",
+       "distinguible": false
+      },
+      {
+       "rival": "estacional",
+       "contra": "encuesta",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": 0.7712,
+        "p": 0.442817,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": false
+      },
+      {
+       "rival": "componentes",
+       "contra": "encuesta",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -0.044,
+        "p": 0.965006,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "componentes",
+       "distinguible": false
+      },
+      {
+       "rival": "factores",
+       "contra": "encuesta",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": 0.1562,
+        "p": 0.876235,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": false
+      },
+      {
+       "rival": "promedio",
+       "contra": "encuesta",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": 0.1048,
+        "p": 0.916795,
         "nucleo": "uniforme"
        },
        "menor_error": "encuesta",
@@ -719,6 +1751,9 @@
     "sin_cambio": "Sin cambio: la última inflación anual conocida",
     "estacional": "Estacional",
     "componentes": "Por componentes",
+    "factores": "Factores",
+    "bosque": "Bosque aleatorio",
+    "bvar": "VAR bayesiano",
     "promedio": "Promedio de los modelos propios"
    },
    "historial": [
@@ -757,13 +1792,40 @@
        "cobertura80": 73.822,
        "n_banda": 191
       },
+      "factores": {
+       "n": 263,
+       "recm": 1.4139,
+       "eam": 1.0711,
+       "sesgo": 0.0426,
+       "cobertura50": 45.5497,
+       "cobertura80": 72.7749,
+       "n_banda": 191
+      },
+      "bosque": {
+       "n": 263,
+       "recm": 1.3032,
+       "eam": 1.0115,
+       "sesgo": 0.1874,
+       "cobertura50": 47.1204,
+       "cobertura80": 76.9634,
+       "n_banda": 191
+      },
+      "bvar": {
+       "n": 263,
+       "recm": 1.8217,
+       "eam": 1.3523,
+       "sesgo": -0.1333,
+       "cobertura50": 45.5497,
+       "cobertura80": 74.3455,
+       "n_banda": 191
+      },
       "promedio": {
        "n": 263,
-       "recm": 1.3934,
-       "eam": 1.0561,
-       "sesgo": 0.0094,
-       "cobertura50": 52.8796,
-       "cobertura80": 73.2984,
+       "recm": 1.3585,
+       "eam": 1.0348,
+       "sesgo": 0.0231,
+       "cobertura50": 49.2147,
+       "cobertura80": 75.3927,
        "n_banda": 191
       }
      },
@@ -793,12 +1855,48 @@
        "distinguible": false
       },
       {
+       "rival": "factores",
+       "contra": "sin_cambio",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -1.3768,
+        "p": 0.169737,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "bosque",
+       "contra": "sin_cambio",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -2.5868,
+        "p": 0.010226,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "bosque",
+       "distinguible": true
+      },
+      {
+       "rival": "bvar",
+       "contra": "sin_cambio",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": 0.9539,
+        "p": 0.341015,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "sin_cambio",
+       "distinguible": false
+      },
+      {
        "rival": "promedio",
        "contra": "sin_cambio",
        "n": 263,
        "diebold_mariano": {
-        "estadistico": -1.4181,
-        "p": 0.157351,
+        "estadistico": -1.9186,
+        "p": 0.056116,
         "nucleo": "uniforme"
        },
        "menor_error": "promedio",
@@ -841,13 +1939,40 @@
        "cobertura80": 76.0479,
        "n_banda": 167
       },
+      "factores": {
+       "n": 239,
+       "recm": 1.3959,
+       "eam": 1.0565,
+       "sesgo": -0.0137,
+       "cobertura50": 44.9102,
+       "cobertura80": 74.8503,
+       "n_banda": 167
+      },
+      "bosque": {
+       "n": 239,
+       "recm": 1.282,
+       "eam": 0.9807,
+       "sesgo": 0.1976,
+       "cobertura50": 50.2994,
+       "cobertura80": 79.0419,
+       "n_banda": 167
+      },
+      "bvar": {
+       "n": 239,
+       "recm": 1.7659,
+       "eam": 1.3026,
+       "sesgo": -0.2356,
+       "cobertura50": 47.9042,
+       "cobertura80": 78.4431,
+       "n_banda": 167
+      },
       "promedio": {
        "n": 239,
-       "recm": 1.3724,
-       "eam": 1.0363,
-       "sesgo": -0.0452,
-       "cobertura50": 52.6946,
-       "cobertura80": 75.4491,
+       "recm": 1.3208,
+       "eam": 1.0025,
+       "sesgo": -0.0284,
+       "cobertura50": 50.8982,
+       "cobertura80": 78.4431,
        "n_banda": 167
       }
      },
@@ -877,12 +2002,48 @@
        "distinguible": false
       },
       {
+       "rival": "factores",
+       "contra": "sin_cambio",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -1.145,
+        "p": 0.253339,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "bosque",
+       "contra": "sin_cambio",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -2.3689,
+        "p": 0.01864,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "bosque",
+       "distinguible": true
+      },
+      {
+       "rival": "bvar",
+       "contra": "sin_cambio",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": 0.7397,
+        "p": 0.460224,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "sin_cambio",
+       "distinguible": false
+      },
+      {
        "rival": "promedio",
        "contra": "sin_cambio",
        "n": 239,
        "diebold_mariano": {
-        "estadistico": -1.1901,
-        "p": 0.235174,
+        "estadistico": -1.7217,
+        "p": 0.086428,
         "nucleo": "uniforme"
        },
        "menor_error": "promedio",
@@ -925,12 +2086,39 @@
        "cobertura80": 68.6747,
        "n_banda": 83
       },
+      "factores": {
+       "n": 83,
+       "recm": 1.9213,
+       "eam": 1.4606,
+       "sesgo": 0.4839,
+       "cobertura50": 48.1928,
+       "cobertura80": 67.4699,
+       "n_banda": 83
+      },
+      "bosque": {
+       "n": 83,
+       "recm": 1.5405,
+       "eam": 1.1972,
+       "sesgo": 0.7081,
+       "cobertura50": 51.8072,
+       "cobertura80": 71.0843,
+       "n_banda": 83
+      },
+      "bvar": {
+       "n": 83,
+       "recm": 2.5978,
+       "eam": 2.0903,
+       "sesgo": -0.4083,
+       "cobertura50": 33.7349,
+       "cobertura80": 59.0361,
+       "n_banda": 83
+      },
       "promedio": {
        "n": 83,
-       "recm": 1.8744,
-       "eam": 1.3762,
-       "sesgo": 0.5823,
-       "cobertura50": 59.0361,
+       "recm": 1.7834,
+       "eam": 1.3793,
+       "sesgo": 0.3896,
+       "cobertura50": 50.6024,
        "cobertura80": 68.6747,
        "n_banda": 83
       }
@@ -961,12 +2149,48 @@
        "distinguible": false
       },
       {
+       "rival": "factores",
+       "contra": "sin_cambio",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -0.2356,
+        "p": 0.814361,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "bosque",
+       "contra": "sin_cambio",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -1.6719,
+        "p": 0.098352,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "bosque",
+       "distinguible": false
+      },
+      {
+       "rival": "bvar",
+       "contra": "sin_cambio",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": 2.4323,
+        "p": 0.017179,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "sin_cambio",
+       "distinguible": true
+      },
+      {
        "rival": "promedio",
        "contra": "sin_cambio",
        "n": 83,
        "diebold_mariano": {
-        "estadistico": -0.3317,
-        "p": 0.740971,
+        "estadistico": -0.6438,
+        "p": 0.5215,
         "nucleo": "uniforme"
        },
        "menor_error": "promedio",
@@ -1018,13 +2242,40 @@
        "cobertura80": 73.2984,
        "n_banda": 191
       },
+      "factores": {
+       "n": 263,
+       "recm": 1.4079,
+       "eam": 1.0721,
+       "sesgo": 0.0354,
+       "cobertura50": 47.644,
+       "cobertura80": 72.2513,
+       "n_banda": 191
+      },
+      "bosque": {
+       "n": 263,
+       "recm": 1.2997,
+       "eam": 1.002,
+       "sesgo": 0.1914,
+       "cobertura50": 48.6911,
+       "cobertura80": 76.4398,
+       "n_banda": 191
+      },
+      "bvar": {
+       "n": 263,
+       "recm": 1.7663,
+       "eam": 1.3019,
+       "sesgo": -0.1177,
+       "cobertura50": 45.0262,
+       "cobertura80": 72.7749,
+       "n_banda": 191
+      },
       "promedio": {
        "n": 263,
-       "recm": 1.3799,
-       "eam": 1.0443,
-       "sesgo": 0.0135,
-       "cobertura50": 52.356,
-       "cobertura80": 71.2042,
+       "recm": 1.3406,
+       "eam": 1.0177,
+       "sesgo": 0.0272,
+       "cobertura50": 47.644,
+       "cobertura80": 75.9162,
        "n_banda": 191
       }
      },
@@ -1066,16 +2317,52 @@
        "distinguible": false
       },
       {
+       "rival": "factores",
+       "contra": "sin_cambio",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -1.4329,
+        "p": 0.153069,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "bosque",
+       "contra": "sin_cambio",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -2.5716,
+        "p": 0.010676,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "bosque",
+       "distinguible": true
+      },
+      {
+       "rival": "bvar",
+       "contra": "sin_cambio",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": 0.6939,
+        "p": 0.488344,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "sin_cambio",
+       "distinguible": false
+      },
+      {
        "rival": "promedio",
        "contra": "sin_cambio",
        "n": 263,
        "diebold_mariano": {
-        "estadistico": -1.4959,
-        "p": 0.135883,
+        "estadistico": -2.0093,
+        "p": 0.04553,
         "nucleo": "uniforme"
        },
        "menor_error": "promedio",
-       "distinguible": false
+       "distinguible": true
       },
       {
        "rival": "estacional",
@@ -1102,12 +2389,48 @@
        "distinguible": false
       },
       {
+       "rival": "factores",
+       "contra": "encuesta",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -0.4543,
+        "p": 0.650012,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "bosque",
+       "contra": "encuesta",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": -0.7182,
+        "p": 0.473251,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "bosque",
+       "distinguible": false
+      },
+      {
+       "rival": "bvar",
+       "contra": "encuesta",
+       "n": 263,
+       "diebold_mariano": {
+        "estadistico": 1.3028,
+        "p": 0.193789,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": false
+      },
+      {
        "rival": "promedio",
        "contra": "encuesta",
        "n": 263,
        "diebold_mariano": {
-        "estadistico": -0.6652,
-        "p": 0.506496,
+        "estadistico": -0.7691,
+        "p": 0.442527,
         "nucleo": "uniforme"
        },
        "menor_error": "promedio",
@@ -1159,13 +2482,40 @@
        "cobertura80": 75.4491,
        "n_banda": 167
       },
+      "factores": {
+       "n": 239,
+       "recm": 1.3854,
+       "eam": 1.0562,
+       "sesgo": -0.0232,
+       "cobertura50": 46.7066,
+       "cobertura80": 74.2515,
+       "n_banda": 167
+      },
+      "bosque": {
+       "n": 239,
+       "recm": 1.2771,
+       "eam": 0.9702,
+       "sesgo": 0.2024,
+       "cobertura50": 52.0958,
+       "cobertura80": 78.4431,
+       "n_banda": 167
+      },
+      "bvar": {
+       "n": 239,
+       "recm": 1.6938,
+       "eam": 1.2471,
+       "sesgo": -0.2328,
+       "cobertura50": 47.3054,
+       "cobertura80": 74.8503,
+       "n_banda": 167
+      },
       "promedio": {
        "n": 239,
-       "recm": 1.3568,
-       "eam": 1.0235,
-       "sesgo": -0.0421,
-       "cobertura50": 52.0958,
-       "cobertura80": 73.0539,
+       "recm": 1.2976,
+       "eam": 0.9854,
+       "sesgo": -0.0276,
+       "cobertura50": 49.1018,
+       "cobertura80": 79.0419,
        "n_banda": 167
       }
      },
@@ -1207,12 +2557,48 @@
        "distinguible": false
       },
       {
+       "rival": "factores",
+       "contra": "sin_cambio",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -1.2283,
+        "p": 0.220561,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "bosque",
+       "contra": "sin_cambio",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -2.3408,
+        "p": 0.020068,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "bosque",
+       "distinguible": true
+      },
+      {
+       "rival": "bvar",
+       "contra": "sin_cambio",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": 0.3975,
+        "p": 0.691331,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "sin_cambio",
+       "distinguible": false
+      },
+      {
        "rival": "promedio",
        "contra": "sin_cambio",
        "n": 239,
        "diebold_mariano": {
-        "estadistico": -1.2728,
-        "p": 0.204324,
+        "estadistico": -1.8464,
+        "p": 0.06607,
         "nucleo": "uniforme"
        },
        "menor_error": "promedio",
@@ -1243,12 +2629,48 @@
        "distinguible": false
       },
       {
+       "rival": "factores",
+       "contra": "encuesta",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -0.3428,
+        "p": 0.732078,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "bosque",
+       "contra": "encuesta",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": -0.6805,
+        "p": 0.496819,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "bosque",
+       "distinguible": false
+      },
+      {
+       "rival": "bvar",
+       "contra": "encuesta",
+       "n": 239,
+       "diebold_mariano": {
+        "estadistico": 0.9261,
+        "p": 0.355356,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": false
+      },
+      {
        "rival": "promedio",
        "contra": "encuesta",
        "n": 239,
        "diebold_mariano": {
-        "estadistico": -0.5643,
-        "p": 0.573074,
+        "estadistico": -0.7498,
+        "p": 0.454101,
         "nucleo": "uniforme"
        },
        "menor_error": "promedio",
@@ -1300,13 +2722,40 @@
        "cobertura80": 69.8795,
        "n_banda": 83
       },
+      "factores": {
+       "n": 83,
+       "recm": 1.9021,
+       "eam": 1.45,
+       "sesgo": 0.4938,
+       "cobertura50": 53.012,
+       "cobertura80": 67.4699,
+       "n_banda": 83
+      },
+      "bosque": {
+       "n": 83,
+       "recm": 1.5718,
+       "eam": 1.2232,
+       "sesgo": 0.7392,
+       "cobertura50": 51.8072,
+       "cobertura80": 71.0843,
+       "n_banda": 83
+      },
+      "bvar": {
+       "n": 83,
+       "recm": 2.5192,
+       "eam": 2.0026,
+       "sesgo": -0.3394,
+       "cobertura50": 37.3494,
+       "cobertura80": 62.6506,
+       "n_banda": 83
+      },
       "promedio": {
        "n": 83,
-       "recm": 1.8573,
-       "eam": 1.3593,
-       "sesgo": 0.5826,
-       "cobertura50": 60.241,
-       "cobertura80": 68.6747,
+       "recm": 1.7633,
+       "eam": 1.352,
+       "sesgo": 0.4118,
+       "cobertura50": 50.6024,
+       "cobertura80": 69.8795,
        "n_banda": 83
       }
      },
@@ -1348,12 +2797,48 @@
        "distinguible": false
       },
       {
+       "rival": "factores",
+       "contra": "sin_cambio",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -0.2909,
+        "p": 0.771898,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "bosque",
+       "contra": "sin_cambio",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -1.5487,
+        "p": 0.125316,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "bosque",
+       "distinguible": false
+      },
+      {
+       "rival": "bvar",
+       "contra": "sin_cambio",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": 2.5429,
+        "p": 0.012874,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "sin_cambio",
+       "distinguible": true
+      },
+      {
        "rival": "promedio",
        "contra": "sin_cambio",
        "n": 83,
        "diebold_mariano": {
-        "estadistico": -0.3755,
-        "p": 0.708286,
+        "estadistico": -0.7052,
+        "p": 0.482689,
         "nucleo": "uniforme"
        },
        "menor_error": "promedio",
@@ -1384,12 +2869,48 @@
        "distinguible": false
       },
       {
+       "rival": "factores",
+       "contra": "encuesta",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -0.5416,
+        "p": 0.589549,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "factores",
+       "distinguible": false
+      },
+      {
+       "rival": "bosque",
+       "contra": "encuesta",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": -0.8866,
+        "p": 0.377892,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "bosque",
+       "distinguible": false
+      },
+      {
+       "rival": "bvar",
+       "contra": "encuesta",
+       "n": 83,
+       "diebold_mariano": {
+        "estadistico": 0.8841,
+        "p": 0.379211,
+        "nucleo": "uniforme"
+       },
+       "menor_error": "encuesta",
+       "distinguible": false
+      },
+      {
        "rival": "promedio",
        "contra": "encuesta",
        "n": 83,
        "diebold_mariano": {
-        "estadistico": -0.7479,
-        "p": 0.456665,
+        "estadistico": -0.7757,
+        "p": 0.440164,
         "nucleo": "uniforme"
        },
        "menor_error": "promedio",
