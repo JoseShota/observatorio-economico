@@ -7,7 +7,10 @@ python -m lab.sello                           # vista previa de lo que toca sell
 python -m lab.sello --revisa                  # comprueba que ningún sello cambió
 python -m lab.califica                        # recalcula las calificaciones
 python -m lab.versiones mx_pib 2024-10-01     # qué se sabía del PIB ese día
+python -m lab.inflacion.datos                 # baja las quincenas nuevas del INPC y sus subcomponentes
 ```
+
+Necesita `pip install -r requirements.txt -r requirements-lab.txt`. La página no usa nada de esta carpeta.
 
 | Archivo | Qué hace |
 |---|---|
@@ -16,14 +19,15 @@ python -m lab.versiones mx_pib 2024-10-01     # qué se sabía del PIB ese día
 | `metricas.py` | Error, sesgo, banda, cobertura y prueba de Diebold y Mariano |
 | `sello.py` | Guarda cada pronóstico antes del dato y vigila que no cambie |
 | `califica.py` | Compara con el dato y escribe los resultados |
+| `inflacion/` | Los modelos propios de inflación, sus insumos y la [ficha de cada uno](inflacion/README.md) |
 
 ## Reglas, fijadas el 27 de diciembre de 2026
 
 - **Información.** Cada mes se pronostica en dos momentos. Uno es antes de la primera quincena, cuando lo último que se conoce es el INPC del mes anterior. El otro es con la encuesta de Banxico ya publicada y el INPC del mes todavía no. Solo se comparan pronósticos del mismo momento.
-- **Competidores.** Inflación del mes: la encuesta contra el promedio del mismo mes en los cinco años previos. Inflación a 12 meses: la encuesta contra suponer que nada cambia.
+- **Competidores.** Inflación del mes: la encuesta contra el promedio del mismo mes en los cinco años previos. Inflación a 12 meses: la encuesta contra suponer que nada cambia. Desde el 28 de diciembre también los [modelos propios](inflacion/README.md): estacional, por componentes y el promedio de los dos.
 - **Error.** Dato observado menos pronóstico. Se reporta con todos los meses desde 2005, sin 2020 ni 2021, y desde 2020.
 - **Banda.** El intervalo que habría contenido 50 u 80 % de los errores propios de los últimos diez años que ya se conocían en el corte. Pide al menos cinco años.
-- **Comparación.** Prueba de Diebold y Mariano (1995) sobre el error cuadrático, con la corrección de Harvey, Leybourne y Newbold (1997). Una diferencia cuenta como distinguible del azar con p menor que 0.05.
+- **Comparación.** Prueba de Diebold y Mariano (1995) sobre el error cuadrático, con la corrección de Harvey, Leybourne y Newbold (1997). Una diferencia cuenta como distinguible del azar con p menor que 0.05. Cada modelo propio se compara con la regla simple y, cuando ya hay encuesta, también con ella. Con tantas comparaciones, alguna puede pasar de 0.05 por pura suerte: una sola no prueba nada.
 - **Historial y sellados van aparte.** El historial se reconstruye hoy; los sellados se guardaron de verdad antes del dato.
 
 Agregar un competidor o cambiar una regla se anota aquí, con fecha y motivo.
@@ -32,6 +36,7 @@ Agregar un competidor o cambiar una regla se anota aquí, con fecha y motivo.
 |---|---|
 | 2026-12-27 | Primera versión |
 | 2026-12-28 | Se agrega el momento anterior a la primera quincena, donde compiten las reglas simples. Con un solo momento, un modelo propio no podía sellarse antes de que se conociera la mitad del mes. No cambia ninguna calificación. |
+| 2026-12-28 | Entran los modelos estacional y por componentes, y su promedio simple, que es el pronóstico oficial. Su especificación completa se fijó en [`inflacion/README.md`](inflacion/README.md) antes de calcular un solo error. Motivo: tener un pronóstico propio, no solo rivales. El historial se separa por momento, porque un modelo propio sabe más con la primera quincena que sin ella. |
 
 ## Cuándo corre
 
@@ -39,7 +44,7 @@ El flujo revisa cada día, pero casi siempre no hay nada que guardar. Escribe en
 
 | Qué se publica | Cuándo | Qué hace |
 |---|---|---|
-| INPC del mes (INEGI) | Entre el 7 y el 10 | Califica el mes que cerró y sella el que empieza |
+| INPC del mes (INEGI) | Entre el 7 y el 10 | Califica el mes que cerró y sella el que empieza: la regla simple y los modelos propios |
 | Encuesta de Banxico | Los primeros días del mes siguiente; la de diciembre, a mediados de ese mes | Sella a todos los competidores |
 
 El día en que INEGI publica ya no se sella nada para ese dato.
@@ -56,6 +61,8 @@ Cada archivo de `pronosticos/sellados/` dice cuándo se guardó, con qué datos,
 
 - **Encuesta.** Capistrán y López-Moctezuma ([Banco de México, documento 2008-11](https://ideas.repec.org/p/bdm/wpaper/2008-11.html), cuadro 2) la calificaron de enero de 2002 a abril de 2008. Mismos 76 meses: en el mes en curso reportan una raíz del error cuadrático medio de 0.102 y aquí sale 0.096; a 12 meses, 0.970 y 0.937. No es idéntico porque ellos usan el promedio de los especialistas y este sitio la mediana.
 - **Versiones del PIB.** El crecimiento anual que se conocía a mediados de 2024, a finales de septiembre y a finales de diciembre coincide con los comunicados 309/24, 490/24 y 677/24 de INEGI: 1.9, 1.0 y 1.6 %.
+- **Modelo estacional.** El de Capistrán, Constandse y Ramos-Francia ([Banco de México, documento 2009-05](https://ideas.repec.org/p/bdm/wpaper/2009-05.html), cuadro 2), repetido con su especificación y los datos de hoy: reportan un error a 12 meses de 0.725 con tendencia y 1.121 en diferencias; aquí salen 0.731 y 1.134.
+- **Pesos de los subcomponentes.** Con ellos la suma da el INPC en todas las quincenas desde 2002, con una diferencia máxima de 8 millonésimas. Coinciden con los publicados por INEGI para 2010, 2018 y 2024.
 - **Diebold y Mariano.** El estadístico y su probabilidad coinciden con los de statsmodels y scipy sobre los mismos datos.
 
 ## Límites
@@ -64,4 +71,5 @@ Cada archivo de `pronosticos/sellados/` dice cuándo se guardó, con qué datos,
 - La OCDE solo dice el mes de cada edición, así que se da por conocida hasta el mes siguiente. Desde 2015, la primera cifra de cada trimestre que trae suele ser la estimación oportuna, no el PIB completo.
 - De la OCDE no se guarda copia aquí: se consulta cada vez.
 - El registro propio empieza el 26 de diciembre de 2026. No anota el mes en curso, los cambios que no se notan con los decimales de la página ni la fecha en que una serie nueva entró al sitio.
-- En la inflación del mes, la encuesta conoce ya la primera quincena, salvo en diciembre, y la regla simple no. Un modelo propio tendrá que compararse con la misma información que la encuesta.
+- En la inflación del mes, la encuesta conoce ya la primera quincena, salvo en diciembre, y la regla simple no. Los modelos propios usan esa misma información. Las respuestas se reciben en la segunda mitad del mes: alguna pudo enviarse antes de la quincena, y eso favorecería un poco a los modelos.
+- De los subcomponentes del INPC no hay versiones pasadas: el historial usa los índices como están hoy. En la inflación general la diferencia es de milésimas; por subcomponente no se ha medido.
