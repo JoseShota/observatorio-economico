@@ -8,10 +8,20 @@ import pytest
 from app import canasta, transforma as t
 from lab import rivales, sello, versiones
 from lab.inflacion import datos, modelos
-from tests.test_lab import AHORA, CORRIDA, panel_de_diciembre, quincenas
+from tests.test_lab import AHORA, CORRIDA, clases, copias, panel_de_diciembre, quincenas
 
+pytestmark = pytest.mark.usefixtures("ligeros")
 AQUI = Path(__file__).parent
 INDICES = datos.lee()
+CLASES = datos.CLASES.read_text()
+
+
+def por_clase():
+    """{número de serie: {quincena: índice}}, como lo entrega la descarga."""
+    d = json.loads(CLASES)
+    return {k: dict(zip(d["periodos"], v)) for k, v in d["indices"].items()}
+
+
 estacion = lambda q: (int(q[5:7]) - 1) * 2 + int(q[-1]) - 1
 
 
@@ -50,7 +60,7 @@ def test_el_promedio_de_las_quincenas_da_la_inflacion_publicada():
     for serie, meses in (("mx_inflacion_mes", 1), ("mx_inflacion", 12)):
         for p, v in d[serie].items():
             if p >= "2001-02" and f"{p}-q2" in INDICES["inpc"]:
-                assert modelos._tasa(INDICES["inpc"], p, meses) == pytest.approx(v, abs=.006), (serie, p)
+                assert modelos.tasa(INDICES["inpc"], p, meses) == pytest.approx(v, abs=.006), (serie, p)
 
 
 @pytest.mark.parametrize("cambia, aviso", [
@@ -65,12 +75,32 @@ def test_si_no_cuadra_conserva_la_copia_y_avisa(monkeypatch, tmp_path, capsys, c
     malo = datos.lee()
     cambia(malo)
     monkeypatch.setattr(datos, "descarga", lambda: datos.revisa(malo))
+    monkeypatch.setattr(datos, "descarga_clases", lambda: datos.completas(por_clase()))
+    monkeypatch.setattr(datos, "CLASES", tmp_path / "clases.json")
+    datos.CLASES.write_text(CLASES)
     datos.main()
-    assert copia.read_text() == datos.canasta.DATOS.joinpath("inpc_componentes.json").read_text()
+    assert datos.CLASES.read_text() == CLASES and copia.read_text() == datos.canasta.DATOS.joinpath("inpc_componentes.json").read_text()
     assert aviso in capsys.readouterr().out and aviso in (tmp_path / "salida").read_text()
 
 
+def test_si_falta_una_clase_se_conservan_todas_y_lo_demas_se_guarda(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(datos, "CLASES", tmp_path / "clases.json")
+    monkeypatch.setattr(datos, "SALIDA", tmp_path / "c.json")
+    datos.CLASES.write_text(CLASES)
+    datos.SALIDA.write_text('{"periodos":["2000-01-q1"],"indices":{}}')
+    malo = por_clase()
+    malo["821912"].popitem()
+    monkeypatch.setattr(datos, "descarga", lambda: INDICES)
+    monkeypatch.setattr(datos, "descarga_clases", lambda: datos.completas(malo))
+    datos.main()
+    assert datos.CLASES.read_text() == CLASES and datos.lee() == INDICES and "clases del INPC: NoCuadra" in capsys.readouterr().out
+
+
 def test_guarda_y_lee_lo_mismo(monkeypatch, tmp_path):
+    monkeypatch.setattr(datos, "CLASES", tmp_path / "clases.json")
+    datos.CLASES.write_text(CLASES)
+    datos.escribe_clases(por_clase())
+    assert datos.CLASES.read_text() == CLASES and len(por_clase()) == 70 and {len(v) for v in datos.lee_clases().values()} == {70}
     monkeypatch.setattr(datos, "SALIDA", tmp_path / "c.json")
     datos.escribe(datos.revisa(INDICES))
     assert datos.lee() == INDICES and set(datos.series()) == set(rivales.QUINCENALES)
@@ -98,7 +128,7 @@ def test_pronostica_bien_una_serie_que_sigue_su_ecuacion():
     """Con los parámetros verdaderos y sin sorpresas, el índice sigue un camino exacto; el modelo debe quedar cerca."""
     normal, periodos, g = genera([.4], semilla=7, ruido=.02)
     indice = dict(zip(periodos, np.exp(np.cumsum(g) / 100).tolist()))
-    camino, ultimo, nivel = modelos.proyecta(indice, "2027-11-q2"), g[-1], indice["2026-11-q2"]
+    camino, ultimo, nivel = modelos.proyecta(indice, "2026-11"), g[-1], indice["2026-11-q2"]
     for q in sorted(p for p in camino if p > "2026-11-q2"):
         ultimo = normal[estacion(q)] + .4 * ultimo
         nivel *= math.exp(ultimo / 100)
@@ -192,13 +222,15 @@ def test_un_sello_se_repite_con_las_copias_de_entonces(tmp_path):
     """Aunque los archivos de datos cambien después, el pronóstico sale igual con los del commit que lo selló."""
     git = lambda *a: subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=p", "-c", "user.email=p@p", "-c", "commit.gpgsign=false", *a], check=True, capture_output=True, text=True).stdout.strip()
     git("init", "-q")
-    archivos = {"web/datos/panel.json": json.dumps(panel_de_diciembre()), "datos/inpc_componentes.json": quincenas("2026-11-q2")}
+    archivos = {"web/datos/panel.json": json.dumps(panel_de_diciembre()), "datos/inpc_componentes.json": quincenas("2026-11-q2"), "datos/inpc_clases.json": clases("2026-11-q2")}
     for ruta, texto in archivos.items():
-        (tmp_path / ruta).parent.mkdir(parents=True)
+        (tmp_path / ruta).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / ruta).write_text(texto)
     git("add", "."); git("commit", "-qm", "datos")
-    x = sello.arma(json.loads(archivos["web/datos/panel.json"]), AHORA, git("rev-parse", "HEAD"), CORRIDA, componentes=archivos["datos/inpc_componentes.json"])["2026-12/inflacion_mes--componentes.json"]
-    (tmp_path / "datos/inpc_componentes.json").write_text('{"periodos":[],"indices":{}}')
+    x = sello.arma(json.loads(archivos["web/datos/panel.json"]), AHORA, git("rev-parse", "HEAD"), CORRIDA, componentes=archivos["datos/inpc_componentes.json"],
+                   clases=archivos["datos/inpc_clases.json"])["2026-12/inflacion_mes--promedio.json"]
+    for ruta in ("datos/inpc_componentes.json", "datos/inpc_clases.json"):
+        (tmp_path / ruta).write_text('{"periodos":[],"indices":{}}')
     git("commit", "-qam", "otros datos")
     y = sello.repite(x, tmp_path)
     assert (x["valor"], x["bandas"], x["insumos"]) == (y["valor"], y["bandas"], y["insumos"]) and x["bandas"]
@@ -206,8 +238,14 @@ def test_un_sello_se_repite_con_las_copias_de_entonces(tmp_path):
 
 def test_en_diciembre_no_usa_la_primera_quincena():
     """La encuesta de diciembre se publica antes que la primera quincena; los modelos propios se atienen a lo mismo aunque el dato ya esté guardado."""
-    con, sin = (sello.arma(panel_de_diciembre(), AHORA, "abc", CORRIDA, componentes=quincenas(q)) for q in ("2026-12-q1", "2026-11-q2"))
+    con, sin = (sello.arma(panel_de_diciembre(), AHORA, "abc", CORRIDA, **copias(q)) for q in ("2026-12-q1", "2026-11-q2"))
     assert con == sin and con["2026-12/inflacion_mes--promedio.json"]["insumos"]["q_inpc"]["ultimo"] == "2026-11-q2"
+
+
+@pytest.mark.red
+def test_inegi_publica_las_mismas_clases():
+    d, guardadas = datos.descarga_clases(), por_clase()
+    assert d.keys() == guardadas.keys() and max(abs(d[k][p] / v - 1) for k, x in guardadas.items() for p, v in x.items()) < 1e-5
 
 
 @pytest.mark.red

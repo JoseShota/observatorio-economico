@@ -1,6 +1,6 @@
 # Cada día, poco después de la hora en que publica INEGI (6:00 en el centro de México):
 # 1. busca microdatos nuevos de la ENOE y la ENIGH;
-# 2. guarda los índices nuevos de los 292 productos del INPC y las quincenas nuevas de sus subcomponentes, que usan los pronósticos;
+# 2. guarda los índices nuevos de los 292 productos del INPC y las quincenas nuevas de sus subcomponentes y clases, que usan los pronósticos;
 # 3. compara el sitio en línea con la última copia y anota los datos nuevos o corregidos;
 # 4. falla, y GitHub avisa por correo, si una fuente dejó de responder o cambió la canasta del INPC.
 name: Datos diarios

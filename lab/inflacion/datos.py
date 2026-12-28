@@ -1,9 +1,11 @@
-"""Índices quincenales del INPC y de sus nueve subcomponentes desde el año 2000: el insumo de los modelos propios.
+"""Índices quincenales del INPC, del subyacente, de los nueve subcomponentes y de 70 clases de productos desde el año 2000: el insumo de los modelos propios.
 
-    python -m lab.inflacion.datos    # guarda en datos/inpc_componentes.json las quincenas nuevas de INEGI
+    python -m lab.inflacion.datos    # guarda en datos/ las quincenas nuevas de INEGI
 
 Los subcomponentes suman exactamente el INPC si se usan los pesos de su canasta (PESOS). Esa cuenta se comprueba en cada descarga:
 si deja de cuadrar, INEGI cambió la canasta, se conserva la última copia y se avisa. Falta entonces agregar aquí los pesos nuevos.
+
+Las clases son las de la clasificación por objeto del gasto que tienen índice en todas las quincenas desde 2000. La lista está en el propio archivo.
 """
 import datetime as dt, json, os, time
 import xml.etree.ElementTree as ET
@@ -13,10 +15,11 @@ import httpx
 from app import canasta, transforma as t
 
 SALIDA = canasta.DATOS / "inpc_componentes.json"
-CUADRO, DESDE = "112001600020", 2000
+CLASES = canasta.DATOS / "inpc_clases.json"
+CUADRO, CUADRO_CLASES, DESDE = "112001600020", "112001600030", 2000
 GENERAL, COMPONENTES = "inpc", tuple(canasta.COMPONENTES)
 # Número de serie de INEGI y el nombre con que la publica, para notar si un día cambian.
-SERIES = {"821892": (GENERAL, "Precios al Consumidor (INPC)"), "821895": ("alimentos", "Alimentos, bebidas y tabaco"), "821896": ("mercancias", "Mercancías no alimenticias"),
+SERIES = {"821892": (GENERAL, "Precios al Consumidor (INPC)"), "821893": ("subyacente", "Subyacente"), "821895": ("alimentos", "Alimentos, bebidas y tabaco"), "821896": ("mercancias", "Mercancías no alimenticias"),
           "821898": ("vivienda", "Vivienda"), "821899": ("educacion", "Educación (colegiaturas)"), "821900": ("otros_servicios", "Otros servicios"),
           "821903": ("frutas_verduras", "Frutas y verduras"), "821904": ("pecuarios", "Pecuarios"), "821906": ("energeticos", "Energéticos"),
           "821907": ("tarifas", "Tarifas autorizadas por el gobierno")}
@@ -60,41 +63,61 @@ def lee(texto=None):
     return {k: dict(zip(d["periodos"], v)) for k, v in d["indices"].items()}
 
 
-def series(texto=None):
-    """Lo mismo, con los nombres que usan los modelos: q_inpc, q_alimentos…"""
-    return {f"q_{k}": v for k, v in lee(texto).items()}
+def lee_clases(texto=None):
+    """{quincena: (los índices de todas las clases, siempre en el mismo orden)}"""
+    d = json.loads(CLASES.read_text() if texto is None else texto)
+    return dict(zip(d["periodos"], zip(*d["indices"].values())))
 
 
-def _estructura():
-    """Los tres últimos datos de cada serie. El servicio a veces responde bien pero sin series: se vuelve a pedir."""
+def series(componentes=None, clases=None):
+    """Lo mismo, con los nombres que usan los modelos: q_inpc, q_alimentos… y q_clases."""
+    return {f"q_{k}": v for k, v in lee(componentes).items()} | dict(q_clases=lee_clases(clases))
+
+
+def _estructura(cuadro, nombres):
+    """Los tres últimos datos de cada serie de `nombres`, {número: nombre}. El servicio a veces responde bien pero sin series: se vuelve a pedir."""
     for intento in range(4):
         time.sleep(3 * intento)
-        r = httpx.get(f"{canasta.SERVICIO}/api/inp/datos/Estructura/{CUADRO}", timeout=60)
+        r = httpx.get(f"{canasta.SERVICIO}/api/inp/datos/Estructura/{cuadro}", timeout=60)
         r.raise_for_status()
         nodos = {str(n["numeroSerie"]): n for n in (r.json().get("data") or {}).get("nodos") or []}
         if nodos:
             break
-    distintas = [s for s, (_, nombre) in SERIES.items() if s not in nodos or nodos[s]["descripcion"].strip() != nombre]
+    distintas = [s for s, nombre in nombres.items() if s not in nodos or nodos[s]["descripcion"].strip() != nombre]
     if distintas:
         raise NoCuadra(f"INEGI ya no publica igual las series {', '.join(distintas[:3])}")
-    return {s: canasta.ultimos(nodos[s]) for s in SERIES}
+    return {s: canasta.ultimos(nodos[s]) for s in nombres}
+
+
+def _baja(cuadro, nombres):
+    """{número de serie: {quincena: índice}} con toda la historia."""
+    ultimos, historia = _estructura(cuadro, nombres), canasta.exporta(cuadro, list(nombres), DESDE)
+    return {s: dict(sorted((historia.get(s, {}) | ultimos[s]).items())) for s in nombres}
 
 
 def descarga():
-    ultimos, historia = _estructura(), canasta.exporta(CUADRO, list(SERIES), DESDE)
-    d = {nombre: dict(sorted((historia.get(s, {}) | ultimos[s]).items())) for s, (nombre, _) in SERIES.items()}
-    return revisa(d)
+    d = _baja(CUADRO, {s: nombre for s, (_, nombre) in SERIES.items()})
+    return revisa({SERIES[s][0]: v for s, v in d.items()})
 
 
-def revisa(d):
-    """Sin huecos, todas hasta la misma quincena y que sumen el INPC."""
+def descarga_clases():
+    return completas(_baja(CUADRO_CLASES, json.loads(CLASES.read_text())["nombres"]))
+
+
+def completas(d):
+    """Sin huecos y todas hasta la misma quincena."""
     periodos = [f"{DESDE}-01-q1"]
-    while periodos[-1] < max(d[GENERAL]):
+    while periodos[-1] < max(map(max, d.values())):
         periodos.append(t.corre(periodos[-1], -1))
     faltan = [k for k, v in d.items() if list(v) != periodos]
     if faltan:
         raise NoCuadra(f"la descarga de INEGI llegó incompleta en {', '.join(faltan[:3])}")
-    if error(d) > TOLERANCIA:
+    return d
+
+
+def revisa(d):
+    """Completas y que sumen el INPC."""
+    if error(completas(d)) > TOLERANCIA:
         raise NoCuadra("los subcomponentes ya no suman el INPC: INEGI pudo cambiar la canasta")
     return d
 
@@ -104,19 +127,27 @@ def escribe(d):
     SALIDA.write_text('{"periodos":' + json.dumps(list(d[GENERAL]), separators=(",", ":")) + ',\n"indices":{\n' + filas + "\n}}\n")
 
 
+def escribe_clases(d):
+    nombres = json.loads(CLASES.read_text())["nombres"]
+    filas = ",\n".join(f'"{k}":' + json.dumps([round(x, 4) for x in v.values()], separators=(",", ":")) for k, v in d.items())
+    CLASES.write_text('{"nombres":' + json.dumps(nombres, ensure_ascii=False, indent=0) + ',\n"periodos":' + json.dumps(list(next(iter(d.values()))), separators=(",", ":"))
+                      + ',\n"indices":{\n' + filas + "\n}}\n")
+
+
 def main():
     avisos = []
-    try:
-        d = descarga()
-        previo = SALIDA.read_text() if SALIDA.exists() else ""
-        escribe(d)
-        print("Datos nuevos guardados" if SALIDA.read_text() != previo else "Sin quincenas nuevas")
-    except (httpx.HTTPError, NoCuadra, ET.ParseError, KeyError, ValueError, TypeError) as e:
-        avisos.append(f"componentes del INPC: {type(e).__name__}: {e}")  # se conserva la última copia
-    ultimo = max(lee()[GENERAL])
-    if (dt.date.today() - dt.date(int(ultimo[:4]), int(ultimo[5:7]), 15 if ultimo.endswith("1") else 28)).days > 45:
-        avisos.append(f"componentes del INPC: el último dato es {ultimo}")
-    print("Hasta", ultimo, *avisos, sep="\n  ")
+    for que, archivo, baja, guarda in (("componentes", SALIDA, descarga, escribe), ("clases", CLASES, descarga_clases, escribe_clases)):
+        previo = archivo.read_text()
+        try:
+            guarda(baja())
+        except (httpx.HTTPError, NoCuadra, ET.ParseError, KeyError, ValueError, TypeError) as e:
+            avisos.append(f"{que} del INPC: {type(e).__name__}: {e}")  # se conserva la última copia
+        texto = archivo.read_text()
+        ultimo = max(json.loads(texto)["periodos"])
+        print(f"{que}: {'datos nuevos guardados' if texto != previo else 'sin quincenas nuevas'}, hasta {ultimo}")
+        if (dt.date.today() - dt.date(int(ultimo[:4]), int(ultimo[5:7]), 15 if ultimo.endswith("1") else 28)).days > 45:
+            avisos.append(f"{que} del INPC: el último dato es {ultimo}")
+    print(*avisos, sep="\n")
     if "GITHUB_OUTPUT" in os.environ:
         with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
             fh.write("avisos=" + " | ".join(" ".join(a.split()) for a in avisos) + "\n")

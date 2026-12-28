@@ -9,6 +9,7 @@ from lab import califica, metricas, rivales, sello, versiones
 from lab.inflacion import datos as inpc
 
 DATOS = versiones.series()
+pytestmark = pytest.mark.usefixtures("ligeros")
 COMPETIDORES = [(o, r) for o, x in rivales.OBJETIVOS.items() for r in x["rivales"]]
 ANTES = [(o, r) for o, r in COMPETIDORES if "antes" in rivales.OBJETIVOS[o]["rivales"][r]["momentos"]]
 # La ronda de diciembre de 2026, tal como estaba el sitio el día 27: ya salió la encuesta y falta el INPC, que se publica el 7 de enero.
@@ -26,9 +27,23 @@ def quincenas(hasta):
     return json.dumps(dict(periodos=list(d["inpc"]), indices={k: list(x.values()) for k, x in d.items()}))
 
 
+def clases(hasta):
+    """Lo mismo, con las clases de productos."""
+    d = {p: v for p, v in inpc.lee_clases().items() if p <= min(hasta, "2026-12-q1")}
+    while max(d) < hasta:
+        u = max(d)
+        d[t.corre(u, -1)] = tuple(a * b / c for a, b, c in zip(d[u], d[t.corre(u, 23)], d[t.corre(u, 24)]))
+    return json.dumps(dict(periodos=list(d), indices=dict(enumerate(zip(*d.values())))))
+
+
+def copias(hasta):
+    return dict(componentes=quincenas(hasta), clases=clases(hasta))
+
+
 def panel_de_diciembre(**calendario):
     p = copy.deepcopy(versiones.panel())
-    tope = {"mx_inflacion": "2026-11", "mx_inflacion_mes": "2026-11", "mx_esperada_mes": "2026-12", "mx_esperada_12m": "2026-12"}
+    tope = {"mx_inflacion": "2026-11", "mx_inflacion_mes": "2026-11", "mx_esperada_mes": "2026-12", "mx_esperada_mes_siguiente": "2026-12", "mx_esperada_12m": "2026-12",
+            "usdmxn": "2026-12", "mx_tasa_objetivo": "2026-12"}
     for s in p["series"]:
         s["datos"] = [x for x in s["datos"] if x[0] <= tope.get(s["id"], "9")]
     p["calendario"] = [dict(fecha="2027-01-07", nombres=["Inflación quincenal", "Inflación del mes"]), dict(fecha="2027-02-09", nombres=["Inflación del mes"])]
@@ -76,33 +91,40 @@ def test_una_edicion_de_la_ocde_se_conoce_hasta_el_mes_siguiente(monkeypatch):
 
 
 # ---------------------------------------------------------------- sin futuro
+def pronosticos(datos, ronda, momento="encuesta", **k):
+    """Los de todos los competidores en una ronda, sin el dato observado."""
+    filas = rivales.recorre_varios(rivales.compiten(momento), datos, momento=momento, **k)
+    return {q: {c: x for c, x in next(x for x in v if x["ronda"] == ronda).items() if c != "observado"} for q, v in filas.items()}
+
+
+def falsea(v):
+    return tuple(x + 99 for x in v) if isinstance(v, tuple) else v + 99
+
+
 @pytest.mark.filterwarnings("ignore:overflow")  # los datos falseados hacen explotar los pronósticos de las rondas que siguen
 @pytest.mark.parametrize("ronda", ["2012-06", "2021-03", "2023-12", "2026-11"])
 def test_borrar_o_alterar_el_futuro_no_cambia_el_pronostico(ronda):
     """En el corte se conocen la encuesta de la ronda y el INPC del mes anterior. Aquí se quita y se falsea todo lo demás, sin usar el lector."""
     quincena = f"{t.corre(ronda, 1)}-q2" if ronda.endswith("-12") else f"{ronda}-q1"  # la encuesta de diciembre sale antes que la primera quincena
-    ultimo = lambda s: quincena if s.startswith("q_") else ronda if s.startswith("mx_esperada") else t.corre(ronda, 1)
-    todas = rivales.INSUMOS + rivales.QUINCENALES
+    ultimo = lambda s: quincena if s.startswith("q_") else quincena[:7] if s in rivales.MENSUALES else ronda if s.startswith("mx_esperada") else t.corre(ronda, 1)
+    todas = rivales.INSUMOS + rivales.QUINCENALES + rivales.MENSUALES
     borrado = {s: {p: v for p, v in DATOS[s].items() if p <= ultimo(s)} for s in todas}
-    alterado = {s: {p: v if p <= ultimo(s) else v + 99 for p, v in DATOS[s].items()} for s in todas}
-    pronostico = lambda datos, o, r, **k: {c: v for c, v in next(x for x in rivales.recorre(o, r, datos, **k) if x["ronda"] == ronda).items() if c != "observado"}
-    for o, r in COMPETIDORES:
-        completo = pronostico(DATOS, o, r)
-        assert completo["bandas"] and completo == pronostico(alterado, o, r) == pronostico(borrado, o, r, ahora=ronda), (o, r)
+    alterado = {s: {p: v if p <= ultimo(s) else falsea(v) for p, v in DATOS[s].items()} for s in todas}
+    completo, sin_futuro, falseado = pronosticos(DATOS, ronda), pronosticos(borrado, ronda, ahora=ronda), pronosticos(alterado, ronda)
+    assert list(completo) == COMPETIDORES and all(x["bandas"] for x in completo.values()) and completo == falseado == sin_futuro
 
 
 def test_antes_de_la_quincena_tampoco_ve_el_futuro():
     """En ese momento ni siquiera se conoce la encuesta de la ronda."""
     ronda, visto = "2026-11", {}
-    alterado = {s: {p: v if p < ronda else v + 99 for p, v in DATOS[s].items()} for s in rivales.INSUMOS + rivales.QUINCENALES}
-    mira = lambda d, m: visto.update({m: max(max(d.get(s, ()), default="")[:7] for s in rivales.INSUMOS + rivales.QUINCENALES)})  # anota lo más nuevo que ve y no pronostica
+    todas = rivales.INSUMOS + rivales.QUINCENALES + rivales.MENSUALES
+    alterado = {s: {p: v if p < ronda else falsea(v) for p, v in DATOS[s].items()} for s in todas}
+    mira = lambda d, m: visto.update({m: max(max(d.get(s, ()), default="")[:7] for s in todas)})  # anota lo más nuevo que ve y no pronostica
     with pytest.MonkeyPatch.context() as mp:
         mp.setitem(rivales.OBJETIVOS["inflacion_mes"]["rivales"], "mirón", dict(calcula=mira))
         rivales.recorre("inflacion_mes", "mirón", DATOS, momento="antes")
     assert visto[ronda] == "2026-10" and all(v < m for m, v in visto.items() if m > "2000-01")
-    for o, r in ANTES:
-        a, b = ({k: v for k, v in next(x for x in rivales.recorre(o, r, d, momento="antes") if x["ronda"] == ronda).items() if k != "observado"} for d in (DATOS, alterado))
-        assert a == b
+    assert pronosticos(DATOS, ronda, "antes") == pronosticos(alterado, ronda, "antes")
 
 
 def test_un_competidor_tramposo_no_encuentra_el_dato(monkeypatch):
@@ -158,7 +180,21 @@ def test_los_resultados_publicados_se_repiten():
     guardado = json.loads((califica.SALIDA / "calificaciones.json").read_text())
     datos = {s: {p: v for p, v in d.items() if s not in ("mx_inflacion", "mx_inflacion_mes") or p <= guardado["hasta"]} for s, d in DATOS.items()}
     nuevo, _ = califica.califica(datos)
-    assert [o["historial"] for o in nuevo["objetivos"]] == [o["historial"] for o in guardado["objetivos"]]
+    casi_igual([o["historial"] for o in nuevo["objetivos"]], [o["historial"] for o in guardado["objetivos"]])
+
+
+def casi_igual(a, b):
+    """Otro procesador puede mover el último decimal de un pronóstico; todo lo demás debe ser idéntico."""
+    if isinstance(a, dict):
+        assert a.keys() == b.keys()
+        for k in a:
+            casi_igual(a[k], b[k])
+    elif isinstance(a, list):
+        assert len(a) == len(b)
+        for x, y in zip(a, b):
+            casi_igual(x, y)
+    else:
+        assert a == (pytest.approx(b, abs=2e-3, rel=2e-3) if isinstance(b, float) else b)
 
 
 # ---------------------------------------------------------------- el sello
@@ -195,18 +231,21 @@ def test_sella_antes_de_la_primera_quincena(monkeypatch, tmp_path):
     """La meta de enero: guardar el pronóstico antes del 22, sin esperar a la encuesta, que sale el 2 de febrero."""
     monkeypatch.setattr(sello, "CARPETA", tmp_path)
     dia = lambda d, mes=1: dt.datetime(2027, mes, d, 14, tzinfo=dt.timezone.utc)
-    atrasado, al_dia = quincenas("2026-12-q1"), quincenas("2026-12-q2")
-    assert list(sello.arma(panel_de_enero(), dia(8), componentes=atrasado)) == ["2027-01/inflacion_mes--mismo_mes--antes.json", "2027-01/inflacion_12m--sin_cambio--antes.json"]
-    sellos = sello.arma(panel_de_enero(), dia(8), "abc", CORRIDA, componentes=al_dia)
-    assert list(sellos) == [f"2027-01/{o}--{r}--antes.json" for o, r in ANTES] and len(ANTES) == 8
+    atrasado, al_dia = copias("2026-12-q1"), copias("2026-12-q2")
+    assert list(sello.arma(panel_de_enero(), dia(8), **atrasado)) == [f"2027-01/{o}--{x['regla']}--antes.json" for o, x in rivales.OBJETIVOS.items()]
+    sellos = sello.arma(panel_de_enero(), dia(8), "abc", CORRIDA, **al_dia)
+    assert list(sellos) == [f"2027-01/{o}--{r}--antes.json" for o, r in ANTES] and len(ANTES) == 17
     y = sellos["2027-01/inflacion_mes--promedio--antes.json"]
     assert y["insumos"]["q_energeticos"]["ultimo"] == "2026-12-q2" and y["bandas"]["80"][0] < y["valor"] < y["bandas"]["80"][1]
     x = sellos["2027-01/inflacion_mes--mismo_mes--antes.json"]
     assert (x["periodo"], x["dato_desde"], x["insumos"]["mx_inflacion_mes"]["ultimo"]) == ("2027-01", "2027-01-22", "2026-12")
+    z = sellos["2027-01/inflacion_mes_siguiente--factores--antes.json"]
+    assert (z["periodo"], z["dato_desde"]) == ("2027-02", "2027-02-16") and isinstance(z["insumos"]["q_clases"]["valor"], float)
     sello.guarda(sellos)
     assert sello.invalidos() == [] and sello.arma(panel_de_enero(), dia(21)) and sello.arma(panel_de_enero(), dia(22)) == {}
     assert sello.arma(panel_de_enero(mx_inflacion_q=[["2027-01-q1", 4.4]]), dia(21)) == {}
-    con_encuesta = sello.arma(panel_de_enero(mx_esperada_mes=[["2027-01", .4]], mx_esperada_12m=[["2027-01", 3.8]]), dia(3, 2), "abc", CORRIDA, componentes=quincenas("2027-01-q1"))
+    con_encuesta = sello.arma(panel_de_enero(mx_esperada_mes=[["2027-01", .4]], mx_esperada_mes_siguiente=[["2027-01", .3]], mx_esperada_12m=[["2027-01", 3.8]],
+                                            usdmxn=[["2027-01", 18.]], mx_tasa_objetivo=[["2027-01", 7.]]), dia(3, 2), "abc", CORRIDA, **copias("2027-01-q1"))
     assert len(con_encuesta) == len(COMPETIDORES) and not set(con_encuesta) & set(sellos)
 
 
@@ -268,13 +307,14 @@ def test_los_sellos_del_repositorio_estan_intactos():
     assert sello.alterados() + sello.invalidos() == []
 
 
-def test_califica_lo_sellado_cuando_sale_el_dato():
+def test_califica_lo_sellado_cuando_sale_el_dato(monkeypatch):
+    monkeypatch.setattr(califica, "historial", lambda datos, cambios: {o: {k: {} for k in rivales.MOMENTOS} for o in rivales.OBJETIVOS})
     sellos = list(sello.arma(panel_de_diciembre(), AHORA, "abc", CORRIDA).values())
     antes = versiones.series(panel_de_diciembre())
     despues = copy.deepcopy(antes)
     despues["mx_inflacion_mes"]["2026-12"] = 0.51
     c = {k: califica.califica(d, sellos=sellos)[0]["objetivos"][0]["sellados"][1] for k, d in dict(antes=antes, despues=despues).items()}
-    assert c["antes"] == dict(momento="encuesta", nombre="Con la encuesta ya publicada", guardados=5, n=0) and c["despues"]["n"] == 1
+    assert c["antes"] == dict(momento="encuesta", nombre="Con la encuesta ya publicada", guardados=6, n=0) and c["despues"]["n"] == 1
     assert c["despues"]["rivales"]["encuesta"]["sesgo"] == pytest.approx(.10)
     assert all(x["diebold_mariano"] is None and not x["distinguible"] for x in c["despues"]["comparaciones"])
 

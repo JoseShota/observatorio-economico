@@ -33,25 +33,32 @@ def nombre(x):
     return f"{x['ronda']}/{x['objetivo']}--{x['rival']}{'--antes' if x['momento'] == 'antes' else ''}.json"
 
 
-def arma(panel, ahora, codigo=None, corrida=None, cambios=None, componentes=None):
-    """Los pronósticos que se pueden sellar en este momento, como {ruta: contenido}. `componentes` es otra copia del archivo de quincenas del INPC."""
-    datos, cambios, sellos = versiones.series(panel, componentes), revisiones.lee() if cambios is None else cambios, {}
+def _valor(x):
+    """Las clases del INPC vienen juntas: de ellas se anota el promedio."""
+    return round(sum(x) / len(x), 6) if isinstance(x, tuple) else x
+
+
+def _dato_desde(ronda, periodo, fecha):
+    """Cuándo empieza a conocerse el dato. Con la primera quincena ya se sabe la mitad del mes, y no sale antes de que esa quincena termine."""
+    return fecha if periodo == ronda else f"{periodo}-16"
+
+
+def arma(panel, ahora, codigo=None, corrida=None, cambios=None, componentes=None, clases=None):
+    """Los pronósticos que se pueden sellar en este momento, como {ruta: contenido}. `componentes` y `clases` son otras copias de los índices quincenales."""
+    datos, cambios, sellos = versiones.series(panel, componentes, clases), revisiones.lee() if cambios is None else cambios, {}
     for ronda, momento, fecha in ventanas(panel, ahora.date().isoformat()):
         conocido = rivales.visto(datos, cambios, ronda, momento, ahora=True)
-        for objetivo, o in rivales.OBJETIVOS.items():
-            for rival, r in o["rivales"].items():
-                if momento not in r["momentos"]:
-                    continue
-                x = rivales.recorre(objetivo, rival, datos, cambios, ahora=ronda, momento=momento)[-1]
-                if x["ronda"] != ronda:  # a este competidor le faltó un dato
-                    continue
-                usadas = sorted({*([r["usa"]] if isinstance(r["usa"], str) else r["usa"]), o["serie"]})
-                # `dato_desde` es cuando el dato empieza a conocerse: con la primera quincena ya se sabe la mitad del mes.
-                s = dict(objetivo=objetivo, rival=rival, ronda=ronda, momento=momento, serie=o["serie"], periodo=x["periodo"], unidad=o["unidad"], valor=x["valor"],
-                         bandas=x["bandas"], sellado=ahora.isoformat(timespec="seconds"), dato_desde=fecha if x["periodo"] == ronda else f"{t.corre(x['periodo'], -1)}-01",
-                         insumos={i: dict(ultimo=max(conocido[i]), valor=conocido[i][max(conocido[i])]) for i in usadas},
-                         datos_del_sitio=panel["estado"]["actualizado"], codigo=codigo, corrida=corrida)
-                sellos[nombre(s)] = s
+        for (objetivo, rival), filas in rivales.recorre_varios(rivales.compiten(momento), datos, cambios, ahora=ronda, momento=momento).items():
+            if not filas or filas[-1]["ronda"] != ronda:  # a este competidor le faltó un dato
+                continue
+            o, x = rivales.OBJETIVOS[objetivo], filas[-1]
+            usa = o["rivales"][rival]["usa"]
+            usadas = sorted({*([usa] if isinstance(usa, str) else usa), o["serie"]})
+            s = dict(objetivo=objetivo, rival=rival, ronda=ronda, momento=momento, serie=o["serie"], periodo=x["periodo"], unidad=o["unidad"], valor=x["valor"],
+                     bandas=x["bandas"], sellado=ahora.isoformat(timespec="seconds"), dato_desde=_dato_desde(ronda, x["periodo"], fecha),
+                     insumos={i: dict(ultimo=max(conocido[i]), valor=_valor(conocido[i][max(conocido[i])])) for i in usadas},
+                     datos_del_sitio=panel["estado"]["actualizado"], codigo=codigo, corrida=corrida)
+            sellos[nombre(s)] = s
     return sellos
 
 
@@ -112,17 +119,19 @@ def invalidos(carpeta=None):
 def repite(x, raiz=revisiones.RAIZ):
     """El mismo pronóstico, recalculado con la copia de los datos que había en el commit que lo selló."""
     copia = lambda ruta, **k: subprocess.run(["git", "-C", str(raiz), "show", f"{x['codigo']}:{ruta}"], capture_output=True, text=True, **k).stdout
-    # Los sellos anteriores a los modelos propios no tenían el archivo de quincenas y no lo usan.
-    componentes = copia("datos/inpc_componentes.json") or '{"periodos":[],"indices":{}}'
+    # Los sellos anteriores a cada modelo no tenían su archivo y no lo usan.
+    vacio = '{"periodos":[],"indices":{}}'
+    componentes, clases = copia("datos/inpc_componentes.json") or vacio, copia("datos/inpc_clases.json") or vacio
     cambios = [r for r in revisiones.lee() if r["capturado"] <= x["sellado"][:10]]
-    return arma(json.loads(copia("web/datos/panel.json", check=True)), dt.datetime.fromisoformat(x["sellado"]), cambios=cambios, componentes=componentes)[nombre(x)]
+    return arma(json.loads(copia("web/datos/panel.json", check=True)), dt.datetime.fromisoformat(x["sellado"]), cambios=cambios, componentes=componentes, clases=clases)[nombre(x)]
 
 
 def main():
     if "--repite" in sys.argv:
         x = _abre(Path(sys.argv[-1]))
         y = repite(x)
-        igual = (x["valor"], x["bandas"]) == (y["valor"], y["bandas"])
+        numeros = lambda s: [s["valor"], *(v for b in (s["bandas"] or {}).values() for v in b)]
+        igual = len(numeros(x)) == len(numeros(y)) and all(abs(a - b) < 2e-4 for a, b in zip(numeros(x), numeros(y)))  # otro procesador puede mover el cuarto decimal
         print(f"sellado: {x['valor']} {x['bandas']}", f"repetido: {y['valor']} {y['bandas']}", "coinciden" if igual else "NO coinciden", sep="\n")
         sys.exit(not igual)
     if "--revisa" in sys.argv:

@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from app import main, panel as p, pronosticos as l
 
-RIVALES = ["encuesta", "mismo_mes", "estacional", "componentes", "promedio"]
+RIVALES = ["encuesta", "mismo_mes", "estacional", "componentes", "factores", "promedio"]
 
 
 def _sella(carpeta, ronda, momento, rival, valor, sellado, objetivo="inflacion_mes", **mas):
@@ -35,7 +35,7 @@ def _mes(panel=None):
 
 def test_sin_sellos_no_inventa_un_pronostico(carpeta):
     r = l.consulta(p.panel())
-    assert [o["id"] for o in r["objetivos"]] == ["inflacion_mes", "inflacion_12m"]
+    assert [o["id"] for o in r["objetivos"]] == ["inflacion_mes", "inflacion_mes_siguiente", "inflacion_12m"]
     assert all(o["sellados"] == [] and o["historial"] for o in r["objetivos"])
 
 
@@ -75,9 +75,9 @@ def test_el_historial_reproduce_las_calificaciones():
 def test_api_de_los_pronosticos():
     api = TestClient(main.app)
     r = api.get("/api/pronosticos").json()
-    assert r["oficial"] == "promedio" and len(r["objetivos"]) == 2 and len(api.get("/api/pronosticos?objetivo=inflacion_12m").json()["objetivos"]) == 1
+    assert r["oficial"] == "promedio" and len(r["objetivos"]) == 3 and len(api.get("/api/pronosticos?objetivo=inflacion_12m").json()["objetivos"]) == 1
     h = api.get("/api/pronosticos/historia?objetivo=inflacion_mes&momento=antes").json()["filas"]
-    assert {f["competidor"] for f in h} == {"mismo_mes", "estacional", "componentes", "promedio"}
+    assert {f["competidor"] for f in h} == {"mismo_mes", "estacional", "componentes", "factores", "promedio"}
     lineas = api.get("/api/pronosticos/historia?formato=csv").text.splitlines()
     assert lineas[0].startswith("objetivo,momento,competidor,ronda") and len(lineas) > 1000
     assert [api.get(f"/api/pronosticos{x}").status_code for x in ("?objetivo=pib", "/historia?objetivo=pib", "/historia?momento=despues")] == [404, 404, 422]
