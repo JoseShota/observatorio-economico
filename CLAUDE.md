@@ -48,6 +48,8 @@ Las reglas están en `lab/README.md` y se fijan antes de ver resultados; un camb
 
 Los modelos propios están en `lab/inflacion/`. Su especificación se escribe y se guarda en un commit antes de calcular sus errores. Si INEGI cambia la canasta, `lab.inflacion.datos` avisa y hay que agregar los pesos nuevos en `PESOS`.
 
+La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/` nunca importa `lab/`. Un modelo nuevo necesita su nombre corto en `CORTO` y su ficha en `web/js/laboratorio.js`.
+
 ## Despliegue
 
 Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y guarda datos nuevos y revisiones; `pronosticos.yml` revisa a diario si toca sellar o calificar y también guarda en `main`; `pruebas.yml` corre con cada cambio.
@@ -58,6 +60,6 @@ Módulos de JavaScript sin dependencias. Colores y tipografía en `web/css/estil
 
 ## Lo que sigue
 
-1. La vista de los pronósticos en la página, y tres modelos más de inflación: factores, bosque aleatorio y VAR bayesiano. Ya están el estacional y el de componentes.
+1. Tres modelos más de inflación: factores, bosque aleatorio y VAR bayesiano. Ya están el estacional, el de componentes y la vista Laboratorio. Falta también el pronóstico del mes siguiente.
 2. Más datos por estado. Ya están desocupación e informalidad, con los microdatos de la ENOE (`estados()` en `app/catalogo.py`); falta su error de muestreo y otros temas con la API de INEGI.
 3. Fechas de las decisiones de Banxico y de la Fed en el calendario.

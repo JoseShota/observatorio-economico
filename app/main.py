@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, canasta as inpc, panel as p, revisiones as registro, transforma as t
+from app import boletin, canasta as inpc, panel as p, pronosticos as lab, revisiones as registro, transforma as t
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -96,6 +96,15 @@ def productos(producto: str | None = None, periodo: str | None = None, horizonte
 
 
 @mcp.tool()
+def pronosticos(objetivo: str | None = None) -> dict:
+    """Pronósticos de inflación del observatorio y de sus rivales, guardados antes de que saliera el dato, con sus bandas de 50 y 80 % y sus errores.
+    objetivo: inflacion_mes (mes en curso) o inflacion_12m (anual, a 12 meses); sin él, los dos.
+    En `sellados` el primero es el vigente; `promedio` es el pronóstico oficial. `historial` trae el error de cada competidor (recm) y sus comparaciones.
+    Da siempre la banda junto con el pronóstico, y no llames mejor a uno si su comparación dice distinguible=false."""
+    return lab.consulta(p.panel(), objetivo)
+
+
+@mcp.tool()
 def panorama() -> dict:
     """Último dato de cada serie, comparación entre países, calendario de INEGI, consenso y análisis recientes, y estado de las fuentes."""
     x = p.panel()
@@ -171,8 +180,8 @@ def api_estados(estado: str | None = None, desde: str | None = None, hasta: str 
     return PlainTextResponse(b.getvalue(), media_type="text/csv")
 
 
-def _canasta(funcion, formato, nombre, extra, respuesta):
-    """Respuesta de la canasta del INPC: JSON completo o las filas en CSV."""
+def _tabla(funcion, formato, nombre, extra, respuesta):
+    """JSON completo o las filas en CSV."""
     try:
         r = funcion()
     except KeyError as e:
@@ -190,7 +199,7 @@ def _canasta(funcion, formato, nombre, extra, respuesta):
 @app.get("/api/canasta", summary="Los 292 productos del INPC: peso, variación e incidencia en la inflación general, en JSON o CSV")
 def api_canasta(respuesta: Response, periodo: str | None = None, horizonte: str = Query("anual", pattern="^(anual|periodo)$"),
                 canasta: str = Query("inpc", pattern="^(inpc|consumo_minimo|canasta_basica)$"), formato: str = Query("json", pattern="^(json|csv)$")):
-    return _canasta(lambda: inpc.consulta(periodo, horizonte, canasta), formato, "productos", ["periodo", "contra"], respuesta)
+    return _tabla(lambda: inpc.consulta(periodo, horizonte, canasta), formato, "productos", ["periodo", "contra"], respuesta)
 
 
 @app.get("/api/canasta/periodos", summary="Meses y quincenas con incidencia por producto")
@@ -201,7 +210,23 @@ def api_canasta_periodos(respuesta: Response):
 
 @app.get("/api/canasta/{producto}", summary="Historia mensual de un producto, por nombre o clave de INEGI, en JSON o CSV")
 def api_canasta_producto(producto: str, respuesta: Response, formato: str = Query("json", pattern="^(json|csv)$")):
-    return _canasta(lambda: inpc.historia(producto), formato, "datos", ["clave", "producto"], respuesta)
+    return _tabla(lambda: inpc.historia(producto), formato, "datos", ["clave", "producto"], respuesta)
+
+
+@app.get("/api/pronosticos", summary="Pronósticos de inflación sellados antes del dato, con sus bandas y calificaciones")
+def api_pronosticos(respuesta: Response, objetivo: str | None = None):
+    try:
+        r = lab.consulta(p.panel(), objetivo)
+    except KeyError as e:
+        raise HTTPException(404, e.args[0])
+    respuesta.headers["Cache-Control"] = "no-store" if p.vencido() else CACHE
+    return r
+
+
+@app.get("/api/pronosticos/historia", summary="Historial reconstruido de cada competidor frente al dato, en JSON o CSV")
+def api_pronosticos_historia(respuesta: Response, objetivo: str = "inflacion_mes", momento: str = Query("encuesta", pattern="^(antes|encuesta)$"),
+                             formato: str = Query("json", pattern="^(json|csv)$")):
+    return _tabla(lambda: dict(objetivo=objetivo, momento=momento, filas=lab.historia(objetivo, momento)), formato, "filas", ["objetivo", "momento"], respuesta)
 
 
 @app.get("/api/revisiones", summary="Datos nuevos y cifras corregidas, con la fecha en que se detectaron")
@@ -248,7 +273,8 @@ def llms():
     filas = "\n".join(f"- {s['id']}: {s['nombre']} ({s['unidad']}), hasta {s['datos'][-1][0]}" for s in p.panel()["series"] if s["datos"])
     return ("# Observatorio económico de México\n\nConector MCP: /mcp\nEsquema OpenAPI: /openapi.json\n"
             "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\n"
-            "Inflación por producto: /api/canasta?periodo=2026-11&horizonte=anual&formato=csv y /api/canasta/jitomate\n\n## Series\n" + filas + "\n")
+            "Inflación por producto: /api/canasta?periodo=2026-11&horizonte=anual&formato=csv y /api/canasta/jitomate\n"
+            "Pronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n\n## Series\n" + filas + "\n")
 
 
 app.router.routes.extend(mcp_app.routes)  # atiende /mcp sin redirecciones

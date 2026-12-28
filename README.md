@@ -19,7 +19,7 @@ Hecho por [José Bustamante](https://github.com/JoseShota), economista (CIDE).
 - **Por estado:** desocupación e informalidad de las 32 entidades, por trimestre desde 2023, frente a la tasa nacional.
 - **México y el mundo:** comparación con siete economías.
 - **Boletín mensual:** qué pasó y qué importa, con cada cifra atada a su dato. Una prueba falla si un número no coincide con su fuente.
-- **Banco de pruebas de pronósticos:** cada pronóstico se guarda y se firma antes de que salga el dato, y se califica después. Compiten la encuesta de Banxico, una regla simple y dos [modelos propios de inflación](lab/inflacion/README.md): [resultados](pronosticos/README.md) y [reglas](lab/README.md).
+- **Laboratorio:** el pronóstico de inflación del mes y a 12 meses, con sus bandas de 50 y 80 %, y qué tan bien le ha ido frente a los demás. Cada pronóstico se guarda y se firma antes de que salga el dato, y se califica después. Compiten la encuesta de Banxico, una regla simple y dos [modelos propios de inflación](lab/inflacion/README.md): [resultados](pronosticos/README.md) y [reglas](lab/README.md).
 - **Historial de revisiones:** cada día se anota qué cifra es nueva y cuál corrigió su fuente. Sirve para juzgar una decisión, o probar un pronóstico, con lo que se sabía en esa fecha.
 
 ![Portada](docs/portada.png)
@@ -78,9 +78,11 @@ Importa el repositorio en [vercel.com/new](https://vercel.com/new), agrega las c
 | `/api/estados?estado=Oaxaca&formato=csv` | Desocupación e informalidad por entidad; sin `estado`, las 32 y el país |
 | `/api/canasta?periodo=2026-11&horizonte=anual&formato=csv` | Peso, variación e incidencia de cada producto del INPC. `horizonte`: `anual` o `periodo`; `canasta`: `inpc`, `consumo_minimo` o `canasta_basica` |
 | `/api/canasta/jitomate` | Historia mensual de un producto desde 2015, por nombre o clave de INEGI |
+| `/api/pronosticos?objetivo=inflacion_mes` | Pronósticos sellados antes del dato, con sus bandas, y las calificaciones de cada competidor. `objetivo`: `inflacion_mes` o `inflacion_12m` |
+| `/api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv` | Historial reconstruido de cada competidor frente al dato. `momento`: `antes` o `encuesta` |
 | `/api/revisiones?serie=mx_igae` | Datos nuevos y cifras corregidas, con su fecha |
 | `/docs` | Documentación interactiva |
-| `/mcp` | Conector MCP con las herramientas `panorama`, `catalogo`, `serie`, `estados`, `productos` y `revisiones` |
+| `/mcp` | Conector MCP con las herramientas `panorama`, `catalogo`, `serie`, `estados`, `productos`, `pronosticos` y `revisiones` |
 | `/llms.txt` | Resumen para modelos de lenguaje |
 
 ## Cómo está hecho
@@ -91,6 +93,7 @@ app/catalogo.py     las series, sus fuentes en orden de preferencia y su ficha d
 app/transforma.py   variaciones, deflactado y sumas móviles; nunca rellena huecos
 app/microdatos.py   indicadores calculados con ENOE y ENIGH, nacionales y por estado
 app/canasta.py      peso, variación e incidencia de los 292 productos del INPC
+app/pronosticos.py  lee lo sellado y sus calificaciones; no calcula nada
 app/panel.py        arma, valida y renueva el panel
 app/revisiones.py   historial de datos nuevos y corregidos
 app/main.py         página, API y MCP
@@ -121,6 +124,7 @@ La inflación por producto se compara con 120 productos de seis boletines (`test
 - La incidencia por producto empieza con la canasta vigente: septiembre de 2024 la mensual y agosto de 2025 la anual. Antes se muestra el cambio de precio, sin incidencia.
 - El componente de cada producto del INPC se dedujo de los documentos de INEGI y se comprobó contra sus índices oficiales. En la canasta de consumo mínimo, dos de los 170 productos se dedujeron igual (claves 130 y 143).
 - Qué parte de la inflación explica cada producto solo se da en el cambio anual. En un mes o una quincena las alzas y las bajas se cancelan en buena parte, y unos cuantos productos pasan de 100 %: ahí se muestran puntos.
+- Los pronósticos propios solo usan la historia de los precios. A 12 meses regresan al promedio de los últimos diez años: no conocen la tasa de Banxico ni su meta.
 - El historial de revisiones empieza el 26 de diciembre de 2026.
 - Las relaciones del mapa son las típicas de los libros de texto, no estimaciones de este proyecto.
 

@@ -5,12 +5,20 @@ const PASO = {Q: 1 / 24, M: 1 / 12, T: .25, A: 99};
 let vivas = [];
 export const limpia = () => { vivas.forEach(o => o.disconnect()); vivas = []; };
 
-/** series: [{nombre, corto, unidad, dec, frec, datos, color}]. opts: alto, anios, desde, hasta, refs, banda, marca. */
-export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity, hasta = Infinity, refs = [], banda, marca} = {}) {
+/** Marcas redondas de un eje y los decimales que hacen falta para escribirlas sin redondear (0.25 no es 0.3). */
+export function marcas(lo, hi) {
+  const bruto = (hi - lo) / 4, pot = 10 ** Math.floor(Math.log10(bruto)), paso = [1, 2, 2.5, 5, 10].map(k => k * pot).find(k => k >= bruto), l = [];
+  for (let v = Math.ceil(lo / paso) * paso; v <= hi + 1e-9; v += paso) l.push(Math.abs(v) < 1e-9 ? 0 : v);
+  return [l, [0, 1, 2].find(d => l.every(v => Math.abs(v - v.toFixed(d)) < 1e-6)) ?? 3];
+}
+
+/** series: [{nombre, corto, unidad, dec, frec, datos, color}]. opts: alto, anios, desde, hasta, refs, banda (horizontal), franja ([[periodo, bajo, alto]], alrededor de la segunda serie), marca. */
+export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity, hasta = Infinity, refs = [], banda, franja = [], marca} = {}) {
   const ser = series.map((s, i) => ({...s, color: s.color || `var(--s${i + 1})`}));
   const tope = Math.max(...ser.map(s => pos(fin(s)[0])));
   const ini = anios < 99 && ser[0].frec !== 'A' ? tope - anios : desde;
   ser.forEach(s => s.d = s.datos.map(o => [pos(o[0]), o[1], o[0]]).filter(o => o[0] >= ini && o[0] <= hasta));
+  const cinta = franja.map(o => [pos(o[0]), o[1], o[2]]).filter(o => o[0] >= ini && o[0] <= hasta);
   caja.classList.add('g');
   caja.innerHTML = '<svg tabindex="0" role="img"></svg><div class="tip" hidden></div>';
   const svg = $('svg', caja), tip = $('.tip', caja);
@@ -21,19 +29,17 @@ export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity
     const W = svg.clientWidth;
     if (!W) return;
     svg.setAttribute('height', alto);
-    const vals = [...ser.flatMap(s => s.d.map(o => o[1])), ...refs.map(r => r.v), ...(banda || []), ...(marca ? [marca.v] : [])];
+    const vals = [...ser.flatMap(s => s.d.map(o => o[1])), ...refs.map(r => r.v), ...(banda || []), ...cinta.flatMap(o => [o[1], o[2]]), ...(marca ? [marca.v] : [])];
     let lo = Math.min(...vals), hi = Math.max(...vals);
     const aire = (hi - lo || 1) * .08; lo -= aire; hi += aire;
-    const bruto = (hi - lo) / 4, pot = 10 ** Math.floor(Math.log10(bruto)), paso = [1, 2, 2.5, 5, 10].map(k => k * pot).find(k => k >= bruto);
-    const tk = [];
-    for (let v = Math.ceil(lo / paso) * paso; v <= hi + 1e-9; v += paso) tk.push(Math.abs(v) < 1e-9 ? 0 : v);
-    const dt = tk.every(v => Number.isInteger(+v.toFixed(6))) ? 0 : paso >= .1 ? 1 : 2;
+    const [tk, dt] = marcas(lo, hi);
     const izq = 12 + Math.max(...tk.map(v => num(v, dt).length)) * 7.4, der = 16;
     const xs = [...ser.flatMap(s => s.d.map(o => o[0])), ...(marca ? [marca.x] : [])], a = Math.min(...xs), b = Math.max(...xs);
     const X = x => izq + (x - a) / (b - a || 1) * (W - izq - der), Y = v => 12 + (hi - v) / (hi - lo) * (alto - 40);
     geo = {X, W};
     const halo = 'stroke="var(--bg)" stroke-width="4" paint-order="stroke"';
     let h = banda ? `<rect x="${izq}" width="${W - izq - der}" y="${Y(banda[1])}" height="${Y(banda[0]) - Y(banda[1])}" fill="var(--soft)"/>` : '';
+    if (cinta.length) h += `<path class="cinta" d="M${[...cinta.map(o => [o[0], o[2]]), ...cinta.map(o => [o[0], o[1]]).reverse()].map(([x, v]) => `${X(x).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}Z"/>`;
     h += tk.map(v => `<line x1="${izq}" x2="${W - der}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${izq - 8}" y="${Y(v) + 4}" text-anchor="end">${num(v, dt)}</text>`).join('');
     const cada = [1, 2, 5, 10].find(k => (b - a) / k * 52 < W - izq) || 10;
     for (let y = Math.ceil(a / cada) * cada; y <= b; y += cada)
@@ -66,6 +72,7 @@ export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity
   }
   const fuera = () => { tip.hidden = true; act = null; $('.cx', svg)?.setAttribute('visibility', 'hidden'); };
   const mueve = ev => {
+    if (!geo) return; // todavía no se dibuja
     const x = ev.clientX - svg.getBoundingClientRect().left;
     let k = 0, m = Infinity;
     puntos().forEach(([, q], i) => { const d = Math.abs(geo.X(q) - x); if (d < m) { m = d; k = i; } });
