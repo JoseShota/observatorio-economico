@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, panel as p, revisiones as registro, transforma as t
+from app import boletin, canasta as inpc, panel as p, revisiones as registro, transforma as t
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -82,6 +82,20 @@ def estados(estado: str | None = None, periodo: str | None = None) -> dict:
 
 
 @mcp.tool()
+def productos(producto: str | None = None, periodo: str | None = None, horizonte: str = "anual", canasta: str = "inpc", limite: int = 40) -> dict:
+    """Inflación de los 292 productos y servicios del INPC: peso en el gasto (%), variación (%), incidencia (puntos porcentuales que aporta a la inflación
+    general) y parte (% de la inflación que explica, solo en el horizonte anual). Con `producto` (nombre o clave de INEGI): su historia mensual desde 2015.
+    Sin él: los de mayor incidencia, en valor absoluto, hasta `limite`, más el total de la canasta y de cada componente.
+    periodo: 2026-11 o 2026-12-q1; sin él, el último. horizonte: anual, o periodo (contra el mes o la quincena previa).
+    canasta: inpc (292), consumo_minimo (170) o canasta_basica (84). Hay incidencia mensual desde 2024-09 y anual desde 2025-08."""
+    if producto:
+        return inpc.historia(producto)
+    r = inpc.consulta(periodo, horizonte, canasta)
+    clave = "variacion" if r["nota"] else "incidencia"
+    return r | dict(productos=sorted(r["productos"], key=lambda f: -abs(f[clave] or 0))[:max(limite, 0)])
+
+
+@mcp.tool()
 def panorama() -> dict:
     """Último dato de cada serie, comparación entre países, calendario de INEGI, consenso y análisis recientes, y estado de las fuentes."""
     x = p.panel()
@@ -109,7 +123,7 @@ async def vida(_):
 
 
 # ---------------------------------------------------------------- API
-app = FastAPI(title="Observatorio económico de México", version="0.3", lifespan=vida,
+app = FastAPI(title="Observatorio económico de México", version="0.4", lifespan=vida,
               description="Series económicas de fuentes oficiales, con ficha de lectura y avisos de calidad.")
 
 
@@ -157,6 +171,39 @@ def api_estados(estado: str | None = None, desde: str | None = None, hasta: str 
     return PlainTextResponse(b.getvalue(), media_type="text/csv")
 
 
+def _canasta(funcion, formato, nombre, extra, respuesta):
+    """Respuesta de la canasta del INPC: JSON completo o las filas en CSV."""
+    try:
+        r = funcion()
+    except KeyError as e:
+        raise HTTPException(404, e.args[0])
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    if formato == "json":
+        respuesta.headers["Cache-Control"] = CACHE
+        return r
+    filas = [{k: r[k] for k in extra} | f for f in r[nombre]]
+    b = io.StringIO(); w = csv.DictWriter(b, list(filas[0])); w.writeheader(); w.writerows(filas)
+    return PlainTextResponse(b.getvalue(), media_type="text/csv", headers={"Cache-Control": CACHE})
+
+
+@app.get("/api/canasta", summary="Los 292 productos del INPC: peso, variación e incidencia en la inflación general, en JSON o CSV")
+def api_canasta(respuesta: Response, periodo: str | None = None, horizonte: str = Query("anual", pattern="^(anual|periodo)$"),
+                canasta: str = Query("inpc", pattern="^(inpc|consumo_minimo|canasta_basica)$"), formato: str = Query("json", pattern="^(json|csv)$")):
+    return _canasta(lambda: inpc.consulta(periodo, horizonte, canasta), formato, "productos", ["periodo", "contra"], respuesta)
+
+
+@app.get("/api/canasta/periodos", summary="Meses y quincenas con incidencia por producto")
+def api_canasta_periodos(respuesta: Response):
+    respuesta.headers["Cache-Control"] = CACHE
+    return inpc.periodos()
+
+
+@app.get("/api/canasta/{producto}", summary="Historia mensual de un producto, por nombre o clave de INEGI, en JSON o CSV")
+def api_canasta_producto(producto: str, respuesta: Response, formato: str = Query("json", pattern="^(json|csv)$")):
+    return _canasta(lambda: inpc.historia(producto), formato, "datos", ["clave", "producto"], respuesta)
+
+
 @app.get("/api/revisiones", summary="Datos nuevos y cifras corregidas, con la fecha en que se detectaron")
 def api_revisiones(serie: str | None = None):
     return registro.lee(serie)
@@ -200,7 +247,8 @@ def pagina_boletin(edicion: str = "ultima"):
 def llms():
     filas = "\n".join(f"- {s['id']}: {s['nombre']} ({s['unidad']}), hasta {s['datos'][-1][0]}" for s in p.panel()["series"] if s["datos"])
     return ("# Observatorio económico de México\n\nConector MCP: /mcp\nEsquema OpenAPI: /openapi.json\n"
-            "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\n\n## Series\n" + filas + "\n")
+            "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\n"
+            "Inflación por producto: /api/canasta?periodo=2026-11&horizonte=anual&formato=csv y /api/canasta/jitomate\n\n## Series\n" + filas + "\n")
 
 
 app.router.routes.extend(mcp_app.routes)  # atiende /mcp sin redirecciones
