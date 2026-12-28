@@ -37,8 +37,8 @@ python -m app.microdatos    # busca trimestres nuevos de la ENOE y años nuevos 
 python -m app.revisiones    # compara el sitio con la última copia y anota los cambios
 python -m app.boletin 2027-01   # revisa una edición del boletín y guarda sus datos
 python -m lab.sello         # vista previa de los pronósticos que toca sellar; --revisa comprueba los ya sellados
-python -m lab.califica      # recalcula las calificaciones de pronosticos/
-python -m lab.inflacion.datos   # guarda las quincenas nuevas de los subcomponentes del INPC
+python -m lab.califica      # recalcula las calificaciones de pronosticos/ (dos o tres minutos)
+python -m lab.inflacion.datos   # guarda las quincenas nuevas de los subcomponentes y las clases del INPC
 uvicorn app.main:app --reload
 ```
 
@@ -46,9 +46,9 @@ uvicorn app.main:app --reload
 
 Las reglas están en `lab/README.md` y se fijan antes de ver resultados; un cambio se anota ahí con fecha y motivo. Un archivo de `pronosticos/sellados/` no se edita, no se mueve y no se borra: solo lo escribe GitHub Actions. Un modelo nuevo entra en `OBJETIVOS` (`lab/rivales.py`) y recibe únicamente lo que se sabía en su corte.
 
-Los modelos propios están en `lab/inflacion/`. Su especificación se escribe y se guarda en un commit antes de calcular sus errores. Si INEGI cambia la canasta, `lab.inflacion.datos` avisa y hay que agregar los pesos nuevos en `PESOS`.
+Los modelos propios están en `lab/inflacion/`. Su especificación se escribe y se guarda en un commit antes de calcular sus errores. Si INEGI cambia la canasta, `lab.inflacion.datos` avisa y hay que agregar los pesos nuevos en `PESOS`. Ese archivo corre a diario sin `requirements-lab.txt`: no debe importar numpy ni lo demás.
 
-La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/` nunca importa `lab/`. Un modelo nuevo necesita su nombre corto en `CORTO` y su ficha en `web/js/laboratorio.js`.
+La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/` nunca importa `lab/`. Un modelo nuevo necesita su nombre corto en `CORTO` y su ficha en `FICHAS`, los dos en `web/js/laboratorio.js`, además de la larga en `lab/inflacion/README.md`.
 
 ## Despliegue
 
@@ -60,6 +60,5 @@ Módulos de JavaScript sin dependencias. Colores y tipografía en `web/css/estil
 
 ## Lo que sigue
 
-1. Tres modelos más de inflación: factores, bosque aleatorio y VAR bayesiano. Ya están el estacional, el de componentes y la vista Laboratorio. Falta también el pronóstico del mes siguiente.
-2. Más datos por estado. Ya están desocupación e informalidad, con los microdatos de la ENOE (`estados()` en `app/catalogo.py`); falta su error de muestreo y otros temas con la API de INEGI.
-3. Fechas de las decisiones de Banxico y de la Fed en el calendario.
+1. Más datos por estado. Ya están desocupación e informalidad, con los microdatos de la ENOE (`estados()` en `app/catalogo.py`); falta su error de muestreo y otros temas con la API de INEGI.
+2. Fechas de las decisiones de Banxico y de la Fed en el calendario.

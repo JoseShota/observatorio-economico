@@ -104,6 +104,7 @@ article .dos h2{margin-bottom:10px}
 .lab .dato{top:0;bottom:0;width:2px;margin-left:-1px;background:var(--s1)}
 .lab .esc{border-top:1px solid var(--ink);min-height:28px;color:var(--mut);font-size:13px}.lab .esc .via{height:20px}.lab .esc span span{transform:translateX(-50%);white-space:nowrap}
 .leyenda .b80,.leyenda .b50{background:color-mix(in oklab,var(--s2) 30%,var(--bg))}.leyenda .b80{height:6px}.leyenda .b50{height:14px;background:color-mix(in oklab,var(--s2) 45%,var(--bg))}.leyenda .pto{width:13px;height:13px;border-radius:50%;background:var(--s2)}.leyenda .dato{width:2px;height:16px;background:var(--s1)}
+.plazos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 40px}
 .cinta{fill:color-mix(in oklab,var(--s2) 16%,var(--bg))}
 .califica td{white-space:nowrap}.califica .name{white-space:normal;min-width:9.5em}
 .modelos dl div{grid-template-columns:7em minmax(0,1fr)}

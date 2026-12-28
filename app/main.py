@@ -98,7 +98,7 @@ def productos(producto: str | None = None, periodo: str | None = None, horizonte
 @mcp.tool()
 def pronosticos(objetivo: str | None = None) -> dict:
     """Pronósticos de inflación del observatorio y de sus rivales, guardados antes de que saliera el dato, con sus bandas de 50 y 80 % y sus errores.
-    objetivo: inflacion_mes (mes en curso) o inflacion_12m (anual, a 12 meses); sin él, los dos.
+    objetivo: inflacion_mes (mes en curso), inflacion_mes_siguiente (el que sigue) o inflacion_12m (anual, a 12 meses); sin él, los tres.
     En `sellados` el primero es el vigente; `promedio` es el pronóstico oficial. `historial` trae el error de cada competidor (recm) y sus comparaciones.
     Da siempre la banda junto con el pronóstico, y no llames mejor a uno si su comparación dice distinguible=false."""
     return lab.consulta(p.panel(), objetivo)
