@@ -23,25 +23,13 @@ const signo = (v, d = 2) => conSigno(+v.toFixed(d), d); // sin +0.00
 const llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const corto = f => f.producto.split(',')[0];
 const botones = (dato, l) => l.map(([v, t]) => `<button data-${dato}="${v}" aria-pressed="${elegido[dato] === v}">${t}</button>`).join('');
-const minus = t => t[0].toLowerCase() + t.slice(1);
-const enLista = l => l.map((f, i) => i ? minus(corto(f)) : corto(f)).join(', ').replace(/, ([^,]*)$/, ' y $1').replace(/ y (?=h?i[^e])/, ' e ');
 const suma = l => l.reduce((a, f) => a + f.incidencia, 0);
+const aporta = (n, s) => `${n === 1 ? 'Un producto' : `Estos ${n} productos`} ${s < 0 ? n === 1 ? 'resta' : 'restan' : n === 1 ? 'aporta' : 'aportan'} ${num(Math.abs(s))} puntos`;
 const plural = (n, uno, varios) => `${n || 'ninguno'} ${n > 1 ? varios : uno}`;
 
 /** Barra a los dos lados del cero. `lo` es el extremo izquierdo y `t` el ancho total, en puntos de inflación. */
 const barra = (v, {lo, t}) => `<span class="eje"><i class="${v < 0 ? 'resta' : ''}" style="left:${(Math.min(v, 0) - lo) / t * 100}%;width:${Math.abs(v) / t * 100}%"></i><u style="left:${-lo / t * 100}%"></u></span>`;
 const escala = l => { const lo = Math.min(0, ...l), hi = Math.max(0, ...l); return {lo, t: hi - lo || 1}; };
-
-/** Título escrito a partir de los datos, para que siga siendo cierto cuando cambien. */
-function titular(R) {
-  const {canasta: C, inflacion: v, productos: L} = R;
-  if (C.id !== 'inpc') {
-    const x = +C.variacion.toFixed(2), d = x - v.toFixed(2);
-    return `La ${esc(C.nombre.toLowerCase())} ${x ? `${x < 0 ? 'bajó' : 'subió'} ${num(Math.abs(x))}\u00a0%` : 'casi no cambió de precio'}, ${Math.abs(d) < .005 ? 'igual que' : d > 0 ? 'por arriba de' : 'por debajo de'} la inflación general`;
-  }
-  const l = v > 0 ? L.slice(0, 3) : L.slice(-3).reverse();
-  return v > 0 ? `${esc(enLista(l))} suman ${num(suma(l))} de los ${num(v)} puntos de la inflación` : `Los precios bajaron ${num(Math.abs(v))}\u00a0%: lo que más restó fue ${esc(minus(enLista(l)))}`;
-}
 
 export function productos(m, P, S) {
   m.innerHTML = `<h1>Qué productos mueven la inflación</h1><p class="nota g17">La inflación es el promedio de 292 productos y servicios. Aquí está cada uno: cuánto pesa en el gasto, cuánto cambió su precio y cuántos puntos aporta.</p>
@@ -78,7 +66,7 @@ export function productos(m, P, S) {
     const contra = anual ? `contra ${quincena ? 'la misma quincena' : 'el mismo mes'} de ${R.contra.slice(0, 4)}` : `contra ${quincena ? 'la quincena anterior' : 'el mes anterior'}`;
     const boton = p => `<button data-p="${p.clave}"><span>${esc(p.producto)}</span>${barra(p.incidencia, ep)}<b>${signo(p.incidencia, 3)}</b><small>${signo(p.variacion, 1)} %</small></button>`;
     caja.innerHTML = `<p class="nota">${esc(C.origen)}</p>
-      <section class="junta"><div class="lead par"><div><h2>${titular(R)}</h2><p class="txt">${quincena ? 'En la' : 'En'} ${per(R.periodo, true)}, ${contra}. ${C.id === 'inpc' ? '' : `Estos ${C.productos} productos aportan ${num(C.incidencia)} puntos a la inflación general, que fue de ${num(v)} %. `}De los ${C.productos}, ${plural(cuenta(x => x > 0), 'subió', 'subieron')} de precio, ${plural(cuenta(x => x < 0), 'bajó', 'bajaron')} y ${plural(cuenta(x => x === 0), 'quedó', 'quedaron')} igual.</p>
+      <section class="junta"><div class="lead par"><div><h2>${esc(R.titulo)}</h2><p class="txt">${quincena ? 'En la' : 'En'} ${per(R.periodo, true)}, ${contra}. ${C.id === 'inpc' ? '' : `${aporta(C.productos, C.incidencia)} a la inflación general, que fue de ${num(v)} %. `}De los ${C.productos}, ${plural(cuenta(x => x > 0), 'subió', 'subieron')} de precio, ${plural(cuenta(x => x < 0), 'bajó', 'bajaron')} y ${plural(cuenta(x => x === 0), 'quedó', 'quedaron')} igual.</p>
           <div class="arriba"><div class="fig"><span>${C.id === 'inpc' ? 'Inflación general' : `Inflación de esta canasta`}</span><em>Cambio de precio, ${contra}</em><b>${num(C.id === 'inpc' ? v : C.variacion)}<small> %</small></b></div>
           <div class="fig"><span>Los diez que más empujan</span><em>Lo que suman a la inflación general</em><b>${num(suma(suben))}<small> puntos</small></b></div>
           <div class="fig"><span>Los diez que más frenan</span><em>Lo que le restan</em><b>${num(suma(bajan))}<small> puntos</small></b></div></div></div>
@@ -87,11 +75,11 @@ export function productos(m, P, S) {
       <section class="est"><div class="fijo" id="pf"></div>
         <div><h2>Los que más empujan y los que más frenan</h2><p class="sub">Puntos porcentuales que cada uno suma o resta a la inflación general y, al final, su cambio de precio. Elige uno para verlo a detalle.</p>
           <div class="rank incid">${suben.map(boton).join('')}${bajan.length ? `<hr>${bajan.map(boton).join('')}` : ''}</div></div></section>
-      <section><h2>Los ${C.productos} productos, uno por uno</h2><p class="sub">Su peso en el gasto, su cambio de precio ${contra}, los puntos que aportan a la inflación general y qué parte de ella explican.</p>
+      <section><h2>Los ${C.productos} productos, uno por uno</h2><p class="sub">Su peso en el gasto, su cambio de precio ${contra}${L[0].parte == null ? ' y los puntos que aportan a la inflación general. Las alzas y las bajas se cancelan en buena parte, por eso van puntos y no porcentajes.' : ', los puntos que aportan a la inflación general y qué parte de ella explican.'}</p>
         <div class="barraop"><label class="elige">Buscar <input type="search" id="pb" value="${esc(elegido.texto)}" placeholder="tortilla, gasolina, renta"></label>
           <label class="elige">Grupo <select id="pg"><option value="">Todos</option>${G.map(g => `<option value="${g.id}"${g.id === elegido.grupo ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}</select></label>
           <a href="api/canasta?horizonte=${R.horizonte}&canasta=${C.id}&periodo=${R.periodo}&formato=csv" download="inflacion_por_producto_${R.periodo}.csv">Descargar CSV</a></div>
-        <div class="scroll tabla alta fija" tabindex="0" role="region" aria-label="Tabla de productos"><table><thead><tr>${COLUMNAS.map(([k, t]) => `<th${k === 'producto' ? ' class="name"' : ''}><button class="ord" data-o="${k}">${t}</button></th>`).join('')}</tr></thead><tbody id="pt"></tbody></table></div>
+        <div class="scroll tabla alta fija" tabindex="0" role="region" aria-label="Tabla de productos"><table><thead><tr>${columnas().map(([k, t]) => `<th${k === 'producto' ? ' class="name"' : ''}><button class="ord" data-o="${k}">${t}</button></th>`).join('')}</tr></thead><tbody id="pt"></tbody></table></div>
         <p class="nota" id="pn" role="status"></p></section>
       <section class="tres"><div><h3>Qué mide</h3><p>Los puntos de la inflación que vienen de cada producto: su peso en el gasto por lo que cambió su precio. La suma de los 292 da la inflación general.</p></div>
         <div><h3>Cómo se lee</h3><p>Lo que pesa mucho mueve la inflación aunque suba poco. Lo que pesa poco necesita dispararse. Por eso conviene mirar los puntos y no solo el cambio de precio.</p></div>
@@ -101,14 +89,17 @@ export function productos(m, P, S) {
     ficha();
   }
 
+  const columnas = () => R.productos[0].parte == null ? COLUMNAS.slice(0, -1) : COLUMNAS;
+
   function tabla() {
-    const {orden: o, sube, grupo, texto} = elegido, q = llano(texto.trim()), sg = sube ? 1 : -1;
+    const o = columnas().some(([k]) => k === elegido.orden) ? elegido.orden : 'incidencia', {sube, grupo, texto} = elegido, q = llano(texto.trim()), sg = sube ? 1 : -1;
     const l = R.productos.filter(p => (!grupo || p.componente === grupo) && (!q || llano(p.producto).includes(q)))
-      .sort((a, b) => sg * (o === 'producto' ? a.producto.localeCompare(b.producto, 'es') : (a[o] ?? a.incidencia) - (b[o] ?? b.incidencia)));
-    $('#pt').innerHTML = l.map(p => `<tr><td class="name"><button class="lig" data-p="${p.clave}">${esc(p.producto)}</button><small>${esc(nombre(p.componente))}</small></td><td>${num(p.peso)}</td><td>${signo(p.variacion, 1)}</td><td class="obs">${signo(p.incidencia, 3)}</td><td>${p.parte == null ? '' : num(p.parte, 1)}</td></tr>`).join('');
+      .sort((a, b) => sg * (o === 'producto' ? a.producto.localeCompare(b.producto, 'es') : a[o] - b[o]));
+    $('#pt').innerHTML = l.map(p => `<tr><td class="name"><button class="lig" data-p="${p.clave}">${esc(p.producto)}</button><small>${esc(nombre(p.componente))}</small></td><td>${num(p.peso)}</td><td>${signo(p.variacion, 1)}</td><td class="obs">${signo(p.incidencia, 3)}</td>${p.parte == null ? '' : `<td>${num(p.parte, 1)}</td>`}</tr>`).join('');
     caja.querySelectorAll('[data-o]').forEach(b => b.parentNode.setAttribute('aria-sort', b.dataset.o !== o ? 'none' : sube ? 'ascending' : 'descending'));
+    const s = suma(l), parte = l[0]?.parte == null || s <= 0 ? '' : `, ${num(s / R.inflacion * 100, 1)} % del total`;
     $('#pn').textContent = !l.length ? 'Ningún producto coincide. Prueba con otra palabra o con todos los grupos.'
-      : `${l.length === 292 ? `Los 292 productos suman la inflación general, ${num(R.inflacion)} %.` : `${l.length === 1 ? 'Un producto aporta' : `Estos ${l.length} productos aportan`} ${num(suma(l))} de los ${num(R.inflacion)} puntos de la inflación general.`}${l[0].parte == null ? ' Con una inflación tan cercana a cero, el porcentaje que explica cada producto no dice nada y no se muestra.' : ''}`;
+      : l.length === 292 ? `Los 292 productos suman la inflación general, ${num(R.inflacion)} %.` : `${aporta(l.length, s)}${parte}. La inflación general fue de ${num(R.inflacion)} %.`;
   }
 
   async function ficha() {

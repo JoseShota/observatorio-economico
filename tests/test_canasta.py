@@ -96,10 +96,25 @@ def test_un_hueco_se_queda_como_hueco(tablas):
     assert all(c.consulta(p, h)["nota"] is None for h, x in c.periodos().items() for f in x.values() for p in f)
 
 
-def test_la_parte_no_se_calcula_con_inflacion_casi_cero():
-    chica = next(p for p in c.periodos()["periodo"]["quincenal"] if abs(c.consulta(p, "periodo")["inflacion"]) < c.MINIMO)
-    assert all(f["parte"] is None and f["incidencia"] is not None for f in c.consulta(chica, "periodo")["productos"])
+def test_la_parte_solo_se_da_en_el_cambio_anual():
     assert sum(f["parte"] for f in c.consulta()["productos"]) == pytest.approx(100, abs=0.01)
+    assert all(f["parte"] is None and f["incidencia"] is not None for f in c.consulta("2026-11-q1", "periodo")["productos"])
+
+
+def test_el_titulo_es_cierto_en_todos_los_periodos():
+    """Tres productos pueden sumar más que la inflación cuando otros bajan: ahí no se dice «X de los Y puntos»."""
+    titulos = {}
+    for h, x in c.periodos().items():
+        for p in (p for l in x.values() for p in l):
+            r = c.consulta(p, h)
+            titulos[h, p] = r["titulo"]
+            if m := re.search(r"suman (\S+) de los (\S+) puntos", r["titulo"]):
+                assert h == "anual" and 0 < float(m[1]) <= float(m[2]), p
+            assert ("bajaron" in r["titulo"]) == (round(r["inflacion"], 2) < 0), p
+    assert titulos["anual", "2026-12-q1"] == "Jitomate, vivienda propia y loncherías suman 1.73 de los 4.68 puntos de la inflación"
+    assert titulos["periodo", "2026-04-q1"] == "Lo que más empujó los precios fue jitomate, chile serrano y autobús urbano"
+    assert titulos["periodo", "2026-06"] == "Los precios bajaron 0.27\u00a0%: lo que más restó fue jitomate, huevo y chile serrano"
+    assert c.consulta("2026-12-q1", canasta="consumo_minimo")["titulo"] == "La canasta de consumo mínimo subió 4.97\u00a0%, por arriba de la inflación general"
 
 
 # ---------------------------------------------------------------- descarga
@@ -156,7 +171,7 @@ def test_la_descarga_repite_en_grupos_chicos_lo_que_falta(inegi):
     (lambda x: x.update(falla=lambda n, series: {"9070"}), "incompleta en 1 productos"),
     (lambda x: x["est"]["mensual"]["data"]["nodos"][5].update(descripcion="005 Otra cosa"), "cambió la lista de productos"),
     (lambda x: x["datos"]["mensual"]["indices"].update({"139": [v and v * 1.01 for v in x["datos"]["mensual"]["indices"]["139"]]}), "ya no reproducen el INPC")])
-def test_si_algo_no_cuadra_conserva_la_copia_y_avisa(inegi, tmp_path, dania, aviso):
+def test_si_algo_no_cuadra_conserva_la_copia_y_avisa(inegi, monkeypatch, tmp_path, dania, aviso):
     d = json.loads(c.SALIDA.read_text())  # a la copia le falta la última quincena, así que hay que descargar
     d["quincenal"] = dict(periodos=d["quincenal"]["periodos"][:-1], indices={k: v[:-1] for k, v in d["quincenal"]["indices"].items()})
     c.escribe(d)
@@ -165,7 +180,7 @@ def test_si_algo_no_cuadra_conserva_la_copia_y_avisa(inegi, tmp_path, dania, avi
     if "reproducen" in aviso:
         inegi["est"]["mensual"] = estructura("mensual", inegi["datos"])
     salida = tmp_path / "salida"
-    pytest.MonkeyPatch().setenv("GITHUB_OUTPUT", str(salida))
+    monkeypatch.setenv("GITHUB_OUTPUT", str(salida))
     c.main()
     assert c.SALIDA.read_text() == antes and aviso in salida.read_text()
 

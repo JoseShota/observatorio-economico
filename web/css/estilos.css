@@ -80,7 +80,7 @@ select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(-
 input[type=search]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 10px;width:15em}
 .fija thead th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px var(--ink);border:0}
 .ord{background:none;border:0;padding:4px 0;text-align:inherit;min-height:32px}[aria-sort=ascending] .ord,[aria-sort=descending] .ord{color:var(--ink);font-weight:600}[aria-sort=ascending] .ord::after{content:" ↑"}[aria-sort=descending] .ord::after{content:" ↓"}
-td .lig{padding:0;text-align:left;text-decoration:none;font-weight:500}td .lig:hover{text-decoration:underline}
+td .lig{padding:0;min-height:24px;text-align:left;text-decoration:none;font-weight:500}td .lig:hover{text-decoration:underline}
 
 /* Boletín */
 .entrada{font-size:20px;line-height:1.5;margin-top:16px}

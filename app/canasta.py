@@ -48,7 +48,9 @@ ORIGEN = dict(
     inpc="Los 292 productos y servicios que consumen los hogares del país, con el peso que tienen en su gasto.",
     consumo_minimo="Los 170 que INEGI eligió con CONEVAL a partir de las canastas con que se mide la pobreza. Es la que INEGI usa hoy para seguir el gasto esencial.",
     canasta_basica="Los 84 que vienen del pacto de precios de 1988. INEGI la sustituyó en 2020 por la de consumo mínimo, aunque todavía publica su índice.")
-MINIMO = 0.5  # con una inflación menor, en valor absoluto, el porcentaje que explica cada producto deja de decir algo
+# El porcentaje que explica cada producto solo se da en el cambio anual. En un mes o una quincena las alzas y las bajas se cancelan
+# en buena parte y unos cuantos productos pasan de 100 %. Lo mismo pasa con una inflación anual menor que esta, en valor absoluto.
+MINIMO = 0.5
 
 
 class CambioDeCanasta(Exception):
@@ -186,6 +188,24 @@ def _redondea(f):
     return {k: round(v, 6) if isinstance(v, float) else v for k, v in f.items()}
 
 
+def titular(filas, general, horizonte, canasta, grupo):
+    """Título escrito a partir de los datos, para que siga siendo cierto cuando cambien. `filas` va de la mayor incidencia a la menor."""
+    if canasta != "inpc":
+        v, general = round(grupo["variacion"], 2), round(general, 2)
+        cambio = f"{'bajó' if v < 0 else 'subió'} {abs(v):.2f}\u00a0%" if v else "casi no cambió de precio"
+        return f"La {CANASTAS[canasta].lower()} {cambio}, {'igual que' if v == general else 'por arriba de' if v > general else 'por debajo de'} la inflación general"
+    sube = general > -0.005
+    tres = filas[:3] if sube else filas[:-4:-1]
+    a, b, c = (n[0].lower() + n[1:] for n in (f["producto"].split(",")[0] for f in tres))
+    lista = f"{a}, {b} {'e' if re.match('h?i(?!e)', _llano(c)) else 'y'} {c}"
+    suma = sum(f["incidencia"] for f in tres)
+    if not sube:
+        return f"Los precios bajaron {abs(general):.2f}\u00a0%: lo que más restó fue {lista}"
+    if horizonte == "anual" and suma <= general:  # si las bajas de otros cancelan parte, tres productos pueden sumar más que el total
+        return f"{lista[0].upper()}{lista[1:]} suman {suma:.2f} de los {general:.2f} puntos de la inflación"
+    return f"Lo que más empujó los precios fue {lista}"
+
+
 def periodos():
     """Los que admiten incidencia, del más nuevo al más viejo, por horizonte."""
     _, T = _guardado()
@@ -213,10 +233,11 @@ def consulta(periodo=None, horizonte="anual", canasta="inpc"):
         todas = [f | dict(peso=None, incidencia=None) for f in todas]
     filas = [f for f in todas if canasta == "inpc" or f[canasta]]
     for f in todas:
-        f["parte"] = f["incidencia"] / general * 100 if completa and abs(general) >= MINIMO else None
+        f["parte"] = f["incidencia"] / general * 100 if completa and horizonte == "anual" and abs(general) >= MINIMO else None
     grupo = lambda fs: _redondea(resume(fs)) if completa else dict(peso=None, variacion=None, incidencia=None)
     filas.sort(key=lambda f: -(f["incidencia"] if completa else f["variacion"] if f["variacion"] is not None else -1e9))
     return dict(
+        titulo=titular(filas, general, horizonte, canasta, resume(filas)) if completa else None,
         periodo=p, contra=antes, horizonte=horizonte, inflacion=round(general, 6), fuente="Cálculo propio con índices y ponderadores del INPC, INEGI", url=URL, metodo=METODO,
         canasta=dict(id=canasta, nombre=CANASTAS[canasta], origen=ORIGEN[canasta], productos=len(filas)) | grupo(filas),
         componentes=[dict(id=c, nombre=n, ojo=OJO[c], subyacente=c not in NO_SUBYACENTE, productos=sum(f["componente"] == c for f in filas)) | grupo([f for f in filas if f["componente"] == c])

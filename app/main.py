@@ -84,7 +84,7 @@ def estados(estado: str | None = None, periodo: str | None = None) -> dict:
 @mcp.tool()
 def productos(producto: str | None = None, periodo: str | None = None, horizonte: str = "anual", canasta: str = "inpc", limite: int = 40) -> dict:
     """Inflación de los 292 productos y servicios del INPC: peso en el gasto (%), variación (%), incidencia (puntos porcentuales que aporta a la inflación
-    general) y parte (% de la inflación que explica). Con `producto` (nombre o clave de INEGI): su historia mensual desde 2015.
+    general) y parte (% de la inflación que explica, solo en el horizonte anual). Con `producto` (nombre o clave de INEGI): su historia mensual desde 2015.
     Sin él: los de mayor incidencia, en valor absoluto, hasta `limite`, más el total de la canasta y de cada componente.
     periodo: 2026-11 o 2026-12-q1; sin él, el último. horizonte: anual, o periodo (contra el mes o la quincena previa).
     canasta: inpc (292), consumo_minimo (170) o canasta_basica (84). Hay incidencia mensual desde 2024-09 y anual desde 2025-08."""

@@ -114,7 +114,7 @@ La inflación por producto se compara con 120 productos de seis boletines (`test
 - Los datos por estado son originales, sin ajuste estacional, y no traen su error de muestreo: una diferencia de décimas entre dos estados puede ser azar de la muestra.
 - La incidencia por producto empieza con la canasta vigente: septiembre de 2024 la mensual y agosto de 2025 la anual. Antes se muestra el cambio de precio, sin incidencia.
 - El componente de cada producto del INPC se dedujo de los documentos de INEGI y se comprobó contra sus índices oficiales. En la canasta de consumo mínimo, dos de los 170 productos se dedujeron igual (claves 130 y 143).
-- Con una inflación menor que 0.5 % en valor absoluto no se calcula qué parte explica cada producto: el porcentaje se dispara y no dice nada.
+- Qué parte de la inflación explica cada producto solo se da en el cambio anual. En un mes o una quincena las alzas y las bajas se cancelan en buena parte, y unos cuantos productos pasan de 100 %: ahí se muestran puntos.
 - El historial de revisiones empieza el 26 de diciembre de 2026.
 - Las relaciones del mapa son las típicas de los libros de texto, no estimaciones de este proyecto.
 
