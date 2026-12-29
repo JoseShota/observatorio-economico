@@ -1,5 +1,5 @@
 """Servidor: página web, API para programas y conector MCP para modelos de lenguaje."""
-import contextlib, csv, datetime as dt, io, unicodedata
+import contextlib, csv, datetime as dt, inspect, io, unicodedata
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, canasta as inpc, carta as cartas, carta_html, lecturas, paginas, panel as p, pronosticos as lab, revisiones as registro, sitio, transforma as t
+from app import boletin, canasta as inpc, carta as cartas, carta_html, lecturas, paginas, panel as p, pronosticos as lab, revisiones as registro, serie_html, sitio, transforma as t
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -318,8 +318,19 @@ def pagina_carta(fecha: str | None = None):
     return _html(_carta(carta_html.pagina, fecha))
 
 
+@app.get("/serie/{id}", response_class=HTMLResponse, include_in_schema=False)
+def pagina_serie(id: str):
+    h = serie_html.pagina(id, p.panel())
+    if not h:
+        raise HTTPException(404, f"No existe la serie '{id}'.")
+    return _html(h)
+
+
 def _pagina(funcion):
-    return lambda: _html(funcion(p.panel()))
+    """Una página que deja elegir algo lo recibe de la dirección: /estados?estado=oaxaca."""
+    def elegida(peticion: Request):
+        return _html(funcion(p.panel(), dict(peticion.query_params)))
+    return elegida if "elige" in inspect.signature(funcion).parameters else lambda: _html(funcion(p.panel()))
 
 
 for ruta, funcion in paginas.RUTAS.items():
