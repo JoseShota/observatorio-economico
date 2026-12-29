@@ -10,7 +10,7 @@ web/js/cuaderno.js.
 import datetime as dt, re
 from html import escape
 
-from app import apuestas, carta, cuaderno as c, lecturas, renglones as r, sitio, transforma as t
+from app import apuestas, carta, compartir, cuaderno as c, lecturas, renglones as r, sitio, transforma as t
 from app.dibujo import mayus, num
 
 N = c.N
@@ -136,7 +136,7 @@ def escribir(panel, elige=None):
     if len(h.preguntas()) != 7:
         cuerpo = cuerpo.replace("Siete preguntas para leerlo", "Seis preguntas para leerlo")
     return sitio.marco("/cuaderno/escribir", h.titulo(), "Un dato de la economía mexicana, siete preguntas para leerlo y un lugar para escribir tu conclusión antes de ver la de otros.", cuerpo, panel, hojas=["cuaderno"],
-                       guion="cuaderno", consulta=f"?dato={h.id}" if (elige or {}).get("dato") == h.id else "")
+                       guion="cuaderno", **(dict(consulta=f"?dato={h.id}", imagen=compartir.enlace(f"/cuaderno/escribir/{h.id}", panel)) if (elige or {}).get("dato") == h.id else {}))
 
 
 def final(campos, h, texto):
@@ -148,6 +148,17 @@ def final(campos, h, texto):
 
 
 # ---------------------------------------------------------------- lo publicado
+def titular(panel):
+    """El título del cuaderno, con lo que lleva escrito."""
+    todas = lecturas.todas()
+    return _titular(todas, [lecturas.resultado(x, panel) for x in todas], lecturas.marcador(todas, panel))
+
+
+def titulo_de(x):
+    """El de una lectura: su primera oración, si cabe."""
+    return primera(x["lectura"]) if len(primera(x["lectura"])) <= 90 else f"Lectura del {t.periodo(x['fecha'])}"
+
+
 def _titular(todas, resultados, m):
     if not todas:
         return "Un cuaderno para aprender a leer la economía"
@@ -201,7 +212,7 @@ def una(fecha, panel):
     x = next((x for x in lecturas.todas() if x["fecha"] == fecha), None)
     if not x:
         return None
-    titulo = primera(x["lectura"]) if len(primera(x["lectura"])) <= 90 else f"Lectura del {t.periodo(fecha)}"
+    titulo = titulo_de(x)
     respuestas = "".join(f'<div><dt>{escape(q["pregunta"])}</dt><dd>{f"<span class={chr(34)}ayuda{chr(34)}>A ojo: {escape(q["ojo"])}. Con el dato: {escape(q["era"])}.</span> " if q["ojo"] else ""}{escape(q["texto"])}</dd></div>' for q in x.get("respuestas", []))
     return sitio.marco(f"/cuaderno/{fecha}", titulo, x["lectura"][:200], f'''<p class="fecha">{mayus(t.periodo(fecha))}. <a href="/cuaderno">El cuaderno de José Bustamante</a></p>
 <h1>{escape(titulo)}</h1>

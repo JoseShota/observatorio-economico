@@ -288,13 +288,17 @@ class Clave(BaseModel):
 CLAVE_MINIMA, DURA = 16, 180 * 86400
 
 
+def _clave():
+    return os.environ.get("CUADERNO_CLAVE", "").strip()
+
+
 def _con_clave():
     """¿Está listo para guardar en GitHub desde aquí? Pide las dos variables, y una clave larga: es lo único que separa a cualquiera de escribir en el repositorio."""
-    return bool(os.environ.get("CUADERNO_GITHUB")) and len(os.environ.get("CUADERNO_CLAVE", "")) >= CLAVE_MINIMA
+    return bool(os.environ.get("CUADERNO_GITHUB")) and len(_clave()) >= CLAVE_MINIMA
 
 
 def _firma(vence):
-    return hmac.new(os.environ["CUADERNO_CLAVE"].encode(), f"cuaderno {vence}".encode(), hashlib.sha256).hexdigest()
+    return hmac.new(_clave().encode(), f"cuaderno {vence}".encode(), hashlib.sha256).hexdigest()
 
 
 def _autor(peticion):
@@ -347,7 +351,7 @@ def api_termina(x: Lectura):
 def api_entra(x: Clave, peticion: Request):
     if not _con_clave():
         raise HTTPException(409, "El sitio todavía no tiene las claves para publicar desde aquí.")
-    if not hmac.compare_digest(x.clave.strip().encode(), os.environ["CUADERNO_CLAVE"].encode()):
+    if not hmac.compare_digest(x.clave.strip().encode(), _clave().encode()):
         time.sleep(1)  # probar muchas claves cuesta tiempo
         raise HTTPException(401, "Esa no es la clave.")
     vence = str(int(time.time()) + DURA)

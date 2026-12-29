@@ -159,7 +159,7 @@ def _github(metodo, fecha, **cuerpo):
     direccion = pronosticos.REPOSITORIO.replace("https://github.com/", "https://api.github.com/repos/") + "/contents/" + archivo(fecha)
     try:
         r = httpx.request(metodo, direccion, params=dict(ref=RAMA) if metodo == "GET" else None, json=cuerpo or None, timeout=20,
-                          headers={"Authorization": f"Bearer {os.environ['CUADERNO_GITHUB']}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
+                          headers={"Authorization": f"Bearer {os.environ['CUADERNO_GITHUB'].strip()}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
     except httpx.HTTPError:
         raise NoSePudo("GitHub no respondió. Tu texto sigue en este dispositivo; inténtalo en un minuto.")
     if r.status_code in (401, 403):

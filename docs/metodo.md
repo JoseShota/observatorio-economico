@@ -40,6 +40,7 @@ pip install -r requirements.txt -r requirements-lab.txt pytest
 python -m pytest            # sin red
 python -m pytest -m red     # contra INEGI
 npm install --no-save playwright-core && node tests/pantallas.cjs   # abre cada página en celular y computadora, en claro y oscuro
+node tests/cuaderno.cjs     # escribe, apuesta y publica una lectura de prueba, con un GitHub de mentira
 ```
 
 ## Límites
@@ -68,6 +69,9 @@ app/canasta.py      peso, variación e incidencia de los 292 productos del INPC
 app/panel.py        arma, valida y renueva el panel
 app/revisiones.py   historial de datos nuevos y corregidos
 app/carta.py        las reglas que escriben la Carta; app/carta_html.py la dibuja
+app/lecturas.py     lo que concluye el autor: lo lee, lo guarda y vigila que ninguna apuesta cambie
+app/apuestas.py     una apuesta sobre un dato y cómo se califica
+app/cuaderno.py     el dato y las preguntas para escribir una lectura; app/cuaderno_html.py, sus páginas
 app/decisiones.py   decisiones de Banxico con su votación, y las fechas de Banxico y la Fed
 app/boletin.py      revisa y cierra cada edición de boletin/
 app/pronosticos.py  lee lo sellado y sus calificaciones; no calcula nada
@@ -80,7 +84,7 @@ app/compartir.py    la imagen que sale al compartir cada página
 app/main.py         páginas, API y MCP
 web/                hojas de estilo, letras y módulos de JavaScript, sin dependencias
 datos/notas.json    consenso y análisis con fecha; se escriben a mano
-lecturas/           la conclusión del autor sobre una Carta; se escribe a mano
+lecturas/           las conclusiones del autor y sus apuestas; las escribe él en /cuaderno/escribir
 lab/                banco de pruebas: qué se sabía en cada fecha, sello, métricas y calificación
 lab/inflacion/      modelos propios de inflación, sus insumos y sus fichas
 pronosticos/        pronósticos sellados y sus resultados; los escribe GitHub Actions

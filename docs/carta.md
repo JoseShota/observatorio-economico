@@ -2,7 +2,7 @@
 
 La Carta es el resumen de dos minutos del observatorio. Se escribe sola con los datos del día y siempre tiene la misma estructura. No la redacta un modelo de lenguaje: cada oración es una regla de [`app/carta.py`](../app/carta.py), con una condición fija. Con los mismos datos sale siempre el mismo texto.
 
-La conclusión no la escriben las reglas. La escribe el autor, a mano, en [`lecturas/`](../lecturas/README.md).
+La conclusión no la escriben las reglas. La escribe el autor, a mano, en [el cuaderno](cuaderno.md).
 
 ## El camino de un dato
 

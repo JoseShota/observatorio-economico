@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from fastapi.testclient import TestClient
 
-from app import apuestas, carta, cuaderno, cuaderno_html, lecturas, main, panel as p, renglones as r, revisiones, transforma as t
+from app import apuestas, carta, compartir, cuaderno, cuaderno_html, lecturas, main, panel as p, renglones as r, revisiones, transforma as t
 
 DIA = dt.date(2026, 12, 28)
 CLAVE = "una clave larga de prueba"
@@ -247,6 +247,14 @@ def test_el_titulo_del_cuaderno(copia):
     cerrada("2026-12-04", "sí")
     h = limpio(cuaderno_html.pagina(copia))
     assert "2 de 4 apuestas se cumplieron" in h and "Puntaje: 0.34." in h and "Con menos de 10 apuestas" in h  # (0.64 + 0.64 + 0.04 + 0.04) / 4
+
+
+def test_la_imagen_al_compartir_dice_lo_mismo_y_no_da_pistas(copia):
+    guarda("2026-12-28", copia, apuesta=apuesta(periodo="2026-12"), probabilidad=70)
+    for ruta, h in (("/cuaderno", cuaderno_html.pagina(copia)), ("/cuaderno/escribir", cuaderno_html.escribir(copia)), ("/cuaderno/escribir/usdmxn", cuaderno_html.escribir(copia, dict(dato="usdmxn"))), ("/cuaderno/2026-12-28", cuaderno_html.una("2026-12-28", copia))):
+        x = compartir.tarjeta(ruta.strip("/"), copia)
+        assert limpio(x["titulo"]) == limpio(re.search(r"<h1>(.+?)</h1>", h)[1]) and f"/compartir{ruta}.png" in h, ruta
+        assert compartir.dibuja(x).startswith(b"\x89PNG") and not x.get("regla") and not x.get("lugar"), ruta
 
 
 def test_las_direcciones(api, copia):
