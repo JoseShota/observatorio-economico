@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app import catalogo as c, compartir, fuentes as f, imss, main, panel as p, revisiones, sectores_html as h, transforma as t
+from app import catalogo as c, compartir, datos, fuentes as f, imss, main, panel as p, revisiones, sectores_html as h, transforma as t
 
 CRUDO = json.loads((Path(__file__).parent / "sie_2026-12-29.json").read_text())
 
@@ -262,3 +262,10 @@ def test_la_imagen_de_sectores_y_de_finanzas(copia):
     for ultimo, dice in ((-4.1, "El sector público gasta más de lo que recibe"), (.5, "El sector público recibe más de lo que gasta"), (.01, "El sector público gasta lo mismo que recibe")):
         v[-1][1] = ultimo
         assert compartir.tarjeta("finanzas", copia)["titulo"] == dice
+
+
+def test_la_pagina_de_datos_no_inventa_cuando_respondio_el_imss(copia):
+    """El archivo del IMSS llega al servidor con la fecha que le pone Vercel, de 2018: no es la hora de ninguna consulta."""
+    copia["estado"]["fuentes"]["imss"] = dict(ok=True, consultado=1540000000.0, error=None)
+    x = llano(datos.pagina(copia))
+    assert "Puestos de trabajo registrados Leído de su informe, que se busca cada día" in x and "Respondió el 19 de octubre" not in x

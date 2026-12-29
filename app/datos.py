@@ -108,6 +108,8 @@ Desde el {t.periodo(dias[-1]["fecha"])}, el registro lleva {lista(cuenta)}.</p>{
 def _estado(clave, f):
     if clave == "inegi_microdatos":
         return "bien", "Calculado con los archivos de cada encuesta"
+    if clave == "imss":  # tampoco se consulta al abrir la página: lo lee el trabajo diario
+        return "bien", "Leído de su informe, que se busca cada día"
     if f["ok"]:
         hora = dt.datetime.fromtimestamp(f["consultado"], sitio.MEXICO)
         return "bien", f"<span data-al>Respondió el {hora.day} de {sitio.MESES[hora.month - 1]}, {hora:%H:%M}</span>"
