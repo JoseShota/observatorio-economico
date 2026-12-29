@@ -20,7 +20,7 @@ Primero se consulta al organismo que produce el dato. Si no responde o falta su 
 | BCE, Eurostat, Banco de Canadá, StatCan, Banco Central de Brasil | Comparación internacional | No |
 | OCDE, BIS, Banco Mundial | Comparables y respaldo | No |
 
-FRED no se usa: sus términos prohíben guardar copias de los datos y emplearlos con modelos de lenguaje.
+FRED no se usa. [Sus términos](https://fred.stlouisfed.org/legal/) prohíben guardar cualquier parte de su contenido, incluirlo en una base de datos y usarlo para desarrollar o entrenar programas, entre ellos los modelos de lenguaje. Este sitio guarda copias para saber qué se conocía en cada fecha y las ofrece por una API y un conector. Además, FRED reproduce datos de otros organismos, y aquí se leen directo de quien los produce.
 
 ## Cómo se comprueba
 
