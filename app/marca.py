@@ -4,7 +4,7 @@
     cuadros(OJO)            cada cuadro con su columna, su renglón y su letra, para dibujarlo en una imagen
     python -m app.marca     vuelve a escribir web/img/marca.svg, el ícono de la pestaña
 
-Una letra por cuadro: K es el contorno, W lo blanco, I el iris, P la pupila y H el brillo.
+Una letra por cuadro: K es el contorno, W lo blanco, I el iris castaño, J su anillo beige, P la pupila y H el brillo.
 """
 from pathlib import Path
 
@@ -12,12 +12,12 @@ OJO = """
 ......KKKKKKKK......
 ....KKWWWWWWWWKK....
 ..KKWWWIIIIIIWWWKK..
-.KWWWWIIIIIIIIWWWWK.
-KWWWWIIIPPPPIIIWWWWK
-KWWWWIIPPHHPPIIWWWWK
-KWWWWIIPPHPPPIIWWWWK
-KWWWWIIIPPPPIIIWWWWK
-.KWWWWIIIIIIIIWWWWK.
+.KWWWWIJJJJJJIWWWWK.
+KWWWWIJJPPPPJJIWWWWK
+KWWWWIJPPHHPPJIWWWWK
+KWWWWIJPPHPPPJIWWWWK
+KWWWWIJJPPPPJJIWWWWK
+.KWWWWIJJJJJJIWWWWK.
 ..KKWWWIIIIIIWWWKK..
 ....KKWWWWWWWWKK....
 ......KKKKKKKK......
@@ -35,7 +35,7 @@ KWWWIPPHPPPIWWWK
 ...KKWWWWWWKK...
 .....KKKKKK.....
 """.strip().split("\n")
-COLOR = dict(K="#1e1912", W="#faf5ea", I="#2f5a9c", P="#0d0b08", H="#faf5ea")
+COLOR = dict(K="#1e1912", W="#faf5ea", I="#7a4a22", J="#c0935a", P="#0d0b08", H="#faf5ea")
 
 
 def cuadros(ojo):
