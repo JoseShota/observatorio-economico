@@ -19,7 +19,8 @@ TEMAS = [("/precios", "Precios"), ("/productos", "Por producto"), ("/tasas", "Ta
          ("/exterior", "Sector externo"), ("/bienestar", "Bienestar"), ("/mundo", "México y el mundo")]
 HERRAMIENTAS = [("/camino", "Camino de la inflación"), ("/tu-inflacion", "Tu inflación"), ("/junta", "La Junta"), ("/cruza", "Cruzar series"), ("/parecidos", "Meses parecidos"), ("/calor", "Mapa de calor"),
                 ("/bolsillo", "Calculadoras"), ("/agenda", "Agenda"), ("/tablero", "Mi tablero")]
-SUBMENUS = {"/temas": TEMAS, "/herramientas": HERRAMIENTAS}  # la sección que se enciende y sus páginas
+PRONOSTICOS = [("/pronosticos", "Inflación"), ("/pronosticos/dolar", "Dólar"), ("/pronosticos/banxico", "Banxico"), ("/pronosticos/pib", "PIB")]
+SUBMENUS = {"/temas": TEMAS, "/pronosticos": PRONOSTICOS, "/herramientas": HERRAMIENTAS}  # la sección que se enciende y sus páginas
 # Las direcciones de antes del rediseño, que vivían después del signo #. Siguen funcionando.
 ANTES = dict(hoy="/", leer="/aprender", laboratorio="/pronosticos", monetaria="/tasas", externo="/exterior", boletin="/boletin", datos="/datos",
              **{r[1:]: r for r, _ in TEMAS if r not in ("/tasas", "/exterior")})

@@ -152,7 +152,10 @@ def _productos(p, panel, series):
 
 
 def _pronosticos(p, panel, series):
-    """La apuesta más reciente sobre la inflación del mes: abierta, con su círculo vacío, o ya calificada."""
+    """La apuesta más reciente sobre la inflación del mes: abierta, con su círculo vacío, o ya calificada. El dólar, Banxico y el PIB tienen la suya."""
+    if "/" in p:
+        from app import variables_html  # igual que la Carta
+        return variables_html.tarjeta("/" + p)
     ronda = pronosticos.consulta(panel, "inflacion_mes")["objetivos"][0]["sellados"][0]
     x = next(x for x in ronda["pronosticos"] if x["rival"] == pronosticos.OFICIAL)
     cuando, nombre = t.periodo(ronda["periodo"]), "Inflación del mes"

@@ -55,4 +55,12 @@ def test_la_flecha_dice_el_cambio_que_se_ve():
 
 def test_los_submenus_encienden_su_seccion():
     assert 'href="/temas" aria-current="page"' in sitio._menu("/serie/mx_igae")[0] and 'href="/precios" aria-current="page"' in sitio._menu("/precios")[1]
-    assert sitio._menu("/pronosticos")[1] == ""
+    assert 'href="/pronosticos" aria-current="page"' in sitio._menu("/pronosticos/dolar")[0] and 'href="/pronosticos/dolar" aria-current="page"' in sitio._menu("/pronosticos/dolar")[1]
+    assert sitio._menu("/boletin")[1] == ""
+
+
+def test_el_buscador_lleva_al_dato_y_no_a_su_pronostico():
+    """«dólar» es la serie; los pronósticos de cada tema salen al buscar «pronóstico»."""
+    panel = json.loads(revisiones.SEMILLA.read_text())
+    assert [cotiza.encuentra(q, panel)[0] for q in ("dólar", "banxico", "pib", "pronósticos")] == ["/serie/usdmxn", "/serie/mx_tasa_objetivo", "/serie/mx_pib", "/pronosticos"]
+    assert {x[2] for x in cotiza.encuentra("pronóstico", panel)[2]} >= {r for r, _ in sitio.PRONOSTICOS}

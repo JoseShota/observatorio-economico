@@ -10,7 +10,7 @@ La Carta la escriben reglas. El cuaderno es para la otra parte: qué concluye un
 | 2. Siete preguntas | Dónde encaja, si es alto o bajo, si es el nivel o el cambio, hacia dónde va, si es nominal o real, si sorprendió y qué implica para Banxico. Cada una se comprueba con el dato. |
 | 3. La lectura | Hasta 80 palabras. Es lo único obligatorio. Aparte va qué haría cambiar de opinión. |
 | 4. La apuesta | Opcional. Algo que un dato pueda desmentir, con su probabilidad. |
-| 5. Comparar | Hasta aquí aparece lo que interpretan las reglas de la Carta y, si hay apuesta, el pronóstico del Laboratorio, la encuesta de Banxico y lo que suele pasar. |
+| 5. Comparar | Hasta aquí aparece lo que interpretan las reglas de la Carta y, si hay apuesta, el pronóstico del observatorio (de inflación o de la próxima decisión de Banxico), la encuesta de Banxico y lo que suele pasar. |
 
 Antes del paso 5 la página solo enseña hechos: las oraciones de la Carta que son `dato`, nunca las que son `lectura`. Una prueba falla si se cuela una.
 
