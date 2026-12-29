@@ -4,7 +4,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCo
 const MES = 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ');
 const MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
 
-export const num = (v, d = 2) => v == null ? 's. d.' : v.toLocaleString('es-MX', {minimumFractionDigits: d, maximumFractionDigits: d}).replace('-', '−');
+export const num = (v, d = 2) => v == null ? 's. d.' : v.toLocaleString('es-MX', {minimumFractionDigits: d, maximumFractionDigits: d}).replace(/^-(?=[0.]*$)/, '').replace('-', '−'); // −0.04 con un decimal es 0.0
 export const mayus = t => t[0].toUpperCase() + t.slice(1);
 export const signo = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v), d);
 // la resta de dos cifras como se ven en pantalla: 3.05 menos 3.23 es −0.18, aunque con todos los decimales sea −0.17

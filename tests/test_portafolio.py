@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from app import acerca, carta, compartir, datos, main, panel as p, pronosticos, revisiones
+from app import acerca, carta, compartir, datos, main, panel as p, pronosticos, renglones, revisiones
 
 COPIA = json.loads(revisiones.SEMILLA.read_text())
 
@@ -47,7 +47,7 @@ def test_toda_serie_tiene_imagen(panel):
     for s in panel["series"]:
         if s["datos"]:
             d = compartir.tarjeta(f"serie/{s['id']}", panel)
-            assert d["titulo"] == s["nombre"] and d["cifra"].split()[0] == datos.num(s["datos"][-1][1], s["dec"]), s["id"]
+            assert d["titulo"] == s["nombre"] and d["cifra"].split()[0] == datos.num(renglones.ahora(s, panel)["v"], s["dec"]), s["id"]  # con el dato del día, si lo hay
 
 
 def test_la_imagen_lleva_el_ultimo_dato():
