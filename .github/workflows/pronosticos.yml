@@ -49,7 +49,9 @@ jobs:
         run: python -m lab.sello
       - run: python -m lab.sello --revisa
       - run: python -m lab.califica
-      - run: python -m lab.variables.motor
+      - id: variables
+        run: python -m lab.variables.motor
+        continue-on-error: true  # si falla, lo sellado se guarda igual y el último paso avisa
       - name: Guardar cambios
         run: |
           git config user.name "github-actions[bot]"
@@ -64,9 +66,9 @@ jobs:
         with:
           subject-path: ${{ steps.sello.outputs.nuevos }}
       - name: Avisar si algo falló
-        if: steps.sello.outputs.avisos != ''
+        if: steps.sello.outputs.avisos != '' || steps.variables.outcome == 'failure'
         env:
-          AVISOS: ${{ steps.sello.outputs.avisos }}
+          AVISOS: ${{ steps.sello.outputs.avisos }} ${{ steps.variables.outcome == 'failure' && 'No se pudieron calificar el dólar, Banxico y el PIB' || '' }}
         run: |
           echo "::error::$AVISOS"
           exit 1
