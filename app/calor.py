@@ -76,7 +76,7 @@ def cuantos_fuera(M):
 
 # ---------------------------------------------------------------- lo que dice
 def titulo(L, total):
-    return f"{'Ninguno' if not L else mayus(temas.cuantos(len(L)))} de {total} indicadores {'está' if len(L) < 2 else 'están'} en un extremo de sus diez años"
+    return f"{'Ninguno' if not L else 'Uno' if len(L) == 1 else mayus(temas.cuantos(len(L)))} de {total} indicadores {'está' if len(L) < 2 else 'están'} en un extremo de sus diez años"
 
 
 def titulo_fuera(d):

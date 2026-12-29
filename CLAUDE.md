@@ -35,6 +35,16 @@ Es la portada: el resumen de dos minutos, en `/`. La de otra fecha está en `/ca
 
 Si INEGI cambia la canasta, `python -m app.canasta` conserva la última copia y avisa. Hay que hacer un CSV nuevo con los ponderadores del documento metodológico y el nombre de cada producto dentro de una oración (`texto`), mover `EMPALME` y volver a comparar con los boletines. Nunca se suman incidencias de dos canastas distintas.
 
+## Herramientas
+
+`/herramientas` y nueve páginas que contestan una pregunta y dejan mover los supuestos: `app/camino.py`, `tuya.py`, `junta.py`, `cruza.py`, `parecidos.py`, `calor.py`, `bolsillo.py`, `agenda.py` y `tablero.py`. `app/herramientas.py` las junta con su API y sus funciones del conector. `docs/herramientas.md` explica cada cuenta, cada umbral y cómo agregar otra.
+
+- Son cuentas, no pronósticos ni recomendaciones, y la página lo dice. Un pronóstico va en `lab/`.
+- `app/indice.py` es el INPC como índice, `app/estadistica.py` tiene las cuentas sin numpy y `app/controles.py`, los deslizadores, listas y botones.
+- `RETENCION`, en `app/bolsillo.py`, es la retención de ISR de cada año: se agrega a mano cuando sale la Ley de Ingresos, con su artículo y su enlace. Ahí mismo está el tope de la renta en la Ciudad de México; el 19 de junio de 2027 entra una ley nueva y hay que revisar el texto.
+- `datos/banxico_pronosticos.json` lo escribe `python -m app.decisiones` con el cuadro de cada anuncio.
+- `RUBROS`, en `app/tuya.py`, pone cada producto del INPC en un rubro de la ENIGH. Si cambia la canasta, hay que rehacerlo.
+
 ## Órdenes
 
 ```bash

@@ -199,6 +199,8 @@ def resumen(panel):
 
 
 def consulta(monto=1000, desde=None, hasta=None):
+    if not 0 < monto <= 1e12:
+        raise ValueError("`monto` tiene que ser mayor que cero.")
     m = indice.meses()
     hasta, desde = hasta or max(m), desde or t.corre(max(m), 120)
     for p in (desde, hasta):

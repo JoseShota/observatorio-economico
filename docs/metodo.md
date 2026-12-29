@@ -30,6 +30,7 @@ FRED no se usa. [Sus términos](https://fred.stlouisfed.org/legal/) prohíben gu
 
 - Las cifras de la ENOE y la ENIGH, con los boletines de INEGI. Las estatales, con el cuadro por entidad de los 15 boletines trimestrales de 2023-Q1 a 2026-Q3 (`tests/enoe_boletines.csv`).
 - La inflación por producto, con 120 productos de seis boletines (`tests/inpc_boletines.csv`), con la incidencia oficial de cada componente en todas las quincenas y los meses desde agosto de 2024 (`tests/inpc_incidencias.csv`) y con los índices oficiales de las dos canastas (`tests/inpc_canastas.csv`).
+- Las cuentas de [Herramientas](herramientas.md): el INPC como índice, con toda la inflación publicada desde 2001; el gasto por rubro, con el boletín de la ENIGH 2024, y los pronósticos de Banxico, con los trimestres que ya se observaron.
 
 **Después de publicarse.** Cada día se compara lo que dice cada fuente con la copia de ayer y la diferencia se anota en [`datos/revisiones.csv`](../datos/revisiones.csv). Sirve para juzgar una decisión, o probar un pronóstico, con lo que se sabía en esa fecha.
 
@@ -77,6 +78,8 @@ app/temas.py        Temas y sus seis páginas; app/renglones.py, una serie en un
 app/serie_html.py   la página de cada serie; productos_html.py, estados_html.py y mundo_html.py, las suyas
 app/pronosticos_html.py  la página de Pronósticos
 app/aprender.py     las cinco preguntas, el mapa y los ejemplos; app/glosario.py, las palabras
+app/herramientas.py la sección Herramientas: portada, API y conector; cada una en su archivo (camino, tuya, junta, cruza, parecidos, calor, bolsillo, agenda, tablero)
+app/indice.py       el INPC como índice; app/estadistica.py, las cuentas; app/controles.py, los deslizadores y las listas
 app/datos.py        la página de datos; app/acerca.py, la de quién lo hace
 app/compartir.py    la imagen que sale al compartir cada página
 app/main.py         páginas, API y MCP

@@ -243,6 +243,8 @@ def resumen(panel):
 
 def consulta(ritmo=3.0, producto=None, cambio=0.0):
     """Para la API y el conector."""
+    if not (-20 <= ritmo <= 100 and -100 < cambio <= 1000):
+        raise ValueError("`ritmo` va de −20 a 100 y `cambio`, de −99 a 1000, en %.")
     golpe = choque(canasta.busca(producto)["clave"], cambio) if producto and cambio else None
     q, B = indice.quincenas(), _banxico()
     c = camino(ritmo, golpe["efecto"] if golpe else 0.0)

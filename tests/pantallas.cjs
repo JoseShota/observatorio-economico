@@ -14,6 +14,8 @@ const PUERTO = 8123, SITIO = `http://127.0.0.1:${PUERTO}`, CONTRASTE = 4.5, GRAN
 const TODAS = ['/', '/temas', '/precios', '/productos', '/tasas', '/produccion', '/empleo', '/estados', '/exterior', '/bienestar', '/mundo', '/serie/mx_inflacion', '/serie/usdmxn', '/serie/mx_pobreza', '/estados?estado=ciudad-de-mexico&indicador=desocupacion', '/productos?producto=huevo&periodo=2026-11&horizonte=periodo', '/pronosticos', '/boletin', '/aprender', '/datos', '/acerca', '/carta/2020-06-30', '/no-existe'];
 TODAS.push('/consulta', '/consulta?q=salario', '/aprender/ejemplos', '/aprender/inflacion', '/aprender/tasa-de-banxico', '/aprender/dolar', '/aprender/actividad', '/aprender/desocupacion', '/aprender/consumo', '/aprender/inversion',
   '/aprender/fabricas', '/aprender/salario', '/aprender/petroleo', '/aprender/tasa-de-la-fed', '/aprender/industria-de-eua');
+TODAS.push('/herramientas', '/camino', '/camino?ritmo=5.5&que=214&cuanto=20', '/tu-inflacion', '/tu-inflacion?perfil=1', '/junta', '/junta?inflacion=esperada&neutral=3.6&a=1&b=0', '/cruza', '/cruza?a=usdmxn&b=mx_subyacente&meses=6&sin=1',
+  '/parecidos', '/parecidos?elegidas=1&inflacion=1&petroleo=1', '/calor', '/calor?anios=20', '/bolsillo', '/bolsillo?cuenta=sueldo', '/bolsillo?cuenta=renta', '/bolsillo?cuenta=ahorro', '/agenda', '/tablero', '/tablero?ver=usdmxn,mx_gini&menos.usdmxn=25');
 const PAGINAS = process.argv.includes('--solo') ? process.argv[process.argv.indexOf('--solo') + 1].split(',') : TODAS;
 const CASOS = [380, 1440].flatMap(ancho => ['light', 'dark'].map(tema => ({ancho, tema})));
 const carpeta = process.argv.includes('--fotos') && process.argv[process.argv.indexOf('--fotos') + 1];

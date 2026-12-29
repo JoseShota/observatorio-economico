@@ -148,6 +148,8 @@ def resumen(panel):
 def consulta(panel, inflacion="general", neutral=None, peso_inflacion=.5, peso_actividad=.5):
     if inflacion not in MEDIDAS:
         raise KeyError(f"`inflacion` puede ser {', '.join(MEDIDAS)}.")
+    if not all(-10 <= x <= 10 for x in (neutral or 0, peso_inflacion, peso_actividad)):
+        raise ValueError("`neutral` y los dos pesos van de −10 a 10.")
     c = cuenta(panel, inflacion, neutral, peso_inflacion, peso_actividad)
     return dict(titulo=titulo(c["regla"], c["actual"]), tasa_de_la_regla=round(c["regla"], 2), tasa_de_banxico=c["actual"], inflacion=dict(medida=inflacion, valor=round(c["infl"], 2), periodo=c["cuando"]),
                 brecha=dict(valor=round(c["g"], 2), periodo=c["g_mes"], nota="IGAE desestacionalizado contra su tendencia de Hodrick y Prescott, en %"), neutral_real=c["neutral"], neutral_de_banxico=c["rango"], meta=META,
