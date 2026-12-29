@@ -13,6 +13,8 @@ W, H = 250, 108  # las pequeñas se dibujan a su tamaño real, para que la letra
 def pos(p):
     """El periodo en años decimales."""
     a = int(p[:4])
+    if len(p) == 4:
+        return a + .5
     if "Q" in p:
         return a + (int(p[-1]) - .5) / 4
     if len(p) == 10 and "q" not in p:
@@ -25,9 +27,22 @@ def num(v, dec=2):
 
 
 def corto(p):
-    """Un periodo en poco espacio: dic 2026, 28 dic 2026."""
+    """Un periodo en poco espacio: dic 2026, 28 dic 2026, T3 2026, 2024."""
+    if len(p) == 4 or "Q" in p:
+        return p if len(p) == 4 else f"T{p[-1]} {p[:4]}"
     x = t.MESES[int(p[5:7]) - 1][:3] + " " + p[:4]
     return f"{int(p[8:])} {x}" if len(p) == 10 and "q" not in p else x
+
+
+def tramos(puntos):
+    """Los puntos [(x, …)] partidos donde falta un periodo: un hueco se queda como hueco y la línea no lo cruza."""
+    if len(puntos) < 3:
+        return [puntos]
+    paso = sorted(b[0] - a[0] for a, b in zip(puntos, puntos[1:]))[len(puntos) // 2 - 1] * 1.6
+    partes = [[puntos[0]]]
+    for a, b in zip(puntos, puntos[1:]):
+        partes.append([b]) if b[0] - a[0] > paso else partes[-1].append(b)
+    return partes
 
 
 def linea(datos, otra=None, refs=(), dec=2, escalon=False, dice=""):
@@ -39,7 +54,7 @@ def linea(datos, otra=None, refs=(), dec=2, escalon=False, dice=""):
     X, Y = lambda p: round(6 + (pos(p) - a) / (b - a) * (W - 70), 1), lambda v: round(8 + (hi - v) / (hi - lo) * (H - 34), 1)
 
     def ruta(d):
-        return f"M{X(d[0][0])} {Y(d[0][1])}" + "".join(f"H{X(p)}V{Y(v)}" if escalon else f"L{X(p)} {Y(v)}" for p, v in d[1:])
+        return "".join(f"M{X(t[0][1])} {Y(t[0][2])}" + "".join(f"H{X(p)}V{Y(v)}" if escalon else f"L{X(p)} {Y(v)}" for _, p, v in t[1:]) for t in tramos([(pos(p), p, v) for p, v in d]))
     s = f'<svg class="linea" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(dice)}">' + "".join(f'<line class="ref" x1="6" x2="{W - 64}" y1="{Y(r)}" y2="{Y(r)}"/>' for r in refs)
     y1 = Y(datos[-1][1]) + 3
     if otra:
@@ -88,7 +103,7 @@ def lamina(series, anios=10, alto=300, refs=(), banda=None, nombre="", notas=(),
     n = [y for y in range(math.ceil(a), math.floor(b) + 1) if 1 < X(y) < 97]
     pocos, muchos = max(1, math.ceil(len(n) / 5)), max(1, math.ceil(len(n) / 11))
     s += [f'<span class="x{"" if (n[-1] - y) % pocos == 0 else " sobra"}" style="left:{X(y)}%">{y}</span>' for y in n if (n[-1] - y) % muchos == 0 or (n[-1] - y) % pocos == 0]
-    trazos = "".join(f'<path class="t{i}" d="M' + "L".join(f"{X(x)} {Y(v)}" for x, v in d) + '"/>' for i, d in reversed(list(enumerate(S))))
+    trazos = "".join(f'<path class="t{i}" d="' + "".join("M" + "L".join(f"{X(x)} {Y(v)}" for x, v in t) for t in tramos(d)) + '"/>' for i, d in reversed(list(enumerate(S))))
     if marca:
         trazos += f'<path class="t0 nuevo" d="M{X(S[0][-1][0])} {Y(S[0][-1][1])}L{X(pos(marca["p"]))} {Y(marca["v"])}"/>'
     s.append(f'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{trazos}</svg>')

@@ -269,3 +269,12 @@ def test_la_grafica_grande_escapa_y_separa_sus_letreros():
     s = dict(id="x", nombre="</script>", unidad="%", dec=1, frec="M", datos=datos, clave="no sale")
     g = sitio.grafica([s], "algo")
     assert g.count("</script>") == 1 and "no sale" not in g
+
+
+def test_los_dibujos_aceptan_cualquier_frecuencia_y_no_cruzan_huecos():
+    assert [dibujo.pos(x) for x in ("2024", "2026-Q3")] == [2024.5, 2026.625] and [dibujo.corto(x) for x in ("2024", "2026-Q3", "2026-12-q1", "2026-12-28")] == ["2024", "T3 2026", "dic 2026", "28 dic 2026"]
+    bienal = [[str(a), a / 100] for a in range(2016, 2025, 2)]
+    h = dibujo.lamina([dict(datos=bienal)], notas=dibujo.extremos(bienal))
+    assert h.count("M") - h.count("Más") == 1 and dibujo.regla(bienal)[1] and "2016" in h  # cada dos años es su paso normal, no un hueco
+    meses = [[f"2026-{m:02d}", float(m)] for m in (1, 2, 3, 4, 7, 8, 9)]
+    assert re.search(r'class="t0" d="([^"]+)"', dibujo.lamina([dict(datos=meses)]))[1].count("M") == 2 and re.search(r'class="serie" d="([^"]+)"', dibujo.linea(meses))[1].count("M") == 2
