@@ -74,7 +74,9 @@ Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y 
 La guía es `docs/diseno.md`: léela antes de tocar una página. Lo indispensable:
 
 - Cada página tiene su dirección, sale escrita de Python y se lee sin JavaScript. `app/sitio.py` da el marco, `app/dibujo.py` las gráficas y la regla, y `app/paginas.py` junta cada dirección con su función.
-- `web/css/base.css` es de todas; cada página agrega su hoja. `antes.css`, `app.js` y `comunes.js` solo sostienen a las que faltan por rediseñar.
+- `web/css/base.css` es de todas; cada página agrega su hoja. `antes.css` y `app.js` solo sostienen a las que faltan por rediseñar.
+- Un tema es una lista de series y sus reglas en `app/temas.py`, y cada serie tiene su página, `/serie/{id}` (`app/serie_html.py`). Una serie nueva se agrega a un grupo de su tema. Los umbrales de los títulos están en `docs/temas.md`.
+- Lo que se elige (estado, producto, periodo) va en la dirección y lo escribe el servidor; `web/js/elige.js` lo cambia sin recargar.
 - El verde (`--hoy`) es siempre el último dato y nada más. Nunca dos ejes verticales. Todo debe leerse a 380 px y en tema oscuro.
 - Los textos que vienen de datos pasan por `escape()` en Python o por `esc()` en el navegador.
 - `tests/pantallas.cjs` falla si algo se desborda, tiene un contraste menor a 4.5, mide menos de 13 px o muestra un hueco. Una página nueva se agrega a su lista.

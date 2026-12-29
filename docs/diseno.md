@@ -16,8 +16,10 @@ Cada página tiene su dirección y sale escrita del servidor. El texto, las cifr
 | `RUTAS` | `app/paginas.py` | Qué función escribe cada dirección. Una página nueva se agrega ahí y en `tests/pantallas.cjs`. |
 | `base.css` | `web/css/` | Lo que comparten todas. Cada página agrega su propia hoja con `hojas=["temas"]`. |
 | `grafica.js`, `graficas.js` | `web/js/` | La gráfica que se mueve. `graficas.js` cambia cada `<div data-grafica>` por la suya. |
+| `renglones`, `clave` | `app/renglones.py` | Una lista de series, cada una con su cifra, su regla y el enlace a su página, y la explicación de la regla. |
+| `elige.js` | `web/js/` | Lo que se elige va en la dirección. Un enlace o un `<form>` con `data-elige` cambia la página sin recargar; sin JavaScript, lleva a la misma dirección. |
 
-`web/css/antes.css`, `web/js/app.js`, `web/js/comunes.js` y la tabla `ANTES` de `app/paginas.py` sostienen a las páginas que todavía no se rediseñan. Cada rediseño borra de ahí lo que deja de usar.
+`web/css/antes.css`, `web/js/app.js` y la tabla `ANTES` de `app/paginas.py` sostienen a las páginas que todavía no se rediseñan. Cada rediseño borra de ahí lo que deja de usar.
 
 ## Reglas
 

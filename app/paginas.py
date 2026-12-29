@@ -1,23 +1,16 @@
 """Qué función escribe cada página. Recibe el panel y devuelve la página completa; el marco común está en app/sitio.py.
 
+Una página que deja elegir algo (un estado, un producto) recibe además `elige`, lo que viene en la dirección después del signo ?.
+
 Las que siguen en `ANTES` todavía se dibujan en el navegador con el módulo de web/js/ que dice su renglón. Cuando una se rediseña, sale de ahí y entra
 en `RUTAS` con su función, en un archivo propio: app/temas.py, app/aprender.py, app/datos.py…
 """
 from html import escape
 
-from app import acerca, datos, pronosticos_html, sitio
+from app import acerca, datos, estados_html, mundo_html, productos_html, pronosticos_html, sitio, temas
 
 # ruta: (módulo de web/js/, su argumento, título, descripción)
 ANTES = {
-    "/precios": ("temas", "precios", "Precios", "Qué tan rápido suben los precios en México y qué esperan los especialistas."),
-    "/productos": ("productos", None, "Inflación por producto", "Cuánto pesa, cuánto cambió y cuánto aporta a la inflación cada uno de los 292 productos del INPC."),
-    "/tasas": ("temas", "monetaria", "Tasas y peso", "Cuánto cuesta el dinero en México: la tasa de Banxico, los bonos y el tipo de cambio."),
-    "/produccion": ("temas", "produccion", "Producción", "Cuánto produce México: PIB, actividad mensual, industria, consumo e inversión."),
-    "/empleo": ("temas", "empleo", "Empleo", "Quién trabaja en México y cuánto gana."),
-    "/estados": ("estados", None, "Empleo por estado", "Desocupación e informalidad en las 32 entidades de México."),
-    "/exterior": ("temas", "externo", "Sector externo", "Qué vende México, a quién y con qué lo compara Estados Unidos."),
-    "/bienestar": ("temas", "bienestar", "Bienestar", "Pobreza, desigualdad e ingreso de los hogares en México."),
-    "/mundo": ("mundo", None, "México y el mundo", "México frente a otras siete economías: inflación, tasas, desempleo e industria."),
     "/aprender": ("aprender", None, "Cómo leer la economía", "Cinco preguntas para entender cualquier dato económico, con las cifras de hoy.")}
 
 
@@ -27,9 +20,5 @@ def _antes(ruta):
                                      datos=f'data-modulo="{modulo}"' + (f' data-argumento="{argumento}"' if argumento else ""))
 
 
-def temas(panel):
-    filas = "".join(f'<li><a href="{r}">{escape(n)}</a>. {escape(ANTES[r][3])}</li>' for r, n in sitio.TEMAS)
-    return sitio.marco("/temas", "Temas", "La economía de México por tema.", f'<h1>Temas</h1><div class="prosa"><ul>{filas}</ul></div>', panel)
-
-
-RUTAS = {r: _antes(r) for r in ANTES} | {"/temas": temas, "/pronosticos": pronosticos_html.pagina, "/datos": datos.pagina, "/acerca": acerca.pagina}
+RUTAS = {r: _antes(r) for r in ANTES} | temas.RUTAS | {"/productos": productos_html.pagina, "/estados": estados_html.pagina, "/mundo": mundo_html.pagina, "/pronosticos": pronosticos_html.pagina,
+                                                       "/datos": datos.pagina, "/acerca": acerca.pagina}

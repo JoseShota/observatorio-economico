@@ -42,8 +42,12 @@ def grafica(series, dice, corto=(), alto=300, anios=99, rangos=False, **opciones
     `series` son las del panel, de una a cuatro: la primera es la que importa. `dice` es lo que oye quien no la ve; `anios`, los que muestra al abrir (99 son todos);
     `rangos` agrega los botones de 5 años, 10 años y Todo. Las demás opciones son las de `dibujo.lamina`."""
     s = [{k: x[k] for k in ("id", "nombre", "unidad", "dec", "frec", "datos")} | ({"corto": corto[i]} if i < len(corto) else {}) for i, x in enumerate(series)]
-    return (f'<div class="g" data-grafica>{leyenda(corto) if len(series) > 1 else ""}{dibujo.lamina(series, anios=anios, alto=alto, dice=dice, **opciones)}'
-            f'<script type="application/json">{json_seguro(dict(series=s, alto=alto, anios=anios, rangos=rangos, **opciones))}</script></div>')
+    return (f'<div class="g" data-grafica>{leyenda(corto) if len(series) > 1 else ""}{_botones(anios) if rangos else ""}{dibujo.lamina(series, anios=anios, alto=alto, dice=dice, **opciones)}'
+            f'<script type="application/json">{json_seguro(dict(series=s, alto=alto, anios=anios, **opciones))}</script></div>')
+
+
+def _botones(anios):
+    return '<div class="seg" role="group" aria-label="Años a mostrar">' + "".join(f'<button data-anios="{v}" aria-pressed="{str(v == anios).lower()}">{n}</button>' for v, n in ((5, "5 años"), (10, "10 años"), (99, "Todo"))) + "</div>"
 
 
 def leyenda(nombres):
@@ -71,11 +75,12 @@ def _pie(panel):
 </div></footer>'''
 
 
-def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, imagen=None, tipo="website", indexa=True, cabeza="", clase="", datos=""):
+def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, imagen=None, tipo="website", indexa=True, cabeza="", clase="", datos="", consulta=""):
     """Una página completa. `titulo`, `descripcion` y `ruta` son texto; `cuerpo` y `cabeza`, HTML ya escapado. `datos` son atributos para <main>.
-    `imagen` es la que sale al compartir; sin ella, la de su dirección, con la cifra del día (ver app/compartir.py)."""
+    `imagen` es la que sale al compartir; sin ella, la de su dirección, con la cifra del día (ver app/compartir.py). `consulta` es lo elegido que cambia el título, como
+    ?producto=huevo: así, al compartirla, la dirección lleva a lo mismo."""
     menu, submenu = _menu(ruta)
-    t, d, enlace = escape(titulo), escape(descripcion), SITIO + ruta.rstrip("/")
+    t, d, enlace = escape(titulo), escape(descripcion), SITIO + ruta.rstrip("/") + escape(consulta)
     viejas = f"<script>(m=>{{const r=m[location.hash.slice(1)];if(r&&r!==location.pathname)location.replace(r)}})({json_seguro(ANTES)})</script>\n" if ruta == "/" else ""
     return f'''<!DOCTYPE html>
 <html lang="es-MX">

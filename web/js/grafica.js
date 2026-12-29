@@ -27,7 +27,7 @@ export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity
   ser.forEach(s => s.d = s.datos.map(o => [pos(o[0]), o[1], o[0]]).filter(o => o[0] >= ini && o[0] <= hasta));
   const cinta = franja.map(o => [pos(o[0]), o[1], o[2]]).filter(o => o[0] >= ini && o[0] <= hasta);
   caja.classList.add('g');
-  caja.innerHTML = '<svg tabindex="0" role="img"></svg><div class="tip" hidden></div>';
+  caja.innerHTML = `<svg tabindex="0" role="img" height="${alto}"></svg><div class="tip" hidden></div>`; // con su alto desde el principio, para que la página no brinque
   const svg = $('svg', caja), tip = $('.tip', caja);
   svg.setAttribute('aria-label', ser.map(s => `${s.nombre}: ${num(fin(s)[1], s.dec)} ${s.unidad} en ${per(fin(s)[0], true)}`).join('. ') + '. Usa las flechas para recorrer.');
   let geo, act = null;
@@ -35,7 +35,6 @@ export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity
   function pinta() {
     const W = svg.clientWidth;
     if (!W) return;
-    svg.setAttribute('height', alto);
     const vals = [...ser.flatMap(s => s.d.map(o => o[1])), ...refs.map(r => r.v), ...(banda || []), ...cinta.flatMap(o => [o[1], o[2]]), ...(marca ? [marca.v] : [])];
     let lo = Math.min(...vals), hi = Math.max(...vals);
     const aire = (hi - lo || 1) * .08; lo -= aire; hi += aire;
