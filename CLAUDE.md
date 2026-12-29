@@ -14,7 +14,7 @@ Observatorio económico de México: página, API y conector MCP con series ofici
 ## Cómo agregar una serie
 
 1. Confirma la clave y el título en el catálogo del organismo. No la tomes de memoria.
-2. Agrégala a `SERIES` en `app/catalogo.py` con sus orígenes y sus tres frases, y a `FICHAS` en `app/fichas.py` con lo que hace falta para redactar sobre ella: nombre dentro de una oración, ajuste, si es real o nominal y cuánto tarda. Si se calcula con otras, va también en `DERIVADAS`.
+2. Agrégala a `SERIES` en `app/catalogo.py` con sus orígenes y sus tres frases, y a `FICHAS` en `app/fichas.py` con lo que hace falta para redactar sobre ella: nombre dentro de una oración, ajuste, si es real o nominal, cuánto tarda y su clave corta en `CLAVES`. Si se calcula con otras, va también en `DERIVADAS`.
 3. Corre `python -m app.panel` y revisa el último dato contra la fuente.
 4. Si es un cálculo nuevo, agrega su prueba.
 
@@ -71,14 +71,15 @@ Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y 
 
 ## Interfaz
 
-La guía es `docs/diseno.md`: léela antes de tocar una página. Lo indispensable:
+El sitio se ve como una página financiera de 1999, con dos aspectos: Página (claro) y Terminal (oscuro, ámbar sobre negro). La guía es `docs/diseno.md`: léela antes de tocar una página. Lo indispensable:
 
 - Cada página tiene su dirección, sale escrita de Python y se lee sin JavaScript. `app/sitio.py` da el marco, `app/dibujo.py` las gráficas y la regla, y `app/paginas.py` junta cada dirección con su función.
-- `web/css/base.css` es de todas; cada página agrega su hoja.
+- `web/css/base.css` es de todas; cada página agrega su hoja. Los colores y las letras se piden por su variable (`--titulo`, `--cifras`, `--trazo`), nunca por su nombre: en Terminal cambian. Solo pesos 400 y 700, sin esquinas redondeadas.
+- `app/cotiza.py` tiene la cinta de arriba y el buscador (`/consulta`), que encuentra series, claves, productos, estados, palabras y páginas.
 - Un tema es una lista de series y sus reglas en `app/temas.py`, y cada serie tiene su página, `/serie/{id}` (`app/serie_html.py`). Una serie nueva se agrega a un grupo de su tema. Los umbrales de los títulos están en `docs/temas.md`.
 - Lo que se elige (estado, producto, periodo) va en la dirección y lo escribe el servidor; `web/js/elige.js` lo cambia sin recargar.
 - `app/aprender.py` escribe las cinco preguntas y el mapa. Una palabra técnica se define en `app/glosario.py`, con su ejemplo, y se enlaza con `glosario.liga("subyacente")`; en las tres frases de una serie, que son texto, se explica ahí mismo.
-- El verde (`--hoy`) es siempre el último dato y nada más. Nunca dos ejes verticales. Todo debe leerse a 380 px y en tema oscuro.
+- El verde (`--hoy`) es siempre el último dato y nada más: ▲ y ▼ no llevan color. Un solo eje, a la derecha. Todo debe leerse a 380 px y en los dos aspectos.
 - Los textos que vienen de datos pasan por `escape()` en Python o por `esc()` en el navegador.
 - `tests/pantallas.cjs` falla si algo se desborda, tiene un contraste menor a 4.5, mide menos de 13 px o muestra un hueco. Una página nueva se agrega a su lista.
 

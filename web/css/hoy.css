@@ -9,11 +9,13 @@
 .texto{font-size:20px;line-height:1.42;text-wrap:pretty}
 .cifra{color:inherit;text-decoration:none}h1 .cifra{pointer-events:none}.texto .cifra:hover,.pregunta .cifra:hover{text-decoration:underline}
 /* al lado: la cifra sobre su regla y la gráfica pequeña */
-.lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 36px}.lado>:only-child{grid-column:1/-1}
+.lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 36px}.lado>:is(:only-child,.mueven,.dato:not(:has(+figure:not(.mueven)))){grid-column:1/-1}
 .dato{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:baseline;align-content:start}.dato>:not(h3,b){grid-column:1/-1}
 .dato b{font:700 25px/1.1 var(--cifras);color:var(--hoy);white-space:nowrap}
 .dato .regla{margin-top:4px}.dato .lugar{font-size:13.5px;line-height:1.4;margin-top:4px}.lugar strong{font-weight:700;color:var(--fuerte)}
 .lado figcaption{margin-top:2px}
+/* las alzas y las bajas */
+.mueven>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}.mueven table{font-size:14.5px}.mueven :is(th,td){padding:4px 6px}.mueven td+td{white-space:nowrap}.lado .mueven figcaption{margin-top:6px}
 .fechas{font:15px/1.35 var(--rotulo)}.fechas div{display:grid;grid-template-columns:4em minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px dotted var(--gris)}.recuadro .fechas div:first-child{border-top:0;padding-top:0}.fechas dt{font-weight:700}
 .pregunta{max-width:760px}.pregunta p,.propia p:not(.ayuda){font-size:20px;max-width:660px}
 .propia{border-top:5px double var(--fuerte);padding-top:14px}.propia p+p{margin-top:12px}
@@ -29,10 +31,11 @@
   .cuadro table{font-size:14.5px}.cuadro :is(th,td){padding-block:5px}
   .parte{grid-template-columns:minmax(0,1fr);gap:8px}.texto,.pregunta p,.propia p:not(.ayuda){font-size:18px;line-height:1.38}
   /* la gráfica pequeña se queda junto a la cifra, sin letras: el valor ya está escrito */
-  .lado{grid-template-columns:minmax(0,1fr) auto 112px;gap:0 14px;align-items:baseline}.lado>.dato{display:contents}.lado:not(:has(figure))>.dato{display:grid}
+  .lado{grid-template-columns:minmax(0,1fr) auto 112px;gap:0 14px;align-items:baseline}.lado>.dato{display:contents}.lado:not(:has(figure:not(.mueven)))>.dato{display:grid}
   .dato b{font-size:21px}.dato>.regla{height:26px;margin-top:2px}
   .lado>.dato>:is(.regla,.lugar){grid-column:1/-1}.lado>.dato .lugar{order:4;line-height:1.35;margin:0}
-  .lado>figure{grid-column:3;grid-row:1;align-self:center;overflow:clip;overflow-clip-margin:4px;height:34px}.lado figcaption,.lado .linea :is(text,.otra,.ref){display:none}
+  .lado>.mueven{order:5;margin-top:8px}.mueven>div{gap:0 10px}.mueven table{font-size:14px}.mueven :is(th,td){padding:4px 4px}
+  .lado>figure:not(.mueven){grid-column:3;grid-row:1;align-self:center;overflow:clip;overflow-clip-margin:4px;height:34px}.lado figure:not(.mueven) figcaption,.lado .linea :is(text,.otra,.ref){display:none}
   .lado .linea{width:148px;margin-top:-10px}.lado .serie{stroke-width:3.5}.lado circle.hoy{r:6.5}.lado .malla{width:112px;margin:0}.lado .malla circle.hoy{r:4.8}
   .calendario{display:none}.pregunta{margin-top:24px}.pie{margin-top:26px}
 }

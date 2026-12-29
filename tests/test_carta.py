@@ -237,3 +237,12 @@ def test_las_lecturas_guardadas_se_leen(archivo):
 def test_banxico_y_la_fed_siguen_publicando_igual():
     assert d.lee_lista(d._baja(d.LISTA).content.decode("utf-8", "replace"))[-1]["fecha"] >= "2026-12-17"
     assert len(list(d.lee_calendario_fed(d._baja(d.CALENDARIO_FED).text))) >= 8
+
+
+def test_las_alzas_y_las_bajas_de_la_portada(api):
+    """Los ocho productos salen ordenados por lo que aportan, igual que en su página; antes de la canasta de 2024 no hay cuentas y la lista no sale."""
+    h = api.get("/").text
+    x = [p for p in canasta.consulta("2026-12-q1", "periodo")["productos"]]
+    suben, bajan = [[p["producto"].split(",")[0] for p in l] for l in (x[:4], x[:-5:-1])]
+    assert re.findall(r'horizonte=periodo#producto">([^<]+)</a>', h) == suben + bajan and suben[0] == "Jitomate"
+    assert "Los datos de hoy" in h and "Los datos de ese día" in api.get("/carta/2020-06-30").text and "Empujaron" not in api.get("/carta/2020-06-30").text
