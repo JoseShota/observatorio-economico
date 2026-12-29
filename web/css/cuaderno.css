@@ -11,8 +11,8 @@
 
 /* dónde se escribe: papel con renglones */
 textarea,input[type=password]{width:100%}textarea{display:block;resize:vertical;field-sizing:content;font:18px/27px var(--texto);padding:4px 9px;min-height:calc(var(--filas,2)*27px + 12px)}
-.papel{background:repeating-linear-gradient(transparent 0 26px,var(--linea) 26px 27px) 0 4px local,light-dark(#fff,#0d0a04)}
-input[type=password]{min-height:36px;padding:3px 8px;background:light-dark(#fff,#0d0a04);color:var(--fuerte);border:2px solid;border-color:var(--filo-oscuro) var(--filo-claro) var(--filo-claro) var(--filo-oscuro)}
+.papel{background:repeating-linear-gradient(transparent 0 26px,var(--linea) 26px 27px) 0 4px local,var(--papel)}
+input[type=password]{min-height:36px;padding:3px 8px;background:var(--papel);color:var(--fuerte);border:2px solid;border-color:var(--filo-oscuro) var(--filo-claro) var(--filo-claro) var(--filo-oscuro)}
 .guias{list-style:none;padding:0;margin-top:4px;counter-reset:guia}.guia{padding-block:15px 11px;border-top:1px solid var(--linea);counter-increment:guia}.guia:first-child{border-top:0}
 .guia h3::before{content:counter(guia) ". "}.guia textarea{margin-top:9px}
 .guia details{border:0}.guia summary{font-size:14.5px;font-weight:400;padding:7px 0 3px}.guia details>*:not(summary){margin-bottom:6px}.guia details p{font-size:17px;line-height:1.4}

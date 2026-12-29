@@ -16,7 +16,7 @@ code{font:15px/1.5 var(--maquina);overflow-wrap:anywhere}
 .ejemplos{list-style:none;padding:0}.ejemplos li{padding:7px 0;border-top:1px solid var(--linea)}.ejemplos small{display:block;font:14px/1.4 var(--rotulo);color:var(--gris)}
 .conector{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:11px 13px;background:var(--suave);border:1px solid var(--linea)}
 /* quién lo hace: cada manera de comprobar, con su ejemplo de hoy al lado */
-.prueba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 44px;margin-top:30px;padding-top:18px;border-top:3px solid light-dark(#8c8c8c,#5e4a2b)}
+.prueba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 44px;margin-top:30px;padding-top:18px;border-top:3px solid var(--filete)}
 .prueba>div>p{margin-top:7px}.ejemplo{font:15.5px/1.42 var(--rotulo)}.ejemplo>:first-child{margin-top:0}.ejemplo ul{padding:0;list-style:none}.ejemplo li+li{margin-top:7px}.ejemplo .regla{margin-top:7px}
 .grande-dato b{font:700 40px/1 var(--cifras);letter-spacing:-.015em;color:var(--hoy);white-space:nowrap}.grande-dato b.abierta{color:var(--fuerte)}.grande-dato span{display:block;margin-top:6px;font-weight:700}
 

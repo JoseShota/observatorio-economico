@@ -1,5 +1,5 @@
 /* Pronósticos del dólar, de Banxico y del PIB. Usa lo de pronosticos.css y agrega las probabilidades de una decisión: abajo la baja, en medio lo neutro y arriba el alza. */
-.s-baja{background:light-dark(var(--cuarta),var(--tercera))}.s-igual{background:var(--media)}.s-alza{background:light-dark(var(--tercera),var(--cuarta))}
+.s-baja{background:var(--cuarta)}.s-igual{background:var(--media)}.s-alza{background:var(--tercera)}
 .quienes .recuadro+.recuadro{margin-top:18px}
 .salidas{margin-top:12px}.salidas .riel{height:26px}.salidas .riel i{top:5px;height:16px;min-width:2px}
 .insumos{margin-top:12px}.insumos td:not(:first-child){white-space:nowrap}.quienes .insumos{margin-top:0}.insumos+.ayuda,.ancha+.ayuda{margin-top:10px}

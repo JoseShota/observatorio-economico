@@ -1,10 +1,13 @@
-"""El teletipo, las claves cortas y el buscador."""
-import json, re
+"""El tablero de salidas, las claves cortas y el buscador."""
+import html, json, re
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import catalogo, cotiza, dibujo, fichas, main, panel as p, revisiones, sitio
+from app import catalogo, compartir, cotiza, dibujo, fichas, main, marca, panel as p, revisiones, sitio
+
+RAIZ = Path(__file__).parent.parent
 
 
 @pytest.fixture
@@ -39,14 +42,29 @@ def test_varias_respuestas_se_ensenan(copia):
     assert all(f'href="/serie/{i}"' in todas and f">{c}</td>" in todas for i, c in fichas.CLAVES.items())
 
 
-def test_el_teletipo(copia):
-    h = cotiza.teletipo(copia)
-    assert h.count("<ul") == 2 and h.count('tabindex="-1"') == h.count("<li>") / 2 == len(cotiza.CINTA)
-    assert re.search(r'/serie/mx_inflacion_q">Inflación, quincena <b>4.68\u00a0%</b> ▲\u00a00.88<', h)
-    assert "28 dic</a>" in re.search(r'<li><a href="/serie/usdmxn">.*?</li>', h)[0]  # el de un día lleva su fecha y no un cambio contra el promedio de un mes
+def test_el_tablero_de_salidas(copia):
+    h = cotiza.salidas(copia)
+    renglones = dict(re.findall(r'<li><a href="/serie/(\w+)" title="[^"]+">(.*?)</a></li>', h))
+    assert len(renglones) == h.count("<li>") == len(cotiza.SALIDAS)
+    # cada renglón llena sus 27 fichas, con un espacio entre el nombre y la cifra
+    texto = {i: html.unescape(re.sub("<.*?>", "", x)) for i, x in renglones.items()}
+    assert {len(x) for x in texto.values()} == {cotiza.FICHAS} and all(re.search(r"\S <b>", x) or re.search(r"  <b>", x) for x in renglones.values())
+    assert texto["mx_inflacion_q"] == "Inflación     4.68\u00a0% ▲\u00a00.88" and "mx_inflacion" not in renglones  # la quincena, porque es más nueva que el mes
+    assert texto["usdmxn"].endswith("28 dic")  # el de un día lleva su fecha y no un cambio contra el promedio de un mes
     copia["diarios"] = {}
-    copia["series"] = [s for s in copia["series"] if s["id"] != "usdmxn"]
-    assert "usdmxn" not in cotiza.teletipo(copia)  # sin la serie, ese dato no pasa y los demás sí
+    copia["series"] = [s for s in copia["series"] if s["id"] not in ("usdmxn", "mx_inflacion_q")]
+    h = cotiza.salidas(copia)
+    assert "usdmxn" not in h and "/serie/mx_inflacion" in h  # sin una serie, ese dato no pasa y los demás sí
+
+
+def test_el_ojo_es_el_mismo_en_todas_partes():
+    assert (RAIZ / "web/img/marca.svg").read_text(encoding="utf-8") == marca.icono()
+    assert {len(x) for x in marca.OJO} == {21} and {len(x) for x in marca.CHICO} == {16}
+    hoja = (RAIZ / "web/css/base.css").read_text(encoding="utf-8")
+    color = dict(re.findall(r"--([\w-]+):(#\w+)", hoja))
+    assert (marca.COLOR["K"], marca.COLOR["W"], marca.COLOR["I"]) == (color["tinta"], color["papel"], color["iris"])
+    assert (compartir.FONDO, compartir.SUAVE, compartir.TINTA, compartir.GRIS, compartir.BANDA, compartir.HOY, compartir.MARINO) == tuple(color[x] for x in ("fondo", "suave", "tinta", "gris", "banda", "hoy", "marino"))
+    assert "light-dark" not in "".join(p.read_text(encoding="utf-8") for p in (RAIZ / "web/css").glob("*.css"))  # un solo diseño
 
 
 def test_la_flecha_dice_el_cambio_que_se_ve():

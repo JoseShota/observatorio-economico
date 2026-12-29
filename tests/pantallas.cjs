@@ -1,4 +1,4 @@
-// Abre cada página en celular y en computadora, en tema claro y oscuro, y falla si algo no se puede leer:
+// Abre cada página en celular y en computadora y falla si algo no se puede leer:
 // un desborde a lo ancho, un texto con poco contraste o muy chico, un hueco como «undefined» o un error de JavaScript.
 //
 //     npm install --no-save playwright-core && node tests/pantallas.cjs     # usa el Chrome instalado
@@ -18,7 +18,7 @@ TODAS.push('/consulta', '/consulta?q=salario', '/aprender/ejemplos', '/aprender/
 TODAS.push('/herramientas', '/camino', '/camino?ritmo=5.5&que=214&cuanto=20', '/tu-inflacion', '/tu-inflacion?perfil=1', '/junta', '/junta?inflacion=esperada&neutral=3.6&a=1&b=0', '/cruza', '/cruza?a=usdmxn&b=mx_subyacente&meses=6&sin=1',
   '/parecidos', '/parecidos?elegidas=1&inflacion=1&petroleo=1', '/calor', '/calor?anios=20', '/bolsillo', '/bolsillo?cuenta=sueldo', '/bolsillo?cuenta=renta', '/bolsillo?cuenta=ahorro', '/agenda', '/tablero', '/tablero?ver=usdmxn,mx_gini&menos.usdmxn=25');
 const PAGINAS = process.argv.includes('--solo') ? process.argv[process.argv.indexOf('--solo') + 1].split(',') : TODAS;
-const CASOS = [380, 1440].flatMap(ancho => ['light', 'dark'].map(tema => ({ancho, tema})));
+const CASOS = [{ancho: 380}, {ancho: 1440}];
 const carpeta = process.argv.includes('--fotos') && process.argv[process.argv.indexOf('--fotos') + 1];
 
 /** Corre dentro de la página y devuelve lo que no se puede leer. */
@@ -35,7 +35,7 @@ function revisa({CONTRASTE, GRANDE, MINIMO}) {
   const fondo = e => {
     const capas = [];
     for (; e; e = e.parentElement) { const c = color(getComputedStyle(e).backgroundColor); if (c[3]) capas.push(c); if (c[3] === 1) break; }
-    return capas.reduceRight((abajo, c) => encima(c, abajo), color(matchMedia('(prefers-color-scheme: dark)').matches && !capas.some(c => c[3] === 1) ? '#000' : '#fff'));
+    return capas.reduceRight((abajo, c) => encima(c, abajo), color('#fff'));
   };
   const ancho = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > ancho) {
@@ -94,6 +94,31 @@ async function alDia(contexto) {
   }
 }
 
+/** El tablero de salidas: caben los renglones que caben, cambia solo, se detiene con su botón y sigue en beige aunque el equipo esté en oscuro. */
+async function tablero(navegador, {ancho}) {
+  const p = await navegador.newPage({viewport: {width: ancho, height: 900}, colorScheme: 'dark'}), errores = [];
+  p.on('pageerror', e => errores.push(e.message));
+  p.setDefaultTimeout(15000);
+  await p.goto(SITIO);
+  const renglones = p.locator('.pantalla a'), lee = async () => (await renglones.allTextContents()).map(x => x.trim()), quiero = ancho < 500 ? 1 : 3;
+  await renglones.first().waitFor();
+  const antes = await lee();
+  if (antes.length !== quiero || !antes[0].startsWith('INFLACIÓN ')) throw Error(`el tablero enseña a ${ancho} px ${antes.length} renglones: ${antes}`);
+  if (await p.evaluate(() => getComputedStyle(document.body).backgroundColor) !== 'rgb(240, 230, 210)') throw Error('en un equipo en oscuro la página no sale en beige');
+  await p.waitForFunction(() => document.querySelector('.pantalla :is(.x, .y)'));
+  await p.waitForTimeout(2500); // lo que tarda en acomodarse la última ficha
+  const luego = await lee(), dicen = await renglones.evaluateAll(l => l.map(a => a.getAttribute('aria-label').toLocaleUpperCase('es')));
+  if (luego.some((x, i) => x === antes[i] || x.replace(/\s+/g, ' ') !== dicen[i])) throw Error(`el tablero no cambió bien: ${luego} por ${dicen}`);
+  await p.getByRole('button', {name: 'Detener el tablero'}).click();
+  await p.mouse.move(0, 0);
+  await p.getByRole('button', {name: 'Mover el tablero'}).evaluate(b => b.blur());
+  await p.waitForTimeout(7500);
+  if ((await lee()).join() !== luego.join()) throw Error('el tablero siguió después de detenerlo');
+  const fallas = [...errores, ...await p.evaluate(revisa, {CONTRASTE, GRANDE, MINIMO})];
+  if (fallas.length) throw Error(`el tablero: ${fallas.join('; ')}`);
+  await p.close();
+}
+
 async function espera(servidor) {
   for (let i = 0; i < 100; i++) {
     if (servidor.exitCode !== null) throw Error('el servidor no arrancó');
@@ -103,14 +128,14 @@ async function espera(servidor) {
   throw Error('el servidor no respondió en veinte segundos');
 }
 
-async function abre(contexto, ruta, {ancho, tema}) {
+async function abre(contexto, ruta, {ancho}) {
   const p = await contexto.newPage(), errores = [];
   p.on('pageerror', e => errores.push(`error de JavaScript: ${e.message}`));
   p.on('response', r => r.status() >= 400 && r.url().startsWith(SITIO) && !r.url().endsWith('/no-existe') && errores.push(`${r.status()} en ${r.url()}`));
   try {
     await p.goto(SITIO + ruta, {waitUntil: 'networkidle'});
     await p.evaluate(() => document.fonts.ready);
-    if (carpeta) await p.screenshot({path: `${carpeta}/${ruta.replace(/[^\w-]+/g, '') || 'hoy'}-${ancho}-${tema}.png`, fullPage: true});
+    if (carpeta) await p.screenshot({path: `${carpeta}/${ruta.replace(/[^\w-]+/g, '') || 'hoy'}-${ancho}.png`, fullPage: true});
     return [...errores, ...await p.evaluate(revisa, {CONTRASTE, GRANDE, MINIMO})];
   } catch (e) {
     return [...errores, e.message.split('\n')[0]];
@@ -126,18 +151,19 @@ async function recorre() {
     const navegador = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: process.env.CI ? 'chrome' : undefined});
     const pendientes = CASOS.flatMap(caso => PAGINAS.map(ruta => ({ruta, caso})));
     const contextos = new Map(await Promise.all(CASOS.map(async c => {
-      const x = await navegador.newContext({viewport: {width: c.ancho, height: 900}, colorScheme: c.tema, reducedMotion: 'reduce'});
+      const x = await navegador.newContext({viewport: {width: c.ancho, height: 900}, reducedMotion: 'reduce'});
       await x.route('**/api/**', r => r.continue()); // sin memoria del navegador: sus renovaciones en segundo plano nunca se dan por terminadas
       x.setDefaultTimeout(15000);
       return [c, x];
     })));
     await control(contextos.get(CASOS[0]));
     await alDia(contextos.get(CASOS[1]));
+    await Promise.all(CASOS.map(c => tablero(navegador, c)));
     await Promise.all([1, 2, 3, 4].map(async () => { // cuatro a la vez
       for (let x; x = pendientes.shift();) {
         const fallas = await abre(contextos.get(x.caso), x.ruta, x.caso);
         mal += fallas.length;
-        for (const f of fallas) console.log(`${x.ruta}  ${x.caso.ancho} px, ${x.caso.tema === 'dark' ? 'oscuro' : 'claro'}: ${f}`);
+        for (const f of fallas) console.log(`${x.ruta}  ${x.caso.ancho} px: ${f}`);
       }
     }));
     await navegador.close();

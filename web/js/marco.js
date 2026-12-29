@@ -1,22 +1,71 @@
-// Lo del encabezado: los dos aspectos, el teletipo que se detiene, la tecla / para ir al buscador y el aviso de que ya hay una versión más reciente.
+// Lo del encabezado: el tablero de salidas, la tecla / para ir al buscador y el aviso de que ya hay una versión más reciente.
 import {$} from './util.js';
 
-const raiz = document.documentElement, oscuro = matchMedia('(prefers-color-scheme:dark)'), botones = document.querySelectorAll('button[data-aspecto]');
-const cual = () => raiz.dataset.aspecto || (oscuro.matches ? 'terminal' : 'pagina');
-const marca = () => botones.forEach(b => b.setAttribute('aria-pressed', b.dataset.aspecto === cual()));
-botones.forEach(b => b.addEventListener('click', () => {
-  raiz.dataset.aspecto = b.dataset.aspecto;
-  try { localStorage.aspecto = b.dataset.aspecto; } catch { /* sin memoria, dura lo que la página */ }
-  marca();
-}));
-oscuro.addEventListener('change', marca);
-marca();
+const raiz = document.documentElement;
 
-const cinta = $('.teletipo'), alto = $('.teletipo button');
-alto?.addEventListener('click', () => {
-  const quieta = cinta.classList.toggle('quieto'), dice = quieta ? 'Mover la cinta' : 'Detener la cinta';
-  alto.textContent = quieta ? '►' : '■'; alto.title = dice; alto.setAttribute('aria-label', dice);
-});
+// ---------- el tablero de salidas
+// La lista que escribió el servidor se cambia por los renglones que quepan, con una ficha por letra. Cada siete segundos pasan los siguientes: cada ficha gira por unas
+// letras cualquiera hasta llegar a la suya, de izquierda a derecha. Se detiene con su botón, al pasar encima, con el teclado dentro o si la pestaña no se ve.
+const LARGO = 27, PASO = 70, TAMBOR = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+function salidas(caja) {
+  const lista = $('ul', caja), boton = $('button', caja), pantalla = document.createElement('div');
+  const datos = [...lista.querySelectorAll('a')].map(a => {
+    const de = a.firstChild.length, hasta = de + $('b', a).textContent.length;
+    return {href: a.href, title: a.title, dice: a.textContent.replace(/\s+/g, ' ').trim(), letras: [...a.textContent.toLocaleUpperCase('es').padEnd(LARGO)].slice(0, LARGO), fuerte: i => i >= de && i < hasta};
+  });
+  let renglones = [], primero = 0, reloj;
+  const nombra = (r, d) => { r.a.href = d.href; r.a.title = d.title; r.a.setAttribute('aria-label', d.dice); };
+  const pon = (f, letra, clase) => { f.e.textContent = letra; f.e.className = clase; };
+  function arma() {
+    const mide = (pantalla.firstChild || $('a', lista)).offsetWidth, hueco = parseFloat(getComputedStyle(pantalla).columnGap);
+    lista.hidden = true;
+    const caben = Math.max(1, Math.min(datos.length, Math.floor((pantalla.clientWidth + hueco) / (mide + hueco))));
+    if (caben === renglones.length) return;
+    renglones = Array.from({length: caben}, (_, k) => {
+      const a = document.createElement('a'), d = datos[(primero + k) % datos.length], r = {a, fichas: d.letras.map((c, i) => ({e: document.createElement('i'), meta: c, fuerte: d.fuerte(i), pasos: 0, espera: 0}))};
+      r.fichas.forEach(f => pon(f, f.meta, f.fuerte ? 'c' : ''));
+      a.append(...r.fichas.map(f => f.e));
+      nombra(r, d);
+      return r;
+    });
+    pantalla.replaceChildren(...renglones.map(r => r.a));
+  }
+  function gira() {
+    let faltan = false;
+    for (const f of renglones.flatMap(r => r.fichas)) {
+      if (!f.pasos) continue;
+      faltan = true;
+      if (f.espera-- > 0) continue;
+      f.e.dataset.de = f.e.textContent;
+      f.vez = !f.vez;
+      pon(f, --f.pasos ? TAMBOR[Math.random() * TAMBOR.length | 0] : f.meta, (f.vez ? 'x' : 'y') + (f.pasos || !f.fuerte ? '' : ' c'));
+    }
+    if (!faltan) { clearInterval(reloj); reloj = 0; }
+  }
+  function sigue() {
+    if (reloj || document.hidden || caja.classList.contains('quieto') || caja.matches(':hover, :focus-within')) return;
+    primero = (primero + renglones.length) % datos.length;
+    renglones.forEach((r, k) => {
+      const d = datos[(primero + k) % datos.length];
+      nombra(r, d);
+      r.fichas.forEach((f, i) => {
+        const igual = f.meta === d.letras[i];
+        Object.assign(f, {meta: d.letras[i], fuerte: d.fuerte(i), pasos: igual && f.meta === ' ' ? 0 : 2 + (Math.random() * 4 | 0), espera: k * 3 + (i / 3 | 0)});
+      });
+    });
+    reloj = setInterval(gira, PASO);
+  }
+  pantalla.className = 'pantalla';
+  caja.firstChild.prepend(pantalla);
+  arma();
+  addEventListener('resize', arma);
+  setInterval(sigue, 7000);
+  boton.addEventListener('click', () => {
+    const quieto = caja.classList.toggle('quieto'), dice = quieto ? 'Mover el tablero' : 'Detener el tablero';
+    boton.textContent = quieto ? '►' : '■'; boton.title = dice; boton.setAttribute('aria-label', dice);
+  });
+}
+if ($('.solari') && !matchMedia('(prefers-reduced-motion:reduce)').matches) salidas($('.solari'));
 
 addEventListener('keydown', ev => {
   if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.target.closest?.('input, textarea, select, [contenteditable]')) return;

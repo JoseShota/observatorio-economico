@@ -4,14 +4,11 @@
 
 **[Abrir el observatorio](https://observatorio-economico-nine.vercel.app)** · [Los pronósticos y sus errores](https://observatorio-economico-nine.vercel.app/pronosticos) · [In English](#in-english)
 
-<a href="https://observatorio-economico-nine.vercel.app"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/portada-oscura.png">
-  <img src="docs/portada.png" alt="La portada del 29 de diciembre de 2026: «El jitomate saca a la inflación del rango de Banxico», con la gráfica de diez años de inflación, su último dato, 4.68 %, y una tabla con doce indicadores del día.">
-</picture></a>
+<a href="https://observatorio-economico-nine.vercel.app"><img src="docs/portada.png" alt="La portada del 29 de diciembre de 2026, en beige, con un ojo pixelado como logotipo y un tablero de fichas: «El jitomate saca a la inflación del rango de Banxico», con la gráfica de diez años de inflación, su último dato, 4.68 %, y una tabla con doce indicadores del día."></a>
 
 La portada del 29 de diciembre de 2026, con datos de INEGI. Lo hace [José Bustamante](https://github.com/JoseShota), economista por el CIDE.
 
-Se ve como las páginas financieras de fines de los noventa y tiene dos aspectos, Página y Terminal. [La guía de estilo](docs/diseno.md) dice qué se tomó de ellas y qué no.
+Se ve como un diario financiero de los noventa: papel beige, letra de periódico y un tablero de fichas, como los de los aeropuertos, con los últimos datos. [La guía de estilo](docs/diseno.md) dice de dónde salió cada cosa.
 
 ## Qué puedes saber aquí
 
