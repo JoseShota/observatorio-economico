@@ -118,6 +118,7 @@ pronosticos/        pronósticos sellados y sus resultados; los escribe GitHub A
 pip install -r requirements-lab.txt pytest
 python -m pytest            # sin red
 python -m pytest -m red     # contra INEGI
+npm install --no-save playwright-core && node tests/pantallas.cjs   # abre cada página en celular y computadora, en claro y oscuro
 ```
 
 Las cifras de la ENOE y la ENIGH se comparan con los boletines de INEGI. Las estatales, con el cuadro por entidad de los 15 boletines trimestrales de 2023-Q1 a 2026-Q3 (`tests/enoe_boletines.csv`).
