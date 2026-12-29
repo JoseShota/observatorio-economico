@@ -211,12 +211,12 @@ def test_rutas_de_la_carta(api):
     assert api.get("/api/carta?fecha=2026-10-31").json()["fecha"] == "2026-10-31"
     assert [api.get(u).status_code for u in ("/carta/2009-12-31", "/api/carta?fecha=2999-01-01", "/carta/ayer", "/api/carta?fecha=ayer")] == [404, 404, 422, 422]
     r = api.get("/carta/escribir", follow_redirects=False)
-    assert r.status_code == 307 and r.headers["location"].startswith("https://github.com/JoseShota/observatorio-economico/new/main?filename=lecturas%2F")
+    assert r.status_code == 307 and r.headers["location"] == "/cuaderno/escribir?autor=1"
 
 
 def test_la_lectura_sale_con_su_carta(api, tmp_path):
     (tmp_path / "2026-12-28.md").write_text("# Lectura\n\n<!-- nota --> \n## Pregunta\n\n¿Sube?\n\n## Mi lectura\n\nEs <b>ruido</b>.\n\n## Mi apuesta\n\nBaja en enero.\n\n## Probabilidad\n\n70 %\n\n## Se comprueba el\n\n2027-01-07\n")
-    h = api.get("/carta/2026-12-28").text
+    h = api.get("/carta/2026-12-28").text.replace(carta.N, " ")
     assert "Es &lt;b&gt;ruido&lt;/b&gt;." in h and "Probabilidad: 70 %. Se comprueba el 7 de enero de 2027." in h and "Lectura de José" not in api.get("/carta/2026-11-30").text
 
 
