@@ -7,7 +7,7 @@ import datetime as dt, json, os, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from app import catalogo as c, fuentes as f, revisiones, transforma as t
+from app import catalogo as c, decisiones, fichas, fuentes as f, revisiones, transforma as t
 
 RAIZ = Path(__file__).parent.parent
 SEMILLA = revisiones.SEMILLA
@@ -32,11 +32,11 @@ def valida(serie):
         return ["sin datos"]
     ultimo = list(datos)[-1]
     if (dt.date.today() - _fin(ultimo, serie["frec"])).days > ATRASO[serie["frec"]]:
-        avisos.append(f"atrasada: el último dato es {ultimo}")
+        avisos.append(f"atrasada: el último dato es de {t.periodo(ultimo)}")
     if serie["frec"] != "A":
         huecos = [p for p in list(datos)[1:] if t.corre(p, 1) not in datos]
         if huecos:
-            avisos.append(f"faltan periodos antes de {', '.join(huecos[-3:])}")
+            avisos.append("faltan datos antes de " + ", ".join(t.periodo(p) for p in huecos[-3:]))
     if serie["unidad"] in ("%", "% anual") and any(abs(v) > 100 for v in datos.values()):
         avisos.append("valores fuera de un rango razonable")
     return avisos
@@ -65,12 +65,13 @@ def _diaria(lectores):
 
 
 def _calendario():
-    hoy, filas = dt.date.today().isoformat(), []
+    """Lo que publica INEGI y los días en que deciden Banxico y la Fed."""
+    hoy, dias = dt.date.today().isoformat(), {}
     for fecha, nemonicos in f.inegi_calendario():
-        nombres = [n for clave, n in c.CALENDARIO if any(x.startswith(clave) for x in nemonicos)]
-        if fecha > hoy and nombres:
-            filas.append(dict(fecha=fecha, nombres=nombres))
-    return filas[:8]
+        dias.setdefault(fecha, []).extend(n for clave, n in c.CALENDARIO if any(x.startswith(clave) for x in nemonicos))
+    for x in decisiones.guardado()["proximas"]:
+        dias.setdefault(x["fecha"], []).append(x["nombre"])
+    return [dict(fecha=k, nombres=v) for k, v in sorted(dias.items()) if k > hoy and v][:12]
 
 
 def construye():
@@ -97,7 +98,7 @@ def construye():
                 aviso = "la fuente no respondió, se muestra la última copia"
                 series.append(previas[s["id"]] | dict(avisos=[a for a in previas[s["id"]]["avisos"] if a != aviso] + [aviso]))
             continue
-        fila = {k: s[k] for k in ("id", "tema", "nombre", "unidad", "frec", "pais", "dec", "mide", "lee", "ojo")}
+        fila = {k: s[k] for k in ("id", "tema", "nombre", "unidad", "frec", "pais", "dec", "mide", "lee", "ojo")} | fichas.FICHAS[s["id"]] | dict(clase=fichas.clase(s["id"]))
         fila.update(directa=origen["directa"], fuente=origen["etiqueta"], clave=origen["clave"], url=origen["url"],
                     datos=[[p, round(v, 4)] for p, v in datos.items() if p[:4] >= INICIO[s["frec"]]])
         if s["nem"]:
@@ -105,7 +106,8 @@ def construye():
         fila["avisos"] = valida(fila)
         series.append(fila)
     extras = {}
-    for nombre, hace in dict(comparacion=lambda: c.comparacion({s["id"]: s for s in series}), calendario=_calendario, expectativas=c.expectativas, estados=c.estados).items():
+    for nombre, hace in dict(comparacion=lambda: c.comparacion({s["id"]: s for s in series}), calendario=_calendario, expectativas=c.expectativas, estados=c.estados,
+                              decisiones=lambda: decisiones.junta(f.banxico_anuncios())[-8:]).items():
         try:
             extras[nombre] = hace()
         except Exception as e:

@@ -46,7 +46,7 @@ async function renueva() {
     if (!vivo || n.estado.actualizado !== P.estado.actualizado) pon(n, true);
     const h = hora().toLocaleTimeString('es-MX', {hour: '2-digit', minute: '2-digit'}), viejo = Date.now() - hora() > 15 * MIN;
     // tras un rato sin visitas, la red entrega la última respuesta mientras el servidor consulta las fuentes
-    dice(viejo ? `Revisado el ${hora().toLocaleDateString('es-MX', {day: 'numeric', month: 'short'})} a las ${h}. Actualizando…` : `En vivo, revisado a las ${h}`);
+    dice(viejo ? `Revisado el ${hora().toLocaleDateString('es-MX', {day: 'numeric', month: 'short'})} a las ${h.replace(/\.$/, '')}. Actualizando…` : `En vivo, revisado a las ${h}`);
     clearTimeout(espera);
     if (viejo) espera = setTimeout(renueva, MIN);
   } catch { if (!vivo) dice(P ? copia() : 'Sin datos'); }

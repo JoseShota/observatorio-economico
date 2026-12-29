@@ -10,10 +10,12 @@ from pathlib import Path
 
 import httpx
 
+from app import decisiones
+
 # En Vercel solo se puede escribir en /tmp.
 RUTA_CACHE = Path(os.environ.get("CACHE_DB") or ("/tmp/cache.sqlite" if os.environ.get("VERCEL") else Path(__file__).parent.parent / "cache.sqlite"))
 # Segundos que una respuesta se considera vigente, según el ritmo y los límites de cada API.
-VIGENCIA = dict(banxico=600, inegi=600, inegi_api=600, bls=6 * 3600, bea=6 * 3600, eia=3600, ny_fed=3600, tesoro=3600, census=6 * 3600,
+VIGENCIA = dict(banxico=600, banxico_anuncios=600, inegi=600, inegi_api=600, bls=6 * 3600, bea=6 * 3600, eia=3600, ny_fed=3600, tesoro=3600, census=6 * 3600,
                 bce=3600, eurostat=3600, banco_canada=3600, statcan=3600, banco_brasil=3600, ocde=3600, bis=12 * 3600, banco_mundial=24 * 3600)
 _candado, _candado_parseo = threading.Lock(), threading.Lock()
 _por_url: dict[str, threading.Lock] = {}
@@ -274,6 +276,11 @@ def banxico_ultimos(series):
 
 
 INEGI_XML = "https://www.inegi.org.mx/servicios/xml/"
+
+
+def banxico_anuncios():
+    """Decisiones de política monetaria, como las publica Banxico en su página. No pide clave."""
+    return decisiones.lee_lista(_traer("banxico_anuncios", decisiones.LISTA, revisa=lambda c: None if b"tasa objetivo" in c else "la lista de anuncios cambió").decode("utf-8", "replace"))
 
 
 def inegi(nemonico):
