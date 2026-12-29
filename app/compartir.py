@@ -199,8 +199,22 @@ def _serie(p, panel, series):
     return _al_dia(series, panel, s["id"], UNIDAD.get(u) or (u[2:] if u.startswith("% ") else mayus(u))) | dict(titulo=s["nombre"])
 
 
+def _cuaderno(p, panel, series):
+    """En la de escribir, el dato con el anterior y nada más: decir si es alto o bajo contestaría una de sus preguntas. En una lectura, su apuesta."""
+    from app import cuaderno, cuaderno_html, lecturas  # igual que la Carta
+    partes = p.split("/")
+    if len(partes) == 1:
+        return dict(titulo=cuaderno_html.titular(panel), firma=["El cuaderno de José Bustamante", "Cada apuesta lleva su probabilidad y se califica sola cuando sale el dato"])
+    if partes[1] == "escribir":
+        h = cuaderno.Hoja(panel, partes[2] if len(partes) > 2 else None)
+        return _serie(f"serie/{h.id}", panel, series) | dict(titulo=h.titulo(), regla=None, lugar=None)
+    x = {x["fecha"]: x for x in lecturas.todas()}[partes[1]]
+    apuesta = x.get("apuesta", "Es una opinión, no un dato del observatorio")
+    return dict(titulo=cuaderno_html.titulo_de(x), firma=[f"José Bustamante, {t.periodo(x['fecha'])}", apuesta if len(apuesta) <= 90 else "Con una apuesta y su probabilidad"])  # más no cabe en un renglón
+
+
 PAGINAS = dict(hoy=_inicio, carta=_inicio, temas=_temas, precios=_precios, tasas=_tasas, produccion=_produccion, empleo=_empleo, exterior=_exterior, bienestar=_bienestar, mundo=_mundo,
-               estados=_estados, productos=_productos, pronosticos=_pronosticos, boletin=_boletin, aprender=_aprender, datos=_datos, acerca=_acerca, serie=_serie)
+               estados=_estados, productos=_productos, pronosticos=_pronosticos, boletin=_boletin, aprender=_aprender, datos=_datos, acerca=_acerca, serie=_serie, cuaderno=_cuaderno)
 
 
 def _cinta(panel):
