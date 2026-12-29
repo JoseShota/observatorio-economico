@@ -2,7 +2,7 @@
 import {$, esc, num, signo as conSigno, per, liga, ya, baja} from './util.js';
 import {grafica, leyenda} from './grafica.js';
 
-const PERIODOS = 'api/canasta/periodos';
+const PERIODOS = '/api/canasta/periodos';
 const HORIZONTES = [['anual', 'En un año'], ['periodo', 'En el periodo']];
 const CANASTAS = [['inpc', 'Todo'], ['consumo_minimo', 'Consumo mínimo'], ['canasta_basica', 'Canasta básica']];
 const COLUMNAS = [['producto', 'Producto'], ['peso', 'Peso, %'], ['variacion', 'Cambio, %'], ['incidencia', 'Puntos'], ['parte', 'Parte, %']];
@@ -67,7 +67,7 @@ export function productos(m, P, S) {
       <section><h2>Los ${C.productos} productos, uno por uno</h2><p class="sub">Su peso en el gasto, su cambio de precio ${contra}${L[0].parte == null ? ' y los puntos que aportan a la inflación general. Las alzas y las bajas se cancelan en buena parte, por eso van puntos y no porcentajes.' : ', los puntos que aportan a la inflación general y qué parte de ella explican.'}</p>
         <div class="barraop"><label class="elige">Buscar <input type="search" id="pb" value="${esc(elegido.texto)}" placeholder="tortilla, gasolina, renta"></label>
           <label class="elige">Grupo <select id="pg"><option value="">Todos</option>${G.map(g => `<option value="${g.id}"${g.id === elegido.grupo ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}</select></label>
-          <a href="api/canasta?horizonte=${R.horizonte}&canasta=${C.id}&periodo=${R.periodo}&formato=csv" download="inflacion_por_producto_${R.periodo}.csv">Descargar CSV</a></div>
+          <a href="/api/canasta?horizonte=${R.horizonte}&canasta=${C.id}&periodo=${R.periodo}&formato=csv" download="inflacion_por_producto_${R.periodo}.csv">Descargar CSV</a></div>
         <div class="scroll tabla alta fija" tabindex="0" role="region" aria-label="Tabla de productos"><table><thead><tr>${columnas().map(([k, t]) => `<th${k === 'producto' ? ' class="name"' : ''}><button class="ord" data-o="${k}">${t}</button></th>`).join('')}</tr></thead><tbody id="pt"></tbody></table></div>
         <p class="nota" id="pn" role="status"></p></section>
       <section class="tres"><div><h3>Qué mide</h3><p>Los puntos de la inflación que vienen de cada producto: su peso en el gasto por lo que cambió su precio. La suma de los 292 da la inflación general.</p></div>
@@ -99,7 +99,7 @@ export function productos(m, P, S) {
       <h3 id="pm">Cambio de precio en un año, mes por mes</h3>${leyenda([corto(p), 'Inflación general'])}<div id="ph"><p class="nota">Cargando historia…</p></div>
       <dl><div><dt>Grupo</dt><dd>${esc(g.nombre)}, ${g.subyacente ? 'dentro' : 'fuera'} de la inflación subyacente.</dd></div>
         <div><dt>Cuenta</dt><dd>Pesaba ${num(p.peso, 3)} % del gasto. Por un cambio de ${signo(p.variacion)} %, son ${signo(inc, 3)} puntos.</dd></div><div><dt>Cuidado</dt><dd>${esc(g.ojo)}</dd></div></dl>
-      <div class="pie"><span>Calculado aquí con <a href="${liga(R.url)}">INEGI, INPC</a></span><a href="api/canasta/${p.clave}?formato=csv" download="${p.clave}.csv">Descargar su historia</a></div>`;
+      <div class="pie"><span>Calculado aquí con <a href="${liga(R.url)}">INEGI, INPC</a></span><a href="/api/canasta/${p.clave}?formato=csv" download="${p.clave}.csv">Descargar su historia</a></div>`;
     try {
       const u = `api/canasta/${p.clave}`, h = ya(u) || await baja(u), d = h.datos.filter(x => x.variacion_anual != null).map(x => [x.periodo, x.variacion_anual]), I = S.mx_inflacion;
       if (R !== r || !f.isConnected || !$('h2', f).textContent.startsWith(p.producto)) return;

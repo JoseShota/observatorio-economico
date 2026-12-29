@@ -553,7 +553,7 @@ def arma(panel, corte=None):
     pregunta = _pregunta(b, tema, D, e, i)
     novedades = sorted(((x.sale.isoformat(), "la actividad económica" if k == "mx_igae" else fichas.FICHAS[k]["texto"]) for k, x in D.items() if x.ok and k in ("mx_inflacion_q", "mx_inflacion", "mx_igae", "mx_inversion", "mx_consumo", "mx_desempleo")
                         and 0 <= (corte - x.sale).days <= 7), reverse=True)
-    return dict(fecha=dia, vivo=vivo, tema=tema, titular=titular, partes=[p for p in partes if p["frases"]], pregunta=pregunta if not fallas(pregunta["texto"], e) else None,
+    return dict(fecha=dia, vivo=vivo, tema=tema, puntos=round(puntos, 1), titular=titular, partes=[p for p in partes if p["frases"]], pregunta=pregunta if not fallas(pregunta["texto"], e) else None,
                 novedades=[dict(fecha=f, que=q) for f, q in novedades], quincena=bool(i) and i.id == "mx_inflacion_q", omitidas=omitidas, _e=e)
 
 

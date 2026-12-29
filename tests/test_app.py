@@ -3,8 +3,9 @@ from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
-from app import catalogo as c, fuentes as f, main, microdatos, panel as p, revisiones, transforma as t
+from app import catalogo as c, fuentes as f, main, microdatos, paginas, panel as p, revisiones, sitio, transforma as t
 
 
 @pytest.fixture
@@ -228,3 +229,22 @@ def test_si_todo_falla_entrega_lo_anterior_sin_insistir(monkeypatch):
 def test_boletin_de_inegi_coincide_con_la_serie():
     """INPC, boletín 807/26: primera quincena de diciembre de 2026."""
     assert f.inegi("INPCVI_Q_O")["2026-12-q1"] == pytest.approx(4.68) and f.inegi("INPCVSI_Q_O")["2026-12-q1"] == pytest.approx(3.77)
+
+
+# ---------------------------------------------------------------- páginas
+def test_todas_las_paginas_tienen_direccion_y_se_revisan_en_pantalla(monkeypatch):
+    monkeypatch.setattr(p, "_panel", json.loads(revisiones.SEMILLA.read_text()))
+    monkeypatch.setattr(p, "vencido", lambda: False)
+    api, revisadas = TestClient(main.app), (Path(__file__).parent / "pantallas.cjs").read_text()
+    assert {r for r, _ in sitio.MENU + sitio.TEMAS} <= set(paginas.RUTAS) | {"/", "/boletin"} and set(sitio.ANTES.values()) <= set(paginas.RUTAS) | {"/", "/boletin"}
+    for ruta in ["/", "/boletin", *paginas.RUTAS]:
+        r = api.get(ruta)
+        assert r.status_code == 200 and r.text.count("<h1") == 1 and r.text.count("<title>") == 1 and "José Bustamante" in r.text and f"'{ruta}'" in revisadas, ruta
+        assert r.text.count('aria-current="page"') == (1 if ruta == "/acerca" or ruta not in dict(sitio.TEMAS) else 2) - (ruta == "/acerca"), ruta
+
+
+def test_una_direccion_que_no_existe():
+    api = TestClient(main.app)
+    r = api.get("/nada", headers={"accept": "text/html"})
+    assert r.status_code == 404 and "No encontré esa página" in r.text and "noindex" in r.text
+    assert api.get("/nada").json() and api.get("/api/series/nada", headers={"accept": "text/html"}).status_code == 404

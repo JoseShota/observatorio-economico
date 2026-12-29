@@ -20,7 +20,7 @@ Observatorio económico de México: página, API y conector MCP con series ofici
 
 ## La Carta
 
-Es el resumen de dos minutos, en `/carta`. Todavía no está enlazada desde la portada. `app/carta.py` la escribe con reglas, `app/carta_html.py` la dibuja y `docs/carta.md` explica cada umbral. No la redacta un modelo de lenguaje.
+Es la portada: el resumen de dos minutos, en `/`. La de otra fecha está en `/carta/AAAA-MM-DD`. `app/carta.py` la escribe con reglas, `app/carta_html.py` la dibuja y `docs/carta.md` explica cada umbral. No la redacta un modelo de lenguaje.
 
 - Una regla nueva o un umbral distinto se explica primero en `docs/carta.md`.
 - Toda cifra lleva su ancla, igual que en el boletín, y `valor` la vuelve a leer. Una oración que no coincide no sale y el trabajo diario avisa.
@@ -70,9 +70,15 @@ Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y 
 
 ## Interfaz
 
-Módulos de JavaScript sin dependencias: un archivo por página en `web/js/`, lo que comparten en `comunes.js` y la lista de páginas en `app.js`. Colores y tipografía en `web/css/estilos.css`: una serie es `--s1`, la segunda `--s2`, la tercera `--s3`. Nunca dos ejes verticales en una gráfica. Todo debe leerse a 380 px de ancho y en tema oscuro. Los textos que vienen de datos pasan por `esc()`. `tests/pantallas.cjs` falla si algo se desborda, tiene un contraste menor a 4.5, mide menos de 10 px o muestra un hueco. Una página nueva se agrega a su lista.
+La guía es `docs/diseno.md`: léela antes de tocar una página. Lo indispensable:
+
+- Cada página tiene su dirección, sale escrita de Python y se lee sin JavaScript. `app/sitio.py` da el marco, `app/dibujo.py` las gráficas y la regla, y `app/paginas.py` junta cada dirección con su función.
+- `web/css/base.css` es de todas; cada página agrega su hoja. `antes.css`, `app.js` y `comunes.js` solo sostienen a las que faltan por rediseñar.
+- El verde (`--hoy`) es siempre el último dato y nada más. Nunca dos ejes verticales. Todo debe leerse a 380 px y en tema oscuro.
+- Los textos que vienen de datos pasan por `escape()` en Python o por `esc()` en el navegador.
+- `tests/pantallas.cjs` falla si algo se desborda, tiene un contraste menor a 4.5, mide menos de 13 px o muestra un hueco. Una página nueva se agrega a su lista.
 
 ## Lo que sigue
 
 1. Más datos por estado. Ya están desocupación e informalidad, con los microdatos de la ENOE (`estados()` en `app/catalogo.py`); falta su error de muestreo y otros temas con la API de INEGI.
-2. Llevar la Carta a la portada, cuando el autor lo apruebe.
+2. Terminar el rediseño: las páginas que siguen en `ANTES`, en `app/paginas.py`.

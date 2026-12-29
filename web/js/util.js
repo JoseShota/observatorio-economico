@@ -31,7 +31,7 @@ export function pos(p) {
 export const fin = s => s.datos[s.datos.length - 1];
 export const prev = s => s.datos[s.datos.length - 2];
 export const suf = s => s.unidad.startsWith('%') ? ' %' : '';
-export const liga = u => /^https:/.test(u) ? esc(u) : '#datos';
+export const liga = u => /^https:/.test(u) ? esc(u) : '/datos';
 
 /** Cambio porcentual contra n periodos antes; los huecos quedan fuera. */
 export function cambio(datos, n) {

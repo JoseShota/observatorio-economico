@@ -11,9 +11,10 @@ si la fuente corrige después una cifra, la página lo avisa. Las reglas para es
 import datetime as dt, email.utils, functools, json, re, sys, tomllib
 from html import escape
 
-from app import revisiones, transforma as t
+from app import revisiones, sitio, transforma as t
+from app.dibujo import mayus
 
-CARPETA, PORTADA = revisiones.RAIZ / "boletin", revisiones.RAIZ / "web" / "index.html"
+CARPETA = revisiones.RAIZ / "boletin"
 SITIO = revisiones.SITIO
 MESES, periodo = t.MESES, t.periodo
 PREGUNTAS = [("encaja", "¿Dónde encaja?"), ("alto", "¿Es alto o es bajo?"), ("cambio", "¿Es el nivel o es el cambio?"), ("rumbo", "¿Hacia dónde va?"), ("real", "¿Es nominal o es real?")]
@@ -204,10 +205,9 @@ def cuerpo(e, vigente=(), rss=False):
     def grafica(g):
         if rss:
             return ""
-        s = e["datos"]["series"]
-        datos = dict(g, series=[s[i] | dict(corto=c, datos=[o for o in s[i]["datos"] if o[0] >= g["desde"]]) for i, c in zip(g["series"], g["corto"])])
-        crudo = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")  # no puede cerrar la etiqueta
-        return f'<div data-grafica><script type="application/json">{crudo}</script></div><p class="nota">{x(g["nota"])}</p>'
+        s = [e["datos"]["series"][i] for i in g["series"]]
+        s = [y | dict(datos=[o for o in y["datos"] if o[0] >= g["desde"]]) for y in s]
+        return sitio.grafica(s, "; ".join(f'{y["nombre"]}: {y["datos"][-1][1]} en {periodo(y["datos"][-1][0])}' for y in s) + ".", g["corto"], refs=g["refs"]) + f'<p class="nota">{x(g["nota"])}</p>'
 
     def hecho(h):
         return (f'<section class="hecho"><h2>{x(h["titulo"])}</h2><p class="lee">{x(h["texto"])}</p><div class="lead"><div>{grafica(h["grafica"])}'
@@ -222,7 +222,7 @@ def cuerpo(e, vigente=(), rss=False):
     h.append(f'<section><h2>Qué cambió en lo esperado</h2><p class="lee">{x(esp["texto"])}</p><div class="esperado"><table><thead><tr><th class="name">Mediana de la encuesta</th>'
              f'<th>{escape(esp["columnas"][0])}</th><th>{escape(esp["columnas"][1])}</th></tr></thead><tbody>'
              + "".join(f'<tr><td class="name">{x(a)}</td><td>{x(b)}</td><td class="obs">{x(c)}</td></tr>' for a, b, c in esp["filas"]) + f'</tbody></table></div><p class="nota">{x(esp["nota"])}</p></section>')
-    h.append(f'<section class="dos"><div><h2>{x(con["titulo"])}</h2><p class="lee">{x(con["texto"])}</p><p class="nota"><a href="/#leer">Más en Cómo leerla</a></p></div>'
+    h.append(f'<section class="dos"><div><h2>{x(con["titulo"])}</h2><p class="lee">{x(con["texto"])}</p><p class="nota"><a href="/aprender">Más en Aprender</a></p></div>'
              '<div><h2>Qué vigilar</h2>'
              + "".join(f'<div class="fecha-c"><b>{int(v["fecha"][8:])} {MESES[int(v["fecha"][5:7]) - 1][:3]}</b><span>{x(v["texto"])}</span></div>' for v in e["vigilar"]) + "</div></section>")
     h.append(f'<section class="valora"><div><h2>Valoración</h2><p class="lee">{x(e["valoracion"])}</p><p class="nota">Lo anterior son hechos. Este párrafo es una opinión.</p></div></section>')
@@ -253,16 +253,13 @@ def consulta(id):
                               correcciones=correcciones(e, json.loads(revisiones.SEMILLA.read_text())), documentos=e["documentos"], datos=e["datos"])
 
 
-def pagina(id):
-    """La página del sitio con la edición ya escrita: se lee sin JavaScript y se ve bien al compartir el enlace."""
+def pagina(id, panel=None):
+    """La edición y, abajo, el archivo. Se lee sin JavaScript; con él, las gráficas se recorren y cada cifra lleva a su origen."""
     r = resumen(id)
-    titulo, entrada, enlace = (escape(r[k]) for k in ("titulo", "entrada", "enlace"))
-    h = PORTADA.read_text()
-    h = re.sub(r"<title>.*?</title>", lambda _: f"<title>{titulo} | Observatorio económico de México</title>", h)
-    h = re.sub(r'<meta property="og:(?:type|title|description|url)"[^>]*>\n', "", h)  # las de la portada
-    h = re.sub(r'<meta name="description"[^>]*>', lambda _: f'<meta name="description" content="{entrada}">\n<link rel="canonical" href="{enlace}">\n<meta property="og:type" content="article">\n'
-               f'<meta property="og:title" content="{titulo}">\n<meta property="og:description" content="{entrada}">\n<meta property="og:url" content="{enlace}">', h)
-    return re.sub(r'(<main[^>]*>).*?(</main>)', lambda m: f'{m[1]}<article data-edicion="{id}">{articulo(id)}</article>{m[2]}', h.replace("<head>", '<head>\n<base href="/">'), flags=re.S)
+    otras = "".join(f'<li>{f"<b>{mayus(periodo(i))}</b>" if i == id else f"""<a href="/boletin/{i}">{mayus(periodo(i))}</a>"""}: {escape(resumen(i)["titulo"])}</li>' for i in ediciones())
+    return sitio.marco(f"/boletin/{id}", r["titulo"], r["entrada"], f'''<article data-edicion="{id}">{articulo(id)}</article>
+<section><h2>Archivo</h2><ul>{otras}</ul><p class="nota">Una edición publicada no se cambia. Si una fuente corrige después una cifra, aquí se avisa. <a href="/boletin.xml">Suscribirse por RSS</a></p></section>''',
+                       panel, hojas=["antes", "boletin"], guion="boletin", tipo="article")
 
 
 def rss():
@@ -270,7 +267,7 @@ def rss():
         r, e = resumen(id), lee(id)
         fecha = email.utils.format_datetime(dt.datetime.fromisoformat(e["cierre"]).replace(hour=18, tzinfo=dt.timezone.utc))  # mediodía en el centro de México
         return (f'<item><title>{escape(r["titulo"])}</title><link>{r["enlace"]}</link><guid>{r["enlace"]}</guid><pubDate>{fecha}</pubDate><description>{escape(r["entrada"])}</description>'
-                f'<content:encoded>{escape(cuerpo(e, rss=True).replace(chr(34) + "/#", chr(34) + SITIO + "/#"))}</content:encoded></item>')
+                f'<content:encoded>{escape(cuerpo(e, rss=True).replace('href="/', f'href="{SITIO}/'))}</content:encoded></item>')
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>'
             f'<title>Boletín del Observatorio económico de México</title><link>{SITIO}/boletin</link><atom:link href="{SITIO}/boletin.xml" rel="self" type="application/rss+xml"/>'
             '<description>Una edición al mes: tres hechos de la economía mexicana, con cada cifra anclada a su fuente.</description><language>es-mx</language>'

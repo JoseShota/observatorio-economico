@@ -12,7 +12,7 @@ export function estados(m, P) {
     <div class="barraop"><div class="seg" role="group" aria-label="Indicador">${E.indicadores.map(i => `<button data-ind="${i.id}">${esc(i.nombre)}</button>`).join('')}</div>
       <label class="elige">Estado <select>${[...filas].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(f => `<option value="${f.clave}">${esc(f.nombre)}</option>`).join('')}</select></label></div>
     <div class="est"><div class="fijo"><h2 id="et"></h2><p class="sub" id="er"></p><div id="el"></div><div id="eg"></div><div id="en"></div><dl id="ed"></dl>
-      <div class="pie"><span>Calculado aquí con <a href="${liga(E.url)}">${esc(E.fuente)}</a></span><a href="api/estados?formato=csv" download="estados.csv">Descargar CSV</a></div></div>
+      <div class="pie"><span>Calculado aquí con <a href="${liga(E.url)}">${esc(E.fuente)}</a></span><a href="/api/estados?formato=csv" download="estados.csv">Descargar CSV</a></div></div>
     <div><h2>Los 32 estados, de mayor a menor</h2><p class="sub" id="es"></p><div class="rank" id="ek"></div></div></div>`;
   const pinta = () => {
     const I = E.indicadores.find(i => i.id === elegido.ind), v = f => f[I.id][n], orden = [...filas].sort((a, b) => v(b) - v(a)), tope = v(orden[0]);

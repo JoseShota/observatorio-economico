@@ -3,14 +3,16 @@
 //
 //     npm install --no-save playwright-core && node tests/pantallas.cjs     # usa el Chrome instalado
 //     node tests/pantallas.cjs --fotos carpeta                              # guarda además una imagen de cada una
+//     node tests/pantallas.cjs --solo /precios,/tasas                       # nada más esas
 //
 // Pide las dependencias de requirements.txt. PYTHON y CHROME cambian el intérprete y el navegador.
 const {spawn} = require('child_process'), fs = require('fs');
 const {chromium} = (() => { try { return require('playwright-core'); } catch { return require('playwright'); } })();
 
-const PUERTO = 8123, SITIO = `http://127.0.0.1:${PUERTO}`, CONTRASTE = 4.5, GRANDE = 3, MINIMO = 10;
-const SECCIONES = ['hoy', 'leer', 'precios', 'productos', 'monetaria', 'produccion', 'empleo', 'externo', 'bienestar', 'estados', 'mundo', 'laboratorio', 'datos'];
-const PAGINAS = [...SECCIONES.map(s => `/#${s}`), '/boletin', '/carta', '/carta/2020-06-30'];
+const PUERTO = 8123, SITIO = `http://127.0.0.1:${PUERTO}`, CONTRASTE = 4.5, GRANDE = 3, MINIMO = 13;
+// tests/test_app.py comprueba que aquí estén todas las de app/paginas.py
+const TODAS = ['/', '/temas', '/precios', '/productos', '/tasas', '/produccion', '/empleo', '/estados', '/exterior', '/bienestar', '/mundo', '/pronosticos', '/boletin', '/aprender', '/datos', '/acerca', '/carta/2020-06-30', '/no-existe'];
+const PAGINAS = process.argv.includes('--solo') ? process.argv[process.argv.indexOf('--solo') + 1].split(',') : TODAS;
 const CASOS = [380, 1440].flatMap(ancho => ['light', 'dark'].map(tema => ({ancho, tema})));
 const carpeta = process.argv.includes('--fotos') && process.argv[process.argv.indexOf('--fotos') + 1];
 
@@ -72,7 +74,7 @@ async function espera(servidor) {
 async function abre(contexto, ruta, {ancho, tema}) {
   const p = await contexto.newPage(), errores = [];
   p.on('pageerror', e => errores.push(`error de JavaScript: ${e.message}`));
-  p.on('response', r => r.status() >= 400 && r.url().startsWith(SITIO) && errores.push(`${r.status()} en ${r.url()}`));
+  p.on('response', r => r.status() >= 400 && r.url().startsWith(SITIO) && !r.url().endsWith('/no-existe') && errores.push(`${r.status()} en ${r.url()}`));
   try {
     await p.goto(SITIO + ruta, {waitUntil: 'networkidle'});
     await p.evaluate(() => document.fonts.ready);

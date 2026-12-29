@@ -117,8 +117,8 @@ def test_rutas_del_boletin():
 
 def test_la_pagina_se_lee_sin_javascript_y_se_puede_compartir():
     h = main.pagina_boletin("2026-12").body.decode()
-    assert '<base href="/">' in h and '<meta property="og:title" content="El jitomate llevó la inflación a 4.68 %">' in h
-    assert "Un solo producto explica la mitad" in h and "Cargando series…</p></main>" not in h and h.count("<title>") == 1
+    assert '<link rel="canonical" href="https://observatorio-economico-nine.vercel.app/boletin/2026-12">' in h and '<meta property="og:title" content="El jitomate llevó la inflación a 4.68 %">' in h
+    assert "Un solo producto explica la mitad" in h and h.count("<title>") == 1 and h.count("<h1") == 1 and h.count('class="lienzo"') == 3
 
 
 def test_rss_valido():

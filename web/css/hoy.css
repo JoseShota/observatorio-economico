@@ -1,0 +1,33 @@
+/* La portada: la Carta del día y las de otras fechas. */
+.nuevo{margin-top:14px;font-size:17px;max-width:640px}
+.grande{margin-top:26px}
+.partes{margin-top:12px}
+.parte{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:14px 44px;margin-top:0;padding-block:26px;align-items:start}
+.parte+.parte{border-top:1px solid var(--linea)}
+.texto{font-size:20.5px;line-height:1.48;text-wrap:pretty}.texto h2,.texto p{display:inline;font-size:inherit;letter-spacing:0}.texto h2{font-weight:750}
+.cifra{text-decoration:none}h1 .cifra{pointer-events:none}.texto .cifra:hover,.pregunta .cifra:hover{text-decoration:underline}
+/* al lado: la cifra sobre su regla y la gráfica pequeña */
+.lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 36px}.lado>:only-child{grid-column:1/-1}
+.dato{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:baseline;align-content:start}.dato>:not(h3,b){grid-column:1/-1}
+.dato b{font-size:27px;line-height:1.1;font-weight:800;color:var(--hoy);white-space:nowrap}
+.dato .regla{margin-top:4px}.dato .lugar{font-size:15px;line-height:1.4;margin-top:4px}.lugar strong{font-weight:700;color:var(--tinta)}
+.lado figcaption{margin-top:2px}
+.fechas{font-size:16px;margin-top:4px}.fechas div{display:grid;grid-template-columns:4em minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--linea);line-height:1.35}.fechas dt{font-weight:700}
+.pregunta p,.propia p:not(.ayuda){font-size:20.5px;max-width:640px}
+.propia{border-top:3px solid var(--tinta);padding-top:20px}.propia p+p{margin-top:12px}
+.pie{font-size:16.5px}.pie p{max-width:640px}.pie td:first-child{white-space:nowrap;font-weight:600}.pie table{font-size:15.5px}tr:target{background:var(--banda)}
+.otras{display:flex;flex-wrap:wrap;gap:4px 20px}.otras a{padding:6px 0}
+
+@media(max-width:1000px) and (min-width:821px){.lado{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:821px){.en-celular{display:none}}
+@media(max-width:820px){
+  .nuevo{font-size:15.5px;line-height:1.4;margin-top:8px}.grande{margin-top:12px}.grande .lienzo{height:200px}.partes{margin-top:0}
+  .parte{grid-template-columns:minmax(0,1fr);gap:8px;padding-block:14px}.texto,.pregunta p,.propia p:not(.ayuda){font-size:17.5px;line-height:1.42}
+  /* la gráfica pequeña se queda junto a la cifra, sin letras: el valor ya está escrito */
+  .lado{grid-template-columns:minmax(0,1fr) auto 112px;gap:0 14px;align-items:baseline}.lado>.dato{display:contents}.lado:not(:has(figure))>.dato{display:grid}
+  .dato h3{font-size:17px}.dato b{font-size:23px}.dato>.regla{height:26px;margin-top:2px}
+  .lado>.dato>:is(.regla,.lugar){grid-column:1/-1}.lado>.dato .lugar{order:4;font-size:14.5px;line-height:1.35;margin:0}
+  .lado>figure{grid-column:3;grid-row:1;align-self:center;overflow:clip;overflow-clip-margin:4px;height:34px}.lado figcaption,.lado .linea :is(text,.otra,.ref){display:none}
+  .lado .linea{width:148px;margin-top:-10px}.lado .serie{stroke-width:4.5}.lado circle.hoy{r:7}.lado .malla{width:112px;margin:0}.lado .malla circle.hoy{r:4.8}
+  .calendario{display:none}.pregunta{margin-top:20px}.pregunta h2{font-size:20px}.pie{margin-top:28px}
+}

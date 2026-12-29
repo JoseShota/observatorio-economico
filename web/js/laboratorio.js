@@ -2,7 +2,7 @@
 import {$, esc, num, signo, per, pos, fin, liga, mayus, ya, baja} from './util.js';
 import {grafica, leyenda, marcas} from './grafica.js';
 
-const URL = 'api/pronosticos';
+const URL = '/api/pronosticos';
 const COLOR = {promedio: 'var(--s2)', encuesta: 'var(--s3)'}; // el dato observado es siempre --s1
 const CORTO = {encuesta: 'Encuesta de Banxico', mismo_mes: 'Regla simple', sin_cambio: 'Regla simple', promedio: 'Pronóstico propio', estacional: 'Estacional', componentes: 'Por componentes', factores: 'Factores', bosque: 'Bosque aleatorio', bvar: 'VAR bayesiano'};
 const REGLA = {mismo_mes: 'el promedio del mismo mes en los cinco años previos', sin_cambio: 'suponer que la inflación anual no cambia'};

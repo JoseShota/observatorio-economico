@@ -4,7 +4,7 @@ import {grafica, leyenda} from './grafica.js';
 import {CORTO, REFS, rango, selector, varias, barras} from './comunes.js';
 
 export const TEMAS = {
-  precios: ['Precios', 'Qué tan rápido suben los precios', 'La inflación decide cuánto compra un salario y hacia dónde se mueve la tasa de Banxico. <a href="#productos">Mira qué productos la mueven</a>.', ['mx_inflacion', 'us_inflacion'], 'Inflación anual, México y Estados Unidos'],
+  precios: ['Precios', 'Qué tan rápido suben los precios', 'La inflación decide cuánto compra un salario y hacia dónde se mueve la tasa de Banxico. <a href="/productos">Mira qué productos la mueven</a>.', ['mx_inflacion', 'us_inflacion'], 'Inflación anual, México y Estados Unidos'],
   monetaria: ['Tasas y peso', 'Cuánto cuesta el dinero', 'Banxico fija el precio del dinero a un día. Los bonos y el tipo de cambio dicen si el mercado le cree.', ['mx_tasa_objetivo', 'us_tasa_fed'], 'Tasas de política, Banxico y Reserva Federal'],
   produccion: ['Producción', 'Cuánto produce el país', 'El PIB llega tarde y se revisa. Los indicadores mensuales muestran antes hacia dónde va.', ['mx_consumo', 'mx_inversion'], 'Los dos motores internos: consumo e inversión, cambio anual'],
   empleo: ['Empleo', 'Quién trabaja y cuánto gana', 'En México el desempleo abierto es bajo casi siempre. La señal está en la informalidad, las horas y el salario real.', ['mx_desempleo', 'us_desempleo'], 'Desempleo, México y Estados Unidos'],
