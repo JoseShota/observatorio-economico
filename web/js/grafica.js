@@ -60,8 +60,8 @@ export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity
     }
     for (const s of [...ser].reverse()) {
       let ruta = '', ant = null;
-      for (const [x, v] of s.d) { ruta += (ant == null || x - ant > PASO[s.frec] * 1.5 ? 'M' : 'L') + X(x).toFixed(1) + ' ' + Y(v).toFixed(1); ant = x; }
-      h += `<path d="${ruta}" fill="none" ${trazo(s.linea)} stroke-linejoin="round"/>`;
+      for (const [x, v] of s.d) { const p = X(x).toFixed(1) + ' ' + Y(v).toFixed(1); ruta += ant == null || x - ant > PASO[s.frec] * 1.5 ? `M${p}L${p}` : `L${p}`; ant = x; } // repetir el punto deja ver un dato entre dos huecos
+      h += `<path d="${ruta}" fill="none" ${trazo(s.linea)} stroke-linejoin="round"${s.linea[2] ? '' : ' stroke-linecap="round"'}/>`;
       if (s.d.length < 12) h += s.d.slice(0, -1).map(o => `<circle cx="${X(o[0])}" cy="${Y(o[1])}" r="3" fill="${s.color}"/>`).join('');
     }
     const altos = finales.map(f => ({...f, y: Y(f.v) + 5})).sort((p, q) => p.y - q.y);

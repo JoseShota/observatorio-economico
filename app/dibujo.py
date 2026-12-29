@@ -42,7 +42,7 @@ def tramos(puntos):
     partes = [[puntos[0]]]
     for a, b in zip(puntos, puntos[1:]):
         partes.append([b]) if b[0] - a[0] > paso else partes[-1].append(b)
-    return partes
+    return [x * 2 if len(x) == 1 else x for x in partes]  # un dato entre dos huecos se ve como un punto
 
 
 def linea(datos, otra=None, refs=(), dec=2, escalon=False, dice=""):
