@@ -38,6 +38,7 @@ Agregar un competidor o cambiar una regla se anota aquí, con fecha y motivo.
 | 2026-12-28 | Se agrega el momento anterior a la primera quincena, donde compiten las reglas simples. Con un solo momento, un modelo propio no podía sellarse antes de que se conociera la mitad del mes. No cambia ninguna calificación. |
 | 2026-12-28 | Entran los modelos estacional y por componentes, y su promedio simple, que es el pronóstico oficial. Su especificación completa se fijó en [`inflacion/README.md`](inflacion/README.md) antes de calcular un solo error. Motivo: tener un pronóstico propio, no solo rivales. El historial se separa por momento, porque un modelo propio sabe más con la primera quincena que sin ella. |
 | 2026-12-28 | Entran factores, bosque aleatorio y VAR bayesiano, y se pronostica también la inflación del mes siguiente, contra lo que la encuesta de Banxico espera para ese mes. Su especificación se fijó en [`inflacion/README.md`](inflacion/README.md) antes de calcular sus errores. El promedio pasa de dos modelos a tres, y a cinco a 12 meses: los pronósticos ya sellados conservan el promedio con que se guardaron. Motivo: completar los cinco modelos del plan. |
+| 2026-12-29 | Se pronostican también el dólar, la próxima decisión de Banxico y el PIB del trimestre. Sus modelos, sus momentos y cómo se califica cada uno se fijaron en [`variables/README.md`](variables/README.md) antes de calcular el error de ningún modelo propio. No cambia nada de la inflación. Motivo: son las otras tres cifras que más mueven una decisión. |
 
 ## Cuándo corre
 
