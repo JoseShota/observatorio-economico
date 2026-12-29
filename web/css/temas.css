@@ -22,6 +22,8 @@
 
 /* lo que esperan los especialistas */
 .esperan{max-width:760px}.esperan table{margin-top:12px}.esperan tbody th{font-weight:400}.esperan td{font-weight:700;white-space:nowrap}.esperan details{margin-top:10px}
+/* los sectores que más mueven el PIB */
+.mueven{max-width:760px}
 /* los diez grupos de hogares */
 .deciles{margin-top:14px;max-width:760px;font-family:var(--rotulo)}.deciles div{display:grid;grid-template-columns:7em minmax(0,1fr) 3.4em;gap:12px;align-items:center;padding:3px 0;font-size:15px}
 .deciles i{display:block;height:17px;background:var(--banda);border:1px solid var(--gris)}.deciles b{text-align:right;font:400 15px var(--cifras)}.deciles .orilla,.deciles .orilla b{font-weight:700}.deciles .orilla i{background:var(--trazo);border-color:var(--trazo)}

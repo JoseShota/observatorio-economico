@@ -17,9 +17,10 @@ El ajuste se comprobó en el nemónico de INEGI (terminan en _D las desestaciona
 ORIGINAL, AJUSTADO, REAL, NOMINAL = "original", "desestacionalizado", "real", "nominal"
 PROMEDIO, CIERRE = "promedio del mes", "cierre del mes"
 ANUAL, AQUI, ENCUESTA = "la variación anual se calcula aquí", "se calcula aquí", "se calcula aquí con los microdatos"
+EN_PIB = "la suma de doce meses y su parte del PIB se calculan aquí"
 BANXICO = dict(rango=[2, 4], rango_texto="el rango de Banxico")
 # Niveles que casi siempre crecen: su último dato saldría siempre «inusualmente alto», así que van sin regla y se miden por su cambio en un año.
-CRECEN = {"mx_igae_indice", "mx_reservas", "mx_exportaciones", "mx_importaciones", "mx_remesas_mes", "mx_pib_pc", "mx_esperanza"}
+CRECEN = {"mx_igae_indice", "mx_reservas", "mx_exportaciones", "mx_importaciones", "mx_remesas_mes", "mx_pib_pc", "mx_esperanza", "mx_imss_puestos"}
 
 # La clave corta de cada serie, como las de una pantalla de cotizaciones. Sale en las tablas, y se escribe en el buscador del encabezado.
 CLAVES = dict(
@@ -29,7 +30,10 @@ CLAVES = dict(
     mx_consumo="CONSUM", mx_menudeo="MENUD", mx_confianza="CONFI", mx_adelantado="ADELAN", us_pib="PIBEU", us_industria="INDEU", mx_desempleo="DESOC", mx_informalidad="INFOR", mx_subocupacion="SUBOC",
     mx_participacion="PARTI", mx_immex="IMMEX", mx_salario_nominal="SALAR", mx_salario_real="SALREA", us_desempleo="DESEU", us_nomina="NOMINA", mx_balanza="BALAN", mx_exportaciones="EXPOR", mx_importaciones="IMPOR",
     mx_remesas_mes="REMES", us_imp_mexico="EUMEX", us_imp_china="EUCHN", us_imp_canada="EUCAN", petroleo_wti="WTI", mx_gini="GINI", mx_razon_deciles="DECIL", mx_pobreza="POBRE", mx_pobreza_intl="POBINT",
-    mx_pib_pc="PIBPC", mx_remesas="REMPIB", mx_esperanza="VIDA")
+    mx_pib_pc="PIBPC", mx_remesas="REMPIB", mx_esperanza="VIDA",
+    mx_pib_primarias="PIBCAM", mx_pib_secundarias="PIBIND", mx_pib_terciarias="PIBSER", mx_construccion="CONSTR", mx_imss="IMSS", mx_imss_puestos="IMSSN", mx_credito="CRED", mx_credito_empresas="CREDEM",
+    mx_credito_consumo="CREDCO", mx_credito_vivienda="CREDVI", mx_ied="IED", mx_ied_nueva="IEDNUE", mx_balance="BALPUB", mx_balance_primario="PRIMAR", mx_ingresos="INGPUB", mx_tributarios="IMPUES",
+    mx_gasto="GASPUB", mx_intereses="INTER", mx_deuda="DEUDA")
 
 
 def F(texto, ajuste=None, real=None, calculo=None, resume=None, rango=None, rango_texto=None, meses=1, junto=(), tarda=None):
@@ -60,12 +64,20 @@ FICHAS = dict(
     us_bono10=F("la tasa del bono del Tesoro a diez años", real=NOMINAL, resume=PROMEDIO),
     usdmxn=F("el dólar", real=NOMINAL, resume=PROMEDIO, junto=["dif_tasas"], tarda=0),
     mx_reservas=F("las reservas internacionales", ORIGINAL, NOMINAL, resume=CIERRE),
+    mx_credito=F("el crédito de los bancos", ORIGINAL, REAL, calculo=ANUAL, junto=["mx_tasa_objetivo", "mx_consumo"], tarda=31),
+    mx_credito_empresas=F("el crédito a empresas", ORIGINAL, REAL, calculo=ANUAL, junto=["mx_credito", "mx_inversion"], tarda=31),
+    mx_credito_consumo=F("el crédito al consumo", ORIGINAL, REAL, calculo=ANUAL, junto=["mx_credito", "mx_consumo"], tarda=31),
+    mx_credito_vivienda=F("el crédito a la vivienda", ORIGINAL, REAL, calculo=ANUAL, junto=["mx_credito", "mx_construccion"], tarda=31),
     # producción
     mx_pib=F("la economía", AJUSTADO, REAL, calculo=ANUAL, junto=["mx_igae"], tarda=54),
+    mx_pib_primarias=F("la producción del campo", AJUSTADO, REAL, calculo=ANUAL, junto=["mx_pib", "mx_inflacion_alimentos"], tarda=54),
+    mx_pib_secundarias=F("la producción de la industria", AJUSTADO, REAL, calculo=ANUAL, junto=["mx_pib", "mx_industria"], tarda=54),
+    mx_pib_terciarias=F("la producción de los servicios", AJUSTADO, REAL, calculo=ANUAL, junto=["mx_pib", "mx_menudeo"], tarda=54),
     mx_igae=F("la economía", AJUSTADO, REAL, calculo=ANUAL, junto=["mx_igae_indice"], tarda=54),
     mx_igae_indice=F("el nivel de la economía", AJUSTADO, REAL, junto=["mx_igae"], tarda=54),
     mx_industria=F("la industria", AJUSTADO, REAL, calculo=ANUAL, junto=["mx_manufactura", "us_industria"], tarda=41),
     mx_manufactura=F("la producción de las fábricas", ORIGINAL, REAL, meses=3, junto=["us_industria"], tarda=41),
+    mx_construccion=F("la construcción", AJUSTADO, REAL, calculo=ANUAL, meses=3, junto=["mx_inversion", "mx_industria"], tarda=41),
     mx_inversion=F("la inversión", AJUSTADO, REAL, calculo=ANUAL, meses=3, junto=["mx_consumo"], tarda=65),
     mx_consumo=F("el consumo de los hogares", ORIGINAL, REAL, meses=3, junto=["mx_salario_real", "mx_remesas_mes"], tarda=65),
     mx_menudeo=F("las ventas al menudeo", AJUSTADO, REAL, calculo=ANUAL, meses=3, junto=["mx_consumo"], tarda=50),
@@ -78,6 +90,8 @@ FICHAS = dict(
     mx_informalidad=F("la informalidad", ORIGINAL, calculo=ENCUESTA, junto=["mx_desempleo"], tarda=55),
     mx_subocupacion=F("la subocupación", ORIGINAL, calculo=ENCUESTA, junto=["mx_desempleo"], tarda=55),
     mx_participacion=F("la participación laboral", ORIGINAL, calculo=ENCUESTA, junto=["mx_desempleo"], tarda=55),
+    mx_imss=F("el empleo formal", ORIGINAL, calculo=ANUAL, junto=["mx_informalidad", "mx_igae"], tarda=8),
+    mx_imss_puestos=F("el número de puestos en el IMSS", ORIGINAL, junto=["mx_imss"], tarda=8),
     mx_immex=F("el empleo en la industria exportadora", ORIGINAL, calculo=ANUAL, junto=["mx_manufactura"], tarda=54),
     mx_salario_nominal=F("el salario en las fábricas, sin descontar la inflación", AJUSTADO, NOMINAL, meses=3, junto=["mx_salario_real"]),
     mx_salario_real=F("el salario en las fábricas, descontada la inflación", AJUSTADO, REAL, calculo=AQUI, meses=3, junto=["mx_consumo"]),
@@ -88,10 +102,20 @@ FICHAS = dict(
     mx_exportaciones=F("las exportaciones", AJUSTADO, NOMINAL, meses=3, junto=["us_industria"]),
     mx_importaciones=F("las importaciones", AJUSTADO, NOMINAL, meses=3, junto=["mx_exportaciones"]),
     mx_remesas_mes=F("las remesas", ORIGINAL, NOMINAL, junto=["us_desempleo", "usdmxn"], tarda=32),
+    mx_ied=F("la inversión extranjera", ORIGINAL, NOMINAL, calculo="la suma de cuatro trimestres se calcula aquí", junto=["mx_ied_nueva", "mx_inversion"], tarda=55),
+    mx_ied_nueva=F("la inversión extranjera nueva", ORIGINAL, NOMINAL, calculo="la suma de cuatro trimestres se calcula aquí", junto=["mx_ied"], tarda=55),
     us_imp_mexico=F("el peso de México en lo que importa Estados Unidos", ORIGINAL, NOMINAL, calculo="la suma de doce meses se calcula aquí", junto=["us_imp_china", "us_imp_canada"]),
     us_imp_china=F("el peso de China en lo que importa Estados Unidos", ORIGINAL, NOMINAL, calculo="la suma de doce meses se calcula aquí", junto=["us_imp_mexico"]),
     us_imp_canada=F("el peso de Canadá en lo que importa Estados Unidos", ORIGINAL, NOMINAL, calculo="la suma de doce meses se calcula aquí", junto=["us_imp_mexico"]),
     petroleo_wti=F("el petróleo", real=NOMINAL, resume=PROMEDIO, tarda=0),
+    # finanzas públicas
+    mx_balance=F("el balance del sector público", ORIGINAL, calculo=EN_PIB, junto=["mx_balance_primario", "mx_intereses"], tarda=30),
+    mx_balance_primario=F("el balance del sector público sin intereses", ORIGINAL, calculo=EN_PIB, junto=["mx_balance", "mx_intereses"], tarda=30),
+    mx_ingresos=F("lo que recibe el sector público", ORIGINAL, calculo=EN_PIB, junto=["mx_gasto", "mx_tributarios"], tarda=30),
+    mx_tributarios=F("la recaudación de impuestos", ORIGINAL, calculo=EN_PIB, junto=["mx_ingresos", "mx_igae"], tarda=30),
+    mx_gasto=F("el gasto del sector público", ORIGINAL, calculo=EN_PIB, junto=["mx_ingresos", "mx_intereses"], tarda=30),
+    mx_intereses=F("lo que cuestan los intereses de la deuda", ORIGINAL, calculo=EN_PIB, junto=["mx_deuda", "mx_bono10"], tarda=30),
+    mx_deuda=F("la deuda del sector público", ORIGINAL, calculo="su parte del PIB se calcula aquí", junto=["mx_balance", "mx_intereses"], tarda=30),
     # bienestar
     mx_gini=F("la desigualdad", ORIGINAL, calculo=ENCUESTA, junto=["mx_razon_deciles"]),
     mx_razon_deciles=F("la distancia entre los hogares más ricos y los más pobres", ORIGINAL, calculo=ENCUESTA, junto=["mx_gini"]),

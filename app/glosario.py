@@ -96,6 +96,9 @@ GRUPOS = [
         "subocupacion": P("Subocupación", "Trabajar menos horas de las que se necesitan y se pueden trabajar.", "Alguien gana 50 pesos por hora y consigue 20 horas a la semana, pero quiere 40: deja de ganar 1,000 pesos."),
         "immex": P("IMMEX", "El programa de las maquiladoras y otras empresas que importan insumos sin pagar ciertos impuestos, porque lo que hacen con ellos se exporta.",
                    "Una planta importa tela por 100 pesos, hace pantalones y los vende fuera en 160.", dentro="IMMEX")}),
+    ("El gobierno", {
+        "deficit-publico": P("Déficit público", "Lo que el sector público gasta de más frente a lo que recibe. Se cubre con deuda. Se mide como parte del PIB para saber qué tan grande es.",
+                             "Un gobierno recibe 100 pesos y gasta 115: le faltan 15. Si el país produce 500 pesos al año, su déficit es de 3 % del PIB.")}),
     ("El exterior", {
         "balanza": P("Balanza comercial", "Lo que el país vende al exterior menos lo que compra. Si sobra hay superávit; si falta, déficit.", "Vender 100 pesos y comprar 120 deja un déficit de 20. No es una pérdida: se paga con dinero que entra por otro lado.", alias=("deficit", "superavit")),
         "remesas": P("Remesas", "El dinero que mandan a su familia quienes trabajan en otro país.", "Cien dólares enviados son 2,000 pesos con el dólar en 20, y 1,700 con el dólar en 17.",

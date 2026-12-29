@@ -44,6 +44,13 @@ Donde el autor escribe sus conclusiones: `/cuaderno`, `/cuaderno/escribir` y `/c
 
 Si INEGI cambia la canasta, `python -m app.canasta` conserva la última copia y avisa. Hay que hacer un CSV nuevo con los ponderadores del documento metodológico y el nombre de cada producto dentro de una oración (`texto`), mover `EMPALME` y volver a comparar con los boletines. Nunca se suman incidencias de dos canastas distintas.
 
+## PIB por sector, IMSS y finanzas públicas
+
+- `SECTORES`, en `app/catalogo.py`, tiene los veinte sectores con su clave del SIE. Van en el panel como `sectores`, en pesos de 2018 y sin ajuste estacional, que es como suman exacto; `app/sectores_html.py` hace la cuenta y escribe `/sectores`. Si INEGI cambia de año base, cambian las claves.
+- `app/imss.py` lee el cuadro de puestos del PDF mensual y lo guarda en `datos/imss.json`. Si un total no suma o falta un mes, conserva la última copia y avisa.
+- `FISCALES` son acumulados desde enero: `t.desacumula` y la suma de doce meses los vuelven anuales, y `t.en_pib` los divide entre cuatro trimestres completos del PIB nominal.
+- `tests/sie_2026-12-29.json` es una copia textual del SIE y de INEGI para comparar con los boletines. No se actualiza.
+
 ## Herramientas
 
 `/herramientas` y nueve páginas que contestan una pregunta y dejan mover los supuestos: `app/camino.py`, `tuya.py`, `junta.py`, `cruza.py`, `parecidos.py`, `calor.py`, `bolsillo.py`, `agenda.py` y `tablero.py`. `app/herramientas.py` las junta con su API y sus funciones del conector. `docs/herramientas.md` explica cada cuenta, cada umbral y cómo agregar otra.
@@ -63,6 +70,7 @@ python -m pytest -m red     # contra INEGI
 node tests/pantallas.cjs    # abre todas las páginas a 380 y 1440 px; antes, npm install --no-save playwright-core
 python -m app.panel         # arma el panel y actualiza la copia inicial
 python -m app.canasta       # guarda los índices nuevos de los 292 productos del INPC
+python -m app.imss          # guarda los puestos del último informe del IMSS; necesita pypdf
 python -m app.claves        # comprueba las claves sin mostrarlas
 python -m app.microdatos    # busca trimestres nuevos de la ENOE y años nuevos de la ENIGH
 python -m app.revisiones    # compara el sitio con la última copia y anota los cambios

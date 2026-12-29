@@ -2,10 +2,11 @@
 # 1. busca microdatos nuevos de la ENOE y la ENIGH;
 # 2. guarda los índices nuevos de los 292 productos del INPC y las quincenas nuevas de sus subcomponentes y clases, que usan los pronósticos;
 # 3. guarda las decisiones nuevas de Banxico con su votación y las próximas fechas de Banxico y la Fed;
-# 4. guarda lo que usan los pronósticos del dólar, de Banxico y del PIB, y una foto de cómo se ven hoy las series que se corrigen;
-# 5. compara el sitio en línea con la última copia, anota los datos nuevos o corregidos y revisa la Carta de hoy;
-# 6. lanza «Pronósticos», que sella y califica con lo recién guardado;
-# 7. falla, y GitHub avisa por correo, si una fuente dejó de responder, cambió la canasta del INPC o una cifra de la Carta no coincidió.
+# 4. guarda los puestos de trabajo del último informe del IMSS;
+# 5. guarda lo que usan los pronósticos del dólar, de Banxico y del PIB, y una foto de cómo se ven hoy las series que se corrigen;
+# 6. compara el sitio en línea con la última copia, anota los datos nuevos o corregidos y revisa la Carta de hoy;
+# 7. lanza «Pronósticos», que sella y califica con lo recién guardado;
+# 8. falla, y GitHub avisa por correo, si una fuente dejó de responder, cambió la canasta del INPC o una cifra de la Carta no coincidió.
 #
 # GitHub lanza los trabajos con horario cuando puede: en diciembre de 2026 este llegó con cinco y hasta diez horas de retraso. Por eso tiene
 # varios horarios. Trabaja el primero que llega después de las 6:00 y los demás ven que ya está hecho y terminan.
@@ -48,6 +49,8 @@ jobs:
         run: python -m lab.inflacion.datos
       - id: decisiones
         run: python -m app.decisiones
+      - id: imss
+        run: python -m app.imss
       - id: variables
         run: python -m lab.variables.datos
       - id: datos
@@ -65,9 +68,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pronosticos.yml --ref main
       - name: Avisar si algo falló
-        if: steps.datos.outputs.avisos != '' || steps.canasta.outputs.avisos != '' || steps.componentes.outputs.avisos != '' || steps.decisiones.outputs.avisos != '' || steps.variables.outputs.avisos != ''
+        if: steps.datos.outputs.avisos != '' || steps.canasta.outputs.avisos != '' || steps.componentes.outputs.avisos != '' || steps.decisiones.outputs.avisos != '' || steps.imss.outputs.avisos != '' || steps.variables.outputs.avisos != ''
         env:
-          AVISOS: ${{ steps.datos.outputs.avisos }} ${{ steps.canasta.outputs.avisos }} ${{ steps.componentes.outputs.avisos }} ${{ steps.decisiones.outputs.avisos }} ${{ steps.variables.outputs.avisos }}
+          AVISOS: ${{ steps.datos.outputs.avisos }} ${{ steps.canasta.outputs.avisos }} ${{ steps.componentes.outputs.avisos }} ${{ steps.decisiones.outputs.avisos }} ${{ steps.imss.outputs.avisos }} ${{ steps.variables.outputs.avisos }}
         run: |
           echo "::error::$AVISOS"
           exit 1

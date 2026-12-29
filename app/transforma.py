@@ -34,6 +34,28 @@ def mensual(d, como="promedio"):
     return {k: (v[-1] if como == "cierre" else sum(v) / len(v)) for k, v in g.items()}
 
 
+def trimestral(d):
+    """Un dato fechado en cualquier día de un trimestre, como los del SIE de Banxico, pasa a ese trimestre: 2026-07-01 es 2026-Q3."""
+    return {f"{f[:4]}-Q{(int(f[5:7]) + 2) // 3}": v for f, v in d.items()}
+
+
+def desacumula(d):
+    """Lo de cada mes, de una serie que cuenta lo acumulado desde enero, como las finanzas públicas."""
+    return {p: v if p.endswith("-01") else v - d[corre(p, 1)] for p, v in d.items() if p.endswith("-01") or corre(p, 1) in d}
+
+
+def en_pib(d, pib):
+    """Una serie mensual como % del PIB. `pib` es el nominal trimestral a tasa anual, como lo publica INEGI: se promedian los cuatro últimos trimestres
+    completos en ese mes. Si el más nuevo todavía no sale, se usan los cuatro anteriores."""
+    salida = {}
+    for p, v in d.items():
+        q = corre(f"{p[:4]}-Q{(int(p[5:7]) + 2) // 3}", 0 if int(p[5:7]) % 3 == 0 else 1)
+        q = q if q in pib else corre(q, 1)
+        if all(corre(q, i) in pib for i in range(4)):
+            salida[p] = v / (sum(pib[corre(q, i)] for i in range(4)) / 4) * 100
+    return salida
+
+
 def variacion(d, n):
     return {p: (v / d[corre(p, n)] - 1) * 100 for p, v in d.items() if d.get(corre(p, n))}
 

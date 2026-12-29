@@ -235,7 +235,7 @@ def test_todos_los_enlaces_a_una_palabra_llegan(sitio_):
     ("mediana", [19.5, (18 + 19 + 19.5 + 20 + 26) / 5]), ("inflacion", [1000 * 1.04]), ("meta", [1000 * 1.03]), ("incidencia", [2 * .10 * 100, 2 * .10]), ("encuesta", [1000 * .004]), ("sorpresa", [(6 - 4) / 10]),
     ("tasa-objetivo", [1000 * .07]), ("tasa-real", [1000 * 1.10, 1100 - 1040, 1000 * .10]), ("neutral", [18, 36]), ("diferencial", [1000 * .02]), ("fed", [1000 * .04]), ("cetes", [1000 * .072 * 28 / 360]), ("bono", [1000 * .09]),
     ("tipo-de-cambio", [100 * 20]), ("reservas", [100 * 20, 100 * 21]), ("pib", [100 - 40]), ("consumo", [80 + 150]), ("pea", [57 + 2]), ("desocupacion", [1000 * .03]), ("subocupacion", [50 * (40 - 20)]), ("balanza", [120 - 100]),
-    ("remesas", [100 * 20, 100 * 17]), ("wti", [round(80 * 20 / 159)]), ("gini", [90]), ("error", [(1 + 7) / 2, ((1 + 49) / 2) ** .5])])
+    ("deficit-publico", [115 - 100, (115 - 100) / 500 * 100]), ("remesas", [100 * 20, 100 * 17]), ("wti", [round(80 * 20 / 159)]), ("gini", [90]), ("error", [(1 + 7) / 2, ((1 + 49) / 2) ** .5])])
 def test_los_ejemplos_del_glosario_suman(id, cuenta):
     x = g.PALABRAS[id]["ejemplo"].replace("\u00a0", " ")
     for v in cuenta:
@@ -291,7 +291,7 @@ SIN_EXPLICAR = {  # palabra técnica: lo que debe acompañarla en la misma serie
     r"\bmediana\b": "la mitad dijo más", r"ajuste estacional": "se repite cada año|dato original", r"estacionalidad": "nunca", r"restrictiva": "frena", r"neutral": "ni frena ni empuja", r"rendimiento": "interés",
     r"deprecia": "vale menos", r"revaluación": "vale más", r"estimación oportuna": "primera cifra", r"tipo de cambio real": "descuenta", r"\bPEA\b": "trabajan o buscan", r"subocupación": "más horas", r"holgura": "nunca",
     r"insumos": "nunca", r"productividad": "se produce en esa hora", r"valor bruto": "nunca", r"ingreso corriente": "nunca", r"paridades": "nunca", r"microdatos": "respuestas", r"anualizada": "si todos los trimestres",
-    r"\bWTI\b": "West Texas", r"déficit": "comprar más de lo que se vende", r"\bPCE\b": "gasto de los hogares", r"\bINPC\b": "índice de precios", r"subyacente": "quita|sin los productos|sin productos|productos que suben y bajan"}
+    r"\bWTI\b": "West Texas", r"déficit": "comprar más de lo que se vende|gastó más de lo que recibió|lo que pagó el sector público.*compáralo con los ingresos", r"\bPCE\b": "gasto de los hogares", r"\bINPC\b": "índice de precios", r"subyacente": "quita|sin los productos|sin productos|productos que suben y bajan"}
 
 
 def test_ninguna_palabra_tecnica_queda_sin_explicar():

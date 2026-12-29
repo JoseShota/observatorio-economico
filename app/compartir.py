@@ -123,6 +123,18 @@ def _exterior(p, panel, series):
         titulo="Estados Unidos le compra más a México que a China o a Canadá" if primero else "Cuánto le compra Estados Unidos a México, China y Canadá")
 
 
+def _finanzas(p, panel, series):
+    v = round(series["mx_balance"]["datos"][-1][1], 1)
+    return _dato(series, "mx_balance", "del PIB en doce meses: ingresos menos gasto") | dict(
+        titulo="El sector público gasta más de lo que recibe" if v < 0 else "El sector público recibe más de lo que gasta" if v > 0 else "El sector público gasta lo mismo que recibe")
+
+
+def _sectores(p, panel, series):
+    from app import sectores_html  # su página usa el marco, y el marco usa este módulo
+    R = sectores_html.cuenta(panel["sectores"])
+    return _dato(series, "mx_pib", "PIB, cambio en un año", 1) | dict(titulo=sectores_html.titulo(R).replace("\u00a0", " "))
+
+
 def _bienestar(p, panel, series):
     d = series["mx_pobreza"]["datos"]
     (a, antes), (_, hoy) = d[-2], d[-1]
@@ -225,7 +237,7 @@ def _cuaderno(p, panel, series):
     return dict(titulo=cuaderno_html.titulo_de(x), firma=[f"José Bustamante, {t.periodo(x['fecha'])}", apuesta if len(apuesta) <= 90 else "Con una apuesta y su probabilidad"])  # más no cabe en un renglón
 
 
-PAGINAS = dict(hoy=_inicio, carta=_inicio, temas=_temas, precios=_precios, tasas=_tasas, produccion=_produccion, empleo=_empleo, exterior=_exterior, bienestar=_bienestar, mundo=_mundo,
+PAGINAS = dict(hoy=_inicio, carta=_inicio, temas=_temas, precios=_precios, tasas=_tasas, produccion=_produccion, empleo=_empleo, exterior=_exterior, finanzas=_finanzas, sectores=_sectores, bienestar=_bienestar, mundo=_mundo,
                estados=_estados, productos=_productos, pronosticos=_pronosticos, boletin=_boletin, aprender=_aprender, datos=_datos, acerca=_acerca, serie=_serie, cuaderno=_cuaderno,
                **dict.fromkeys(("herramientas", "camino", "tu-inflacion", "junta", "cruza", "parecidos", "calor", "bolsillo", "agenda", "tablero"), _herramienta))
 

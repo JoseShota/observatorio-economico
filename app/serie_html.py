@@ -1,6 +1,6 @@
 """La página de una serie, /serie/{id}: su último dato en su regla, cómo se lee, toda su historia y de dónde sale.
 
-Sirve igual para las 57 del catálogo. Lo que dice el título de la gráfica y las oraciones de arriba son reglas; su prueba está en tests/test_temas.py.
+Sirve igual para todas las del catálogo. Lo que dice el título de la gráfica y las oraciones de arriba son reglas; su prueba está en tests/test_temas.py.
 """
 import re
 from html import escape
@@ -125,7 +125,7 @@ _META, _TASA, _TUYA, _SUELDO = ("/camino", "Cuándo regresa la inflación a la m
 SIGUE = {i: (_META, _TUYA) for i in ("mx_inflacion", "mx_inflacion_q")} | {i: (_META,) for i in ("mx_subyacente", "mx_subyacente_q")} | {i: (_TASA,) for i in ("mx_tasa_real", "mx_tasa_real_ex")} | {i: (_SUELDO,) for i in ("mx_salario_nominal", "mx_salario_real")} | dict(
     mx_inflacion_mes=(("/pronosticos", "Qué esperamos para el mes que sigue"), _TUYA), mx_inflacion_alimentos=(_TUYA,), mx_tasa_objetivo=(_TASA, ("/pronosticos/banxico", "Qué tan probable es que Banxico la mueva")),
     mx_cetes28=(("/bolsillo?cuenta=ahorro", "Si tu ahorro le gana a la inflación"),), usdmxn=(("/pronosticos/dolar", "Entre cuánto y cuánto puede quedar"), ("/cruza?a=usdmxn&amp;b=mx_subyacente", "Si el dólar llega a los precios")),
-    mx_pib=(("/pronosticos/pib", "Qué esperamos para este trimestre"),))
+    mx_pib=(("/sectores", "Qué sectores lo mueven"), ("/pronosticos/pib", "Qué esperamos para este trimestre")), **dict.fromkeys(("mx_pib_primarias", "mx_pib_secundarias", "mx_pib_terciarias", "mx_construccion"), (("/sectores", "Los veinte sectores del PIB"),)))
 
 
 def _formula(clave, S):
