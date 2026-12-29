@@ -3,6 +3,7 @@
 import {$, num} from './util.js';
 import {limpia} from './grafica.js';
 import {dibuja} from './graficas.js';
+import {sella} from './marco.js';
 
 const main = $('#main');
 let turno = 0;
@@ -21,6 +22,7 @@ async function ve(url, {anota = true} = {}) {
   document.title = nueva.title;
   limpia();
   main.innerHTML = nueva.querySelector('#main').innerHTML;
+  sella(nueva);
   main.removeAttribute('aria-busy');
   dibuja(main);
   main.dispatchEvent(new Event('cambio'));

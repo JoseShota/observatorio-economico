@@ -1,7 +1,8 @@
 """Arma el panel, lo valida y lo renueva cuando vence.
 
-La página muestra al instante la última copia guardada (web/datos/panel.json) y luego pide /api/panel, que rearma
-el panel si tiene más de diez minutos. Sirve igual en un servidor permanente que en Vercel.
+Una página sale al instante con la última copia y, si tiene más de diez minutos, pide /api/estado, que rearma el panel; si salió
+un dato nuevo, lo avisa (web/js/marco.js). La API y el conector sí esperan el panel nuevo. Al arrancar, la copia es la de
+web/datos/panel.json. Sirve igual en un servidor permanente que en Vercel.
 """
 import datetime as dt, json, os, threading, time
 from concurrent.futures import ThreadPoolExecutor
@@ -78,6 +79,9 @@ def construye():
     simples = [s for s in c.SERIES if s["id"] not in c.DERIVADAS]
     with ThreadPoolExecutor(8) as hilos:
         diarios = {k: hilos.submit(_diaria, v) for k, v in c.DIARIAS.items()}
+        aparte = {k: hilos.submit(v) for k, v in dict(calendario=_calendario, expectativas=c.expectativas, estados=c.estados,
+                                                      decisiones=lambda: decisiones.junta(f.banxico_anuncios())[-8:]).items()}
+        hilos.submit(f.bis_tasa, "CN")  # medio millón de filas que usa la comparación entre países: que se vayan leyendo
         leidas = dict(zip([s["id"] for s in simples], hilos.map(_lee, simples)))
         diarios = {k: v.result() for k, v in diarios.items() if v.result()}
     crudos = {k: v[0] for k, v in leidas.items() if v[0] is not None}
@@ -106,8 +110,7 @@ def construye():
         fila["avisos"] = valida(fila)
         series.append(fila)
     extras = {}
-    for nombre, hace in dict(comparacion=lambda: c.comparacion({s["id"]: s for s in series}), calendario=_calendario, expectativas=c.expectativas, estados=c.estados,
-                              decisiones=lambda: decisiones.junta(f.banxico_anuncios())[-8:]).items():
+    for nombre, hace in dict(comparacion=lambda: c.comparacion({s["id"]: s for s in series}), **{k: v.result for k, v in aparte.items()}).items():
         try:
             extras[nombre] = hace()
         except Exception as e:
@@ -146,7 +149,7 @@ def panel():
 
 
 def copia():
-    """El panel como está, sin esperar a las fuentes. Para lo que no puede tardar, como la imagen que pide una red social."""
+    """El panel como está, sin esperar a las fuentes. Para lo que no puede tardar: una página o la imagen que pide una red social."""
     return _panel
 
 

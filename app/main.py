@@ -422,7 +422,7 @@ def rss():
 @app.get("/boletin", response_class=HTMLResponse, include_in_schema=False)
 @app.get("/boletin/{edicion}", response_class=HTMLResponse, include_in_schema=False)
 def pagina_boletin(edicion: str = "ultima"):
-    return HTMLResponse(boletin.pagina(_edicion(edicion), p.panel()), headers={"Cache-Control": CACHE})
+    return _html(lambda panel: boletin.pagina(_edicion(edicion), panel))
 
 
 def _dia(fecha):
@@ -432,16 +432,16 @@ def _dia(fecha):
         raise HTTPException(422, "Escribe la fecha como 2026-10-31.")
 
 
-def _carta(funcion, fecha):
+def _carta(funcion, fecha, panel):
     try:
-        return funcion(p.panel(), _dia(fecha))
+        return funcion(panel, _dia(fecha))
     except KeyError as e:
         raise HTTPException(404, e.args[0])
 
 
 @app.get("/api/carta", summary="La Carta del día, o la de una fecha, con el origen de cada cifra")
 def api_carta(respuesta: Response, fecha: str | None = None):
-    r = _carta(cartas.consulta, fecha)
+    r = _carta(cartas.consulta, fecha, p.panel())
     respuesta.headers["Cache-Control"] = "no-store" if p.vencido() else CACHE
     return r
 
@@ -452,8 +452,10 @@ def escribe_lectura():
     return RedirectResponse("/cuaderno/escribir?autor=1")
 
 
-def _html(h):
-    return HTMLResponse(h, headers={"Cache-Control": "no-store" if p.vencido() else CACHE})  # una copia vieja no se guarda en la red
+def _html(escribe):
+    """Una página sale al instante con el panel como está. Si ya venció, no se guarda en la red, y es la página quien pide que se vuelvan a consultar las fuentes."""
+    vieja = p.vencido()
+    return HTMLResponse(escribe(p.copia()), headers={"Cache-Control": "no-store" if vieja else CACHE})
 
 
 @app.get("/carta", include_in_schema=False)
@@ -464,7 +466,7 @@ def carta_de_hoy():
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 @app.get("/carta/{fecha}", response_class=HTMLResponse, include_in_schema=False)
 def pagina_carta(fecha: str | None = None):
-    return _html(_carta(carta_html.pagina, fecha))
+    return _html(lambda panel: _carta(carta_html.pagina, fecha, panel))
 
 
 @app.get("/compartir/{pagina:path}.png", include_in_schema=False)
@@ -479,23 +481,25 @@ def imagen_al_compartir(pagina: str):
 @app.get("/consulta", response_class=HTMLResponse, include_in_schema=False)
 def consulta_del_buscador(q: str = ""):
     """El buscador del encabezado: una sola respuesta lleva directo a su página."""
-    directo = cotiza.encuentra(q[:80], p.panel())[0]
-    return RedirectResponse(directo, 303, headers={"Cache-Control": CACHE}) if directo else _html(cotiza.pagina(q[:80], p.panel()))
+    directo = cotiza.encuentra(q[:80], p.copia())[0]
+    return RedirectResponse(directo, 303, headers={"Cache-Control": CACHE}) if directo else _html(lambda panel: cotiza.pagina(q[:80], panel))
 
 
 @app.get("/serie/{id}", response_class=HTMLResponse, include_in_schema=False)
 def pagina_serie(id: str):
-    h = serie_html.pagina(id, p.panel())
-    if not h:
-        raise HTTPException(404, f"No existe la serie '{id}'.")
-    return _html(h)
+    def escribe(panel):
+        h = serie_html.pagina(id, panel)
+        if not h:
+            raise HTTPException(404, f"No existe la serie '{id}'.")
+        return h
+    return _html(escribe)
 
 
 def _pagina(funcion):
     """Una página que deja elegir algo lo recibe de la dirección: /estados?estado=oaxaca."""
     def elegida(peticion: Request):
-        return _html(funcion(p.panel(), dict(peticion.query_params)))
-    return elegida if "elige" in inspect.signature(funcion).parameters else lambda: _html(funcion(p.panel()))
+        return _html(lambda panel: funcion(panel, dict(peticion.query_params)))
+    return elegida if "elige" in inspect.signature(funcion).parameters else lambda: _html(funcion)
 
 
 app.include_router(herramientas.api)
@@ -507,10 +511,12 @@ for ruta, funcion in paginas.RUTAS.items():
 # Va después de /cuaderno/escribir, para que no la tome por una fecha.
 @app.get("/cuaderno/{fecha}", response_class=HTMLResponse, include_in_schema=False)
 def pagina_lectura(fecha: str):
-    h = cuaderno_html.una(_dia(fecha).isoformat(), p.panel())
-    if not h:
-        raise HTTPException(404, "No hay una lectura de ese día.")
-    return _html(h)
+    def escribe(panel):
+        h = cuaderno_html.una(_dia(fecha).isoformat(), panel)
+        if not h:
+            raise HTTPException(404, "No hay una lectura de ese día.")
+        return h
+    return _html(escribe)
 
 
 @app.exception_handler(404)

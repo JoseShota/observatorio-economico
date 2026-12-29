@@ -102,6 +102,7 @@ El sitio se ve como una página financiera de 1999, con dos aspectos: Página (c
 - `web/css/base.css` es de todas; cada página agrega su hoja. Los colores y las letras se piden por su variable (`--titulo`, `--cifras`, `--trazo`), nunca por su nombre: en Terminal cambian. Solo pesos 400 y 700, sin esquinas redondeadas.
 - `app/cotiza.py` tiene la cinta de arriba y el buscador (`/consulta`), que encuentra series, claves, productos, estados, palabras y páginas.
 - Un tema es una lista de series y sus reglas en `app/temas.py`, y cada serie tiene su página, `/serie/{id}` (`app/serie_html.py`). Una serie nueva se agrega a un grupo de su tema. Los umbrales de los títulos están en `docs/temas.md`.
+- Una página nunca espera a las fuentes: `_html`, en `app/main.py`, la escribe con `panel.copia()` y `web/js/marco.js` pide `/api/estado` si esa copia tiene más de diez minutos. Con la misma `data-huella` solo se corrige la hora; con otra, se avisa. Una hora de consulta escrita en la página lleva `data-al`, para que no cuente como cambio.
 - Lo que se elige (estado, producto, periodo) va en la dirección y lo escribe el servidor; `web/js/elige.js` lo cambia sin recargar.
 - `app/aprender.py` escribe las cinco preguntas y el mapa. Una palabra técnica se define en `app/glosario.py`, con su ejemplo, y se enlaza con `glosario.liga("subyacente")`; en las tres frases de una serie, que son texto, se explica ahí mismo.
 - El verde (`--hoy`) es siempre el último dato y nada más: ▲ y ▼ no llevan color. Un solo eje, a la derecha. Todo debe leerse a 380 px y en los dos aspectos.

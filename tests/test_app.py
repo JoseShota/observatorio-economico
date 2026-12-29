@@ -225,6 +225,29 @@ def test_si_todo_falla_entrega_lo_anterior_sin_insistir(monkeypatch):
     assert p.panel() is viejo and p.panel() is viejo and len(veces) == 1 and p.vencido()
 
 
+def test_una_pagina_sale_al_instante_aunque_su_copia_sea_vieja(monkeypatch):
+    """La página no espera a las fuentes ni se guarda en la red; quien las consulta es /api/estado, que pide la misma página."""
+    import copy, datetime as dt
+    vieja = json.loads(revisiones.SEMILLA.read_text())
+    vieja["estado"]["actualizado"] = "2026-12-29T01:00:00+00:00"
+    nueva, veces = copy.deepcopy(vieja), []
+    nueva["estado"]["actualizado"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    monkeypatch.setattr(p, "_panel", vieja)
+    monkeypatch.setattr(p, "_falla", 0.0)
+    monkeypatch.setattr(p, "construye", lambda: veces.append(1) or nueva)
+    api = TestClient(main.app)
+    de = lambda h: re.search(r'data-hecha="([^"]+)" data-huella="([^"]+)"', h).groups()
+    rutas = ["/", "/serie/mx_inflacion", "/camino?ritmo=4", "/boletin", "/datos", "/consulta?q=in"]
+    antes = [api.get(r) for r in rutas]
+    assert not veces and all(r.status_code == 200 and r.headers["cache-control"] == "no-store" and de(r.text)[0] == vieja["estado"]["actualizado"] for r in antes)
+    assert api.get("/api/estado").json()["actualizado"] == nueva["estado"]["actualizado"] and veces == [1]
+    for a, r in zip(antes, rutas):
+        b = api.get(r)
+        assert "s-maxage" in b.headers["cache-control"] and de(b.text) == (nueva["estado"]["actualizado"], de(a.text)[1]), r  # misma huella: solo cambió la hora
+    nueva["series"] = [s | dict(datos=s["datos"][:-1]) if s["id"] == "mx_inflacion" else s for s in nueva["series"]]
+    assert de(api.get("/serie/mx_inflacion").text)[1] != de(antes[1].text)[1]
+
+
 @pytest.mark.red
 def test_boletin_de_inegi_coincide_con_la_serie():
     """INPC, boletín 807/26: primera quincena de diciembre de 2026."""

@@ -3,6 +3,8 @@
 Cada serie declara una lista de `origenes` en orden de preferencia y se usa el primero que responda.
 Primero va siempre el organismo que produce el dato (`directa=True`); los demás son respaldo. `directa=None` marca lo que se calcula aquí.
 """
+from concurrent.futures import ThreadPoolExecutor
+
 from app import fuentes as f, transforma as t
 
 KEI = "OECD.SDD.STES,DSD_KEI@DF_KEI,4.0"
@@ -451,8 +453,9 @@ def comparacion(series):
         "Brasil": dict(inflacion=[("Banco Central de Brasil", lambda: f.banco_brasil(13522))], tasa=[("Banco Central de Brasil", lambda: f.banco_brasil(432))],
                        desempleo=[("Banco Central de Brasil", lambda: f.banco_brasil(24369))]),
     }
-    filas = []
-    for nombre, bis, codigos in PAISES:
+
+    def pais(x):
+        nombre, bis, codigos = x
         respaldo = dict(
             inflacion=[("OCDE", lambda a=a, x=x: precios(x, a)) for a in codigos for x in (P18, P99)],
             tasa=[("BIS", lambda: f.bis_tasa(bis))],
@@ -468,5 +471,6 @@ def comparacion(series):
                     break
                 except (IndexError, KeyError, RuntimeError, StopIteration):
                     continue
-        filas.append(fila)
-    return filas
+        return fila
+    with ThreadPoolExecutor(len(PAISES)) as hilos:  # cada país espera a su propio organismo, no a los demás
+        return list(hilos.map(pais, PAISES))
