@@ -6,7 +6,7 @@ ese tema. Las oraciones y sus umbrales están en app/carta.py; los dibujos, en a
 import calendar, datetime as dt
 from html import escape
 
-from app import boletin, canasta, carta, dibujo, fichas, lecturas, renglones as r, sitio, transforma as t
+from app import boletin, canasta, carta, cuaderno_html, dibujo, fichas, lecturas, renglones as r, sitio, transforma as t
 from app.dibujo import num
 
 DIAS = "Lunes Martes Miércoles Jueves Viernes Sábado Domingo".split()
@@ -139,6 +139,10 @@ class Dibujos:
         return [o for o in d if dibujo.pos(o[0]) >= dibujo.pos(d[-1][0]) - 10]
 
 
+# La herramienta que sigue a cada parte: con el mismo dato, lo que se puede mover.
+SIGUE = dict(precios=("/camino", "¿Cuándo regresa a la meta? Mueve el ritmo de los precios"), banxico=("/junta", "¿Qué tasa pediría una regla? Mueve los supuestos"))
+
+
 # Lo principal de cada tema, para la tabla de arriba. La inflación es la de la quincena solo si es más nueva que la del mes.
 CUADRO = [("mx_inflacion", "Inflación"), ("mx_subyacente", "Subyacente"), ("mx_tasa_objetivo", "Tasa de Banxico"), ("mx_cetes28", "Cetes a 28 días"), ("mx_bono10", "Bono a 10 años"), ("usdmxn", "Dólar"), ("petroleo_wti", "Petróleo WTI"),
           ("mx_igae", "Actividad"), ("mx_industria", "Industria"), ("mx_consumo", "Consumo"), ("mx_desempleo", "Desocupación"), ("mx_salario_real", "Salario real")]
@@ -162,13 +166,9 @@ def _cuadro(c, e, panel):
             f'<p class="ayuda">Cambio frente al dato anterior. <a href="/temas">Todos, en su regla</a></p></section>') if filas else ""
 
 
-def _lectura(x):
-    apuesta = ""
-    if x.get("apuesta"):
-        prob, dia = f" Probabilidad: {x['probabilidad']} %." if "probabilidad" in x else "", f" Se comprueba el {t.periodo(x['comprueba'])}." if x.get("comprueba") else ""
-        apuesta = f'<p class="apuesta"><b>Apuesta.</b> {escape(x["apuesta"])}{prob}{dia}</p>'
-    parrafos = "".join(f"<p>{escape(p)}</p>" for p in x["lectura"].split("\n\n"))
-    return f'<section class="propia"><h2>Lectura de José Bustamante</h2><p class="ayuda">{t.periodo(x["fecha"])}. Es una opinión, no un dato.</p>{parrafos}{apuesta}</section>'
+def _lectura(x, panel):
+    return (f'<section class="propia"><h2>Lectura de José Bustamante</h2><p class="ayuda">{t.periodo(x["fecha"])}. Es una opinión, no un dato.</p>{cuaderno_html.tarjeta(x, panel)}'
+            '<p class="ayuda"><a href="/cuaderno">Todas sus lecturas y cómo le ha ido en sus apuestas</a></p></section>')
 
 
 def _elige_lectura(c):
@@ -237,14 +237,16 @@ def pagina(panel, corte=None):
         lado, chica = g.intenta("cifra", p["id"]), None if grande and p["id"] == c["tema"] else g.intenta("chica", p["id"])
         junto = f'<div class="lado">{lado or ""}' + (f'<figure>{chica[0]}<figcaption>{escape(chica[1])}</figcaption></figure>' if chica else "") + (g.intenta("mueven", p["id"]) or "") + "</div>" if lado or chica else ""
         if p["id"] == "vigilar":
-            junto = f'<div class="lado calendario"><div class="recuadro"><h3>Calendario</h3>{fechas}</div></div>' if fechas else ""
-        return f'<section class="parte" id="{p["id"]}"><h2 class="rotulo">{p["titulo"]}</h2><div class="texto"><p>{" ".join(frase(f) for f in p["frases"])}</p></div>{junto}</section>'
+            junto = f'<div class="lado calendario"><div class="recuadro"><h3>Calendario</h3>{fechas}<p class="ayuda"><a href="/agenda">Qué se espera de cada uno</a></p></div></div>' if fechas else ""
+        ruta, nombre = SIGUE.get(p["id"], ("", "")) if c["vivo"] else ("", "")
+        sigue = f'<p class="ayuda"><a href="{ruta}">{nombre}</a></p>' if ruta else ""
+        return f'<section class="parte" id="{p["id"]}"><h2 class="rotulo">{p["titulo"]}</h2><div class="texto"><p>{" ".join(frase(f) for f in p["frases"])}</p>{sigue}</div>{junto}</section>'
     cuerpo = "".join(map(parte, c["partes"]))
     palabras = len(" ".join(carta.llano(f["texto"]) for p in c["partes"] for f in p["frases"]).split())
     cuanto = "Lectura de un minuto" if palabras < 170 else "Lectura de dos minutos"
     aviso = _atraso(panel, dia) if c["vivo"] else ('<p class="aviso">Carta reconstruida con las mismas reglas de hoy. Usa los plazos habituales de publicación y las cifras vigentes, así que algún dato puede traer correcciones que ese día no se conocían. '
                                   '<a href="/">Ir a la de hoy</a></p>')
-    pregunta = f'<section class="pregunta recuadro"><h2>Para pensar</h2><p>{x(c["pregunta"]["texto"])}' + (f' Se sabrá el {t.periodo(c["pregunta"]["fecha"])}.' if c["pregunta"]["fecha"] else "") + "</p></section>" if c["pregunta"] else ""
+    pregunta = f'<section class="pregunta recuadro"><h2>Para pensar</h2><p>{x(c["pregunta"]["texto"])}' + (f' Se sabrá el {t.periodo(c["pregunta"]["fecha"])}.' if c["pregunta"]["fecha"] else "") + "</p>" + ('<p class="contesta"><a class="boton" href="/cuaderno/escribir">Escribe tu respuesta</a></p>' if c["vivo"] else "") + "</section>" if c["pregunta"] else ""
     propia = _elige_lectura(c)
     anteriores, d = [], dia.replace(day=1)
     for _ in range(12):
@@ -257,7 +259,7 @@ def pagina(panel, corte=None):
 <h1>{h1}</h1>
 {aviso}{_novedades(c, panel)}{lamina}</div>{_cuadro(c, e, panel)}</div>
 <div class="partes">{cuerpo}</div>
-{pregunta}{_lectura(propia) if propia else ""}
+{pregunta}{_lectura(propia, panel) if propia else ""}
 <section class="pie">{f'<details class="en-celular"><summary>Calendario de los próximos datos</summary>{fechas}</details>' if fechas else ""}<details><summary>Cómo se lee la regla</summary><p>La línea junta los últimos diez años. La franja es donde cayeron ocho de cada diez datos; la marca negra, el dato anterior, y el punto, el último. El corchete es el rango de Banxico, de 2 a 4 %. <a href="/temas">Todos los indicadores en su regla</a></p></details>
 <details><summary>De dónde sale cada una de las {len(cifras)} cifras</summary><div class="ancha"><table class="texto-tabla"><tbody>{tabla}</tbody></table></div></details>
 <details><summary>Cómo se escribe esta Carta</summary><p>La escriben reglas, no un modelo de lenguaje. Cada oración tiene una condición fija y cada cifra se vuelve a leer de su fuente antes de publicarse; si no coincide, la oración no sale. <a href="{sitio.REPO}/blob/main/docs/carta.md">Las reglas y sus umbrales</a> son públicos.</p></details>

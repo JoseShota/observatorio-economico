@@ -120,6 +120,13 @@ def correcciones(s, anotadas):
             f"<div class='ancha'><table><thead><tr><th>Periodo</th><th>Antes</th><th>Ahora</th><th>Lo vimos el</th></tr></thead><tbody>{filas}</tbody></table></div>")
 
 
+# La herramienta que contesta lo que uno se pregunta al ver cada serie.
+_META, _TASA = ("/camino", "Cuándo regresa la inflación a la meta"), ("/junta", "Qué tasa pediría una regla")
+SIGUE = {i: (_META, ("/tu-inflacion", "Tu propia inflación")) for i in ("mx_inflacion", "mx_inflacion_q", "mx_inflacion_mes")} | {i: (_TASA,) for i in ("mx_tasa_objetivo", "mx_tasa_real", "mx_tasa_real_ex")} | {
+    "mx_subyacente": (_META,), "mx_subyacente_q": (_META,), "mx_inflacion_alimentos": (("/tu-inflacion", "Tu propia inflación"),), "mx_cetes28": (("/bolsillo?cuenta=ahorro", "Si tu ahorro le gana a la inflación"),),
+    "mx_salario_nominal": (("/bolsillo?cuenta=sueldo", "Si te alcanzó el aumento"),), "mx_salario_real": (("/bolsillo?cuenta=sueldo", "Si te alcanzó el aumento"),), "usdmxn": (("/cruza?a=usdmxn&amp;b=mx_subyacente", "Si el dólar llega a los precios"),)}
+
+
 def _formula(clave, S):
     """La clave de la fuente. En las calculadas, cada serie que se usa lleva a su página."""
     return re.sub(r"\b[a-z]+_?[a-z_0-9]+\b", lambda m: f'<a href="/serie/{m[0]}">{escape(r.corto(S[m[0]]))}</a>' if m[0] in S else m[0], escape(clave)).replace(" - ", " menos ")
@@ -145,6 +152,7 @@ def pagina(id, panel):
     return sitio.marco(f"/serie/{id}", s["nombre"], s["mide"], panel=panel, hojas=["temas"], guion="graficas", cuerpo=f'''<p class="fecha"><a href="{x.ruta}">{escape(x.nombre)}</a></p>
 <h1 class="de-serie">{escape(s["nombre"])}</h1>
 <p class="cambio">{f"<strong>{mayus(donde)}{'' if 'rango' in donde else ' frente a sus últimos diez años'}.</strong> " if donde else ""}{escape(cambio(s, a))}</p>
+{f'<p class="sigue">{" ".join(f"<a href={chr(34)}{ruta}{chr(34)}>{nombre}</a>" for ruta, nombre in SIGUE[id])}</p>' if id in SIGUE else ""}
 <div class="ficha"><div class="ultimo-dato">{r.cotizacion(s, panel, "Último dato", sale, enlace=False)}{"" if sin else r.clave(bool(f["rango"]))}</div>
 <dl class="lectura">{fila("Qué mide", escape(s["mide"]))}{fila("Cómo se lee", escape(s["lee"]))}{fila("Con qué tener cuidado", escape(s["ojo"]))}</dl></div>
 {f'<p class="aviso">Aviso de datos: {escape("; ".join(s["avisos"]))}.</p>' if s["avisos"] else ""}{historia(s, a, S)}

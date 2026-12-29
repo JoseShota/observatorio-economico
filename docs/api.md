@@ -13,6 +13,8 @@ La API es pública y no pide clave. Las direcciones van después de `https://obs
 | `/api/pronosticos?objetivo=inflacion_mes` | Pronósticos sellados antes del dato, con sus bandas, y las calificaciones de cada competidor. `objetivo`: `inflacion_mes`, `inflacion_mes_siguiente` o `inflacion_12m` |
 | `/api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv` | Historial reconstruido de cada competidor frente al dato. `momento`: `antes` o `encuesta` |
 | `/api/carta?fecha=2026-11-30` | El resumen de una fecha, con cada cifra atada a su dato; sin `fecha`, el de hoy |
+| `/api/cuaderno` | Las lecturas del autor, que son opiniones, con el resultado de sus apuestas y su puntaje |
+| `/api/cuaderno/apuesta?serie=mx_inflacion&periodo=2027-01&signo=>&umbral=4.5` | Una apuesta sobre un dato: cuándo se sabrá, qué tan seguido pasa algo así y, si ya salió, si se cumplió |
 | `/api/boletin` y `/api/boletin/2026-12` | Las ediciones del boletín, y una con sus datos como estaban al cierre |
 | `/api/camino?ritmo=4` | A dónde llega la inflación anual si los precios suben a ese ritmo, y lo que espera Banxico. `producto` y `cambio` agregan un golpe |
 | `/api/tu-inflacion` | Inflación de los hogares por nivel de ingreso y por rubro. `periodo`: un mes o una quincena |
@@ -29,6 +31,6 @@ La API es pública y no pide clave. Las direcciones van después de `https://obs
 
 ## El conector para modelos
 
-`https://observatorio-economico-nine.vercel.app/mcp` es un servidor MCP sin cuenta ni contraseña. Tiene las herramientas `carta`, `panorama`, `catalogo`, `serie`, `estados`, `productos`, `pronosticos` y `revisiones`, y las de [Herramientas](herramientas.md): `camino_de_la_inflacion`, `inflacion_por_ingreso`, `regla_de_tasa`, `cruza_series`, `meses_parecidos`, `pesos_de_hoy` y `agenda_de_datos`.
+`https://observatorio-economico-nine.vercel.app/mcp` es un servidor MCP sin cuenta ni contraseña. Tiene las herramientas `carta`, `panorama`, `catalogo`, `serie`, `estados`, `productos`, `pronosticos`, `revisiones` y `lecturas_del_autor`, y las de [Herramientas](herramientas.md): `camino_de_la_inflacion`, `inflacion_por_ingreso`, `regla_de_tasa`, `cruza_series`, `meses_parecidos`, `pesos_de_hoy` y `agenda_de_datos`.
 
 En Claude se agrega como conector personalizado con esa dirección. [La ayuda de Claude](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) tiene los pasos.

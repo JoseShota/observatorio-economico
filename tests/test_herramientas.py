@@ -412,3 +412,11 @@ def test_el_conector_tiene_las_cuentas():
     import asyncio
     nombres = {x.name for x in asyncio.run(main.mcp.list_tools())}
     assert {"camino_de_la_inflacion", "inflacion_por_ingreso", "regla_de_tasa", "cruza_series", "meses_parecidos", "pesos_de_hoy", "agenda_de_datos"} <= nombres
+
+
+def test_la_carta_y_las_series_llevan_a_su_herramienta(copia):
+    from app import carta_html, serie_html
+    h = carta_html.pagina(copia).split("<main")[1]
+    assert all(f'href="{x}"' in h for x in ("/camino", "/junta", "/agenda")) and set(serie_html.SIGUE) <= {s["id"] for s in copia["series"]}
+    for id, ligas in serie_html.SIGUE.items():
+        assert all(f'href="{x}"' in serie_html.pagina(id, copia) and x.split("?")[0] in herramientas.RUTAS for x, _ in ligas), id
