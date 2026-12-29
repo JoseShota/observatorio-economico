@@ -1,0 +1,3280 @@
+{
+ "temas": [
+  {
+   "id": "dolar",
+   "objetivos": [
+    {
+     "id": "dolar_mes",
+     "nombre": "El dólar del mes siguiente",
+     "unidad": "pesos por dólar",
+     "error": "porcentaje",
+     "adelante": 1,
+     "regla": "sin_cambio",
+     "momentos": {
+      "encuesta": "Al terminar el mes, con la encuesta publicada"
+     },
+     "rivales": {
+      "promedio": "Promedio de los modelos propios",
+      "encuesta": "Encuesta de Banxico, mediana",
+      "sin_cambio": "Sin cambio: el último FIX",
+      "tasas": "Paridad de tasas",
+      "ppa": "Poder de compra"
+     },
+     "historial": [
+      {
+       "momento": "encuesta",
+       "muestra": "todo",
+       "nombre": "Desde 2008",
+       "n": 227,
+       "desde": "2008-01",
+       "hasta": "2026-11",
+       "rivales": {
+        "promedio": {
+         "n": 227,
+         "recm": 2.3611,
+         "eam": 1.6539,
+         "sesgo": -0.0338,
+         "cobertura50": 51.9824,
+         "cobertura80": 79.7357,
+         "n_banda": 227
+        },
+        "encuesta": {
+         "n": 227,
+         "recm": 3.1304,
+         "eam": 2.2688,
+         "sesgo": -0.0274,
+         "cobertura50": 46.696,
+         "cobertura80": 78.8546,
+         "n_banda": 227
+        },
+        "sin_cambio": {
+         "n": 227,
+         "recm": 2.3639,
+         "eam": 1.6445,
+         "sesgo": 0.0167,
+         "cobertura50": 49.7797,
+         "cobertura80": 78.4141,
+         "n_banda": 227
+        },
+        "tasas": {
+         "n": 227,
+         "recm": 2.3709,
+         "eam": 1.6787,
+         "sesgo": -0.1674,
+         "cobertura50": 50.6608,
+         "cobertura80": 80.1762,
+         "n_banda": 227
+        },
+        "ppa": {
+         "n": 227,
+         "recm": 2.3608,
+         "eam": 1.6396,
+         "sesgo": 0.1,
+         "cobertura50": 51.1013,
+         "cobertura80": 79.7357,
+         "n_banda": 227
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "sin_cambio",
+         "n": 227,
+         "diebold_mariano": {
+          "estadistico": -0.4908,
+          "p": 0.624051,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "encuesta",
+         "contra": "sin_cambio",
+         "n": 227,
+         "diebold_mariano": {
+          "estadistico": 4.6909,
+          "p": 5e-06,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "sin_cambio",
+         "distinguible": true
+        },
+        {
+         "rival": "tasas",
+         "contra": "sin_cambio",
+         "n": 227,
+         "diebold_mariano": {
+          "estadistico": 0.5143,
+          "p": 0.607538,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "sin_cambio",
+         "distinguible": false
+        },
+        {
+         "rival": "ppa",
+         "contra": "sin_cambio",
+         "n": 227,
+         "diebold_mariano": {
+          "estadistico": -0.3055,
+          "p": 0.760229,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "ppa",
+         "distinguible": false
+        },
+        {
+         "rival": "promedio",
+         "contra": "encuesta",
+         "n": 227,
+         "diebold_mariano": {
+          "estadistico": -4.6608,
+          "p": 5e-06,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": true
+        },
+        {
+         "rival": "tasas",
+         "contra": "encuesta",
+         "n": 227,
+         "diebold_mariano": {
+          "estadistico": -4.5121,
+          "p": 1e-05,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "tasas",
+         "distinguible": true
+        },
+        {
+         "rival": "ppa",
+         "contra": "encuesta",
+         "n": 227,
+         "diebold_mariano": {
+          "estadistico": -4.7538,
+          "p": 4e-06,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "ppa",
+         "distinguible": true
+        }
+       ]
+      },
+      {
+       "momento": "encuesta",
+       "muestra": "sin_pandemia",
+       "nombre": "Desde 2008, sin 2020 ni 2021",
+       "n": 203,
+       "desde": "2008-01",
+       "hasta": "2026-11",
+       "rivales": {
+        "promedio": {
+         "n": 203,
+         "recm": 2.2585,
+         "eam": 1.6354,
+         "sesgo": -0.0259,
+         "cobertura50": 50.2463,
+         "cobertura80": 78.3251,
+         "n_banda": 203
+        },
+        "encuesta": {
+         "n": 203,
+         "recm": 2.9764,
+         "eam": 2.2318,
+         "sesgo": 0.0098,
+         "cobertura50": 46.798,
+         "cobertura80": 78.3251,
+         "n_banda": 203
+        },
+        "sin_cambio": {
+         "n": 203,
+         "recm": 2.2601,
+         "eam": 1.6243,
+         "sesgo": 0.0313,
+         "cobertura50": 47.7833,
+         "cobertura80": 76.8473,
+         "n_banda": 203
+        },
+        "tasas": {
+         "n": 203,
+         "recm": 2.2678,
+         "eam": 1.6567,
+         "sesgo": -0.153,
+         "cobertura50": 48.7685,
+         "cobertura80": 78.8177,
+         "n_banda": 203
+        },
+        "ppa": {
+         "n": 203,
+         "recm": 2.2582,
+         "eam": 1.6223,
+         "sesgo": 0.1014,
+         "cobertura50": 49.2611,
+         "cobertura80": 78.3251,
+         "n_banda": 203
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "sin_cambio",
+         "n": 203,
+         "diebold_mariano": {
+          "estadistico": -0.2471,
+          "p": 0.805102,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "encuesta",
+         "contra": "sin_cambio",
+         "n": 203,
+         "diebold_mariano": {
+          "estadistico": 5.0136,
+          "p": 1e-06,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "sin_cambio",
+         "distinguible": true
+        },
+        {
+         "rival": "tasas",
+         "contra": "sin_cambio",
+         "n": 203,
+         "diebold_mariano": {
+          "estadistico": 0.5324,
+          "p": 0.595024,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "sin_cambio",
+         "distinguible": false
+        },
+        {
+         "rival": "ppa",
+         "contra": "sin_cambio",
+         "n": 203,
+         "diebold_mariano": {
+          "estadistico": -0.1868,
+          "p": 0.852042,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "ppa",
+         "distinguible": false
+        },
+        {
+         "rival": "promedio",
+         "contra": "encuesta",
+         "n": 203,
+         "diebold_mariano": {
+          "estadistico": -4.9511,
+          "p": 2e-06,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": true
+        },
+        {
+         "rival": "tasas",
+         "contra": "encuesta",
+         "n": 203,
+         "diebold_mariano": {
+          "estadistico": -4.838,
+          "p": 3e-06,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "tasas",
+         "distinguible": true
+        },
+        {
+         "rival": "ppa",
+         "contra": "encuesta",
+         "n": 203,
+         "diebold_mariano": {
+          "estadistico": -4.994,
+          "p": 1e-06,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "ppa",
+         "distinguible": true
+        }
+       ]
+      },
+      {
+       "momento": "encuesta",
+       "muestra": "desde_2020",
+       "nombre": "Desde 2020",
+       "n": 83,
+       "desde": "2020-01",
+       "hasta": "2026-11",
+       "rivales": {
+        "promedio": {
+         "n": 83,
+         "recm": 2.2618,
+         "eam": 1.532,
+         "sesgo": -0.2049,
+         "cobertura50": 54.2169,
+         "cobertura80": 84.3373,
+         "n_banda": 83
+        },
+        "encuesta": {
+         "n": 83,
+         "recm": 3.2305,
+         "eam": 2.399,
+         "sesgo": -0.9133,
+         "cobertura50": 43.3735,
+         "cobertura80": 77.1084,
+         "n_banda": 83
+        },
+        "sin_cambio": {
+         "n": 83,
+         "recm": 2.2635,
+         "eam": 1.5222,
+         "sesgo": -0.1406,
+         "cobertura50": 51.8072,
+         "cobertura80": 84.3373,
+         "n_banda": 83
+        },
+        "tasas": {
+         "n": 83,
+         "recm": 2.2787,
+         "eam": 1.5674,
+         "sesgo": -0.3292,
+         "cobertura50": 51.8072,
+         "cobertura80": 85.5422,
+         "n_banda": 83
+        },
+        "ppa": {
+         "n": 83,
+         "recm": 2.2537,
+         "eam": 1.5089,
+         "sesgo": -0.0803,
+         "cobertura50": 53.012,
+         "cobertura80": 85.5422,
+         "n_banda": 83
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "sin_cambio",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": -0.1857,
+          "p": 0.853161,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "encuesta",
+         "contra": "sin_cambio",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": 3.0164,
+          "p": 0.003405,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "sin_cambio",
+         "distinguible": true
+        },
+        {
+         "rival": "tasas",
+         "contra": "sin_cambio",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": 0.6841,
+          "p": 0.495833,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "sin_cambio",
+         "distinguible": false
+        },
+        {
+         "rival": "ppa",
+         "contra": "sin_cambio",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": -0.5637,
+          "p": 0.574525,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "ppa",
+         "distinguible": false
+        },
+        {
+         "rival": "promedio",
+         "contra": "encuesta",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": -3.0167,
+          "p": 0.003403,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": true
+        },
+        {
+         "rival": "tasas",
+         "contra": "encuesta",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": -2.889,
+          "p": 0.004942,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "tasas",
+         "distinguible": true
+        },
+        {
+         "rival": "ppa",
+         "contra": "encuesta",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": -3.1249,
+          "p": 0.00246,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "ppa",
+         "distinguible": true
+        }
+       ]
+      }
+     ],
+     "vigente": [
+      {
+       "momento": "encuesta",
+       "pronosticos": [
+        {
+         "rival": "promedio",
+         "ronda": "2026-11",
+         "corte": "2026-11-30",
+         "periodo": "2026-12",
+         "valor": 19.7329,
+         "bandas": {
+          "50": [
+           19.4327,
+           20.0378
+          ],
+          "80": [
+           19.1179,
+           20.3678
+          ]
+         },
+         "observado": null
+        },
+        {
+         "rival": "encuesta",
+         "ronda": "2026-11",
+         "corte": "2026-11-30",
+         "periodo": "2026-12",
+         "valor": 18.93,
+         "bandas": {
+          "50": [
+           18.5048,
+           19.3649
+          ],
+          "80": [
+           18.1072,
+           19.7902
+          ]
+         },
+         "observado": null
+        },
+        {
+         "rival": "sin_cambio",
+         "ronda": "2026-11",
+         "corte": "2026-11-30",
+         "periodo": "2026-12",
+         "valor": 19.7268,
+         "bandas": {
+          "50": [
+           19.4171,
+           20.0415
+          ],
+          "80": [
+           19.1111,
+           20.3624
+          ]
+         },
+         "observado": null
+        },
+        {
+         "rival": "tasas",
+         "ronda": "2026-11",
+         "corte": "2026-11-30",
+         "periodo": "2026-12",
+         "valor": 19.7444,
+         "bandas": {
+          "50": [
+           19.4348,
+           20.0589
+          ],
+          "80": [
+           19.1148,
+           20.3947
+          ]
+         },
+         "observado": null
+        },
+        {
+         "rival": "ppa",
+         "ronda": "2026-11",
+         "corte": "2026-11-30",
+         "periodo": "2026-12",
+         "valor": 19.7215,
+         "bandas": {
+          "50": [
+           19.4322,
+           20.0151
+          ],
+          "80": [
+           19.1163,
+           20.3459
+          ]
+         },
+         "observado": null
+        }
+       ]
+      }
+     ],
+     "sellados": [
+      {
+       "momento": "encuesta",
+       "guardados": 0,
+       "n": 0
+      }
+     ]
+    },
+    {
+     "id": "dolar_12m",
+     "nombre": "El dólar a 12 meses",
+     "unidad": "pesos por dólar",
+     "error": "porcentaje",
+     "adelante": 12,
+     "regla": "sin_cambio",
+     "momentos": {
+      "encuesta": "Al terminar el mes, con la encuesta publicada"
+     },
+     "rivales": {
+      "promedio": "Promedio de los modelos propios",
+      "encuesta": "Encuesta de Banxico, mediana",
+      "sin_cambio": "Sin cambio: el último FIX",
+      "tasas": "Paridad de tasas",
+      "ppa": "Poder de compra"
+     },
+     "historial": [
+      {
+       "momento": "encuesta",
+       "muestra": "todo",
+       "nombre": "Desde 2008",
+       "n": 226,
+       "desde": "2008-01",
+       "hasta": "2026-11",
+       "rivales": {
+        "promedio": {
+         "n": 226,
+         "recm": 10.7852,
+         "eam": 8.8462,
+         "sesgo": 0.9701,
+         "cobertura50": 40.708,
+         "cobertura80": 73.0088,
+         "n_banda": 226
+        },
+        "encuesta": {
+         "n": 226,
+         "recm": 11.4781,
+         "eam": 9.2663,
+         "sesgo": 1.2728,
+         "cobertura50": 45.679,
+         "cobertura80": 73.4568,
+         "n_banda": 162
+        },
+        "sin_cambio": {
+         "n": 226,
+         "recm": 11.1671,
+         "eam": 8.9785,
+         "sesgo": 2.2372,
+         "cobertura50": 43.3628,
+         "cobertura80": 73.4513,
+         "n_banda": 226
+        },
+        "tasas": {
+         "n": 226,
+         "recm": 11.3942,
+         "eam": 9.6107,
+         "sesgo": -1.9661,
+         "cobertura50": 38.9381,
+         "cobertura80": 72.1239,
+         "n_banda": 226
+        },
+        "ppa": {
+         "n": 226,
+         "recm": 11.1457,
+         "eam": 8.8377,
+         "sesgo": 4.0151,
+         "cobertura50": 42.9204,
+         "cobertura80": 73.8938,
+         "n_banda": 226
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "sin_cambio",
+         "n": 226,
+         "diebold_mariano": {
+          "estadistico": -1.0535,
+          "p": 0.293264,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "encuesta",
+         "contra": "sin_cambio",
+         "n": 226,
+         "diebold_mariano": {
+          "estadistico": 0.3489,
+          "p": 0.727488,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "sin_cambio",
+         "distinguible": false
+        },
+        {
+         "rival": "tasas",
+         "contra": "sin_cambio",
+         "n": 226,
+         "diebold_mariano": {
+          "estadistico": 0.284,
+          "p": 0.776636,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "sin_cambio",
+         "distinguible": false
+        },
+        {
+         "rival": "ppa",
+         "contra": "sin_cambio",
+         "n": 226,
+         "diebold_mariano": {
+          "estadistico": -0.0394,
+          "p": 0.968641,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "ppa",
+         "distinguible": false
+        },
+        {
+         "rival": "promedio",
+         "contra": "encuesta",
+         "n": 226,
+         "diebold_mariano": {
+          "estadistico": -0.9621,
+          "p": 0.337027,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "tasas",
+         "contra": "encuesta",
+         "n": 226,
+         "diebold_mariano": {
+          "estadistico": -0.0856,
+          "p": 0.931845,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "tasas",
+         "distinguible": false
+        },
+        {
+         "rival": "ppa",
+         "contra": "encuesta",
+         "n": 226,
+         "diebold_mariano": {
+          "estadistico": -0.3952,
+          "p": 0.693038,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "ppa",
+         "distinguible": false
+        }
+       ]
+      },
+      {
+       "momento": "encuesta",
+       "muestra": "sin_pandemia",
+       "nombre": "Desde 2008, sin 2020 ni 2021",
+       "n": 202,
+       "desde": "2008-01",
+       "hasta": "2026-11",
+       "rivales": {
+        "promedio": {
+         "n": 202,
+         "recm": 10.787,
+         "eam": 8.8012,
+         "sesgo": 0.8745,
+         "cobertura50": 41.0891,
+         "cobertura80": 71.7822,
+         "n_banda": 202
+        },
+        "encuesta": {
+         "n": 202,
+         "recm": 11.6381,
+         "eam": 9.3433,
+         "sesgo": 1.3889,
+         "cobertura50": 46.3768,
+         "cobertura80": 70.2899,
+         "n_banda": 138
+        },
+        "sin_cambio": {
+         "n": 202,
+         "recm": 11.1397,
+         "eam": 8.8805,
+         "sesgo": 2.2424,
+         "cobertura50": 44.0594,
+         "cobertura80": 72.7723,
+         "n_banda": 202
+        },
+        "tasas": {
+         "n": 202,
+         "recm": 11.4028,
+         "eam": 9.6696,
+         "sesgo": -1.8827,
+         "cobertura50": 37.6238,
+         "cobertura80": 72.7723,
+         "n_banda": 202
+        },
+        "ppa": {
+         "n": 202,
+         "recm": 11.0284,
+         "eam": 8.7082,
+         "sesgo": 3.7284,
+         "cobertura50": 43.5644,
+         "cobertura80": 73.2673,
+         "n_banda": 202
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "sin_cambio",
+         "n": 202,
+         "diebold_mariano": {
+          "estadistico": -0.8638,
+          "p": 0.388725,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "encuesta",
+         "contra": "sin_cambio",
+         "n": 202,
+         "diebold_mariano": {
+          "estadistico": 0.5107,
+          "p": 0.610097,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "sin_cambio",
+         "distinguible": false
+        },
+        {
+         "rival": "tasas",
+         "contra": "sin_cambio",
+         "n": 202,
+         "diebold_mariano": {
+          "estadistico": 0.2969,
+          "p": 0.766883,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "sin_cambio",
+         "distinguible": false
+        },
+        {
+         "rival": "ppa",
+         "contra": "sin_cambio",
+         "n": 202,
+         "diebold_mariano": {
+          "estadistico": -0.1915,
+          "p": 0.848322,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "ppa",
+         "distinguible": false
+        },
+        {
+         "rival": "promedio",
+         "contra": "encuesta",
+         "n": 202,
+         "diebold_mariano": {
+          "estadistico": -1.0874,
+          "p": 0.278145,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "tasas",
+         "contra": "encuesta",
+         "n": 202,
+         "diebold_mariano": {
+          "estadistico": -0.219,
+          "p": 0.826877,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "tasas",
+         "distinguible": false
+        },
+        {
+         "rival": "ppa",
+         "contra": "encuesta",
+         "n": 202,
+         "diebold_mariano": {
+          "estadistico": -0.7048,
+          "p": 0.481722,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "ppa",
+         "distinguible": false
+        }
+       ]
+      },
+      {
+       "momento": "encuesta",
+       "muestra": "desde_2020",
+       "nombre": "Desde 2020",
+       "n": 83,
+       "desde": "2020-01",
+       "hasta": "2026-11",
+       "rivales": {
+        "promedio": {
+         "n": 83,
+         "recm": 10.7602,
+         "eam": 9.2515,
+         "sesgo": -2.8066,
+         "cobertura50": 37.3494,
+         "cobertura80": 79.5181,
+         "n_banda": 83
+        },
+        "encuesta": {
+         "n": 83,
+         "recm": 11.4906,
+         "eam": 9.7403,
+         "sesgo": -5.2715,
+         "cobertura50": 42.1687,
+         "cobertura80": 78.3133,
+         "n_banda": 83
+        },
+        "sin_cambio": {
+         "n": 83,
+         "recm": 10.8125,
+         "eam": 9.2303,
+         "sesgo": -1.3797,
+         "cobertura50": 38.5542,
+         "cobertura80": 79.5181,
+         "n_banda": 83
+        },
+        "tasas": {
+         "n": 83,
+         "recm": 12.2821,
+         "eam": 10.5026,
+         "sesgo": -6.0658,
+         "cobertura50": 39.759,
+         "cobertura80": 66.2651,
+         "n_banda": 83
+        },
+        "ppa": {
+         "n": 83,
+         "recm": 10.2241,
+         "eam": 8.6592,
+         "sesgo": 0.5766,
+         "cobertura50": 43.3735,
+         "cobertura80": 92.7711,
+         "n_banda": 83
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "sin_cambio",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": -0.0793,
+          "p": 0.936986,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "encuesta",
+         "contra": "sin_cambio",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": 0.3697,
+          "p": 0.712544,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "sin_cambio",
+         "distinguible": false
+        },
+        {
+         "rival": "tasas",
+         "contra": "sin_cambio",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": 0.9835,
+          "p": 0.328232,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "sin_cambio",
+         "distinguible": false
+        },
+        {
+         "rival": "ppa",
+         "contra": "sin_cambio",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": -0.7942,
+          "p": 0.429346,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "ppa",
+         "distinguible": false
+        },
+        {
+         "rival": "promedio",
+         "contra": "encuesta",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": -0.5911,
+          "p": 0.556068,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "tasas",
+         "contra": "encuesta",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": 1.3667,
+          "p": 0.175469,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "ppa",
+         "contra": "encuesta",
+         "n": 83,
+         "diebold_mariano": {
+          "estadistico": -0.5592,
+          "p": 0.577578,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "ppa",
+         "distinguible": false
+        }
+       ]
+      }
+     ],
+     "vigente": [
+      {
+       "momento": "encuesta",
+       "pronosticos": [
+        {
+         "rival": "promedio",
+         "ronda": "2026-11",
+         "corte": "2026-11-30",
+         "periodo": "2027-11",
+         "valor": 19.8763,
+         "bandas": {
+          "50": [
+           18.3206,
+           21.5639
+          ],
+          "80": [
+           17.3958,
+           22.7104
+          ]
+         },
+         "observado": null
+        },
+        {
+         "rival": "encuesta",
+         "ronda": "2026-11",
+         "corte": "2026-11-30",
+         "periodo": "2027-11",
+         "valor": 19.2,
+         "bandas": {
+          "50": [
+           17.7999,
+           20.7102
+          ],
+          "80": [
+           16.5522,
+           22.2714
+          ]
+         },
+         "observado": null
+        },
+        {
+         "rival": "sin_cambio",
+         "ronda": "2026-11",
+         "corte": "2026-11-30",
+         "periodo": "2027-11",
+         "valor": 19.7268,
+         "bandas": {
+          "50": [
+           18.2222,
+           21.3556
+          ],
+          "80": [
+           17.2728,
+           22.5295
+          ]
+         },
+         "observado": null
+        },
+        {
+         "rival": "tasas",
+         "ronda": "2026-11",
+         "corte": "2026-11-30",
+         "periodo": "2027-11",
+         "valor": 20.1356,
+         "bandas": {
+          "50": [
+           18.3553,
+           22.0886
+          ],
+          "80": [
+           17.3769,
+           23.3323
+          ]
+         },
+         "observado": null
+        },
+        {
+         "rival": "ppa",
+         "ronda": "2026-11",
+         "corte": "2026-11-30",
+         "periodo": "2027-11",
+         "valor": 19.6169,
+         "bandas": {
+          "50": [
+           18.2669,
+           21.0667
+          ],
+          "80": [
+           17.2172,
+           22.3511
+          ]
+         },
+         "observado": null
+        }
+       ]
+      }
+     ],
+     "sellados": [
+      {
+       "momento": "encuesta",
+       "guardados": 0,
+       "n": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "banxico",
+   "objetivos": [
+    {
+     "id": "decision",
+     "nombre": "La próxima decisión de Banxico",
+     "unidad": "probabilidad",
+     "error": "probabilidad",
+     "adelante": 0,
+     "regla": "otras_veces",
+     "momentos": {
+      "antes": "Al terminar la reunión anterior",
+      "encuesta": "En la víspera"
+     },
+     "rivales": {
+      "promedio": "Promedio de los modelos propios",
+      "encuesta": "Encuesta de Banxico",
+      "otras_veces": "Lo que siguió otras veces",
+      "economia": "Economía",
+      "mercado": "Mercado",
+      "bosque": "Bosque aleatorio"
+     },
+     "historial": [
+      {
+       "momento": "antes",
+       "muestra": "todo",
+       "nombre": "Todas las decisiones",
+       "n": 122,
+       "desde": "2012-01-20",
+       "hasta": "2026-12-17",
+       "rivales": {
+        "promedio": {
+         "n": 122,
+         "rps": 0.1092,
+         "aciertos": 87,
+         "seguras": 44,
+         "aciertos_seguras": 34
+        },
+        "otras_veces": {
+         "n": 122,
+         "rps": 0.1174,
+         "aciertos": 87,
+         "seguras": 46,
+         "aciertos_seguras": 33
+        },
+        "economia": {
+         "n": 122,
+         "rps": 0.1153,
+         "aciertos": 83,
+         "seguras": 54,
+         "aciertos_seguras": 39
+        },
+        "mercado": {
+         "n": 122,
+         "rps": 0.1097,
+         "aciertos": 86,
+         "seguras": 69,
+         "aciertos_seguras": 52
+        },
+        "bosque": {
+         "n": 122,
+         "rps": 0.1201,
+         "aciertos": 87,
+         "seguras": 35,
+         "aciertos_seguras": 28
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "otras_veces",
+         "n": 122,
+         "diebold_mariano": {
+          "estadistico": -2.602,
+          "p": 0.010436,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": true
+        },
+        {
+         "rival": "economia",
+         "contra": "otras_veces",
+         "n": 122,
+         "diebold_mariano": {
+          "estadistico": -0.7623,
+          "p": 0.447399,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "economia",
+         "distinguible": false
+        },
+        {
+         "rival": "mercado",
+         "contra": "otras_veces",
+         "n": 122,
+         "diebold_mariano": {
+          "estadistico": -1.5358,
+          "p": 0.127223,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "mercado",
+         "distinguible": false
+        },
+        {
+         "rival": "bosque",
+         "contra": "otras_veces",
+         "n": 122,
+         "diebold_mariano": {
+          "estadistico": 0.6053,
+          "p": 0.546107,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "otras_veces",
+         "distinguible": false
+        }
+       ]
+      },
+      {
+       "momento": "antes",
+       "muestra": "sin_pandemia",
+       "nombre": "Sin 2020 ni 2021",
+       "n": 105,
+       "desde": "2012-01-20",
+       "hasta": "2026-12-17",
+       "rivales": {
+        "promedio": {
+         "n": 105,
+         "rps": 0.1093,
+         "aciertos": 75,
+         "seguras": 41,
+         "aciertos_seguras": 32
+        },
+        "otras_veces": {
+         "n": 105,
+         "rps": 0.1161,
+         "aciertos": 74,
+         "seguras": 44,
+         "aciertos_seguras": 32
+        },
+        "economia": {
+         "n": 105,
+         "rps": 0.1166,
+         "aciertos": 70,
+         "seguras": 50,
+         "aciertos_seguras": 37
+        },
+        "mercado": {
+         "n": 105,
+         "rps": 0.1077,
+         "aciertos": 75,
+         "seguras": 60,
+         "aciertos_seguras": 46
+        },
+        "bosque": {
+         "n": 105,
+         "rps": 0.1211,
+         "aciertos": 74,
+         "seguras": 33,
+         "aciertos_seguras": 27
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "otras_veces",
+         "n": 105,
+         "diebold_mariano": {
+          "estadistico": -2.4632,
+          "p": 0.015426,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": true
+        },
+        {
+         "rival": "economia",
+         "contra": "otras_veces",
+         "n": 105,
+         "diebold_mariano": {
+          "estadistico": -0.0537,
+          "p": 0.957286,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "otras_veces",
+         "distinguible": false
+        },
+        {
+         "rival": "mercado",
+         "contra": "otras_veces",
+         "n": 105,
+         "diebold_mariano": {
+          "estadistico": -1.9588,
+          "p": 0.052844,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "mercado",
+         "distinguible": false
+        },
+        {
+         "rival": "bosque",
+         "contra": "otras_veces",
+         "n": 105,
+         "diebold_mariano": {
+          "estadistico": 0.9663,
+          "p": 0.336166,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "otras_veces",
+         "distinguible": false
+        }
+       ]
+      },
+      {
+       "momento": "antes",
+       "muestra": "desde_2020",
+       "nombre": "Desde 2020",
+       "n": 57,
+       "desde": "2020-02-13",
+       "hasta": "2026-12-17",
+       "rivales": {
+        "promedio": {
+         "n": 57,
+         "rps": 0.0973,
+         "aciertos": 43,
+         "seguras": 10,
+         "aciertos_seguras": 9
+        },
+        "otras_veces": {
+         "n": 57,
+         "rps": 0.1107,
+         "aciertos": 44,
+         "seguras": 3,
+         "aciertos_seguras": 1
+        },
+        "economia": {
+         "n": 57,
+         "rps": 0.1002,
+         "aciertos": 44,
+         "seguras": 13,
+         "aciertos_seguras": 8
+        },
+        "mercado": {
+         "n": 57,
+         "rps": 0.1009,
+         "aciertos": 41,
+         "seguras": 25,
+         "aciertos_seguras": 18
+        },
+        "bosque": {
+         "n": 57,
+         "rps": 0.1073,
+         "aciertos": 43,
+         "seguras": 9,
+         "aciertos_seguras": 8
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "otras_veces",
+         "n": 57,
+         "diebold_mariano": {
+          "estadistico": -2.4444,
+          "p": 0.017681,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": true
+        },
+        {
+         "rival": "economia",
+         "contra": "otras_veces",
+         "n": 57,
+         "diebold_mariano": {
+          "estadistico": -1.7588,
+          "p": 0.084073,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "economia",
+         "distinguible": false
+        },
+        {
+         "rival": "mercado",
+         "contra": "otras_veces",
+         "n": 57,
+         "diebold_mariano": {
+          "estadistico": -0.981,
+          "p": 0.330806,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "mercado",
+         "distinguible": false
+        },
+        {
+         "rival": "bosque",
+         "contra": "otras_veces",
+         "n": 57,
+         "diebold_mariano": {
+          "estadistico": -0.4055,
+          "p": 0.686678,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "bosque",
+         "distinguible": false
+        }
+       ]
+      },
+      {
+       "momento": "encuesta",
+       "muestra": "todo",
+       "nombre": "Todas las decisiones",
+       "n": 122,
+       "desde": "2012-01-20",
+       "hasta": "2026-12-17",
+       "rivales": {
+        "promedio": {
+         "n": 122,
+         "rps": 0.0819,
+         "aciertos": 99,
+         "seguras": 58,
+         "aciertos_seguras": 49
+        },
+        "otras_veces": {
+         "n": 122,
+         "rps": 0.1174,
+         "aciertos": 87,
+         "seguras": 46,
+         "aciertos_seguras": 33
+        },
+        "economia": {
+         "n": 122,
+         "rps": 0.1091,
+         "aciertos": 88,
+         "seguras": 66,
+         "aciertos_seguras": 50
+        },
+        "mercado": {
+         "n": 122,
+         "rps": 0.0741,
+         "aciertos": 99,
+         "seguras": 89,
+         "aciertos_seguras": 79
+        },
+        "bosque": {
+         "n": 122,
+         "rps": 0.0907,
+         "aciertos": 95,
+         "seguras": 41,
+         "aciertos_seguras": 35
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "otras_veces",
+         "n": 122,
+         "diebold_mariano": {
+          "estadistico": -5.9132,
+          "p": 0.0,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": true
+        },
+        {
+         "rival": "economia",
+         "contra": "otras_veces",
+         "n": 122,
+         "diebold_mariano": {
+          "estadistico": -1.5809,
+          "p": 0.116537,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "economia",
+         "distinguible": false
+        },
+        {
+         "rival": "mercado",
+         "contra": "otras_veces",
+         "n": 122,
+         "diebold_mariano": {
+          "estadistico": -4.694,
+          "p": 7e-06,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "mercado",
+         "distinguible": true
+        },
+        {
+         "rival": "bosque",
+         "contra": "otras_veces",
+         "n": 122,
+         "diebold_mariano": {
+          "estadistico": -3.7848,
+          "p": 0.000242,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "bosque",
+         "distinguible": true
+        }
+       ]
+      },
+      {
+       "momento": "encuesta",
+       "muestra": "sin_pandemia",
+       "nombre": "Sin 2020 ni 2021",
+       "n": 105,
+       "desde": "2012-01-20",
+       "hasta": "2026-12-17",
+       "rivales": {
+        "promedio": {
+         "n": 105,
+         "rps": 0.0837,
+         "aciertos": 84,
+         "seguras": 52,
+         "aciertos_seguras": 44
+        },
+        "otras_veces": {
+         "n": 105,
+         "rps": 0.1161,
+         "aciertos": 74,
+         "seguras": 44,
+         "aciertos_seguras": 32
+        },
+        "economia": {
+         "n": 105,
+         "rps": 0.1098,
+         "aciertos": 75,
+         "seguras": 61,
+         "aciertos_seguras": 46
+        },
+        "mercado": {
+         "n": 105,
+         "rps": 0.0763,
+         "aciertos": 84,
+         "seguras": 76,
+         "aciertos_seguras": 68
+        },
+        "bosque": {
+         "n": 105,
+         "rps": 0.0939,
+         "aciertos": 80,
+         "seguras": 39,
+         "aciertos_seguras": 33
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "otras_veces",
+         "n": 105,
+         "diebold_mariano": {
+          "estadistico": -5.1389,
+          "p": 1e-06,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": true
+        },
+        {
+         "rival": "economia",
+         "contra": "otras_veces",
+         "n": 105,
+         "diebold_mariano": {
+          "estadistico": -1.2353,
+          "p": 0.21953,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "economia",
+         "distinguible": false
+        },
+        {
+         "rival": "mercado",
+         "contra": "otras_veces",
+         "n": 105,
+         "diebold_mariano": {
+          "estadistico": -3.9127,
+          "p": 0.000164,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "mercado",
+         "distinguible": true
+        },
+        {
+         "rival": "bosque",
+         "contra": "otras_veces",
+         "n": 105,
+         "diebold_mariano": {
+          "estadistico": -2.9782,
+          "p": 0.003616,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "bosque",
+         "distinguible": true
+        }
+       ]
+      },
+      {
+       "momento": "encuesta",
+       "muestra": "desde_2020",
+       "nombre": "Desde 2020",
+       "n": 57,
+       "desde": "2020-02-13",
+       "hasta": "2026-12-17",
+       "rivales": {
+        "promedio": {
+         "n": 57,
+         "rps": 0.0749,
+         "aciertos": 48,
+         "seguras": 23,
+         "aciertos_seguras": 20
+        },
+        "otras_veces": {
+         "n": 57,
+         "rps": 0.1107,
+         "aciertos": 44,
+         "seguras": 3,
+         "aciertos_seguras": 1
+        },
+        "economia": {
+         "n": 57,
+         "rps": 0.0993,
+         "aciertos": 44,
+         "seguras": 23,
+         "aciertos_seguras": 18
+        },
+        "mercado": {
+         "n": 57,
+         "rps": 0.0769,
+         "aciertos": 47,
+         "seguras": 44,
+         "aciertos_seguras": 38
+        },
+        "bosque": {
+         "n": 57,
+         "rps": 0.0785,
+         "aciertos": 47,
+         "seguras": 15,
+         "aciertos_seguras": 14
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "otras_veces",
+         "n": 57,
+         "diebold_mariano": {
+          "estadistico": -3.8907,
+          "p": 0.000268,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": true
+        },
+        {
+         "rival": "economia",
+         "contra": "otras_veces",
+         "n": 57,
+         "diebold_mariano": {
+          "estadistico": -1.1725,
+          "p": 0.245949,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "economia",
+         "distinguible": false
+        },
+        {
+         "rival": "mercado",
+         "contra": "otras_veces",
+         "n": 57,
+         "diebold_mariano": {
+          "estadistico": -2.3481,
+          "p": 0.022425,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "mercado",
+         "distinguible": true
+        },
+        {
+         "rival": "bosque",
+         "contra": "otras_veces",
+         "n": 57,
+         "diebold_mariano": {
+          "estadistico": -3.3735,
+          "p": 0.001352,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "bosque",
+         "distinguible": true
+        }
+       ]
+      },
+      {
+       "momento": "encuesta",
+       "muestra": "con_encuesta",
+       "nombre": "Solo cuando también opinó la encuesta",
+       "n": 75,
+       "desde": "2013-04-26",
+       "hasta": "2026-12-17",
+       "rivales": {
+        "promedio": {
+         "n": 75,
+         "rps": 0.0844,
+         "aciertos": 60,
+         "seguras": 33,
+         "aciertos_seguras": 28
+        },
+        "encuesta": {
+         "n": 75,
+         "rps": 0.0622,
+         "aciertos": 60,
+         "seguras": 45,
+         "aciertos_seguras": 43
+        },
+        "otras_veces": {
+         "n": 75,
+         "rps": 0.125,
+         "aciertos": 54,
+         "seguras": 24,
+         "aciertos_seguras": 15
+        },
+        "economia": {
+         "n": 75,
+         "rps": 0.1063,
+         "aciertos": 54,
+         "seguras": 38,
+         "aciertos_seguras": 29
+        },
+        "mercado": {
+         "n": 75,
+         "rps": 0.079,
+         "aciertos": 59,
+         "seguras": 51,
+         "aciertos_seguras": 44
+        },
+        "bosque": {
+         "n": 75,
+         "rps": 0.0946,
+         "aciertos": 57,
+         "seguras": 23,
+         "aciertos_seguras": 21
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "otras_veces",
+         "n": 75,
+         "diebold_mariano": {
+          "estadistico": -5.3046,
+          "p": 1e-06,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": true
+        },
+        {
+         "rival": "encuesta",
+         "contra": "otras_veces",
+         "n": 75,
+         "diebold_mariano": {
+          "estadistico": -3.8394,
+          "p": 0.000258,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": true
+        },
+        {
+         "rival": "economia",
+         "contra": "otras_veces",
+         "n": 75,
+         "diebold_mariano": {
+          "estadistico": -2.4535,
+          "p": 0.016504,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "economia",
+         "distinguible": true
+        },
+        {
+         "rival": "mercado",
+         "contra": "otras_veces",
+         "n": 75,
+         "diebold_mariano": {
+          "estadistico": -3.9864,
+          "p": 0.000156,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "mercado",
+         "distinguible": true
+        },
+        {
+         "rival": "bosque",
+         "contra": "otras_veces",
+         "n": 75,
+         "diebold_mariano": {
+          "estadistico": -3.3396,
+          "p": 0.001317,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "bosque",
+         "distinguible": true
+        },
+        {
+         "rival": "promedio",
+         "contra": "encuesta",
+         "n": 75,
+         "diebold_mariano": {
+          "estadistico": 1.5802,
+          "p": 0.118336,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "economia",
+         "contra": "encuesta",
+         "n": 75,
+         "diebold_mariano": {
+          "estadistico": 2.7656,
+          "p": 0.00717,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": true
+        },
+        {
+         "rival": "mercado",
+         "contra": "encuesta",
+         "n": 75,
+         "diebold_mariano": {
+          "estadistico": 1.1258,
+          "p": 0.263898,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "bosque",
+         "contra": "encuesta",
+         "n": 75,
+         "diebold_mariano": {
+          "estadistico": 2.1506,
+          "p": 0.034773,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": true
+        }
+       ]
+      }
+     ],
+     "vigente": [
+      {
+       "momento": "antes",
+       "pronosticos": [
+        {
+         "rival": "promedio",
+         "ronda": "2027-02-11",
+         "corte": "2026-12-17",
+         "periodo": "2027-02-11",
+         "valor": [
+          0.1202,
+          0.7417,
+          0.1381
+         ],
+         "bandas": null,
+         "observado": null
+        },
+        {
+         "rival": "otras_veces",
+         "ronda": "2027-02-11",
+         "corte": "2026-12-17",
+         "periodo": "2027-02-11",
+         "valor": [
+          0.1196,
+          0.7717,
+          0.1087
+         ],
+         "bandas": null,
+         "observado": null
+        },
+        {
+         "rival": "economia",
+         "ronda": "2027-02-11",
+         "corte": "2026-12-17",
+         "periodo": "2027-02-11",
+         "valor": [
+          0.1224,
+          0.7967,
+          0.0809
+         ],
+         "bandas": null,
+         "observado": null
+        },
+        {
+         "rival": "mercado",
+         "ronda": "2027-02-11",
+         "corte": "2026-12-17",
+         "periodo": "2027-02-11",
+         "valor": [
+          0.0615,
+          0.7798,
+          0.1588
+         ],
+         "bandas": null,
+         "observado": null
+        },
+        {
+         "rival": "bosque",
+         "ronda": "2027-02-11",
+         "corte": "2026-12-17",
+         "periodo": "2027-02-11",
+         "valor": [
+          0.1768,
+          0.6485,
+          0.1747
+         ],
+         "bandas": null,
+         "observado": null
+        }
+       ]
+      },
+      {
+       "momento": "encuesta",
+       "pronosticos": [
+        {
+         "rival": "promedio",
+         "ronda": "2026-12-17",
+         "corte": "2026-12-12",
+         "periodo": "2026-12-17",
+         "valor": [
+          0.3459,
+          0.608,
+          0.0461
+         ],
+         "bandas": null,
+         "observado": 1
+        },
+        {
+         "rival": "encuesta",
+         "ronda": "2026-12-17",
+         "corte": "2026-12-12",
+         "periodo": "2026-12-17",
+         "valor": [
+          0.03,
+          0.94,
+          0.03
+         ],
+         "bandas": null,
+         "observado": 1
+        },
+        {
+         "rival": "otras_veces",
+         "ronda": "2026-12-17",
+         "corte": "2026-12-12",
+         "periodo": "2026-12-17",
+         "valor": [
+          0.7317,
+          0.2439,
+          0.0244
+         ],
+         "bandas": null,
+         "observado": 1
+        },
+        {
+         "rival": "economia",
+         "ronda": "2026-12-17",
+         "corte": "2026-12-12",
+         "periodo": "2026-12-17",
+         "valor": [
+          0.4859,
+          0.5041,
+          0.01
+         ],
+         "bandas": null,
+         "observado": 1
+        },
+        {
+         "rival": "mercado",
+         "ronda": "2026-12-17",
+         "corte": "2026-12-12",
+         "periodo": "2026-12-17",
+         "valor": [
+          0.0988,
+          0.87,
+          0.0312
+         ],
+         "bandas": null,
+         "observado": 1
+        },
+        {
+         "rival": "bosque",
+         "ronda": "2026-12-17",
+         "corte": "2026-12-12",
+         "periodo": "2026-12-17",
+         "valor": [
+          0.4528,
+          0.45,
+          0.0971
+         ],
+         "bandas": null,
+         "observado": 1
+        }
+       ]
+      }
+     ],
+     "sellados": [
+      {
+       "momento": "antes",
+       "guardados": 0,
+       "n": 0
+      },
+      {
+       "momento": "encuesta",
+       "guardados": 0,
+       "n": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pib",
+   "objetivos": [
+    {
+     "id": "pib_trimestre",
+     "nombre": "El PIB del trimestre en curso",
+     "unidad": "% trimestral",
+     "error": "puntos",
+     "adelante": 0,
+     "regla": "normal",
+     "momentos": {
+      "antes": "Al empezar el trimestre",
+      "encuesta": "Al cerrar el trimestre"
+     },
+     "rivales": {
+      "promedio": "Promedio de los modelos propios",
+      "encuesta": "Encuesta de Banxico, mediana",
+      "normal": "Lo normal: el promedio de diez años",
+      "inercia": "Inercia",
+      "puente": "Puente",
+      "eua": "Estados Unidos"
+     },
+     "historial": [
+      {
+       "momento": "antes",
+       "muestra": "todo",
+       "nombre": "Desde 2014",
+       "n": 50,
+       "desde": "2014-Q2",
+       "hasta": "2026-Q3",
+       "rivales": {
+        "promedio": {
+         "n": 50,
+         "recm": 3.1748,
+         "eam": 1.164,
+         "sesgo": -0.0997,
+         "cobertura50": 44.0,
+         "cobertura80": 76.0,
+         "n_banda": 50
+        },
+        "encuesta": {
+         "n": 50,
+         "recm": 1.3699,
+         "eam": 0.7628,
+         "sesgo": -0.0285,
+         "cobertura50": 33.3333,
+         "cobertura80": 70.0,
+         "n_banda": 30
+        },
+        "normal": {
+         "n": 50,
+         "recm": 3.1318,
+         "eam": 1.147,
+         "sesgo": -0.0661,
+         "cobertura50": 46.0,
+         "cobertura80": 76.0,
+         "n_banda": 50
+        },
+        "inercia": {
+         "n": 50,
+         "recm": 3.6248,
+         "eam": 1.2494,
+         "sesgo": 0.0173,
+         "cobertura50": 48.0,
+         "cobertura80": 80.0,
+         "n_banda": 50
+        },
+        "puente": {
+         "n": 50,
+         "recm": 3.0882,
+         "eam": 1.119,
+         "sesgo": -0.1007,
+         "cobertura50": 40.0,
+         "cobertura80": 80.0,
+         "n_banda": 50
+        },
+        "eua": {
+         "n": 50,
+         "recm": 2.8726,
+         "eam": 1.1543,
+         "sesgo": -0.2159,
+         "cobertura50": 46.0,
+         "cobertura80": 76.0,
+         "n_banda": 50
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "normal",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": 0.3971,
+          "p": 0.69299,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "normal",
+         "distinguible": false
+        },
+        {
+         "rival": "encuesta",
+         "contra": "normal",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": -1.3534,
+          "p": 0.182136,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "inercia",
+         "contra": "normal",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": 0.9924,
+          "p": 0.325877,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "normal",
+         "distinguible": false
+        },
+        {
+         "rival": "puente",
+         "contra": "normal",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": -1.4615,
+          "p": 0.150252,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "puente",
+         "distinguible": false
+        },
+        {
+         "rival": "eua",
+         "contra": "normal",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": -1.3541,
+          "p": 0.181905,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "eua",
+         "distinguible": false
+        },
+        {
+         "rival": "promedio",
+         "contra": "encuesta",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": 1.4019,
+          "p": 0.167247,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "inercia",
+         "contra": "encuesta",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": 1.4431,
+          "p": 0.155359,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "puente",
+         "contra": "encuesta",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": 1.3287,
+          "p": 0.190093,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "eua",
+         "contra": "encuesta",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": 1.3349,
+          "p": 0.188071,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        }
+       ]
+      },
+      {
+       "momento": "antes",
+       "muestra": "sin_pandemia",
+       "nombre": "Desde 2014, sin 2020 ni 2021",
+       "n": 42,
+       "desde": "2014-Q2",
+       "hasta": "2026-Q3",
+       "rivales": {
+        "promedio": {
+         "n": 42,
+         "recm": 0.5842,
+         "eam": 0.479,
+         "sesgo": -0.0397,
+         "cobertura50": 50.0,
+         "cobertura80": 83.3333,
+         "n_banda": 42
+        },
+        "encuesta": {
+         "n": 42,
+         "recm": 0.5878,
+         "eam": 0.4946,
+         "sesgo": 0.025,
+         "cobertura50": 36.3636,
+         "cobertura80": 81.8182,
+         "n_banda": 22
+        },
+        "normal": {
+         "n": 42,
+         "recm": 0.5875,
+         "eam": 0.482,
+         "sesgo": 0.0235,
+         "cobertura50": 52.381,
+         "cobertura80": 83.3333,
+         "n_banda": 42
+        },
+        "inercia": {
+         "n": 42,
+         "recm": 0.5823,
+         "eam": 0.4728,
+         "sesgo": -0.0034,
+         "cobertura50": 54.7619,
+         "cobertura80": 88.0952,
+         "n_banda": 42
+        },
+        "puente": {
+         "n": 42,
+         "recm": 0.5714,
+         "eam": 0.4672,
+         "sesgo": 0.0141,
+         "cobertura50": 45.2381,
+         "cobertura80": 88.0952,
+         "n_banda": 42
+        },
+        "eua": {
+         "n": 42,
+         "recm": 0.6402,
+         "eam": 0.5337,
+         "sesgo": -0.1298,
+         "cobertura50": 54.7619,
+         "cobertura80": 83.3333,
+         "n_banda": 42
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "normal",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": -0.2246,
+          "p": 0.823383,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "encuesta",
+         "contra": "normal",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": 0.0069,
+          "p": 0.994517,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "normal",
+         "distinguible": false
+        },
+        {
+         "rival": "inercia",
+         "contra": "normal",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": -0.5284,
+          "p": 0.600085,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "inercia",
+         "distinguible": false
+        },
+        {
+         "rival": "puente",
+         "contra": "normal",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": -1.0709,
+          "p": 0.290472,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "puente",
+         "distinguible": false
+        },
+        {
+         "rival": "eua",
+         "contra": "normal",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": 1.592,
+          "p": 0.119055,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "normal",
+         "distinguible": false
+        },
+        {
+         "rival": "promedio",
+         "contra": "encuesta",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": -0.0949,
+          "p": 0.924865,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "inercia",
+         "contra": "encuesta",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": -0.1327,
+          "p": 0.895043,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "inercia",
+         "distinguible": false
+        },
+        {
+         "rival": "puente",
+         "contra": "encuesta",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": -0.4068,
+          "p": 0.68629,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "puente",
+         "distinguible": false
+        },
+        {
+         "rival": "eua",
+         "contra": "encuesta",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": 1.2788,
+          "p": 0.208159,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        }
+       ]
+      },
+      {
+       "momento": "antes",
+       "muestra": "desde_2022",
+       "nombre": "Desde 2022",
+       "n": 19,
+       "desde": "2022-Q1",
+       "hasta": "2026-Q3",
+       "rivales": {
+        "promedio": {
+         "n": 19,
+         "recm": 0.711,
+         "eam": 0.6221,
+         "sesgo": 0.1346,
+         "cobertura50": 42.1053,
+         "cobertura80": 73.6842,
+         "n_banda": 19
+        },
+        "encuesta": {
+         "n": 19,
+         "recm": 0.7444,
+         "eam": 0.636,
+         "sesgo": 0.2532,
+         "cobertura50": 36.8421,
+         "cobertura80": 78.9474,
+         "n_banda": 19
+        },
+        "normal": {
+         "n": 19,
+         "recm": 0.7154,
+         "eam": 0.6216,
+         "sesgo": 0.1877,
+         "cobertura50": 47.3684,
+         "cobertura80": 63.1579,
+         "n_banda": 19
+        },
+        "inercia": {
+         "n": 19,
+         "recm": 0.6981,
+         "eam": 0.6065,
+         "sesgo": 0.1583,
+         "cobertura50": 47.3684,
+         "cobertura80": 73.6842,
+         "n_banda": 19
+        },
+        "puente": {
+         "n": 19,
+         "recm": 0.7049,
+         "eam": 0.6059,
+         "sesgo": 0.1621,
+         "cobertura50": 31.5789,
+         "cobertura80": 73.6842,
+         "n_banda": 19
+        },
+        "eua": {
+         "n": 19,
+         "recm": 0.749,
+         "eam": 0.6591,
+         "sesgo": 0.0833,
+         "cobertura50": 52.6316,
+         "cobertura80": 78.9474,
+         "n_banda": 19
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "normal",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "encuesta",
+         "contra": "normal",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "normal",
+         "distinguible": false
+        },
+        {
+         "rival": "inercia",
+         "contra": "normal",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "inercia",
+         "distinguible": false
+        },
+        {
+         "rival": "puente",
+         "contra": "normal",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "puente",
+         "distinguible": false
+        },
+        {
+         "rival": "eua",
+         "contra": "normal",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "normal",
+         "distinguible": false
+        },
+        {
+         "rival": "promedio",
+         "contra": "encuesta",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "inercia",
+         "contra": "encuesta",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "inercia",
+         "distinguible": false
+        },
+        {
+         "rival": "puente",
+         "contra": "encuesta",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "puente",
+         "distinguible": false
+        },
+        {
+         "rival": "eua",
+         "contra": "encuesta",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "encuesta",
+         "distinguible": false
+        }
+       ]
+      },
+      {
+       "momento": "encuesta",
+       "muestra": "todo",
+       "nombre": "Desde 2014",
+       "n": 50,
+       "desde": "2014-Q2",
+       "hasta": "2026-Q3",
+       "rivales": {
+        "promedio": {
+         "n": 50,
+         "recm": 2.3254,
+         "eam": 0.8905,
+         "sesgo": -0.0737,
+         "cobertura50": 50.0,
+         "cobertura80": 84.0,
+         "n_banda": 50
+        },
+        "encuesta": {
+         "n": 50,
+         "recm": 0.9285,
+         "eam": 0.6006,
+         "sesgo": 0.0559,
+         "cobertura50": 30.0,
+         "cobertura80": 60.0,
+         "n_banda": 30
+        },
+        "normal": {
+         "n": 50,
+         "recm": 3.1302,
+         "eam": 1.1465,
+         "sesgo": -0.0649,
+         "cobertura50": 46.0,
+         "cobertura80": 76.0,
+         "n_banda": 50
+        },
+        "inercia": {
+         "n": 50,
+         "recm": 3.543,
+         "eam": 1.2521,
+         "sesgo": 0.0105,
+         "cobertura50": 46.0,
+         "cobertura80": 82.0,
+         "n_banda": 50
+        },
+        "puente": {
+         "n": 50,
+         "recm": 1.2062,
+         "eam": 0.6096,
+         "sesgo": -0.014,
+         "cobertura50": 48.0,
+         "cobertura80": 82.0,
+         "n_banda": 50
+        },
+        "eua": {
+         "n": 50,
+         "recm": 2.3488,
+         "eam": 0.9564,
+         "sesgo": -0.2178,
+         "cobertura50": 52.0,
+         "cobertura80": 84.0,
+         "n_banda": 50
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "normal",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": -1.2763,
+          "p": 0.207871,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "encuesta",
+         "contra": "normal",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": -1.3695,
+          "p": 0.17708,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "inercia",
+         "contra": "normal",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": 0.8453,
+          "p": 0.402046,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "normal",
+         "distinguible": false
+        },
+        {
+         "rival": "puente",
+         "contra": "normal",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": -1.3869,
+          "p": 0.171747,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "puente",
+         "distinguible": false
+        },
+        {
+         "rival": "eua",
+         "contra": "normal",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": -1.3307,
+          "p": 0.189431,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "eua",
+         "distinguible": false
+        },
+        {
+         "rival": "promedio",
+         "contra": "encuesta",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": 1.4273,
+          "p": 0.159828,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "inercia",
+         "contra": "encuesta",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": 1.459,
+          "p": 0.150953,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "puente",
+         "contra": "encuesta",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": 1.0855,
+          "p": 0.283003,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "eua",
+         "contra": "encuesta",
+         "n": 50,
+         "diebold_mariano": {
+          "estadistico": 1.4058,
+          "p": 0.166091,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        }
+       ]
+      },
+      {
+       "momento": "encuesta",
+       "muestra": "sin_pandemia",
+       "nombre": "Desde 2014, sin 2020 ni 2021",
+       "n": 42,
+       "desde": "2014-Q2",
+       "hasta": "2026-Q3",
+       "rivales": {
+        "promedio": {
+         "n": 42,
+         "recm": 0.4861,
+         "eam": 0.3771,
+         "sesgo": -0.0303,
+         "cobertura50": 57.1429,
+         "cobertura80": 92.8571,
+         "n_banda": 42
+        },
+        "encuesta": {
+         "n": 42,
+         "recm": 0.5335,
+         "eam": 0.4441,
+         "sesgo": 0.0834,
+         "cobertura50": 31.8182,
+         "cobertura80": 68.1818,
+         "n_banda": 22
+        },
+        "normal": {
+         "n": 42,
+         "recm": 0.5889,
+         "eam": 0.4815,
+         "sesgo": 0.0256,
+         "cobertura50": 52.381,
+         "cobertura80": 83.3333,
+         "n_banda": 42
+        },
+        "inercia": {
+         "n": 42,
+         "recm": 0.6029,
+         "eam": 0.4985,
+         "sesgo": -0.0204,
+         "cobertura50": 52.381,
+         "cobertura80": 88.0952,
+         "n_banda": 42
+        },
+        "puente": {
+         "n": 42,
+         "recm": 0.4437,
+         "eam": 0.3516,
+         "sesgo": 0.0701,
+         "cobertura50": 54.7619,
+         "cobertura80": 90.4762,
+         "n_banda": 42
+        },
+        "eua": {
+         "n": 42,
+         "recm": 0.5953,
+         "eam": 0.4558,
+         "sesgo": -0.1405,
+         "cobertura50": 57.1429,
+         "cobertura80": 92.8571,
+         "n_banda": 42
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "normal",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": -2.8609,
+          "p": 0.006619,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": true
+        },
+        {
+         "rival": "encuesta",
+         "contra": "normal",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": -1.2966,
+          "p": 0.202006,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "inercia",
+         "contra": "normal",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": 0.8855,
+          "p": 0.381054,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "normal",
+         "distinguible": false
+        },
+        {
+         "rival": "puente",
+         "contra": "normal",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": -2.6706,
+          "p": 0.010807,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "puente",
+         "distinguible": true
+        },
+        {
+         "rival": "eua",
+         "contra": "normal",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": 0.1086,
+          "p": 0.914045,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "normal",
+         "distinguible": false
+        },
+        {
+         "rival": "promedio",
+         "contra": "encuesta",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": -0.9307,
+          "p": 0.357477,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "inercia",
+         "contra": "encuesta",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": 1.411,
+          "p": 0.165795,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "puente",
+         "contra": "encuesta",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": -1.5271,
+          "p": 0.134415,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "puente",
+         "distinguible": false
+        },
+        {
+         "rival": "eua",
+         "contra": "encuesta",
+         "n": 42,
+         "diebold_mariano": {
+          "estadistico": 0.8744,
+          "p": 0.386998,
+          "nucleo": "uniforme"
+         },
+         "menor_error": "encuesta",
+         "distinguible": false
+        }
+       ]
+      },
+      {
+       "momento": "encuesta",
+       "muestra": "desde_2022",
+       "nombre": "Desde 2022",
+       "n": 19,
+       "desde": "2022-Q1",
+       "hasta": "2026-Q3",
+       "rivales": {
+        "promedio": {
+         "n": 19,
+         "recm": 0.6041,
+         "eam": 0.5053,
+         "sesgo": 0.0835,
+         "cobertura50": 47.3684,
+         "cobertura80": 84.2105,
+         "n_banda": 19
+        },
+        "encuesta": {
+         "n": 19,
+         "recm": 0.696,
+         "eam": 0.6171,
+         "sesgo": 0.2563,
+         "cobertura50": 21.0526,
+         "cobertura80": 63.1579,
+         "n_banda": 19
+        },
+        "normal": {
+         "n": 19,
+         "recm": 0.7177,
+         "eam": 0.6221,
+         "sesgo": 0.191,
+         "cobertura50": 47.3684,
+         "cobertura80": 63.1579,
+         "n_banda": 19
+        },
+        "inercia": {
+         "n": 19,
+         "recm": 0.7286,
+         "eam": 0.6402,
+         "sesgo": 0.128,
+         "cobertura50": 47.3684,
+         "cobertura80": 73.6842,
+         "n_banda": 19
+        },
+        "puente": {
+         "n": 19,
+         "recm": 0.5362,
+         "eam": 0.4471,
+         "sesgo": 0.1442,
+         "cobertura50": 36.8421,
+         "cobertura80": 78.9474,
+         "n_banda": 19
+        },
+        "eua": {
+         "n": 19,
+         "recm": 0.7195,
+         "eam": 0.5701,
+         "sesgo": -0.0218,
+         "cobertura50": 47.3684,
+         "cobertura80": 89.4737,
+         "n_banda": 19
+        }
+       },
+       "comparaciones": [
+        {
+         "rival": "promedio",
+         "contra": "normal",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "encuesta",
+         "contra": "normal",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "inercia",
+         "contra": "normal",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "normal",
+         "distinguible": false
+        },
+        {
+         "rival": "puente",
+         "contra": "normal",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "puente",
+         "distinguible": false
+        },
+        {
+         "rival": "eua",
+         "contra": "normal",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "normal",
+         "distinguible": false
+        },
+        {
+         "rival": "promedio",
+         "contra": "encuesta",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "promedio",
+         "distinguible": false
+        },
+        {
+         "rival": "inercia",
+         "contra": "encuesta",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "encuesta",
+         "distinguible": false
+        },
+        {
+         "rival": "puente",
+         "contra": "encuesta",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "puente",
+         "distinguible": false
+        },
+        {
+         "rival": "eua",
+         "contra": "encuesta",
+         "n": 19,
+         "diebold_mariano": null,
+         "menor_error": "encuesta",
+         "distinguible": false
+        }
+       ]
+      }
+     ],
+     "vigente": [
+      {
+       "momento": "antes",
+       "pronosticos": [
+        {
+         "rival": "promedio",
+         "ronda": "2026-Q3",
+         "corte": "2026-08-05",
+         "periodo": "2026-Q3",
+         "valor": 0.3449,
+         "bandas": {
+          "50": [
+           -0.2717,
+           0.9615
+          ],
+          "80": [
+           -0.6625,
+           1.3523
+          ]
+         },
+         "observado": 0.9
+        },
+        {
+         "rival": "encuesta",
+         "ronda": "2026-Q3",
+         "corte": "2026-08-05",
+         "periodo": "2026-Q3",
+         "valor": 0.44,
+         "bandas": {
+          "50": [
+           -0.06,
+           0.94
+          ],
+          "80": [
+           -0.56,
+           1.44
+          ]
+         },
+         "observado": 0.9
+        },
+        {
+         "rival": "normal",
+         "ronda": "2026-Q3",
+         "corte": "2026-08-05",
+         "periodo": "2026-Q3",
+         "valor": 0.3713,
+         "bandas": {
+          "50": [
+           -0.2564,
+           0.999
+          ],
+          "80": [
+           -0.6556,
+           1.3982
+          ]
+         },
+         "observado": 0.9
+        },
+        {
+         "rival": "inercia",
+         "ronda": "2026-Q3",
+         "corte": "2026-08-05",
+         "periodo": "2026-Q3",
+         "valor": 0.3849,
+         "bandas": {
+          "50": [
+           -0.1633,
+           0.9331
+          ],
+          "80": [
+           -0.6286,
+           1.3984
+          ]
+         },
+         "observado": 0.9
+        },
+        {
+         "rival": "puente",
+         "ronda": "2026-Q3",
+         "corte": "2026-08-05",
+         "periodo": "2026-Q3",
+         "valor": 0.2033,
+         "bandas": {
+          "50": [
+           -0.3493,
+           0.7559
+          ],
+          "80": [
+           -0.722,
+           1.1286
+          ]
+         },
+         "observado": 0.9
+        },
+        {
+         "rival": "eua",
+         "ronda": "2026-Q3",
+         "corte": "2026-08-05",
+         "periodo": "2026-Q3",
+         "valor": 0.4466,
+         "bandas": {
+          "50": [
+           -0.1753,
+           1.0685
+          ],
+          "80": [
+           -0.69,
+           1.5832
+          ]
+         },
+         "observado": 0.9
+        }
+       ]
+      },
+      {
+       "momento": "encuesta",
+       "pronosticos": [
+        {
+         "rival": "promedio",
+         "ronda": "2026-Q4",
+         "corte": "2027-01-05",
+         "periodo": "2026-Q4",
+         "valor": 0.4496,
+         "bandas": {
+          "50": [
+           -0.0257,
+           0.9249
+          ],
+          "80": [
+           -0.4221,
+           1.3213
+          ]
+         },
+         "observado": null
+        },
+        {
+         "rival": "encuesta",
+         "ronda": "2026-Q4",
+         "corte": "2027-01-05",
+         "periodo": "2026-Q4",
+         "valor": 0.0,
+         "bandas": {
+          "50": [
+           -0.5,
+           0.5
+          ],
+          "80": [
+           -0.773,
+           0.773
+          ]
+         },
+         "observado": null
+        },
+        {
+         "rival": "normal",
+         "ronda": "2026-Q4",
+         "corte": "2027-01-05",
+         "periodo": "2026-Q4",
+         "valor": 0.3968,
+         "bandas": {
+          "50": [
+           -0.2102,
+           1.0038
+          ],
+          "80": [
+           -0.6317,
+           1.4253
+          ]
+         },
+         "observado": null
+        },
+        {
+         "rival": "inercia",
+         "ronda": "2026-Q4",
+         "corte": "2027-01-05",
+         "periodo": "2026-Q4",
+         "valor": 0.4161,
+         "bandas": {
+          "50": [
+           -0.1318,
+           0.964
+          ],
+          "80": [
+           -0.5307,
+           1.3629
+          ]
+         },
+         "observado": null
+        },
+        {
+         "rival": "puente",
+         "ronda": "2026-Q4",
+         "corte": "2027-01-05",
+         "periodo": "2026-Q4",
+         "valor": 0.6216,
+         "bandas": {
+          "50": [
+           0.1628,
+           1.0804
+          ],
+          "80": [
+           -0.076,
+           1.3192
+          ]
+         },
+         "observado": null
+        },
+        {
+         "rival": "eua",
+         "ronda": "2026-Q4",
+         "corte": "2027-01-05",
+         "periodo": "2026-Q4",
+         "valor": 0.3111,
+         "bandas": {
+          "50": [
+           -0.2272,
+           0.8494
+          ],
+          "80": [
+           -0.8769,
+           1.4991
+          ]
+         },
+         "observado": null
+        }
+       ]
+      }
+     ],
+     "sellados": [
+      {
+       "momento": "antes",
+       "guardados": 0,
+       "n": 0
+      },
+      {
+       "momento": "encuesta",
+       "guardados": 0,
+       "n": 0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "dolar_del_dia_20": {
+  "dolar_mes": {
+   "dia": 20,
+   "n": 227,
+   "recm": 3.0803
+  },
+  "dolar_12m": {
+   "dia": 20,
+   "n": 226,
+   "recm": 11.3496
+  }
+ }
+}
