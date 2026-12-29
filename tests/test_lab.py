@@ -250,6 +250,25 @@ def test_sella_antes_de_la_primera_quincena(monkeypatch, tmp_path):
     assert len(con_encuesta) == len(COMPETIDORES) and not set(con_encuesta) & set(sellos)
 
 
+def test_un_sello_se_repite_con_el_codigo_de_entonces(tmp_path, capfd):
+    """El código de hoy puede pedir una serie que aquel día no existía: así falló con los primeros diez sellos."""
+    repo = tmp_path / "repo"
+    git = lambda *a: subprocess.run(["git", "-C", str(repo), "-c", "user.name=p", "-c", "user.email=p@p", "-c", "commit.gpgsign=false", *a], check=True, capture_output=True, text=True).stdout.strip()
+    modulo = repo / "lab" / "sello.py"
+    modulo.parent.mkdir(parents=True)
+    git("init", "-q")
+    for version, salida in (("de entonces", 0), ("de hoy", 1)):
+        modulo.write_text(f"import os, sys\nprint('código {version}', os.environ['SELLO_AQUI'], sys.argv[-1])\nsys.exit({salida})\n")
+        git("add", "."); git("commit", "-qm", version)
+    archivo = tmp_path / "a.json"
+    archivo.write_text(json.dumps(dict(codigo=git("rev-parse", "HEAD~1"))))
+    assert sello.repite_como_entonces(archivo, repo) == 0 and capfd.readouterr().out == f"código de entonces 1 {archivo}\n"
+    assert len(git("worktree", "list").splitlines()) == 1  # la copia temporal se borra
+    archivo.write_text(json.dumps(dict(codigo="0" * 40)))
+    with pytest.raises(SystemExit, match="Falta el commit"):
+        sello.repite_como_entonces(archivo, repo)
+
+
 def test_un_sello_sin_momento_se_sigue_leyendo(monkeypatch, tmp_path):
     """Los primeros se guardaron antes de que hubiera dos momentos, y un sello no se reescribe."""
     monkeypatch.setattr(sello, "CARPETA", tmp_path)

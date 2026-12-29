@@ -2,12 +2,12 @@
 
     python -m lab.sello            # arma los pronósticos que toca sellar hoy; solo los guarda dentro de GitHub Actions
     python -m lab.sello --revisa   # falla si algún archivo sellado cambió o se borró
-    python -m lab.sello --repite pronosticos/sellados/2026-12/inflacion_mes--encuesta.json   # vuelve a calcularlo con los datos de entonces
+    python -m lab.sello --repite pronosticos/sellados/2026-12/inflacion_mes--encuesta.json   # vuelve a calcularlo con el código y los datos de entonces
 
 La inflación tiene dos ventanas al mes. La primera va del INPC del mes anterior a la primera quincena; la segunda, de la encuesta
 de Banxico al INPC del mes. Las del dólar, Banxico y el PIB están en lab/variables/. Una ventana que se pasó no se sella después: queda el hueco.
 """
-import datetime as dt, json, os, re, subprocess, sys, traceback
+import datetime as dt, json, os, re, subprocess, sys, tempfile, traceback
 from pathlib import Path
 
 from app import revisiones, transforma as t
@@ -129,6 +129,22 @@ def repite(x, raiz=revisiones.RAIZ):
     return arma(json.loads(copia("web/datos/panel.json", check=True)), dt.datetime.fromisoformat(x["sellado"]), cambios=cambios, componentes=componentes, clases=clases)[nombre(x)]
 
 
+def repite_como_entonces(archivo, raiz=revisiones.RAIZ):
+    """Corre `--repite` con la versión del código que selló, en una copia temporal, y devuelve su código de salida: 0 si coincide.
+    El código de hoy no sirve para eso: un modelo cambia, o pide una serie que aquel día no existía."""
+    git = lambda *a: subprocess.run(["git", "-C", str(raiz), *a], capture_output=True, text=True)
+    commit = _abre(archivo)["codigo"]
+    if git("cat-file", "-e", f"{commit}^{{commit}}").returncode:
+        sys.exit(f"Falta el commit {commit}. Baja la historia completa con: git fetch --unshallow")
+    with tempfile.TemporaryDirectory() as carpeta:
+        copia = Path(carpeta) / "entonces"
+        try:
+            git("worktree", "add", "--detach", str(copia), commit).check_returncode()
+            return subprocess.run([sys.executable, "-m", "lab.sello", "--repite", str(archivo.resolve())], cwd=copia, env=os.environ | {"SELLO_AQUI": "1"}).returncode
+        finally:
+            git("worktree", "remove", "--force", str(copia))
+
+
 def _motor():
     from lab.variables import motor  # él importa este archivo
     return motor
@@ -141,7 +157,10 @@ def numeros(x):
 
 def main():
     if "--repite" in sys.argv:
-        x = _abre(Path(sys.argv[-1]))
+        archivo = Path(sys.argv[-1])
+        if "SELLO_AQUI" not in os.environ:
+            sys.exit(repite_como_entonces(archivo))
+        x = _abre(archivo)
         y = repite(x)
         igual = len(numeros(x)) == len(numeros(y)) and all(abs(a - b) < 2e-4 for a, b in zip(numeros(x), numeros(y)))  # otro procesador puede mover el cuarto decimal
         print(f"sellado: {x['valor']} {x['bandas']}", f"repetido: {y['valor']} {y['bandas']}", "coinciden" if igual else "NO coinciden", sep="\n")
