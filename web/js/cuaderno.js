@@ -120,6 +120,7 @@ function regresa(b) {
     const r = b.respuestas?.[g.dataset.id];
     if (!r) continue;
     $('textarea', g).value = r.texto || '';
+    if (b.de && b.de !== hoja.dataset.cifra) continue; // salió otro dato desde entonces: lo que se dijo a ojo era del anterior
     if (r.ojo) g.dataset.ojo = r.ojo; else if (r.visto) g.dataset.visto = '1';
     resuelve(g);
   }
@@ -232,7 +233,7 @@ async function mias() {
   const x = lee(), otras = Object.entries(x).filter(([k, b]) => k !== clave || b.terminada).filter(([, b]) => b.lectura || b.apuesta).sort(([a], [b]) => a < b ? 1 : -1), caja = $('#mias');
   caja.hidden = !otras.length;
   const lista = $('.lista', caja);
-  lista.innerHTML = otras.map(([k, b]) => `<article data-clave="${esc(k)}"><h3>${esc(b.nombre)}, ${esc(b.cifra)}</h3><p class="ayuda">${esc(fecha(b.fecha))}${b.publicada ? '. Publicada' : b.terminada ? '' : '. Sin terminar'}.</p><p>${esc(b.lectura || 'Todavía sin conclusión.')}</p>${b.oracion ? `<p>${esc(b.oracion)} Le diste ${esc(b.probabilidad)} %. <strong class="va"></strong></p>` : ''}<p class="acciones">${b.fecha === hoja.dataset.fecha ? `<a href="/cuaderno/escribir?dato=${esc(b.dato)}">Seguir</a> ` : ''}${b.texto ? '<button class="enlace" data-mia="baja">Descargar</button> ' : ''}<button class="enlace" data-mia="borra">Borrar</button></p></article>`).join('');
+  lista.innerHTML = otras.map(([k, b]) => `<article data-clave="${esc(k)}"><h3>${esc(b.nombre)}, ${esc(b.cifra)}</h3><p class="ayuda">${esc(fecha(b.fecha))}${b.publicada ? '. Publicada' : b.terminada ? '' : '. Sin terminar'}.</p><p>${esc(b.lectura || 'Todavía sin conclusión.')}</p>${b.oracion ? `<p>${esc(b.oracion)} Le diste ${esc(b.probabilidad)} %. <strong class="va"></strong></p>` : ''}<p class="acciones">${b.fecha === hoja.dataset.fecha ? `<a href="/cuaderno/escribir?dato=${esc(b.dato)}">Seguir</a> ` : b.terminada ? '' : '<button class="enlace" data-mia="sigue">Seguir hoy</button> '}${b.texto ? '<button class="enlace" data-mia="baja">Descargar</button> ' : ''}<button class="enlace" data-mia="borra">Borrar</button></p></article>`).join('');
   for (const [k, b] of otras) {
     if (!b.regla) continue;
     const va = $('.va', todos('article', lista).find(a => a.dataset.clave === k));
@@ -248,6 +249,12 @@ $('#mias').addEventListener('click', ev => {
   if (!b) return;
   const x = lee();
   if (b.dataset.mia === 'baja') baja(`lectura-${x[k].fecha}.md`, x[k].texto);
+  else if (b.dataset.mia === 'sigue') { // un borrador de otro día pasa a hoy, salvo que hoy ya haya uno de ese dato
+    const hoy = `${hoja.dataset.fecha} ${x[k].dato}`;
+    if (!x[hoy]) { x[hoy] = {...x[k], fecha: hoja.dataset.fecha, de: x[k].cifra}; delete x[k]; escribe(x); }
+    tocado = false; clearTimeout(espera);
+    location.assign(`/cuaderno/escribir?dato=${encodeURIComponent(x[hoy].dato)}`);
+  }
   else if (b.dataset.seguro) { delete x[k]; escribe(x); mias(); }
   else { b.dataset.seguro = '1'; b.textContent = '¿Borrar? Pulsa otra vez'; }
 });

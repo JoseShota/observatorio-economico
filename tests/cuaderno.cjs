@@ -100,6 +100,17 @@ async function sinClave(navegador, sitio) {
   debe(await p.locator('[name=lectura]').inputValue() === '', 'otro dato empieza en blanco');
   const seguir = p.locator('#mias article a', {hasText: 'Seguir'});
   debe((await seguir.getAttribute('href')).includes('dato=mx_inflacion'), 'y se puede volver al anterior');
+  await p.evaluate(() => { // el mismo borrador, sin terminar y de otro día
+    const x = JSON.parse(localStorage.cuaderno), [k, b] = Object.entries(x).find(([, b]) => b.lectura);
+    localStorage.cuaderno = JSON.stringify({[`2026-12-01 ${b.dato}`]: {...b, fecha: '2026-12-01', terminada: false}});
+  });
+  await p.reload({waitUntil: 'networkidle'});
+  await p.getByRole('button', {name: 'Seguir hoy'}).click();
+  await p.waitForURL('**/cuaderno/escribir?dato=mx_inflacion*');
+  await p.waitForLoadState('networkidle');
+  await sigue(p); // un borrador de otro día se puede terminar hoy
+  await p.locator('.fin .principal').click();
+  await p.locator('#final:not([hidden])').waitFor();
   await p.getByRole('button', {name: 'Borrar'}).click();
   debe(await p.locator('#mias article').count() === 1, 'borrar pide confirmar');
   await p.getByRole('button', {name: '¿Borrar? Pulsa otra vez'}).click();
