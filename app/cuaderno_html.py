@@ -105,7 +105,7 @@ def _por_cerrar(panel):
             pregunta = '<div class="seg" role="group" aria-label="¿Se cumplió?"><button type="button" data-cumplio="1" aria-pressed="false">Se cumplió</button><button type="button" data-cumplio="0" aria-pressed="false">No se cumplió</button></div>' if libre else ""
             filas.append(f'<form class="cierre" data-fecha="{x["fecha"]}"><h3><a href="/cuaderno/{x["fecha"]}">{t.periodo(x["fecha"])}</a></h3><p>{_pega(x["apuesta"])} {escape(estado(x, y))}</p>{pregunta}'
                          f'<label class="campo">Qué aprendiste <textarea class="papel" rows="2" maxlength="{c.LIMITES["texto"]}" required></textarea></label><button class="boton">Guardar lo que aprendí</button><p class="aviso" role="status" hidden></p></form>')
-    return f'<section class="recuadro por-cerrar solo-autor" hidden><h2>Ya se saben</h2>{"".join(filas)}</section>' if filas else ""
+    return f'<section class="recuadro por-cerrar solo-autor" hidden><h2>Apuestas que ya se saben</h2>{"".join(filas)}</section>' if filas else ""
 
 
 def escribir(panel, elige=None):

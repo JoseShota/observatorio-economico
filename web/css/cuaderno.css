@@ -41,7 +41,7 @@ input[type=password]{min-height:36px;padding:3px 8px;background:light-dark(#fff,
 .recuadro.contra{max-width:780px}.contra .contraste div:first-child{padding-top:4px}
 .publica{margin-top:16px;max-width:660px}.clave{max-width:420px}.clave .boton{margin-top:12px}
 .lista article,.cierre{padding-block:15px;border-top:1px solid var(--linea);max-width:780px}.lista .acciones,.cierre .boton{margin-top:8px}
-.por-cerrar{max-width:780px;margin-top:20px}.por-cerrar .cierre:first-of-type{border-top:0;padding-top:4px}
+.por-cerrar{max-width:780px;margin-top:20px}.cierre .seg{margin-top:8px}.por-cerrar .cierre:first-of-type{border-top:0;padding-top:4px}
 
 /* lo publicado */
 .portadilla{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px 40px;align-items:start}.portadilla>.recuadro{margin-top:0}

@@ -216,7 +216,7 @@ async function conClave(caja, haz, listo) {
 // ---------- lo que se aprendió
 for (const f of todos('.cierre')) {
   const grupo = $('.seg', f), aviso = $('[role=status]', f);
-  grupo?.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) pulsa(grupo, b); });
+  grupo?.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { pulsa(grupo, b); aviso.hidden = true; } });
   f.addEventListener('submit', ev => {
     ev.preventDefault();
     aviso.hidden = false;
