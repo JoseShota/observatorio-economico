@@ -44,7 +44,7 @@ Un cambio se anota al final, con fecha y motivo.
 | Competidor | Qué hace |
 |---|---|
 | Lo de otras veces (la regla simple) | Con qué frecuencia Banxico bajó, esperó o subió después de una decisión como la última. A cada cuenta se le suma uno, para no dar nunca un cero |
-| Encuesta de Banxico | Qué porcentaje de los especialistas espera la tasa abajo, igual o arriba de la actual al cierre del trimestre de la reunión. Solo en la víspera, y solo si se levantó después del mes de la decisión anterior |
+| Encuesta de Banxico | Qué porcentaje de los especialistas espera la tasa abajo, igual o arriba de la actual al cierre del trimestre de la reunión. Solo en la víspera, y solo si la decisión anterior fue antes del día 15 del mes de la encuesta, porque las respuestas se reciben en la segunda mitad |
 | Economía | Un logit ordenado con la última decisión, la inflación esperada a 12 meses, el cambio de la subyacente en tres meses, la tasa real esperada y lo que hizo la Reserva Federal desde la decisión anterior |
 | Mercado | Un logit ordenado con la última decisión, los Cetes a 91 días menos los de 28 y los de 28 menos la tasa objetivo, en su última subasta |
 | Bosque aleatorio | 500 árboles con las variables de los dos anteriores, un tercio al azar en cada división y al menos cinco decisiones por hoja, como el de inflación |
@@ -92,3 +92,4 @@ Un cambio se anota al final, con fecha y motivo.
 | Fecha | Cambio |
 |---|---|
 | 2026-12-29 | Primera versión, antes de calcular errores |
+| 2026-12-29 | Todavía sin calcular errores: la encuesta sobre la tasa cuenta si se contestó después de la decisión anterior. Antes se pedía que fuera de un mes posterior, y eso quitaba tres de cada cuatro sin razón |

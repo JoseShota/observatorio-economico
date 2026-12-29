@@ -7,10 +7,10 @@ NIVELES = (50, 80)
 VENTANA, MINIMO = 120, 60  # la banda sale de los últimos diez años de errores y exige al menos cinco
 
 
-def banda(valor, errores, nivel):
-    """Intervalo que habría contenido `nivel` % de los errores pasados. Con menos de MINIMO errores no hay banda."""
-    e = sorted(abs(x) for x in errores[-VENTANA:])
-    if len(e) < MINIMO:
+def banda(valor, errores, nivel, ventana=VENTANA, minimo=MINIMO):
+    """Intervalo que habría contenido `nivel` % de los errores pasados. Con menos de `minimo` errores no hay banda."""
+    e = sorted(abs(x) for x in errores[-ventana:])
+    if len(e) < minimo:
         return None
     ancho = e[min(math.ceil((len(e) + 1) * nivel / 100), len(e)) - 1]
     return [round(valor - ancho, 4), round(valor + ancho, 4)]
