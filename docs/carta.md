@@ -19,7 +19,7 @@ El trabajo diario de GitHub avisa por correo si una oración se quedó fuera.
 
 ## La estructura
 
-Un titular y seis partes, siempre en este orden: **Precios, Banxico, El dólar, Actividad, Empleo y Qué vigilar**. Al lado de cada parte va su cifra principal sobre la regla de diez años, con la palabra que dice si es alta o baja (los cortes están en [`docs/diseno.md`](diseno.md)), y una gráfica pequeña. Al final van una pregunta para pensar y la lista de dónde sale cada cifra.
+Un titular y seis partes, siempre en este orden: **Precios, Banxico, El dólar, Actividad, Empleo y Qué vigilar**. Al lado de cada parte va su cifra principal sobre la regla de diez años, con la palabra que dice si es alta o baja (los cortes están en [`docs/diseno.md`](diseno.md)), y una gráfica pequeña. Precios lleva también las listas de los cuatro productos que más empujaron y los cuatro que más frenaron la inflación de ese periodo, ordenados por los puntos que aportan, con el cambio de su precio (`canasta.consulta`). Arriba, junto al titular, «Los datos de hoy» son doce series con su último dato y su cambio frente al anterior. Al final van una pregunta para pensar y la lista de dónde sale cada cifra.
 
 Si el titular sale de un dato, abajo de él va la gráfica grande de ese tema, con diez años de historia. En un día sin cambios grandes no hay gráfica grande. Si en la semana no salió nada, la página lo dice y da la fecha del siguiente dato. Si las fuentes llevan más de dos días sin contestar, avisa de cuándo son las cifras.
 

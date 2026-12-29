@@ -76,9 +76,11 @@ app/decisiones.py   decisiones de Banxico con su votación, y las fechas de Banx
 app/boletin.py      revisa y cierra cada edición de boletin/
 app/pronosticos.py  lee lo sellado y sus calificaciones; no calcula nada
 app/sitio.py        el marco de todas las páginas; app/dibujo.py, sus gráficas y la regla
+app/cotiza.py       la cinta de cotizaciones, las claves cortas y el buscador
 app/temas.py        Temas y sus seis páginas; app/renglones.py, una serie en un renglón
 app/serie_html.py   la página de cada serie; productos_html.py, estados_html.py y mundo_html.py, las suyas
 app/pronosticos_html.py  la página de Pronósticos
+app/aprender.py     las cinco preguntas, el mapa y los ejemplos; app/glosario.py, las palabras
 app/datos.py        la página de datos; app/acerca.py, la de quién lo hace
 app/compartir.py    la imagen que sale al compartir cada página
 app/main.py         páginas, API y MCP
