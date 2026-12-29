@@ -36,7 +36,20 @@ La portada contesta, en este orden, qué es esto, qué pasó, cómo está la eco
 
 **Lo que se espera** de cada cifra sale del consenso guardado para ese dato. Si no hay, es lo que la encuesta de Banxico espera para el cierre del año; desde noviembre, para el del año siguiente. La desocupación lleva al lado la informalidad, porque sola engaña. En la Carta de otra fecha no se usa la encuesta, porque la guardada es la de hoy.
 
-**Cada parte** abre con un encabezado que la resume, sigue con sus oraciones y lleva al lado la figura que la explica:
+**Cada parte** abre con un encabezado que la resume, dice lo esencial, sigue con el detalle y lleva al lado la figura que la explica. Lo esencial es qué pasó y lo que sostiene el encabezado; todo lo demás es detalle:
+
+| Parte | Lo esencial | El detalle |
+|---|---|---|
+| Crecimiento | El PIB del último trimestre, cuántos sectores crecieron y cuál pesó más. | El dato del mes, la distancia al nivel más alto y la inversión. Si el mes contradice al trimestre, o si no hay PIB, el mes es esencial. |
+| Empleo | La desocupación y cuántos ocupados son informales. | Los puestos del IMSS y el aviso de que la desocupación casi siempre es baja. |
+| Precios | La inflación, el producto que más pesó, la subyacente y la no subyacente. | Lo que se esperaba, la sorpresa y el cambio de la quincena o del mes. |
+| El precio del dinero | La última decisión, la tasa real y el rango neutral. | La votación, qué no se sabía ese día y la Reserva Federal. |
+| El tipo de cambio | El precio, su cambio en tres meses y lo que cuestan cien dólares. | Su gráfica. |
+| Finanzas públicas | El déficit y la deuda. | El déficit sin intereses, los intereses, los ingresos y el gasto. |
+
+En una pantalla grande sale todo. **En el celular sale lo esencial**, y un botón abre el detalle y la figura de cada tema; su texto nombra lo que hay adentro ese día. Así la portada cabe en unas seis pantallas en vez de ocho. Funciona sin JavaScript, y en un navegador que no conoce la regla que lo esconde (`:has`) sale todo abierto. Cuando la noticia del día es la inflación, la figura que dice de dónde salen sus puntos queda a la vista. Una oración del detalle tiene que entenderse sola, porque se lee aparte de las esenciales.
+
+Las figuras:
 
 | Parte | Figura |
 |---|---|

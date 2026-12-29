@@ -1,7 +1,7 @@
 """La portada: la Carta del día. Sale escrita del servidor, sin JavaScript: se lee igual en un celular viejo, en un lector de pantalla o impresa.
 
 Primero, qué es esto; después la noticia, la economía en cinco cifras, el porqué de cada una, qué esperamos, qué vigilar y qué más hay. Cada parte abre con su
-encabezado y lleva al lado la figura que la explica. Las oraciones y sus umbrales están en app/carta.py; las cinco cifras, los pronósticos y la agenda, en
+encabezado, dice lo esencial y después el detalle, con la figura que la explica al lado; en el celular el detalle se abre con un toque. Las oraciones y sus umbrales están en app/carta.py; las cinco cifras, los pronósticos y la agenda, en
 app/portada.py; los dibujos, en app/dibujo.py, y el marco de la página, en app/sitio.py.
 """
 import datetime as dt
@@ -63,8 +63,8 @@ class Dibujos:
         I, total, n = {x["id"]: x["incidencia"] for x in r["componentes"]}, r["inflacion"], g[False]
         fila = lambda nombre, x, clase: f'<div{clase}><span><b>{nombre}</b> {num(x["variacion"])}{N}% en un año</span><i style="width:{x["incidencia"] / total * 100:.1f}%"></i><strong>{num(x["incidencia"])}</strong></div>'
         return (f'<figure class="origen"><h4>De dónde salen los {num(total)} puntos de la inflación</h4>{fila("Subyacente", g[True], "")}{fila("No subyacente", n, " class=" + chr(34) + "no" + chr(34))}'
-                f'<figcaption>La no subyacente pesa {round(n["peso"])}{N}% del gasto y pone {round(n["incidencia"] / total * 100)}{N}% de la inflación. Dentro de ella: frutas y verduras, {num(I["frutas_verduras"])}; energía y tarifas, {num(I["energeticos"] + I["tarifas"])}; '
-                f'carnes, pescado y huevo, {num(I["pecuarios"])}. {dibujo.mayus(t.periodo(r["periodo"]))}. Cálculo propio con datos de INEGI.</figcaption></figure>')
+                f'<figcaption>La no subyacente pesa {round(n["peso"])}{N}% del gasto y pone {round(n["incidencia"] / total * 100)}{N}% de la inflación. <span class="resto">Dentro de ella: frutas y verduras, {num(I["frutas_verduras"])}; energía y tarifas, {num(I["energeticos"] + I["tarifas"])}; '
+                f'carnes, pescado y huevo, {num(I["pecuarios"])}.</span> {dibujo.mayus(t.periodo(r["periodo"]))}. Cálculo propio con datos de INEGI.</figcaption></figure>')
 
     def explica_banxico(self):
         """La tasa sin la inflación que se espera, contra el rango neutral. La última usa la decisión más reciente, como la oración de la Carta."""
@@ -170,6 +170,17 @@ class Dibujos:
 SIGUE = dict(actividad=(("/produccion", "Industria, consumo e inversión"),), empleo=(("/estados", "Cómo está cada estado"),), precios=(("/camino", "Cuándo regresa a la meta"),), banxico=(("/junta", "Qué tasa pediría una regla"),),
              dolar=(("/serie/usdmxn", "El dólar en su historia"),), finanzas=(("/finanzas", "Ingresos, gasto y deuda desde 2000"),))
 
+# Qué hay en el detalle de cada parte: cómo se nombra en el botón que lo abre en el celular y con qué se reconoce. Lo que ese día no salió no se ofrece.
+DETALLE = dict(actividad=(("los sectores", 'class="mueven"'), ("el último mes", " en el mes."), ("la inversión", "La inversión ")), empleo=(("los informales", "personas informales de cada cien"), ("los puestos del IMSS", "en el IMSS")),
+               precios=(("los productos", 'class="mueven"'), ("lo que se esperaba", "esperaba")), banxico=(("la votación", "La decisión fue unánime"), ("la votación", "votó por"), ("la votación", "votaron por"), ("la tasa real", "Tasa real"), ("la Reserva Federal", "Reserva Federal")),
+               dolar=(("su gráfica", "<svg"),), finanzas=(("los ingresos", 'class="cuentas"'), ("el gasto", 'class="cuentas"'), ("los intereses", "Los intereses ")))
+
+
+def _abre(parte, dentro):
+    """El botón del celular. No necesita JavaScript: la hoja de estilo esconde el detalle mientras está cerrado, y en una pantalla grande el detalle sale siempre."""
+    hay = list(dict.fromkeys(nombre for nombre, marca in DETALLE.get(parte, ()) if marca in dentro)) or ["el detalle"] * bool(dentro)
+    return f'<details class="mas"><summary>Ver {carta._lista(hay)}</summary></details>' if hay else ""
+
 
 def _lectura(x, panel):
     return (f'<section class="propia"><h2>Lectura de José Bustamante</h2><p class="ayuda">{t.periodo(x["fecha"])}. Es una opinión, no un dato.</p>{cuaderno_html.tarjeta(x, panel)}'
@@ -241,9 +252,10 @@ def pagina(panel, corte=None):
         explica, chica = g.intenta("explica", p["id"]), None if grande and p["id"] == c["tema"] else g.intenta("chica", p["id"])
         chica = None if explica and p["id"] in ("actividad", "precios") else chica
         junto = (explica or "") + (f'<figure class="chica">{chica[0]}<figcaption>{escape(chica[1])}</figcaption></figure>' if chica else "")
-        encabeza, texto = cabeza(p), " ".join(frase(f) for f in p["frases"] if not f.get("ya") or not p["encabezado"])
+        encabeza, frases = cabeza(p), [f for f in p["frases"] if not f.get("ya") or not p["encabezado"]]
+        texto, detalle = (" ".join(frase(f) for f in frases if ("detalle" in f) == cual) for cual in (False, True))
         ligas = " ".join(f'<a href="{ruta}">{nombre}</a>' for ruta, nombre in SIGUE.get(p["id"], ())) if c["vivo"] else ""
-        return (f'<section class="parte" id="{p["id"]}"><h2 class="rotulo">{p["titulo"]}</h2><div class="texto">{encabeza}{f"<p>{texto}</p>" if texto else ""}{f"<p class={chr(34)}ayuda sigue{chr(34)}>{ligas}</p>" if ligas else ""}</div>'
+        return (f'<section class="parte{" noticia-del-dia" if grande and p["id"] == c["tema"] else ""}" id="{p["id"]}"><h2 class="rotulo">{p["titulo"]}</h2><div class="texto">{encabeza}{f"<p>{texto}</p>" if texto else ""}{_abre(p["id"], detalle + junto)}{f"<p class={chr(34)}detalle{chr(34)}>{detalle}</p>" if detalle else ""}{f"<p class={chr(34)}ayuda sigue{chr(34)}>{ligas}</p>" if ligas else ""}</div>'
                 + (f'<div class="lado{"" if explica and chica else " una"}">{junto}</div>' if junto else "") + "</section>")
     cuerpo = "".join(parte(p) for p in c["partes"] if not (c["vivo"] and p["id"] == "vigilar"))
     sigue = next((p for p in c["partes"] if p["id"] == "vigilar"), dict(encabezado=None)) if c["vivo"] else None
