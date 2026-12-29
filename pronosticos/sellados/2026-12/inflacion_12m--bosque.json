@@ -1,0 +1,83 @@
+{
+ "objetivo": "inflacion_12m",
+ "rival": "bosque",
+ "ronda": "2026-12",
+ "momento": "encuesta",
+ "serie": "mx_inflacion",
+ "periodo": "2027-12",
+ "unidad": "% anual",
+ "valor": 5.5383,
+ "bandas": {
+  "50": [
+   4.5311,
+   6.5455
+  ],
+  "80": [
+   3.0868,
+   7.9898
+  ]
+ },
+ "sellado": "2026-12-29T22:18:44+00:00",
+ "dato_desde": "2027-12-16",
+ "insumos": {
+  "mx_inflacion": {
+   "ultimo": "2026-11",
+   "valor": 3.88
+  },
+  "mx_tasa_objetivo": {
+   "ultimo": "2026-11",
+   "valor": 6.25
+  },
+  "q_alimentos": {
+   "ultimo": "2026-11-q2",
+   "valor": 169.13121
+  },
+  "q_clases": {
+   "ultimo": "2026-11-q2",
+   "valor": 148.679571
+  },
+  "q_educacion": {
+   "ultimo": "2026-11-q2",
+   "valor": 149.13867
+  },
+  "q_energeticos": {
+   "ultimo": "2026-11-q2",
+   "valor": 132.4031
+  },
+  "q_frutas_verduras": {
+   "ultimo": "2026-11-q2",
+   "valor": 191.1113
+  },
+  "q_inpc": {
+   "ultimo": "2026-11-q2",
+   "valor": 148.242
+  },
+  "q_mercancias": {
+   "ultimo": "2026-11-q2",
+   "valor": 137.03792
+  },
+  "q_otros_servicios": {
+   "ultimo": "2026-11-q2",
+   "valor": 150.5789
+  },
+  "q_pecuarios": {
+   "ultimo": "2026-11-q2",
+   "valor": 158.15617
+  },
+  "q_tarifas": {
+   "ultimo": "2026-11-q2",
+   "valor": 142.86803
+  },
+  "q_vivienda": {
+   "ultimo": "2026-11-q2",
+   "valor": 129.12178
+  },
+  "usdmxn": {
+   "ultimo": "2026-11",
+   "valor": 18.9643
+  }
+ },
+ "datos_del_sitio": "2026-12-29T22:18:06+00:00",
+ "codigo": "efa99b7a079e18d46fbbb13644def920f877851f",
+ "corrida": "https://github.com/JoseShota/observatorio-economico/actions/runs/52625919232"
+}

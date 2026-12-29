@@ -112,7 +112,7 @@ Cálculo propio con datos de Banco de México, INEGI, la Reserva Federal y la OC
 
 ### Sellados antes del dato
 
-- Al terminar la reunión anterior: ninguno todavía.
+- Al terminar la reunión anterior: 5, a la espera del dato.
 - En la víspera: ninguno todavía.
 
 ## El PIB del trimestre en curso
@@ -166,4 +166,4 @@ Cálculo propio con datos de Banco de México, INEGI, la Reserva Federal y la OC
 ### Sellados antes del dato
 
 - Al empezar el trimestre: ninguno todavía.
-- Al cerrar el trimestre: ninguno todavía.
+- Al cerrar el trimestre: 6, a la espera del dato.

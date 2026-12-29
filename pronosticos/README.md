@@ -58,7 +58,7 @@ Datos hasta 2026-11. Fuentes: INPC de INEGI y encuesta de expectativas de Banco 
 ### Sellados antes del dato
 
 - Antes de la primera quincena: ninguno todavía.
-- Con la encuesta ya publicada: ninguno todavía.
+- Con la encuesta ya publicada: 6, a la espera del dato.
 
 ## Inflación del mes siguiente
 
@@ -108,7 +108,7 @@ Datos hasta 2026-11. Fuentes: INPC de INEGI y encuesta de expectativas de Banco 
 ### Sellados antes del dato
 
 - Antes de la primera quincena: ninguno todavía.
-- Con la encuesta ya publicada: 5, a la espera del dato.
+- Con la encuesta ya publicada: 6, a la espera del dato.
 
 ## Inflación anual a 12 meses
 
@@ -170,4 +170,4 @@ Datos hasta 2026-11. Fuentes: INPC de INEGI y encuesta de expectativas de Banco 
 ### Sellados antes del dato
 
 - Antes de la primera quincena: ninguno todavía.
-- Con la encuesta ya publicada: 5, a la espera del dato.
+- Con la encuesta ya publicada: 8, a la espera del dato.

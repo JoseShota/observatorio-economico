@@ -1,0 +1,31 @@
+{
+ "objetivo": "inflacion_mes_siguiente",
+ "rival": "mismo_mes",
+ "ronda": "2026-12",
+ "momento": "encuesta",
+ "serie": "mx_inflacion_mes",
+ "periodo": "2027-01",
+ "unidad": "% mensual",
+ "valor": 0.566,
+ "bandas": {
+  "50": [
+   0.356,
+   0.776
+  ],
+  "80": [
+   0.192,
+   0.94
+  ]
+ },
+ "sellado": "2026-12-29T22:18:44+00:00",
+ "dato_desde": "2027-01-16",
+ "insumos": {
+  "mx_inflacion_mes": {
+   "ultimo": "2026-11",
+   "valor": 0.78
+  }
+ },
+ "datos_del_sitio": "2026-12-29T22:18:06+00:00",
+ "codigo": "efa99b7a079e18d46fbbb13644def920f877851f",
+ "corrida": "https://github.com/JoseShota/observatorio-economico/actions/runs/52625919232"
+}
