@@ -1,0 +1,10 @@
+"""Qué función escribe cada página. Recibe el panel y devuelve la página completa; el marco común está en app/sitio.py.
+
+Una página que deja elegir algo (un estado, un producto) recibe además `elige`, lo que viene en la dirección después del signo ?.
+
+Cada página vive en un archivo propio: app/temas.py, app/aprender.py, app/datos.py…
+"""
+from app import acerca, aprender, datos, estados_html, mundo_html, productos_html, pronosticos_html, temas
+
+RUTAS = temas.RUTAS | {"/productos": productos_html.pagina, "/estados": estados_html.pagina, "/mundo": mundo_html.pagina, "/pronosticos": pronosticos_html.pagina,
+                       "/datos": datos.pagina, "/acerca": acerca.pagina} | aprender.RUTAS

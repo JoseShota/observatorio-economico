@@ -18,6 +18,18 @@ ORIGINAL, AJUSTADO, REAL, NOMINAL = "original", "desestacionalizado", "real", "n
 PROMEDIO, CIERRE = "promedio del mes", "cierre del mes"
 ANUAL, AQUI, ENCUESTA = "la variación anual se calcula aquí", "se calcula aquí", "se calcula aquí con los microdatos"
 BANXICO = dict(rango=[2, 4], rango_texto="el rango de Banxico")
+# Niveles que casi siempre crecen: su último dato saldría siempre «inusualmente alto», así que van sin regla y se miden por su cambio en un año.
+CRECEN = {"mx_igae_indice", "mx_reservas", "mx_exportaciones", "mx_importaciones", "mx_remesas_mes", "mx_pib_pc", "mx_esperanza"}
+
+# La clave corta de cada serie, como las de una pantalla de cotizaciones. Sale en el teletipo y en las tablas, y se escribe en el buscador del encabezado.
+CLAVES = dict(
+    mx_inflacion="INFL", mx_subyacente="SUBY", mx_inflacion_q="INFLQ", mx_subyacente_q="SUBYQ", mx_inflacion_mes="INFLM", mx_esperada_mes="ESPM", mx_esperada_mes_siguiente="ESPMS", mx_sorpresa="SORP",
+    mx_esperada_12m="ESP12", mx_inflacion_alimentos="ALIM", us_inflacion="INFLEU", mx_tasa_objetivo="BANX", us_tasa_fed="FED", mx_tasa_real="REALOB", mx_tasa_real_ex="REAL", dif_tasas="DIFTAS", mx_cetes28="CETES",
+    mx_bono10="BONO10", us_bono10="TESORO", usdmxn="USDMXN", mx_reservas="RESERV", mx_pib="PIB", mx_igae="IGAE", mx_igae_indice="IGAEN", mx_industria="INDUST", mx_manufactura="MANUF", mx_inversion="INVER",
+    mx_consumo="CONSUM", mx_menudeo="MENUD", mx_confianza="CONFI", mx_adelantado="ADELAN", us_pib="PIBEU", us_industria="INDEU", mx_desempleo="DESOC", mx_informalidad="INFOR", mx_subocupacion="SUBOC",
+    mx_participacion="PARTI", mx_immex="IMMEX", mx_salario_nominal="SALAR", mx_salario_real="SALREA", us_desempleo="DESEU", us_nomina="NOMINA", mx_balanza="BALAN", mx_exportaciones="EXPOR", mx_importaciones="IMPOR",
+    mx_remesas_mes="REMES", us_imp_mexico="EUMEX", us_imp_china="EUCHN", us_imp_canada="EUCAN", petroleo_wti="WTI", mx_gini="GINI", mx_razon_deciles="DECIL", mx_pobreza="POBRE", mx_pobreza_intl="POBINT",
+    mx_pib_pc="PIBPC", mx_remesas="REMPIB", mx_esperanza="VIDA")
 
 
 def F(texto, ajuste=None, real=None, calculo=None, resume=None, rango=None, rango_texto=None, meses=1, junto=(), tarda=None):

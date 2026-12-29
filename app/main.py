@@ -1,14 +1,14 @@
 """Servidor: página web, API para programas y conector MCP para modelos de lenguaje."""
-import contextlib, csv, datetime as dt, io, unicodedata
+import contextlib, csv, datetime as dt, inspect, io, unicodedata
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query, Response
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, canasta as inpc, carta as cartas, carta_html, lecturas, panel as p, pronosticos as lab, revisiones as registro, transforma as t
+from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, lecturas, paginas, panel as p, pronosticos as lab, revisiones as registro, serie_html, sitio, transforma as t
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -273,7 +273,7 @@ def rss():
 @app.get("/boletin", response_class=HTMLResponse, include_in_schema=False)
 @app.get("/boletin/{edicion}", response_class=HTMLResponse, include_in_schema=False)
 def pagina_boletin(edicion: str = "ultima"):
-    return HTMLResponse(boletin.pagina(_edicion(edicion)), headers={"Cache-Control": CACHE})
+    return HTMLResponse(boletin.pagina(_edicion(edicion), p.panel()), headers={"Cache-Control": CACHE})
 
 
 def _dia(fecha):
@@ -303,10 +303,62 @@ def escribe_lectura():
     return RedirectResponse(lecturas.nueva(cartas.arma(p.panel()), cartas.llano), headers={"Cache-Control": "no-store"})
 
 
-@app.get("/carta", response_class=HTMLResponse, include_in_schema=False)
+def _html(h):
+    return HTMLResponse(h, headers={"Cache-Control": "no-store" if p.vencido() else CACHE})  # una copia vieja no se guarda en la red
+
+
+@app.get("/carta", include_in_schema=False)
+def carta_de_hoy():
+    return RedirectResponse("/", 308)
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
 @app.get("/carta/{fecha}", response_class=HTMLResponse, include_in_schema=False)
 def pagina_carta(fecha: str | None = None):
-    return HTMLResponse(_carta(carta_html.pagina, fecha), headers={"Cache-Control": "no-store" if p.vencido() else CACHE})
+    return _html(_carta(carta_html.pagina, fecha))
+
+
+@app.get("/compartir/{pagina:path}.png", include_in_schema=False)
+def imagen_al_compartir(pagina: str):
+    """La cifra del día de una página. No espera a las fuentes, porque una red social se cansa en segundos, y si algo falta sale la imagen general."""
+    try:
+        return Response(compartir.imagen(pagina, p.copia()), media_type="image/png", headers={"Cache-Control": CACHE})
+    except (AttributeError, IndexError, KeyError, OSError, StopIteration, TypeError, ValueError, ZeroDivisionError):
+        return FileResponse(WEB / compartir.GENERAL[1:], headers={"Cache-Control": "public, max-age=0, s-maxage=60"})
+
+
+@app.get("/consulta", response_class=HTMLResponse, include_in_schema=False)
+def consulta_del_buscador(q: str = ""):
+    """El buscador del encabezado: una sola respuesta lleva directo a su página."""
+    directo = cotiza.encuentra(q[:80], p.panel())[0]
+    return RedirectResponse(directo, 303, headers={"Cache-Control": CACHE}) if directo else _html(cotiza.pagina(q[:80], p.panel()))
+
+
+@app.get("/serie/{id}", response_class=HTMLResponse, include_in_schema=False)
+def pagina_serie(id: str):
+    h = serie_html.pagina(id, p.panel())
+    if not h:
+        raise HTTPException(404, f"No existe la serie '{id}'.")
+    return _html(h)
+
+
+def _pagina(funcion):
+    """Una página que deja elegir algo lo recibe de la dirección: /estados?estado=oaxaca."""
+    def elegida(peticion: Request):
+        return _html(funcion(p.panel(), dict(peticion.query_params)))
+    return elegida if "elige" in inspect.signature(funcion).parameters else lambda: _html(funcion(p.panel()))
+
+
+for ruta, funcion in paginas.RUTAS.items():
+    app.add_api_route(ruta, _pagina(funcion), response_class=HTMLResponse, include_in_schema=False)
+
+
+@app.exception_handler(404)
+async def no_existe(peticion: Request, error):
+    """Quien se equivoca de dirección ve una página; un programa recibe el error de siempre."""
+    if "text/html" in peticion.headers.get("accept", "") and not peticion.url.path.startswith("/api/"):
+        return HTMLResponse(sitio.perdida(peticion.url.path), 404)
+    return JSONResponse({"detail": getattr(error, "detail", "No existe.")}, 404)
 
 
 @app.get("/llms.txt", response_class=PlainTextResponse, include_in_schema=False)
@@ -322,4 +374,4 @@ app.router.routes.extend(mcp_app.routes)  # atiende /mcp sin redirecciones
 
 
 # Al final, para que las rutas de arriba tengan prioridad.
-app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
+app.mount("/", StaticFiles(directory=WEB), name="web")

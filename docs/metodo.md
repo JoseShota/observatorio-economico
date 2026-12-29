@@ -1,0 +1,106 @@
+# El método y sus límites
+
+De dónde sale cada dato, cómo se comprueba, qué no puede decir este sitio y cómo correrlo. Las reglas de la portada están en [`carta.md`](carta.md) y las de los pronósticos, en [`lab/README.md`](../lab/README.md).
+
+## De dónde salen los datos
+
+Primero se consulta al organismo que produce el dato. Si no responde o falta su clave, se usa el mismo dato oficial reproducido por otro organismo, y la página lo dice.
+
+| Fuente | Qué aporta | Clave |
+|---|---|---|
+| INEGI, índices de precios | Los 292 productos del INPC: índices, ponderadores y canastas | No |
+| INEGI, series abiertas | Precios, IGAE, PIB, industria, inversión, consumo, empleo, balanza, calendario | No |
+| INEGI, microdatos | ENOE y ENIGH: informalidad, subocupación, datos por estado, Gini, deciles | No |
+| Banco de México, comunicados | Decisiones de política monetaria, votación y calendario | No |
+| Banco de México, SIE | Tasa objetivo, FIX, Cetes, reservas, remesas y encuesta de expectativas | `BANXICO_TOKEN` |
+| BLS | Inflación, desempleo y nómina de EUA | `BLS_KEY`, opcional |
+| BEA | PIB de EUA | `BEA_KEY` |
+| EIA | Petróleo | `EIA_KEY`, opcional |
+| Census, Fed de Nueva York, Tesoro de EUA | Comercio por país, tasa de la Fed, bonos | No |
+| BCE, Eurostat, Banco de Canadá, StatCan, Banco Central de Brasil | Comparación internacional | No |
+| OCDE, BIS, Banco Mundial | Comparables y respaldo | No |
+
+FRED no se usa. [Sus términos](https://fred.stlouisfed.org/legal/) prohíben guardar cualquier parte de su contenido, incluirlo en una base de datos y usarlo para desarrollar o entrenar programas, entre ellos los modelos de lenguaje. Este sitio guarda copias para saber qué se conocía en cada fecha y las ofrece por una API y un conector. Además, FRED reproduce datos de otros organismos, y aquí se leen directo de quien los produce.
+
+## Cómo se comprueba
+
+**Antes de publicarse.** Cada serie se revisa sola: si está atrasada, si le faltan periodos o si trae un valor imposible. El aviso sale junto a la serie y en la [página de datos](https://observatorio-economico-nine.vercel.app/datos). Un hueco no se rellena.
+
+**Contra los boletines.** Todo cálculo propio lleva una prueba que lo compara con una cifra publicada:
+
+- Las cifras de la ENOE y la ENIGH, con los boletines de INEGI. Las estatales, con el cuadro por entidad de los 15 boletines trimestrales de 2023-Q1 a 2026-Q3 (`tests/enoe_boletines.csv`).
+- La inflación por producto, con 120 productos de seis boletines (`tests/inpc_boletines.csv`), con la incidencia oficial de cada componente en todas las quincenas y los meses desde agosto de 2024 (`tests/inpc_incidencias.csv`) y con los índices oficiales de las dos canastas (`tests/inpc_canastas.csv`).
+
+**Después de publicarse.** Cada día se compara lo que dice cada fuente con la copia de ayer y la diferencia se anota en [`datos/revisiones.csv`](../datos/revisiones.csv). Sirve para juzgar una decisión, o probar un pronóstico, con lo que se sabía en esa fecha.
+
+Las pruebas y la revisión de pantallas corren en GitHub con cada cambio:
+
+```bash
+pip install -r requirements.txt -r requirements-lab.txt pytest
+python -m pytest            # sin red
+python -m pytest -m red     # contra INEGI
+npm install --no-save playwright-core && node tests/pantallas.cjs   # abre cada página en celular y computadora, en claro y oscuro
+```
+
+## Límites
+
+- La sorpresa mensual se mide contra la encuesta de Banxico y necesita `BANXICO_TOKEN`. El consenso previo a cada quincena no tiene una API abierta: se captura a mano en `datos/notas.json`.
+- Los datos por estado son originales, sin ajuste estacional, y no traen su error de muestreo: una diferencia de décimas entre dos estados puede ser azar de la muestra.
+- La incidencia por producto empieza con la canasta vigente: septiembre de 2024 la mensual y agosto de 2025 la anual. Antes se muestra el cambio de precio, sin incidencia.
+- El componente de cada producto del INPC se dedujo de los documentos de INEGI y se comprobó contra sus índices oficiales. En la canasta de consumo mínimo, dos de los 170 productos se dedujeron igual (claves 130 y 143).
+- Qué parte de la inflación explica cada producto solo se da en el cambio anual. En un mes o una quincena las alzas y las bajas se cancelan en buena parte, y unos cuantos productos pasan de 100 %: ahí se muestran puntos.
+- Los pronósticos propios usan la historia de los precios; a 12 meses, dos de los cinco modelos miran también el tipo de cambio y la tasa de Banxico. Casi todos regresan a lo normal de los últimos diez años, ninguno conoce la meta de 3 % y ninguno vio venir el alza de 2022.
+- Una Carta de otra fecha usa los plazos habituales de publicación y los datos de hoy, que pueden traer correcciones que entonces no se conocían.
+- El historial de revisiones empieza el 26 de diciembre de 2026.
+- Las relaciones del mapa de «Aprender» son las típicas de los libros de texto, no estimaciones de este proyecto.
+
+## Cómo está hecho
+
+Python con FastAPI. Cada página sale escrita del servidor, con sus gráficas en SVG, y se lee sin JavaScript. La guía visual está en [`diseno.md`](diseno.md).
+
+```
+app/fuentes.py      un lector por organismo, con memoria en SQLite y respaldo
+app/catalogo.py     las series, sus fuentes en orden de preferencia y su ficha de lectura
+app/fichas.py       cómo se nombra cada serie en una oración, su ajuste y cuánto tarda en salir
+app/transforma.py   variaciones, deflactado y sumas móviles; nunca rellena huecos
+app/microdatos.py   indicadores calculados con ENOE y ENIGH, nacionales y por estado
+app/canasta.py      peso, variación e incidencia de los 292 productos del INPC
+app/panel.py        arma, valida y renueva el panel
+app/revisiones.py   historial de datos nuevos y corregidos
+app/carta.py        las reglas que escriben la Carta; app/carta_html.py la dibuja
+app/decisiones.py   decisiones de Banxico con su votación, y las fechas de Banxico y la Fed
+app/boletin.py      revisa y cierra cada edición de boletin/
+app/pronosticos.py  lee lo sellado y sus calificaciones; no calcula nada
+app/sitio.py        el marco de todas las páginas; app/dibujo.py, sus gráficas y la regla
+app/cotiza.py       la cinta de cotizaciones, las claves cortas y el buscador
+app/temas.py        Temas y sus seis páginas; app/renglones.py, una serie en un renglón
+app/serie_html.py   la página de cada serie; productos_html.py, estados_html.py y mundo_html.py, las suyas
+app/pronosticos_html.py  la página de Pronósticos
+app/aprender.py     las cinco preguntas, el mapa y los ejemplos; app/glosario.py, las palabras
+app/datos.py        la página de datos; app/acerca.py, la de quién lo hace
+app/compartir.py    la imagen que sale al compartir cada página
+app/main.py         páginas, API y MCP
+web/                hojas de estilo, letras y módulos de JavaScript, sin dependencias
+datos/notas.json    consenso y análisis con fecha; se escriben a mano
+lecturas/           la conclusión del autor sobre una Carta; se escribe a mano
+lab/                banco de pruebas: qué se sabía en cada fecha, sello, métricas y calificación
+lab/inflacion/      modelos propios de inflación, sus insumos y sus fichas
+pronosticos/        pronósticos sellados y sus resultados; los escribe GitHub Actions
+```
+
+**La imagen al compartir.** `/compartir/precios.png` dibuja la cifra del día de esa página sobre su regla de diez años, con los mismos datos y la misma función que la página. Se hace al pedirla y la red de Vercel la guarda diez minutos, así que no hay archivos diarios en el repositorio. Si falta la serie o algo falla, sale `web/img/compartir.png`, que no lleva cifra.
+
+**Las fotos del README** se vuelven a tomar con `node docs/captura.cjs`.
+
+### Las claves
+
+Son gratuitas y opcionales. [`.env.example`](../.env.example) dice dónde pedir cada una. Van en variables de entorno, nunca en el código. Para comprobarlas sin mostrarlas:
+
+```bash
+set -a; source .env; set +a
+python -m app.claves
+```
+
+### Desplegarlo en Vercel
+
+Importa el repositorio en [vercel.com/new](https://vercel.com/new), agrega las claves en *Environment Variables* y despliega. No necesita configuración. La red de Vercel guarda la respuesta diez minutos y la renueva en segundo plano, así que nadie espera a las fuentes.

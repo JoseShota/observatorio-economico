@@ -1,0 +1,39 @@
+/* El boletín mensual: a la izquierda el texto, a la derecha lo que lo respalda. El primer tema es la noticia del mes y lleva la gráfica a todo el ancho. */
+article p{text-wrap:pretty}
+/* cada cifra lleva a su origen: va en la tinta del texto, con un subrayado de puntos, para que el párrafo no parezca una lista de enlaces */
+.cifra{color:inherit;text-decoration:underline dotted 1.5px var(--gris);text-underline-offset:4px;white-space:nowrap}.cifra:hover{color:var(--enlace);text-decoration:underline solid}h1 .cifra,h2 .cifra{text-decoration:none}
+
+/* ---------- al abrir ---------- */
+.puntos{margin-top:22px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.puntos li{padding:11px 0;border-top:1px solid var(--linea)}
+.indice{margin-top:22px}.indice .renglon{grid-template-columns:minmax(0,1fr) 104px 76px 176px 132px;padding-block:9px}.indice h3{font:700 19px/1.2 var(--titulo)}.indice small{margin-top:3px;font-family:var(--rotulo)}
+
+/* ---------- un tema: qué pasó, su gráfica, qué implica y las cinco preguntas ---------- */
+.tema{display:grid;grid-template-columns:minmax(0,1fr);border-top:3px solid light-dark(#8c8c8c,#5e4a2b);padding-top:14px;margin-top:46px;scroll-margin-top:12px}
+.tema h2{font-size:30px;line-height:1.1;max-width:800px}.tema>.lamina{margin-top:18px}
+.relato{font-size:20px;line-height:1.42;margin-top:10px;max-width:760px}
+.implica{display:grid;gap:11px 36px;margin-top:18px}.implica p+p{margin:0}
+.preguntas{margin-top:22px;font:15px/1.42 var(--rotulo);columns:2;column-gap:36px}.preguntas p{break-inside:avoid;padding:7px 0;border-top:1px solid var(--linea)}.preguntas b{color:var(--fuerte)}
+@media(min-width:821px){
+  .tema:first-of-type .implica{grid-template-columns:repeat(2,minmax(0,1fr))} /* la noticia del mes: gráfica a todo el ancho */
+  .tema:not(:first-of-type){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;column-gap:36px;align-items:start}
+  .tema:not(:first-of-type)>:is(h2,.preguntas){grid-column:1/-1}.tema:not(:first-of-type)>.lamina{grid-column:2;grid-row:2/span 2;margin-top:12px}
+}
+
+/* ---------- lo demás: título a la izquierda, contenido a la derecha ---------- */
+.par{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:9px 36px;align-items:start;border-top:1px solid var(--linea);padding-top:16px;margin-top:36px}.par>*{margin-top:0}
+.par>div>*+*{margin-top:9px}.par p{max-width:660px}
+.opinion{border-top:3px double var(--fuerte)}.opinion>div:last-child>p{font-size:20px;line-height:1.42}
+.fechas div{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--linea);line-height:1.38}.fechas div:first-child{border-top:0;padding-top:2px}.fechas dt{font:700 15.5px/1.6 var(--rotulo);color:var(--fuerte)}
+.archivo ul{padding:0;list-style:none}.archivo li{padding:3px 0}
+.pie{font:15px/1.42 var(--rotulo)}.pie ul{padding-left:1.1em;max-width:760px}.pie li{padding:3px 0;overflow-wrap:anywhere}.pie table{font-size:14.5px}.pie td:first-child{width:11em;font-weight:700}
+tbody tr:is(:target,.vista){background:var(--banda)}.vuelve{display:block;background:none;border:0;padding:8px 0;color:var(--enlace);text-decoration:underline;text-underline-offset:2px}
+
+@media(max-width:820px){
+  .puntos{grid-template-columns:minmax(0,1fr);margin-top:14px}
+  .indice{margin-top:14px}.indice .renglon{grid-template-columns:minmax(0,1fr) 122px}.indice h3{font-size:18px}
+  .tema{margin-top:30px;padding-top:11px}.tema h2{font-size:24px}.tema>.lamina{margin-top:12px}
+  .relato,.opinion>div:last-child>p{font-size:18px;line-height:1.4}.relato{margin-top:7px}.implica{margin-top:12px}.preguntas{columns:1;margin-top:14px}
+  .par{grid-template-columns:minmax(0,1fr);margin-top:28px;padding-top:13px}
+  .pie td:first-child{width:7.5em}
+}

@@ -3,14 +3,18 @@
 //
 //     npm install --no-save playwright-core && node tests/pantallas.cjs     # usa el Chrome instalado
 //     node tests/pantallas.cjs --fotos carpeta                              # guarda además una imagen de cada una
+//     node tests/pantallas.cjs --solo /precios,/tasas                       # nada más esas
 //
 // Pide las dependencias de requirements.txt. PYTHON y CHROME cambian el intérprete y el navegador.
 const {spawn} = require('child_process'), fs = require('fs');
 const {chromium} = (() => { try { return require('playwright-core'); } catch { return require('playwright'); } })();
 
-const PUERTO = 8123, SITIO = `http://127.0.0.1:${PUERTO}`, CONTRASTE = 4.5, GRANDE = 3, MINIMO = 10;
-const SECCIONES = ['hoy', 'leer', 'precios', 'productos', 'monetaria', 'produccion', 'empleo', 'externo', 'bienestar', 'estados', 'mundo', 'laboratorio', 'datos'];
-const PAGINAS = [...SECCIONES.map(s => `/#${s}`), '/boletin', '/carta', '/carta/2020-06-30'];
+const PUERTO = 8123, SITIO = `http://127.0.0.1:${PUERTO}`, CONTRASTE = 4.5, GRANDE = 3, MINIMO = 13;
+// tests/test_app.py comprueba que aquí estén todas las de app/paginas.py
+const TODAS = ['/', '/temas', '/precios', '/productos', '/tasas', '/produccion', '/empleo', '/estados', '/exterior', '/bienestar', '/mundo', '/serie/mx_inflacion', '/serie/usdmxn', '/serie/mx_pobreza', '/estados?estado=ciudad-de-mexico&indicador=desocupacion', '/productos?producto=huevo&periodo=2026-11&horizonte=periodo', '/pronosticos', '/boletin', '/aprender', '/datos', '/acerca', '/carta/2020-06-30', '/no-existe'];
+TODAS.push('/consulta', '/consulta?q=salario', '/aprender/ejemplos', '/aprender/inflacion', '/aprender/tasa-de-banxico', '/aprender/dolar', '/aprender/actividad', '/aprender/desocupacion', '/aprender/consumo', '/aprender/inversion',
+  '/aprender/fabricas', '/aprender/salario', '/aprender/petroleo', '/aprender/tasa-de-la-fed', '/aprender/industria-de-eua');
+const PAGINAS = process.argv.includes('--solo') ? process.argv[process.argv.indexOf('--solo') + 1].split(',') : TODAS;
 const CASOS = [380, 1440].flatMap(ancho => ['light', 'dark'].map(tema => ({ancho, tema})));
 const carpeta = process.argv.includes('--fotos') && process.argv[process.argv.indexOf('--fotos') + 1];
 
@@ -43,7 +47,8 @@ function revisa({CONTRASTE, GRANDE, MINIMO}) {
     const s = getComputedStyle(e), px = parseFloat(s.fontSize), tinta = color(e.closest('svg') ? s.fill : s.color), clave = [s.color, s.fill, px, s.fontWeight, e.tagName, e.className.baseVal ?? e.className].join();
     if (vistos.has(clave)) continue;
     vistos.add(clave);
-    const abajo = fondo(e), hay = contraste(encima(tinta, abajo), abajo), pide = px >= 24 || px >= 18.66 && +s.fontWeight >= 700 ? GRANDE : CONTRASTE;
+    const placa = e.previousElementSibling?.matches('rect[data-fondo]') && color(getComputedStyle(e.previousElementSibling).fill); // la etiqueta del último dato, dentro de un dibujo
+    const abajo = placa || fondo(e), hay = contraste(encima(tinta, abajo), abajo), pide = px >= 24 || px >= 18.66 && +s.fontWeight >= 700 ? GRANDE : CONTRASTE;
     if (hay < pide) fallas.push(`contraste de ${hay.toFixed(1)} a 1 en «${t.slice(0, 40)}»`);
     if (px < MINIMO) fallas.push(`letra de ${px} px en «${t.slice(0, 40)}»`);
   }
@@ -72,7 +77,7 @@ async function espera(servidor) {
 async function abre(contexto, ruta, {ancho, tema}) {
   const p = await contexto.newPage(), errores = [];
   p.on('pageerror', e => errores.push(`error de JavaScript: ${e.message}`));
-  p.on('response', r => r.status() >= 400 && r.url().startsWith(SITIO) && errores.push(`${r.status()} en ${r.url()}`));
+  p.on('response', r => r.status() >= 400 && r.url().startsWith(SITIO) && !r.url().endsWith('/no-existe') && errores.push(`${r.status()} en ${r.url()}`));
   try {
     await p.goto(SITIO + ruta, {waitUntil: 'networkidle'});
     await p.evaluate(() => document.fonts.ready);

@@ -1,10 +1,11 @@
-import csv, json
+import csv, json, re
 from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
-from app import catalogo as c, fuentes as f, main, microdatos, panel as p, revisiones, transforma as t
+from app import catalogo as c, dibujo, fuentes as f, main, microdatos, paginas, panel as p, revisiones, sitio, transforma as t
 
 
 @pytest.fixture
@@ -228,3 +229,57 @@ def test_si_todo_falla_entrega_lo_anterior_sin_insistir(monkeypatch):
 def test_boletin_de_inegi_coincide_con_la_serie():
     """INPC, boletín 807/26: primera quincena de diciembre de 2026."""
     assert f.inegi("INPCVI_Q_O")["2026-12-q1"] == pytest.approx(4.68) and f.inegi("INPCVSI_Q_O")["2026-12-q1"] == pytest.approx(3.77)
+
+
+# ---------------------------------------------------------------- páginas
+def test_todas_las_paginas_tienen_direccion_y_se_revisan_en_pantalla(monkeypatch):
+    monkeypatch.setattr(p, "_panel", json.loads(revisiones.SEMILLA.read_text()))
+    monkeypatch.setattr(p, "vencido", lambda: False)
+    api, revisadas = TestClient(main.app), (Path(__file__).parent / "pantallas.cjs").read_text()
+    assert {r for r, _ in sitio.MENU + sitio.TEMAS} <= set(paginas.RUTAS) | {"/", "/boletin"} and set(sitio.ANTES.values()) <= set(paginas.RUTAS) | {"/", "/boletin"}
+    for ruta in ["/", "/boletin", *paginas.RUTAS]:
+        r = api.get(ruta)
+        assert r.status_code == 200 and r.text.count("<h1") == 1 and r.text.count("<title>") == 1 and "José Bustamante" in r.text and f"'{ruta}'" in revisadas, ruta
+        assert r.text.count('aria-current="page"') == (1 if ruta == "/acerca" or ruta not in dict(sitio.TEMAS) else 2) - (ruta == "/acerca"), ruta
+
+
+def test_una_direccion_que_no_existe():
+    api = TestClient(main.app)
+    r = api.get("/nada", headers={"accept": "text/html"})
+    assert r.status_code == 404 and "No encontré esa página" in r.text and "noindex" in r.text
+    assert api.get("/nada").json() and api.get("/api/series/nada", headers={"accept": "text/html"}).status_code == 404
+
+
+# ---------------------------------------------------------------- dibujos
+def test_la_palabra_de_la_regla():
+    v = [float(x) for x in range(101)]
+    assert [dibujo.lugar(v, x) for x in (5, 10, 20, 50, 80, 90, 95)] == ["inusualmente bajo", "bajo", "bajo", "normal", "alto", "alto", "inusualmente alto"]
+    assert [dibujo.lugar(v, x, [2, 4]) for x in (1, 2, 4, 4.01)] == ["abajo del rango de Banxico", "dentro del rango de Banxico", "dentro del rango de Banxico", "arriba del rango de Banxico"]
+    datos = [[f"{a}-{m:02d}", float(a * 12 + m)] for a in range(2016, 2027) for m in range(1, 13)]
+    h, palabra = dibujo.regla(datos, pronostico=24330.0)
+    assert palabra == "inusualmente alto" and 'class="abierto"' in h and "Pronóstico" in h and "$dice" not in h
+    assert "vacia" in dibujo.renglon("Remesas", "2026", "1", datos, nivel=True) and "vacia" in dibujo.renglon("Nueva", "2026", "1", datos[-24:])
+
+
+def test_la_grafica_grande_escapa_y_separa_sus_letreros():
+    datos = [[f"{a}-{m:02d}", 4 + m / 10] for a in range(2016, 2027) for m in range(1, 13)]
+    h = dibujo.lamina([dict(datos=datos), dict(datos=[[q, v + .01] for q, v in datos])], nombre="<b>", banda=[2, 4], notas=dibujo.extremos(datos), marca=dict(p="2027-01-q1", v=5.9), dice='"x"')
+    alturas = sorted(float(x) for x in re.findall(r'<b class="u\d" style="left:[\d.]+%;top:([\d.]+)%">', h))
+    assert "<b>" not in h and "&quot;x&quot;" in h and 'class="t0 nuevo"' in h and alturas[1] - alturas[0] > 8
+    s = dict(id="x", nombre="</script>", unidad="%", dec=1, frec="M", datos=datos, clave="no sale")
+    g = sitio.grafica([s], "algo")
+    assert g.count("</script>") == 1 and "no sale" not in g
+
+
+def test_los_dibujos_aceptan_cualquier_frecuencia_y_no_cruzan_huecos():
+    assert [dibujo.pos(x) for x in ("2024", "2026-Q3")] == [2024.5, 2026.625] and [dibujo.corto(x) for x in ("2024", "2026-Q3", "2026-12-q1", "2026-12-28")] == ["2024", "T3 2026", "dic 2026", "28 dic 2026"]
+    bienal = [[str(a), a / 100] for a in range(2016, 2025, 2)]
+    h = dibujo.lamina([dict(datos=bienal)], notas=dibujo.extremos(bienal))
+    assert h.count("M") - h.count("Más") == 1 and dibujo.regla(bienal)[1] and "2016" in h  # cada dos años es su paso normal, no un hueco
+    meses = [[f"2026-{m:02d}", float(m)] for m in (1, 2, 3, 4, 7, 8, 9)]
+    assert re.search(r'class="t0" d="([^"]+)"', dibujo.lamina([dict(datos=meses)]))[1].count("M") == 2 and re.search(r'class="serie" d="([^"]+)"', dibujo.linea(meses))[1].count("M") == 2
+
+
+def test_un_cero_no_lleva_signo_de_menos():
+    from app.dibujo import num
+    assert [num(-.04, 1), num(-.06, 1), num(-0.0), num(-10, 0)] == ["0.0", "−0.1", "0.00", "−10"]

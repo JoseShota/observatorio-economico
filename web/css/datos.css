@@ -1,0 +1,28 @@
+/* La página de datos y la de quién lo hace. */
+#series{margin-top:28px}.buscador{display:block;margin-top:10px;max-width:640px}.buscador span{display:block;font:15px/1.4 var(--rotulo);color:var(--gris)}.buscador input{width:100%;min-height:42px;margin-top:5px;padding:0 10px;font:18px var(--maquina)}
+#cuantas{margin:10px 0}#lista+.ayuda{margin-top:12px}
+.series{list-style:none;padding:0;font-family:var(--rotulo)}
+.series li{display:grid;grid-template-columns:minmax(0,1fr) 11em 3em;gap:2px 24px;align-items:baseline;padding:7px 8px;border-top:1px solid var(--linea);font-size:15.5px}.series li:nth-child(odd){background:var(--suave)}
+.series small{display:block;font-size:13.5px;line-height:1.35;color:var(--gris)}.series div>a{font-weight:700}
+.series p{text-align:right}.series b{font:700 16.5px var(--cifras);color:var(--fuerte);white-space:nowrap}.baja{font-size:14.5px;text-align:right}
+/* qué cambió, por día */
+.dia{display:grid;grid-template-columns:12em minmax(0,1fr);gap:4px 28px;margin-top:16px;padding-top:11px;border-top:1px solid var(--linea)}.dia+.ayuda{margin-top:16px}
+.dia h4{font:700 14.5px/1.4 var(--rotulo);color:var(--rotulo-tinta)}.dia ul+h4{margin-top:11px}.dia ul{padding:0;list-style:none;max-width:640px}.dia li+li{margin-top:4px}
+.fuentes{margin-top:16px}details .fuentes{margin-top:0}.fuentes td:first-child{font-weight:700}.fuentes td+td{width:20em}
+.abajo{margin-top:18px}.abajo ul{padding-left:1.1em;font:15.5px/1.42 var(--rotulo)}.abajo li+li{margin-top:4px}
+/* para usar los datos fuera de aquí */
+.usar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 44px}.usar h2+p{margin-top:7px}.usar p+p,.usar ul{margin-top:11px}
+code{font:15px/1.5 var(--maquina);overflow-wrap:anywhere}
+.ejemplos{list-style:none;padding:0}.ejemplos li{padding:7px 0;border-top:1px solid var(--linea)}.ejemplos small{display:block;font:14px/1.4 var(--rotulo);color:var(--gris)}
+.conector{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:11px 13px;background:var(--suave);border:1px solid var(--linea)}
+/* quién lo hace: cada manera de comprobar, con su ejemplo de hoy al lado */
+.prueba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 44px;margin-top:30px;padding-top:18px;border-top:3px solid light-dark(#8c8c8c,#5e4a2b)}
+.prueba>div>p{margin-top:7px}.ejemplo{font:15.5px/1.42 var(--rotulo)}.ejemplo>:first-child{margin-top:0}.ejemplo ul{padding:0;list-style:none}.ejemplo li+li{margin-top:7px}.ejemplo .regla{margin-top:7px}
+.grande-dato b{font:700 40px/1 var(--cifras);letter-spacing:-.015em;color:var(--hoy);white-space:nowrap}.grande-dato b.abierta{color:var(--fuerte)}.grande-dato span{display:block;margin-top:6px;font-weight:700}
+
+@media(max-width:820px){
+  .prueba{grid-template-columns:minmax(0,1fr);margin-top:24px;padding-top:14px}.grande-dato b{font-size:33px}
+  .series li{grid-template-columns:minmax(0,1fr) auto;padding:8px 6px}.series .baja{grid-column:1/-1;text-align:left;justify-self:start;padding:4px 0}
+  .dia{grid-template-columns:minmax(0,1fr)}.fuentes td+td{width:9.5em}
+  .usar{grid-template-columns:minmax(0,1fr)}
+}

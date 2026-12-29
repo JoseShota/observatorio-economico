@@ -14,13 +14,13 @@ Observatorio económico de México: página, API y conector MCP con series ofici
 ## Cómo agregar una serie
 
 1. Confirma la clave y el título en el catálogo del organismo. No la tomes de memoria.
-2. Agrégala a `SERIES` en `app/catalogo.py` con sus orígenes y sus tres frases, y a `FICHAS` en `app/fichas.py` con lo que hace falta para redactar sobre ella: nombre dentro de una oración, ajuste, si es real o nominal y cuánto tarda. Si se calcula con otras, va también en `DERIVADAS`.
+2. Agrégala a `SERIES` en `app/catalogo.py` con sus orígenes y sus tres frases, y a `FICHAS` en `app/fichas.py` con lo que hace falta para redactar sobre ella: nombre dentro de una oración, ajuste, si es real o nominal, cuánto tarda y su clave corta en `CLAVES`. Si se calcula con otras, va también en `DERIVADAS`.
 3. Corre `python -m app.panel` y revisa el último dato contra la fuente.
 4. Si es un cálculo nuevo, agrega su prueba.
 
 ## La Carta
 
-Es el resumen de dos minutos, en `/carta`. Todavía no está enlazada desde la portada. `app/carta.py` la escribe con reglas, `app/carta_html.py` la dibuja y `docs/carta.md` explica cada umbral. No la redacta un modelo de lenguaje.
+Es la portada: el resumen de dos minutos, en `/`. La de otra fecha está en `/carta/AAAA-MM-DD`. `app/carta.py` la escribe con reglas, `app/carta_html.py` la dibuja y `docs/carta.md` explica cada umbral. No la redacta un modelo de lenguaje.
 
 - Una regla nueva o un umbral distinto se explica primero en `docs/carta.md`.
 - Toda cifra lleva su ancla, igual que en el boletín, y `valor` la vuelve a leer. Una oración que no coincide no sale y el trabajo diario avisa.
@@ -53,6 +53,7 @@ python -m app.boletin 2027-01   # revisa una edición del boletín y guarda sus 
 python -m lab.sello         # vista previa de los pronósticos que toca sellar; --revisa comprueba los ya sellados
 python -m lab.califica      # recalcula las calificaciones de pronosticos/ (dos o tres minutos)
 python -m lab.inflacion.datos   # guarda las quincenas nuevas de los subcomponentes y las clases del INPC
+node docs/captura.cjs       # vuelve a tomar las fotos de la portada que enseña el README
 uvicorn app.main:app --reload
 ```
 
@@ -62,7 +63,7 @@ Las reglas están en `lab/README.md` y se fijan antes de ver resultados; un camb
 
 Los modelos propios están en `lab/inflacion/`. Su especificación se escribe y se guarda en un commit antes de calcular sus errores. Si INEGI cambia la canasta, `lab.inflacion.datos` avisa y hay que agregar los pesos nuevos en `PESOS`. Ese archivo corre a diario sin `requirements-lab.txt`: no debe importar numpy ni lo demás.
 
-La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/` nunca importa `lab/`. Un modelo nuevo necesita su nombre corto en `CORTO` y su ficha en `FICHAS`, los dos en `web/js/laboratorio.js`, además de la larga en `lab/inflacion/README.md`.
+La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/` nunca importa `lab/`. La página la escribe `app/pronosticos_html.py`; sus títulos y avisos salen de reglas, explicadas al principio del archivo, y cada una tiene su prueba. Un modelo nuevo necesita su nombre corto en `CORTO` y su ficha en `FICHAS`, los dos en ese archivo, además de la larga en `lab/inflacion/README.md`.
 
 ## Despliegue
 
@@ -70,9 +71,24 @@ Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y 
 
 ## Interfaz
 
-Módulos de JavaScript sin dependencias: un archivo por página en `web/js/`, lo que comparten en `comunes.js` y la lista de páginas en `app.js`. Colores y tipografía en `web/css/estilos.css`: una serie es `--s1`, la segunda `--s2`, la tercera `--s3`. Nunca dos ejes verticales en una gráfica. Todo debe leerse a 380 px de ancho y en tema oscuro. Los textos que vienen de datos pasan por `esc()`. `tests/pantallas.cjs` falla si algo se desborda, tiene un contraste menor a 4.5, mide menos de 10 px o muestra un hueco. Una página nueva se agrega a su lista.
+El sitio se ve como una página financiera de 1999, con dos aspectos: Página (claro) y Terminal (oscuro, ámbar sobre negro). La guía es `docs/diseno.md`: léela antes de tocar una página. Lo indispensable:
+
+- Cada página tiene su dirección, sale escrita de Python y se lee sin JavaScript. `app/sitio.py` da el marco, `app/dibujo.py` las gráficas y la regla, y `app/paginas.py` junta cada dirección con su función.
+- `web/css/base.css` es de todas; cada página agrega su hoja. Los colores y las letras se piden por su variable (`--titulo`, `--cifras`, `--trazo`), nunca por su nombre: en Terminal cambian. Solo pesos 400 y 700, sin esquinas redondeadas.
+- `app/cotiza.py` tiene la cinta de arriba y el buscador (`/consulta`), que encuentra series, claves, productos, estados, palabras y páginas.
+- Un tema es una lista de series y sus reglas en `app/temas.py`, y cada serie tiene su página, `/serie/{id}` (`app/serie_html.py`). Una serie nueva se agrega a un grupo de su tema. Los umbrales de los títulos están en `docs/temas.md`.
+- Lo que se elige (estado, producto, periodo) va en la dirección y lo escribe el servidor; `web/js/elige.js` lo cambia sin recargar.
+- `app/aprender.py` escribe las cinco preguntas y el mapa. Una palabra técnica se define en `app/glosario.py`, con su ejemplo, y se enlaza con `glosario.liga("subyacente")`; en las tres frases de una serie, que son texto, se explica ahí mismo.
+- El verde (`--hoy`) es siempre el último dato y nada más: ▲ y ▼ no llevan color. Un solo eje, a la derecha. Todo debe leerse a 380 px y en los dos aspectos.
+- Los textos que vienen de datos pasan por `escape()` en Python o por `esc()` en el navegador.
+- `tests/pantallas.cjs` falla si algo se desborda, tiene un contraste menor a 4.5, mide menos de 13 px o muestra un hueco. Una página nueva se agrega a su lista.
+
+## Datos, autoría e imágenes al compartir
+
+- `app/datos.py` es `/datos` y `app/acerca.py`, `/acerca`. Una fuente nueva necesita su nombre en `FUENTES`. Si un cambio del registro no es una corrección de la fuente, se comprueba en la historia de git y se escribe en `MOTIVOS`.
+- `app/compartir.py` dibuja la imagen de cada página cuando alguien la pide; `marco` pone su dirección. Una página nueva agrega su función a `PAGINAS`; sin ella sale `web/img/compartir.png`, que no lleva cifra. Una serie que casi siempre crece va en `CRECEN`, en `app/fichas.py`.
+- El README dice qué contesta el sitio y cómo se comprueba. Lo técnico va en `docs/metodo.md` y `docs/api.md`.
 
 ## Lo que sigue
 
 1. Más datos por estado. Ya están desocupación e informalidad, con los microdatos de la ENOE (`estados()` en `app/catalogo.py`); falta su error de muestreo y otros temas con la API de INEGI.
-2. Llevar la Carta a la portada, cuando el autor lo apruebe.

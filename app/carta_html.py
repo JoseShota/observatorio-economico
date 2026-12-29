@@ -1,155 +1,165 @@
-"""La página de la Carta. Sale escrita del servidor, sin JavaScript: se lee igual en un celular viejo, en un lector de pantalla o impresa.
+"""La portada: la Carta del día. Sale escrita del servidor, sin JavaScript: se lee igual en un celular viejo, en un lector de pantalla o impresa.
 
-Las gráficas son SVG con los colores de web/css/carta.css. El verde es siempre el último dato y nada más.
+Cada parte lleva al lado su cifra principal sobre la regla y una gráfica pequeña. Si el titular viene de un dato, abajo de él va la gráfica grande de
+ese tema. Las oraciones y sus umbrales están en app/carta.py; los dibujos, en app/dibujo.py, y el marco de la página, en app/sitio.py.
 """
-import datetime as dt
+import calendar, datetime as dt
 from html import escape
 
-from app import boletin, carta, fichas, lecturas, transforma as t
+from app import boletin, canasta, carta, dibujo, fichas, lecturas, renglones as r, sitio, transforma as t
+from app.dibujo import num
 
 DIAS = "Lunes Martes Miércoles Jueves Viernes Sábado Domingo".split()
-FUENTE = "https://fonts.googleapis.com/css2?family=Piazzolla:ital,opsz,wght@0,8..30,400..800;1,8..30,400..700&display=swap"
-W, H = 300, 116
+N = carta.N
 
 
-def _pos(p):
-    """El periodo en años decimales."""
-    a = int(p[:4])
-    if "Q" in p:
-        return a + (int(p[-1]) - .5) / 4
-    if len(p) == 10 and "q" not in p:
-        return a + (int(p[5:7]) - 1 + int(p[8:]) / 31) / 12
-    return a + (int(p[5:7]) - 1 + (.25 if p.endswith("q1") else .75 if p.endswith("q2") else .5)) / 12
+class Dibujos:
+    """Las gráficas, las reglas y la cifra de cada parte. Si a una le falta su serie, esa pieza no sale y lo demás sigue."""
 
+    def __init__(self, c, e):
+        self.S, self.dia, self.q = e["datos"]["series"], c["fecha"], "_q" if c["quincena"] else ""
+        self.dolar_hoy, self.decisiones = e["datos"]["diarios"].get("usdmxn"), e["decisiones"]
 
-def _n(v, dec=2):
-    return f"{v:,.{dec}f}".replace("-", "−")
-
-
-def _corto(p):
-    """Un periodo en poco espacio: dic 2026, 28 dic 2026."""
-    x = t.MESES[int(p[5:7]) - 1][:3] + " " + p[:4]
-    return f"{int(p[8:])} {x}" if len(p) == 10 and "q" not in p else x
-
-
-def linea(datos, otra=None, refs=(), dec=2, escalon=False, dice=""):
-    """Una serie en verde, otra punteada en gris si hace falta, y las líneas de referencia. Los valores van al final de cada línea."""
-    todos = [v for _, v in datos] + [v for _, v in otra or []] + list(refs)
-    lo, hi = min(todos), max(todos)
-    m = (hi - lo or 1) * .14
-    lo, hi, a, b = lo - m, hi + m, _pos(datos[0][0]), _pos(datos[-1][0])
-    X, Y = lambda p: round(6 + (_pos(p) - a) / (b - a) * (W - 70), 1), lambda v: round(8 + (hi - v) / (hi - lo) * (H - 34), 1)
-
-    def ruta(d):
-        return f"M{X(d[0][0])} {Y(d[0][1])}" + "".join(f"H{X(p)}V{Y(v)}" if escalon else f"L{X(p)} {Y(v)}" for p, v in d[1:])
-    s = f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{escape(dice)}">' + "".join(f'<line class="ref" x1="6" x2="{W - 64}" y1="{Y(r)}" y2="{Y(r)}"/>' for r in refs)
-    y1 = Y(datos[-1][1]) + 3
-    if otra:
-        y2 = Y(otra[-1][1]) + 5
-        if abs(y2 - y1) < 17:  # que un número no tape al otro
-            y2 = y1 + (17 if y2 >= y1 else -17)
-        s += f'<path class="otra" d="{ruta(otra)}"/><text class="v2" x="{X(datos[-1][0]) + 9}" y="{y2}">{_n(otra[-1][1], dec)}</text>'
-    x = X(datos[-1][0])
-    return s + (f'<path class="serie" d="{ruta(datos)}"/><circle class="hoy" cx="{x}" cy="{Y(datos[-1][1])}" r="5"/><text class="v1" x="{x + 9}" y="{y1}">{_n(datos[-1][1], dec)}</text>'
-                f'<text class="eje" x="6" y="{H - 5}">{_corto(datos[0][0])}</text><text class="eje" x="{x}" y="{H - 5}" text-anchor="end">{_corto(datos[-1][0])}</text></svg>')
-
-
-def malla(n, dice):
-    """Cien puntos, uno por persona de cada cien."""
-    return (f'<svg viewBox="0 0 {W} 76" role="img" aria-label="{escape(dice)}">'
-            + "".join(f'<circle class="{"hoy" if i < n else "resto"}" cx="{8 + i % 20 * 13.4:.1f}" cy="{8 + i // 20 * 15}" r="5"/>' for i in range(100)) + "</svg>")
-
-
-def _cuantil(v, q):
-    v = sorted(v)
-    i = (len(v) - 1) * q
-    b = int(i)
-    return v[b] + (v[min(b + 1, len(v) - 1)] - v[b]) * (i - b)
-
-
-def regla(datos, hoy=None, rango=None, dec=2):
-    """El último dato frente a diez años. Franja: ocho de cada diez datos. Marca: el dato anterior. Corchete: el rango contra el que se compara."""
-    ultimo = datos[-1][0]
-    v = [x for p, x in datos if p > str(int(ultimo[:4]) - 10) + ultimo[4:]]
-    x, antes = (hoy, datos[-1][1]) if hoy is not None else (datos[-1][1], datos[-2][1])
-    p10, p90 = _cuantil(v, .1), _cuantil(v, .9)
-    orillas = [_cuantil(v, .02), _cuantil(v, .98), x, antes, *(rango or [])]
-    lo, hi = min(orillas), max(orillas)
-    m = (hi - lo or 1) * .04
-    X = lambda y: round((y - lo + m) / (hi - lo + 2 * m) * 100, 1)
-    lugar = "arriba de lo habitual" if x > p90 else "debajo de lo habitual" if x < p10 else "dentro de lo habitual"
-    dice = f"Último dato, {_n(x, dec)}; el anterior, {_n(antes, dec)}. En ocho de cada diez datos de diez años estuvo entre {_n(p10, dec)} y {_n(p90, dec)}."
-    s = f'<div class="regla" role="img" aria-label="{dice}"><i class="hilo"></i><i class="franja" style="left:{X(p10)}%;width:{X(p90) - X(p10):.1f}%"></i>'
-    if rango:
-        s += f'<i class="corchete" style="left:{X(rango[0])}%;width:{X(rango[1]) - X(rango[0]):.1f}%"></i>'
-    if abs(X(antes) - X(x)) > 1.2:
-        s += f'<i class="antes" style="left:{X(antes)}%"></i>'
-    return s + f'<i class="ultimo" style="left:{X(x)}%"></i></div>', lugar
-
-
-# ---------------------------------------------------------------- partes de la página
-def _graficas(c, e):
-    """{parte: (dibujo, pie)}. Cada una acompaña a su párrafo; si falta su serie, el párrafo va solo."""
-    S, dia, q = {k: s["datos"] for k, s in e["datos"]["series"].items()}, c["fecha"], "_q" if c["quincena"] else ""
-    diario = e["datos"]["diarios"].get("usdmxn")
-
-    def desde(id, anios):
-        return [o for o in S[id] if o[0] >= f"{int(dia[:4]) - anios}-01"]
-
-    def fuente(*ids):
-        return " y ".join(dict.fromkeys(e["datos"]["series"][i]["fuente"] for i in ids))
-
-    def precios():
-        i, s = desde(f"mx_inflacion{q}", 1), desde(f"mx_subyacente{q}", 1)
-        return (linea(i, s, refs=(4,), dice=f"Inflación anual: {_n(i[-1][1])} % en {t.periodo(i[-1][0])}. Subyacente: {_n(s[-1][1])} %."),
-                f"Inflación anual{', por quincena' if q else ''}, en %. La línea punteada es la subyacente; la gris, el límite de 4 %. {fuente(f'mx_inflacion{q}')}.")
-
-    def banxico():
-        r, u, ultima = desde("mx_tasa_objetivo", 4), desde("us_tasa_fed", 4), e["decisiones"][-1]
-        if ultima["fecha"][:7] > r[-1][0]:
-            r = r + [[ultima["fecha"][:7], ultima["tasa"]]]
-        return (linea(r, u, escalon=True, dice=f"Tasa de Banxico: {_n(r[-1][1])} %. Tope de la tasa de la Reserva Federal: {_n(u[-1][1])} %."),
-                f"Tasa de Banxico y, punteada, el tope de la Reserva Federal, en %. {fuente('mx_tasa_objetivo', 'us_tasa_fed')}.")
-
-    def dolar():
-        f = desde("usdmxn", 1) + ([[diario["fecha"], diario["valor"]]] if diario else [])
-        return linea(f, dice=f"Pesos por dólar: {_n(f[-1][1])}."), f"Pesos por dólar, promedio de cada mes{' y último día' if diario else ''}. {fuente('usdmxn')}."
-
-    def actividad():
-        z = desde("mx_igae_indice", 2)
-        return (linea(z, dec=1, dice=f"Nivel de actividad: {_n(z[-1][1], 1)} en {t.periodo(z[-1][0])}, con el promedio de 2018 como 100."),
-                f"Nivel de actividad (IGAE), 2018 = 100. Dato desestacionalizado. {fuente('mx_igae_indice')}.")
-
-    def empleo():
-        if S.get("mx_informalidad"):
-            p, v = S["mx_informalidad"][-1]
-            return malla(round(v), f"{round(v)} de cada cien personas ocupadas son informales."), f"De cada cien personas ocupadas, las que son informales. {t.periodo(p).capitalize()}. {fuente('mx_informalidad')}."
-        w = desde("mx_desempleo", 2)
-        return linea(w, dec=1, dice=f"Desocupación: {_n(w[-1][1], 1)} %."), f"Desocupación, % de la población económicamente activa. Dato desestacionalizado. {fuente('mx_desempleo')}."
-
-    g = {}
-    for dibuja in (precios, banxico, dolar, actividad, empleo):
+    def intenta(self, clase, parte):
         try:
-            g[dibuja.__name__] = dibuja()
-        except (IndexError, KeyError, ZeroDivisionError):
-            continue
-    return g
+            return getattr(self, f"{clase}_{parte}")()
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError, ZeroDivisionError):
+            return None
+
+    def d(self, id, anios=99):
+        return [o for o in self.S[id]["datos"] if o[0] >= f"{int(self.dia[:4]) - anios}-01"]
+
+    def fuente(self, *ids):
+        return " y ".join(dict.fromkeys(self.S[i]["fuente"] for i in ids))
+
+    def tasa(self, anios):
+        """La tasa de cada mes y, si la última decisión es de un mes que todavía no está, también esa."""
+        r, u = self.d("mx_tasa_objetivo", anios), self.decisiones[-1]
+        return r + [[u["fecha"][:7], u["tasa"]]] if u["fecha"][:7] > r[-1][0] else r
+
+    # ---- la cifra de cada parte sobre su regla: nombre, qué es, periodo, cifra, regla
+    def cifra_precios(self):
+        return self.cifra(f"mx_inflacion{self.q}", "Inflación", "cambio en un año", 2, "%")
+
+    def cifra_banxico(self):
+        return self.cifra("mx_tasa_objetivo", "Tasa de Banxico", "al cierre del mes", 2, "%")
+
+    def cifra_dolar(self):
+        return self.cifra("usdmxn", "Pesos por dólar", "" if self.dolar_hoy else "promedio del mes", 2, "", self.dolar_hoy)
+
+    def cifra_actividad(self):
+        return self.cifra("mx_igae", "Actividad", "cambio en un año, sin inflación", 1, "%")
+
+    def cifra_empleo(self):
+        return self.cifra("mx_desempleo", "Desocupación", "de quienes trabajan o buscan trabajo", 1, "%")
+
+    def cifra(self, id, nombre, que, dec, u, diario=None):
+        s, f = self.S[id], fichas.FICHAS[id]
+        datos, x = s["datos"], diario["valor"] if diario else s["datos"][-1][1]
+        cuando = dibujo.mayus(t.periodo(diario["fecha"] if diario else datos[-1][0]))
+        previo = datos[-1] if diario else datos[-2]
+        antes = f"En promedio de {t.periodo(previo[0])}, {num(previo[1], dec)}." if diario else "Igual que el dato anterior." if num(x, dec) == num(previo[1], dec) else f"Antes, {num(previo[1], dec)}."
+        dibujada, lugar = dibujo.regla(datos, diario and x, f["rango"], dec) if len(datos) >= 60 else ("", "")
+        detalle = ", ".join(x for x in (cuando, que, f"dato {f['ajuste']}" if f["ajuste"] else "") if x)
+        return (f'<div class="dato"><h3>{nombre}</h3><b>{num(x, dec)}{N + u if u else ""}</b>{dibujada}'
+                f'<p class="lugar">{f"<strong>{dibujo.mayus(lugar)}.</strong> " if lugar else ""}{antes} {detalle}. {escape(s["fuente"])}.</p></div>')
+
+    # ---- la gráfica pequeña y su pie
+    def chica_precios(self):
+        i, s = self.d(f"mx_inflacion{self.q}", 1), self.d(f"mx_subyacente{self.q}", 1)
+        return (dibujo.linea(i, s, refs=(4,), dice=f"Inflación anual: {num(i[-1][1])} % en {t.periodo(i[-1][0])}. Subyacente: {num(s[-1][1])} %."),
+                "La línea punteada es la subyacente; la gris, el límite de 4 %.")
+
+    def chica_banxico(self):
+        r, u = self.tasa(4), self.d("us_tasa_fed", 4)
+        return (dibujo.linea(r, u, escalon=True, dice=f"Tasa de Banxico: {num(r[-1][1])} %. Tope de la tasa de la Reserva Federal: {num(u[-1][1])} %."),
+                f"La línea punteada es el tope de la Reserva Federal. {self.fuente('us_tasa_fed')}.")
+
+    def chica_dolar(self):
+        f = self.d("usdmxn", 1) + ([[self.dolar_hoy["fecha"], self.dolar_hoy["valor"]]] if self.dolar_hoy else [])
+        return dibujo.linea(f, dice=f"Pesos por dólar: {num(f[-1][1])}."), f"Promedio de cada mes{' y último día' if self.dolar_hoy else ''}."
+
+    def chica_actividad(self):
+        z = self.d("mx_igae_indice", 2)
+        return (dibujo.linea(z, dec=1, dice=f"Nivel de actividad: {num(z[-1][1], 1)} en {t.periodo(z[-1][0])}, con el promedio de 2018 como 100."),
+                "Nivel de la actividad (IGAE); el promedio de 2018 es 100.")
+
+    def chica_empleo(self):
+        if self.S.get("mx_informalidad", {}).get("datos"):
+            p, v = self.d("mx_informalidad")[-1]
+            return dibujo.malla(round(v), f"{round(v)} de cada cien personas ocupadas son informales."), f"En verde, las personas informales de cada cien ocupadas. {dibujo.mayus(t.periodo(p))}. {self.fuente('mx_informalidad')}."
+        w = self.d("mx_desempleo", 2)
+        return dibujo.linea(w, dec=1, dice=f"Desocupación: {num(w[-1][1], 1)} %."), "Desocupación, dato desestacionalizado."
+
+    def mueven_precios(self):
+        """Los productos que más empujaron y más frenaron la inflación del último periodo, como las listas de alzas y bajas de las páginas financieras."""
+        from app import productos_html as pr
+        p = self.S[f"mx_inflacion{self.q}"]["datos"][-1][0]
+        x = canasta.consulta(p, "periodo")
+        if x["nota"]:
+            return None
+        filas, cual = x["productos"], "quincena" if self.q else "mes"
+        lista = lambda titulo, l: (f'<table><thead><tr><th>{titulo}</th><th>Precio</th></tr></thead><tbody>' + "".join(
+            f'<tr><td><a href="/productos?producto={pr.llave(f["producto"])}&amp;periodo={p}&amp;horizonte=periodo#producto">{escape(pr.corto(f))}</a></td><td>{"+" if f["variacion"] > 0 else ""}{num(f["variacion"], 1)}{N}%</td></tr>' for f in l) + "</tbody></table>")
+        return (f'<figure class="mueven"><div>{lista("Empujaron", [f for f in filas if f["incidencia"] > 0][:4])}{lista("Frenaron", [f for f in filas[::-1] if f["incidencia"] < 0][:4])}</div>'
+                f'<figcaption>Los que más movieron la inflación de {"la" if self.q else "ese"} {cual}, y cuánto cambió su precio. Cálculo propio con datos de INEGI. <a href="/productos?periodo={p}&amp;horizonte=periodo">Los 292 productos</a></figcaption></figure>')
+
+    # ---- la gráfica grande, cuando el titular es de ese tema
+    def grande_precios(self):
+        m, q = self.d("mx_inflacion"), self.d("mx_inflacion_q") if self.q else []
+        marca = dict(p=q[-1][0], v=q[-1][1]) if q and dibujo.pos(q[-1][0]) > dibujo.pos(m[-1][0]) else None
+        x, p = (marca["v"], marca["p"]) if marca else (m[-1][1], m[-1][0])
+        ventana = self.ventana(m)
+        return (dibujo.lamina([dict(datos=m)], banda=[2, 4], nombre="Rango de Banxico", notas=dibujo.extremos(ventana), marca=marca, alto=330,
+                              dice=f"Inflación anual de diez años. Lo más alto fue {num(max(v for _, v in ventana))} %. El último dato es {num(x)} %, en {t.periodo(p)}."),
+                f"Inflación anual en %, cada mes{' y la última quincena' if marca else ''}. Dato original. {self.fuente('mx_inflacion')}.")
+
+    def grande_banxico(self):
+        r, u = self.tasa(99), self.d("us_tasa_fed")
+        return (sitio.leyenda(["Banco de México", "Reserva Federal, tope"]) + dibujo.lamina([dict(datos=r), dict(datos=u)], alto=330, notas=dibujo.extremos(self.ventana(r))[:1],
+                dice=f"Diez años de la tasa de Banxico, hoy en {num(r[-1][1])} %, y del tope de la Reserva Federal, hoy en {num(u[-1][1])} %."),
+                f"Tasa de cada banco central al cierre del mes, en %. {self.fuente('mx_tasa_objetivo', 'us_tasa_fed')}.")
+
+    def grande_dolar(self):
+        m, h = self.d("usdmxn"), self.dolar_hoy
+        return (dibujo.lamina([dict(datos=m)], marca=dict(p=h["fecha"], v=h["valor"]) if h else None, alto=330, notas=dibujo.extremos(self.ventana(m)), dice=f"Diez años de pesos por dólar, hoy en {num(h['valor'] if h else m[-1][1])}."),
+                f"Pesos por dólar, promedio de cada mes{' y último día' if h else ''}. {self.fuente('usdmxn')}.")
+
+    def grande_actividad(self):
+        z = self.d("mx_igae_indice")
+        return (dibujo.lamina([dict(datos=z, dec=1)], refs=[dict(v=100, t="Promedio de 2018")], alto=330, notas=dibujo.extremos(self.ventana(z), 1)[1:], dice=f"Diez años del nivel de la actividad económica, hoy en {num(z[-1][1], 1)}, con el promedio de 2018 como 100."),
+                f"Nivel de la actividad económica (IGAE), sin inflación; el promedio de 2018 es 100. Dato desestacionalizado. {self.fuente('mx_igae_indice')}.")
+
+    def grande_empleo(self):
+        w = self.d("mx_desempleo")
+        return (dibujo.lamina([dict(datos=w, dec=1)], alto=330, notas=dibujo.extremos(self.ventana(w), 1), dice=f"Diez años de la desocupación, hoy en {num(w[-1][1], 1)} %."),
+                f"Desocupación, % de quienes trabajan o buscan trabajo. Dato desestacionalizado. {self.fuente('mx_desempleo')}.")
+
+    def ventana(self, d):
+        return [o for o in d if dibujo.pos(o[0]) >= dibujo.pos(d[-1][0]) - 10]
 
 
-def _reglas(c, e):
-    S, q = e["datos"]["series"], "_q" if c["quincena"] else ""
-    diario, filas = e["datos"]["diarios"].get("usdmxn"), []
-    for id, nombre, dec, u in [(f"mx_inflacion{q}", "Inflación anual", 2, " %"), (f"mx_subyacente{q}", "Inflación subyacente", 2, " %"), ("mx_tasa_objetivo", "Tasa de Banxico", 2, " %"), ("dif_tasas", "Diferencia con la Fed", 2, " puntos"),
-                               ("usdmxn", "Pesos por dólar", 2, ""), ("mx_igae", "Actividad, contra un año antes", 1, " %"), ("mx_desempleo", "Desocupación", 1, " %")]:
-        datos = S[id]["datos"] if id in S else []
-        if len(datos) < 60 or id == "dif_tasas" and e["fed_dudosa"]:
+# Lo principal de cada tema, para la tabla de arriba. La inflación es la de la quincena solo si es más nueva que la del mes.
+CUADRO = [("mx_inflacion", "Inflación"), ("mx_subyacente", "Subyacente"), ("mx_tasa_objetivo", "Tasa de Banxico"), ("mx_cetes28", "Cetes a 28 días"), ("mx_bono10", "Bono a 10 años"), ("usdmxn", "Dólar"), ("petroleo_wti", "Petróleo WTI"),
+          ("mx_igae", "Actividad"), ("mx_industria", "Industria"), ("mx_consumo", "Consumo"), ("mx_desempleo", "Desocupación"), ("mx_salario_real", "Salario real")]
+
+
+def _cuadro(c, e, panel):
+    """Las cotizaciones de la economía: último dato, cambio frente al anterior y de cuándo es. En la Carta de otra fecha, solo lo que se conocía ese día."""
+    ficha, filas = {s["id"]: s for s in panel["series"]}, ""
+    S = (ficha if c["vivo"] else {}) | e["datos"]["series"]
+    for id, nombre in CUADRO:
+        id = id + "_q" if c["quincena"] and id + "_q" in S else id
+        if id not in S or len(S[id]["datos"]) < 2:
             continue
-        hoy = diario["valor"] if id == "usdmxn" and diario else None
-        dibujo, lugar = regla(datos, hoy, fichas.FICHAS[id]["rango"], dec)
-        cuando = t.periodo(diario["fecha"] if hoy else datos[-1][0])
-        filas.append(f'<div class="fila"><h3>{nombre}<small>{cuando}</small></h3><b>{_n(hoy if hoy else datos[-1][1], dec)}{u}</b>{dibujo}<span class="lugar">{lugar[0].upper()}{lugar[1:]}</span></div>')
-    return ('<section class="medidas"><h2>Cada cifra frente a sus diez años</h2><p class="ayuda">El punto verde es el último dato y la marca negra, el anterior. La franja junta ocho de cada diez datos de la última década. '
-            f'El corchete es el rango de Banxico, de 2 a 4 %.</p>{"".join(filas)}</section>')
+        s = ficha[id] | dict(datos=S[id]["datos"])
+        a = r.ahora(s, e["datos"])
+        cambio = "" if a["hoy"] is not None else dibujo.flecha(a["v"], a["antes"][1], r.dec(s))
+        mes = dibujo.corto(a["p"][:7])[:3]
+        fecha = f"{'1-15' if a['p'].endswith('q1') else '16-' + str(calendar.monthrange(int(a['p'][:4]), int(a['p'][5:7]))[1])} {mes}" if "q" in a["p"] else dibujo.corto(a["p"])[:-5]
+        filas += f'<tr><td><a href="/serie/{s["id"]}">{nombre}</a></td><td><b>{r.cifra(a["v"], s)}</b></td><td>{cambio}</td><td>{fecha}</td></tr>'
+    return (f'<section class="recuadro cuadro"><h2>{"Los datos de hoy" if c["vivo"] else "Los datos de ese día"}</h2><table><thead><tr><th>Indicador</th><th>Último</th><th>Cambio</th><th>Fecha</th></tr></thead><tbody>{filas}</tbody></table>'
+            f'<p class="ayuda">Cambio frente al dato anterior. <a href="/temas">Todos, en su regla</a></p></section>') if filas else ""
 
 
 def _lectura(x):
@@ -168,9 +178,43 @@ def _elige_lectura(c):
             return x
 
 
+def _dia(f):
+    return f"{int(f[8:])} de {t.MESES[int(f[5:7]) - 1]}"
+
+
+def _fechas(panel, dia, n=6):
+    """Las próximas publicaciones, con los nombres del calendario oficial."""
+    return [(x["fecha"], [y for y in x["nombres"] if not (y == "Inflación quincenal" and "Inflación del mes" in x["nombres"])]) for x in panel.get("calendario") or [] if x["fecha"] > dia][:n]
+
+
+def _calendario(panel, dia):
+    filas = "".join(f'<div><dt>{int(f[8:])} {t.MESES[int(f[5:7]) - 1][:3]}</dt><dd>{escape(", ".join(n))}</dd></div>' for f, n in _fechas(panel, dia))
+    return f'<dl class="fechas">{filas}</dl>' if filas else ""
+
+
+def _novedades(c, panel):
+    """Qué salió en la semana. Si no salió nada, se dice, y se da la fecha del siguiente dato."""
+    if not c["vivo"]:
+        return ""
+    dias = {}
+    for n in c["novedades"]:
+        dias.setdefault(n["fecha"], []).append(n["que"])
+    if dias:
+        return '<p class="nuevo"><b>Nuevo en la semana:</b> ' + "; ".join(f"{carta._lista(q)}, el {_dia(f)}" for f, q in dias.items()) + ".</p>"
+    sigue = _fechas(panel, c["fecha"], 1)
+    return '<p class="nuevo"><b>Sin datos nuevos esta semana.</b>' + (f" El siguiente sale el {_dia(sigue[0][0])}: {escape(carta._lista([carta._nombre(n) for n in sigue[0][1]]))}." if sigue else "") + "</p>"
+
+
+def _atraso(panel, dia):
+    """Si las fuentes llevan más de dos días sin contestar, se dice: las cifras de abajo pueden no ser las últimas."""
+    cuando = dt.datetime.fromisoformat(panel["estado"]["actualizado"]).astimezone(sitio.MEXICO).date()
+    return f'<p class="aviso">La última vez que se pudieron consultar las fuentes fue el {t.periodo(cuando.isoformat())}. Puede haber datos más recientes que los de esta página.</p>' if (dia - cuando).days > 2 else ""
+
+
 def pagina(panel, corte=None):
     c = carta.arma(panel, corte)
     e, cifras = c["_e"], []
+    g = Dibujos(c, e)
 
     def x(texto):
         partes, fin = [], 0
@@ -183,22 +227,24 @@ def pagina(panel, corte=None):
     def frase(f):
         return f'<em>{x(f["texto"])}</em>' if f["tipo"] == "lectura" else x(f["texto"])
 
-    dia, titulo = dt.date.fromisoformat(c["fecha"]), carta.llano(c["titular"])
-    h1, g = x(c["titular"]), _graficas(c, e)
-    cuerpo = "".join(
-        f'<section class="parte" id="{p["id"]}"><div class="texto"><h2>{p["titulo"]}.</h2> <p>{" ".join(frase(f) for f in p["frases"])}</p></div>'
-        + (f'<figure>{g[p["id"]][0]}<figcaption>{escape(g[p["id"]][1])}</figcaption></figure>' if p["id"] in g else "") + "</section>" for p in c["partes"])
+    dia, titulo, h1 = dt.date.fromisoformat(c["fecha"]), carta.llano(c["titular"]), x(c["titular"])
+    grande = g.intenta("grande", c["tema"]) if c["puntos"] else None
+    lamina = f'<figure class="grande">{grande[0]}<figcaption>{escape(grande[1])}</figcaption></figure>' if grande else ""
+
+    fechas = _calendario(panel, c["fecha"]) if c["vivo"] else ""
+
+    def parte(p):
+        lado, chica = g.intenta("cifra", p["id"]), None if grande and p["id"] == c["tema"] else g.intenta("chica", p["id"])
+        junto = f'<div class="lado">{lado or ""}' + (f'<figure>{chica[0]}<figcaption>{escape(chica[1])}</figcaption></figure>' if chica else "") + (g.intenta("mueven", p["id"]) or "") + "</div>" if lado or chica else ""
+        if p["id"] == "vigilar":
+            junto = f'<div class="lado calendario"><div class="recuadro"><h3>Calendario</h3>{fechas}</div></div>' if fechas else ""
+        return f'<section class="parte" id="{p["id"]}"><h2 class="rotulo">{p["titulo"]}</h2><div class="texto"><p>{" ".join(frase(f) for f in p["frases"])}</p></div>{junto}</section>'
+    cuerpo = "".join(map(parte, c["partes"]))
     palabras = len(" ".join(carta.llano(f["texto"]) for p in c["partes"] for f in p["frases"]).split())
     cuanto = "Lectura de un minuto" if palabras < 170 else "Lectura de dos minutos"
-    aviso = "" if c["vivo"] else (f'<p class="aviso">Carta reconstruida con las mismas reglas de hoy. Usa los plazos habituales de publicación y las cifras vigentes, así que algún dato puede traer correcciones que ese día no se conocían. '
-                                  '<a href="/carta">Ir a la de hoy</a></p>')
-    nuevo = ""
-    if c["novedades"]:
-        dias = {}
-        for n in c["novedades"]:
-            dias.setdefault(n["fecha"], []).append(n["que"])
-        nuevo = '<p class="nuevo"><b>Nuevo en la semana:</b> ' + "; ".join(f"{carta._lista(q)}, el {int(f[8:])} de {t.MESES[int(f[5:7]) - 1]}" for f, q in dias.items()) + ".</p>" if c["vivo"] else ""
-    pregunta = f'<section class="pregunta"><h2>Para pensar</h2><p>{x(c["pregunta"]["texto"])}' + (f' Se sabrá el {t.periodo(c["pregunta"]["fecha"])}.' if c["pregunta"]["fecha"] else "") + "</p></section>" if c["pregunta"] else ""
+    aviso = _atraso(panel, dia) if c["vivo"] else ('<p class="aviso">Carta reconstruida con las mismas reglas de hoy. Usa los plazos habituales de publicación y las cifras vigentes, así que algún dato puede traer correcciones que ese día no se conocían. '
+                                  '<a href="/">Ir a la de hoy</a></p>')
+    pregunta = f'<section class="pregunta recuadro"><h2>Para pensar</h2><p>{x(c["pregunta"]["texto"])}' + (f' Se sabrá el {t.periodo(c["pregunta"]["fecha"])}.' if c["pregunta"]["fecha"] else "") + "</p></section>" if c["pregunta"] else ""
     propia = _elige_lectura(c)
     anteriores, d = [], dia.replace(day=1)
     for _ in range(12):
@@ -206,33 +252,13 @@ def pagina(panel, corte=None):
         anteriores.append(f'<a href="/carta/{d.isoformat()}">{t.MESES[d.month - 1]} de {d.year}</a>')
         d = d.replace(day=1)
     tabla = "".join(f'<tr id="c{n}"><td>{escape(a)}</td><td>{escape(b)}</td></tr>' for n, (a, b) in enumerate(cifras, 1))
-    resumen = escape(carta.llano(" ".join(f["texto"] for f in c["partes"][0]["frases"][:2])))
-    enlace = f"{boletin.SITIO}/carta" + ("" if c["vivo"] else f"/{c['fecha']}")
-    return f'''<!DOCTYPE html>
-<html lang="es-MX">
-<head>
-<meta charset="utf-8">
-<title>{escape(titulo)} | Observatorio económico de México</title>
-<meta name="description" content="{resumen}">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<link rel="canonical" href="{enlace}">
-<meta property="og:type" content="article"><meta property="og:locale" content="es_MX"><meta property="og:site_name" content="Observatorio económico de México">
-<meta property="og:title" content="{escape(titulo)}"><meta property="og:description" content="{resumen}"><meta property="og:url" content="{enlace}"><meta property="og:image" content="{boletin.SITIO}/img/compartir.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{FUENTE.replace("&", "&amp;")}">
-<link rel="stylesheet" href="/css/carta.css">
-</head>
-<body>
-<header><a class="nombre" href="/">Observatorio económico de México</a><nav aria-label="Secciones"><a href="/carta" aria-current="page">Carta</a><a href="/#hoy">Tablero</a><a href="/boletin">Boletín</a><a href="/#leer">Aprender</a><a href="/#datos">Datos</a></nav></header>
-<main>
-<p class="fecha">{DIAS[dia.weekday()]} {t.periodo(c["fecha"])}. {cuanto}. <em>En cursiva, lo que interpretamos nosotros.</em></p>
+    resumen = carta.llano(" ".join(f["texto"] for f in c["partes"][0]["frases"][:2])) if c["partes"] else titulo
+    return sitio.marco(ruta="/" if c["vivo"] else f"/carta/{c['fecha']}", titulo=titulo, descripcion=resumen, panel=panel, hojas=["hoy"], tipo="article", indexa=c["vivo"], cuerpo=f'''<div class="abre"><div class="noticia"><p class="fecha">{DIAS[dia.weekday()]} {t.periodo(c["fecha"])}. {cuanto}. <em>En cursiva, lo que interpretamos nosotros.</em></p>
 <h1>{h1}</h1>
-{aviso}{nuevo}{cuerpo}{pregunta}{_lectura(propia) if propia else ""}{_reglas(c, e)}
-<section class="pie"><details><summary>De dónde sale cada una de las {len(cifras)} cifras</summary><table><tbody>{tabla}</tbody></table></details>
-<details><summary>Cómo se escribe esta Carta</summary><p>La escriben reglas, no un modelo de lenguaje. Cada oración tiene una condición fija y cada cifra se vuelve a leer de su fuente antes de publicarse; si no coincide, la oración no sale. <a href="https://github.com/JoseShota/observatorio-economico/blob/main/docs/carta.md">Las reglas y sus umbrales</a> son públicos.</p></details>
-<details><summary>Cartas de otros meses</summary><p class="otras">{" ".join(anteriores)}</p></details>
-<p class="prueba">Esta página está en prueba. Los datos son los mismos del <a href="/">tablero</a>.</p></section>
-</main>
-</body>
-</html>
-'''
+{aviso}{_novedades(c, panel)}{lamina}</div>{_cuadro(c, e, panel)}</div>
+<div class="partes">{cuerpo}</div>
+{pregunta}{_lectura(propia) if propia else ""}
+<section class="pie">{f'<details class="en-celular"><summary>Calendario de los próximos datos</summary>{fechas}</details>' if fechas else ""}<details><summary>Cómo se lee la regla</summary><p>La línea junta los últimos diez años. La franja es donde cayeron ocho de cada diez datos; la marca negra, el dato anterior, y el punto, el último. El corchete es el rango de Banxico, de 2 a 4 %. <a href="/temas">Todos los indicadores en su regla</a></p></details>
+<details><summary>De dónde sale cada una de las {len(cifras)} cifras</summary><div class="ancha"><table class="texto-tabla"><tbody>{tabla}</tbody></table></div></details>
+<details><summary>Cómo se escribe esta Carta</summary><p>La escriben reglas, no un modelo de lenguaje. Cada oración tiene una condición fija y cada cifra se vuelve a leer de su fuente antes de publicarse; si no coincide, la oración no sale. <a href="{sitio.REPO}/blob/main/docs/carta.md">Las reglas y sus umbrales</a> son públicos.</p></details>
+<details><summary>Cartas de otros meses</summary><p class="otras">{" ".join(anteriores)}</p></details></section>''')
