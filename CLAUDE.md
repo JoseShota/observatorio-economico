@@ -74,9 +74,10 @@ Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y 
 La guía es `docs/diseno.md`: léela antes de tocar una página. Lo indispensable:
 
 - Cada página tiene su dirección, sale escrita de Python y se lee sin JavaScript. `app/sitio.py` da el marco, `app/dibujo.py` las gráficas y la regla, y `app/paginas.py` junta cada dirección con su función.
-- `web/css/base.css` es de todas; cada página agrega su hoja. `antes.css` y `app.js` solo sostienen a las que faltan por rediseñar.
+- `web/css/base.css` es de todas; cada página agrega su hoja.
 - Un tema es una lista de series y sus reglas en `app/temas.py`, y cada serie tiene su página, `/serie/{id}` (`app/serie_html.py`). Una serie nueva se agrega a un grupo de su tema. Los umbrales de los títulos están en `docs/temas.md`.
 - Lo que se elige (estado, producto, periodo) va en la dirección y lo escribe el servidor; `web/js/elige.js` lo cambia sin recargar.
+- `app/aprender.py` escribe las cinco preguntas y el mapa. Una palabra técnica se define en `app/glosario.py`, con su ejemplo, y se enlaza con `glosario.liga("subyacente")`; en las tres frases de una serie, que son texto, se explica ahí mismo.
 - El verde (`--hoy`) es siempre el último dato y nada más. Nunca dos ejes verticales. Todo debe leerse a 380 px y en tema oscuro.
 - Los textos que vienen de datos pasan por `escape()` en Python o por `esc()` en el navegador.
 - `tests/pantallas.cjs` falla si algo se desborda, tiene un contraste menor a 4.5, mide menos de 13 px o muestra un hueco. Una página nueva se agrega a su lista.
@@ -90,4 +91,3 @@ La guía es `docs/diseno.md`: léela antes de tocar una página. Lo indispensabl
 ## Lo que sigue
 
 1. Más datos por estado. Ya están desocupación e informalidad, con los microdatos de la ENOE (`estados()` en `app/catalogo.py`); falta su error de muestreo y otros temas con la API de INEGI.
-2. Terminar el rediseño: las páginas que siguen en `ANTES`, en `app/paginas.py`.

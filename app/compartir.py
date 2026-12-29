@@ -169,8 +169,16 @@ def _boletin(p, panel, series):
 
 
 def _aprender(p, panel, series):
-    d = _inflacion(series)
-    return d | dict(titulo=f"¿{d['cifra']} de inflación es mucho o es poco?")
+    """La pieza que explica la página, con su mismo título; en los ejemplos, el salto de 2021 que los encabeza."""
+    from app import aprender  # igual que la Carta
+    T, pieza = aprender.Todo(panel), p.split("/")[1] if "/" in p else None
+    if pieza == "ejemplos":
+        titulo, salto, fuente = aprender.salto(T)
+        return dict(titulo=titulo, cifra=f"{num(salto, 1)} %", nombre="Actividad económica, cambio en un año", cuando="Mayo de 2021", fuente=fuente, abierta=True, regla=None, lugar=None)
+    D = T.piezas[pieza or T.hoy]
+    nombre = {"dolar": "Pesos por dólar", "petroleo": "Dólares por barril"}.get(D.id, D.z["nombre"] + (", cambio en un año" if D.z["anual"] else ""))
+    d = _inflacion(series) if D.id == "inflacion" else _al_dia(series, panel, D.z["serie"], nombre, D.dec)
+    return d | dict(titulo=aprender.titulo(D))
 
 
 def _datos(p, panel, series):

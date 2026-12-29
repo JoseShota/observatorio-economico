@@ -20,7 +20,7 @@ La portada del 28 de diciembre de 2026, con datos de INEGI. Lo hace [José Busta
 | Qué productos empujan la inflación | [Por producto](https://observatorio-economico-nine.vercel.app/productos). Los 292 de la canasta, con lo que aporta cada uno. |
 | Cómo está el empleo en tu estado | [Por estado](https://observatorio-economico-nine.vercel.app/estados). Desocupación e informalidad, por trimestre desde 2023. |
 | Qué se sabía cuando se tomó una decisión | [Qué cambió](https://observatorio-economico-nine.vercel.app/datos#cambios). Cada corrección de una fuente queda anotada con su fecha. |
-| Cómo leer un dato económico | [Aprender](https://observatorio-economico-nine.vercel.app/aprender). Cinco preguntas para entender cualquier dato, con ejercicios. |
+| Cómo leer un dato económico | [Aprender](https://observatorio-economico-nine.vercel.app/aprender). Cinco preguntas para entender cualquier dato, con ejemplos y un glosario. |
 
 ## Los pronósticos se guardan antes de que salga el dato
 
