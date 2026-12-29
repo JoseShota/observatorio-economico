@@ -120,11 +120,12 @@ def correcciones(s, anotadas):
             f"<div class='ancha'><table><thead><tr><th>Periodo</th><th>Antes</th><th>Ahora</th><th>Lo vimos el</th></tr></thead><tbody>{filas}</tbody></table></div>")
 
 
-# La herramienta que contesta lo que uno se pregunta al ver cada serie.
-_META, _TASA = ("/camino", "Cuándo regresa la inflación a la meta"), ("/junta", "Qué tasa pediría una regla")
-SIGUE = {i: (_META, ("/tu-inflacion", "Tu propia inflación")) for i in ("mx_inflacion", "mx_inflacion_q", "mx_inflacion_mes")} | {i: (_TASA,) for i in ("mx_tasa_objetivo", "mx_tasa_real", "mx_tasa_real_ex")} | {
-    "mx_subyacente": (_META,), "mx_subyacente_q": (_META,), "mx_inflacion_alimentos": (("/tu-inflacion", "Tu propia inflación"),), "mx_cetes28": (("/bolsillo?cuenta=ahorro", "Si tu ahorro le gana a la inflación"),),
-    "mx_salario_nominal": (("/bolsillo?cuenta=sueldo", "Si te alcanzó el aumento"),), "mx_salario_real": (("/bolsillo?cuenta=sueldo", "Si te alcanzó el aumento"),), "usdmxn": (("/cruza?a=usdmxn&amp;b=mx_subyacente", "Si el dólar llega a los precios"),)}
+# La herramienta o el pronóstico que contesta lo que uno se pregunta al ver cada serie.
+_META, _TASA, _TUYA, _SUELDO = ("/camino", "Cuándo regresa la inflación a la meta"), ("/junta", "Qué tasa pediría una regla"), ("/tu-inflacion", "Tu propia inflación"), ("/bolsillo?cuenta=sueldo", "Si te alcanzó el aumento")
+SIGUE = {i: (_META, _TUYA) for i in ("mx_inflacion", "mx_inflacion_q")} | {i: (_META,) for i in ("mx_subyacente", "mx_subyacente_q")} | {i: (_TASA,) for i in ("mx_tasa_real", "mx_tasa_real_ex")} | {i: (_SUELDO,) for i in ("mx_salario_nominal", "mx_salario_real")} | dict(
+    mx_inflacion_mes=(("/pronosticos", "Qué esperamos para el mes que sigue"), _TUYA), mx_inflacion_alimentos=(_TUYA,), mx_tasa_objetivo=(_TASA, ("/pronosticos/banxico", "Qué tan probable es que Banxico la mueva")),
+    mx_cetes28=(("/bolsillo?cuenta=ahorro", "Si tu ahorro le gana a la inflación"),), usdmxn=(("/pronosticos/dolar", "Entre cuánto y cuánto puede quedar"), ("/cruza?a=usdmxn&amp;b=mx_subyacente", "Si el dólar llega a los precios")),
+    mx_pib=(("/pronosticos/pib", "Qué esperamos para este trimestre"),))
 
 
 def _formula(clave, S):

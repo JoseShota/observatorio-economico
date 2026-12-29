@@ -210,6 +210,7 @@ def test_cada_parte_lleva_su_cifra_en_la_regla(copia, monkeypatch):
 def test_rutas_de_la_carta(api):
     assert api.get("/api/carta?fecha=2026-10-31").json()["fecha"] == "2026-10-31"
     assert [api.get(u).status_code for u in ("/carta/2009-12-31", "/api/carta?fecha=2999-01-01", "/carta/ayer", "/api/carta?fecha=ayer")] == [404, 404, 422, 422]
+    assert "/carta/2010-01-31" in api.get("/carta/2010-02-28").text and "/carta/2009-" not in api.get("/carta/2010-02-28").text  # no enlaza a Cartas que no existen
     r = api.get("/carta/escribir", follow_redirects=False)
     assert r.status_code == 307 and r.headers["location"] == "/cuaderno/escribir?autor=1"
 

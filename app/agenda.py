@@ -171,7 +171,7 @@ def pagina(panel):
     cerca = [(f, n) for f, n in F if (dt.date.fromisoformat(f) - hoy).days <= 45] or F[:6]
     lejos = [(f, n) for f, n in F if (f, n) not in cerca]
     meses = sorted({f[:7] for f, _ in cerca})[:3]
-    despues = "".join(f"<tr><td>{dibujo.corto(f)}</td><td>{escape(', '.join(n))}</td></tr>" for f, n in lejos)
+    despues = "".join(f"<tr id='d{f}'><td>{dibujo.corto(f)}</td><td>{escape(', '.join(n))}</td></tr>" for f, n in lejos)
     return sitio.marco(RUTA, titulo(F, hoy), "Las próximas publicaciones de INEGI, Banxico y la Reserva Federal: cuánto era el dato, qué se espera y qué sería una sorpresa.", panel=panel, hojas=["temas", "herramientas"], cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. Hoy es {DIAS[hoy.weekday()]} {hoy.day} de {t.MESES[hoy.month - 1]}.</p>
 <h1 id="agenda">{escape(titulo(F, hoy))}</h1>
 <div class="agenda"><div>{"".join(dia(f, L) for f, L in fichas_(panel, cerca))}

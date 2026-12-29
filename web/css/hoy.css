@@ -40,4 +40,4 @@
   .lado .linea{width:148px;margin-top:-10px}.lado .serie{stroke-width:3.5}.lado circle.hoy{r:6.5}.lado .malla{width:112px;margin:0}.lado .malla circle.hoy{r:4.8}
   .calendario{display:none}.pregunta{margin-top:24px}.pie{margin-top:26px}
 }
-.parte .texto .ayuda{margin-top:8px}
+.parte .sigue{margin-top:8px;display:flex;flex-wrap:wrap;gap:2px 18px}
