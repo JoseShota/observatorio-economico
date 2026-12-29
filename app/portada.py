@@ -56,7 +56,7 @@ def cinco(c, panel):
         fuentes.append(s["fuente"])
         if fichas.FICHAS[id]["ajuste"] == fichas.AJUSTADO:
             ajustadas.append(nombre.split(" (")[0].lower())
-    quien = f'<span class="quien">{carta._lista(list(dict.fromkeys(fuentes)))}.{f" {mayus(carta._lista(ajustadas))}: cifras desestacionalizadas." if ajustadas else ""}{" Lo que se espera viene de la encuesta de Banxico y del consenso." if c["vivo"] else ""}</span> ' if fuentes else ""
+    quien = f'<span class="quien">{carta._lista(list(dict.fromkeys(fuentes)))}.{f" {mayus(carta._lista(ajustadas))}: cifras desestacionalizadas." if ajustadas else ""}{" Lo que se espera: encuesta de Banxico y consenso." if c["vivo"] else ""}</span> ' if fuentes else ""
     return (f'<section class="recuadro cinco"><h2>La economía en cinco cifras</h2><ol>{filas}</ol><p class="ayuda clave"><span><i class="c-ultimo"></i>{"hoy" if c["vivo"] else "ese día"}</span> <span><i class="c-antes"></i>antes</span> '
             f'<span><i class="c-franja"></i>lo común en diez años</span> {quien}<a href="/temas">Todos los indicadores</a></p></section>') if filas else ""
 
@@ -64,7 +64,7 @@ def cinco(c, panel):
 # ---------------------------------------------------------------- qué esperamos
 def _fila(ruta, nombre, cuando, g, nosotros, banda, encuesta, ido):
     ya = "" if g["observado"] is None else ". Ya salió"
-    return (f'<tr><td><a href="{ruta}">{nombre}</a><small>{cuando}{ya}</small></td><td data-t="Nosotros"><b>{nosotros}</b></td><td data-t="Ocho de cada diez veces">{banda}</td><td data-t="Encuesta de Banxico">{encuesta or "No pregunta"}</td><td data-t="Cómo nos ha ido">{ido}</td></tr>')
+    return (f'<tr><td><a href="{ruta}">{nombre}</a> <small>{cuando}{ya}</small></td><td data-t="Nosotros"><b>{nosotros}</b></td><td data-t="Ocho de cada diez veces">{banda}</td><td data-t="Encuesta de Banxico">{encuesta or "No pregunta"}</td><td data-t="Cómo nos ha ido">{ido}</td></tr>')
 
 
 def _numerica(o, g, ruta, nombre, cuando, dec, u, falla):
@@ -136,7 +136,7 @@ def esperamos(panel):
     return (f'<section class="esperamos" id="esperamos"><h2 class="rotulo">Qué esperamos</h2><h3 class="dice">{escape(_intenta(_dice, O))}</h3>'
             f'<table><thead><tr><th>Pronóstico y cuándo se sabrá</th><th>Nosotros</th><th>Ocho de cada diez veces</th><th>Encuesta de Banxico</th><th>Cómo nos ha ido</th></tr></thead><tbody>{filas}</tbody></table>'
             + (f'<p class="ayuda"><b>Inflación.</b> {nota}</p>' if nota else "")
-            + '<p class="ayuda">El error es el promedio de rehacer cada pronóstico con lo que se sabía en su fecha. <a href="/pronosticos">Cómo se hacen y se califican</a></p></section>') if filas else ""
+            + '<details class="mas"><summary>Ver cómo nos ha ido</summary></details><p class="ayuda detalle">El error es el promedio de rehacer cada pronóstico con lo que se sabía en su fecha. <a href="/pronosticos">Cómo se hacen y se califican</a></p></section>') if filas else ""
 
 
 # ---------------------------------------------------------------- qué vigilar

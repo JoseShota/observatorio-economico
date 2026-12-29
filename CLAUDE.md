@@ -24,6 +24,7 @@ Es la portada: el resumen de dos minutos, en `/`. La de otra fecha está en `/ca
 
 - El orden no cambia: crecimiento, empleo, precios, precio del dinero, tipo de cambio y finanzas públicas (`PARTES` y `CINCO`). El titular sí puede ser de cualquier tema.
 - Cada parte tiene un encabezado (`b.encabeza`), que también lleva anclas. La portada no repite la oración que ya es encabezado.
+- Lo esencial va primero (`b.pon`) y lo demás es detalle (`b.detalla`): en el celular el detalle sale al abrir cada parte, así que se tiene que entender solo. El botón nombra lo que abre (`DETALLE`, en `app/carta_html.py`).
 - Una regla nueva o un umbral distinto se explica primero en `docs/carta.md`.
 - Toda cifra lleva su ancla, igual que en el boletín, y `valor` la vuelve a leer. Una oración que no coincide no sale y el trabajo diario avisa.
 - Cada oración es `dato`, `lectura` o `pronostico`. Una lectura necesita un umbral escrito.

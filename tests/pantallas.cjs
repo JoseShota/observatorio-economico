@@ -119,6 +119,25 @@ async function tablero(navegador, {ancho}) {
   await p.close();
 }
 
+/** La portada enseña lo esencial de cada tema. En el celular, el botón abre su detalle; en una pantalla grande no hay botón y el detalle sale siempre. */
+async function detalle(navegador, {ancho}) {
+  const p = await navegador.newPage({viewport: {width: ancho, height: 900}, reducedMotion: 'reduce'}), celular = ancho < 500;
+  p.setDefaultTimeout(15000);
+  await p.goto(SITIO);
+  const mide = () => p.evaluate(() => { const ve = q => [...document.querySelectorAll(q)].filter(e => e.checkVisibility()).length; return {botones: ve('.mas summary'), detalles: ve('.detalle'), figuras: ve('.lado table, .lado svg'), alto: document.documentElement.scrollHeight}; });
+  const antes = await mide();
+  if (!celular) {
+    if (antes.botones || antes.detalles < 6 || antes.figuras < 6) throw Error(`en una pantalla grande falta el detalle: ${JSON.stringify(antes)}`);
+    return p.close();
+  }
+  if (antes.botones < 7 || antes.detalles || antes.figuras) throw Error(`en el celular el detalle no sale cerrado: ${JSON.stringify(antes)}`);
+  for (const boton of await p.locator('.mas summary').all()) await boton.click();
+  const luego = await mide(), fallas = await p.evaluate(revisa, {CONTRASTE, GRANDE, MINIMO});
+  if (luego.detalles < 6 || luego.figuras < 6 || luego.alto < antes.alto + 1000) throw Error(`el botón no abre el detalle: ${JSON.stringify([antes, luego])}`);
+  if (fallas.length) throw Error(`la portada abierta: ${fallas.join('; ')}`);
+  await p.close();
+}
+
 async function espera(servidor) {
   for (let i = 0; i < 100; i++) {
     if (servidor.exitCode !== null) throw Error('el servidor no arrancó');
@@ -158,7 +177,7 @@ async function recorre() {
     })));
     await control(contextos.get(CASOS[0]));
     await alDia(contextos.get(CASOS[1]));
-    await Promise.all(CASOS.map(c => tablero(navegador, c)));
+    await Promise.all(CASOS.flatMap(c => [tablero(navegador, c), detalle(navegador, c)]));
     await Promise.all([1, 2, 3, 4].map(async () => { // cuatro a la vez
       for (let x; x = pendientes.shift();) {
         const fallas = await abre(contextos.get(x.caso), x.ruta, x.caso);

@@ -266,7 +266,12 @@ class Borrador:
         self.corte, self.partes, self.titulares, self.encabezados, self.ya, self.resumen = corte, {k: [] for k, _ in PARTES}, [], {}, {}, []
 
     def pon(self, parte, tipo, texto):
+        """Una oración esencial: qué pasó o lo que sostiene el encabezado."""
         self.partes[parte].append(dict(tipo=tipo, texto=texto))
+
+    def detalla(self, parte, tipo, texto):
+        """Una oración del detalle: se lee después de las esenciales y en el celular sale al abrir la parte. Tiene que entenderse sola."""
+        self.partes[parte].append(dict(tipo=tipo, texto=texto, detalle=True))
 
     def encabeza(self, parte, tipo, texto, ya=()):
         """Lo que encabeza una parte. `ya` es cómo empiezan las oraciones que la portada no repite, porque lo dicen esta o la figura de al lado."""
@@ -303,9 +308,9 @@ def _precios(b, D, e):
     esperado = any((c["serie"], c["periodo"]) == (i.id, i.p) for c in e["consenso"])
     if esperado:
         x = valor(f"esperado {i.id}@{i.p}", e)
-        b.pon("precios", "dato", f"Se esperaba [{x:.2f}{N}%](esperado {i.id}@{i.p}).")
+        b.detalla("precios", "dato", f"Se esperaba una inflación anual de [{x:.2f}{N}%](esperado {i.id}@{i.p}).")
         if abs(i.v - x) >= SORPRESA:
-            b.pon("precios", "lectura", f"Es una sorpresa grande, {'al alza' if i.v > x else 'a la baja'}.")
+            b.detalla("precios", "lectura", f"Es una sorpresa grande, {'al alza' if i.v > x else 'a la baja'}.")
     rango = f"de [2](rango de) a [4{N}%](rango a)"
     if ra != rv:
         b.pon("precios", "dato", f"Con eso {'vuelve al' if rv == 'dentro' else 'sale del'} rango que se fijó Banxico, {rango}.")
@@ -328,11 +333,11 @@ def _precios(b, D, e):
             y = round(x.d[i.p], 2)
             texto += ", lo mismo que esperaban los especialistas que encuesta Banxico" if y == v else \
                 f"; los especialistas que encuesta Banxico esperaban {'una baja de ' if y < 0 else 'un alza de ' if v < 0 else ''}{cifra(x.id, x.d[i.p])}"
-        b.pon("precios", "dato", texto + ".")
+        b.detalla("precios", "dato", texto + ".")
 
     sorpresa = round(v - round(x.d[i.p], 2), 2) if v is not None and not quinc and i.p in x.d else 0
     if abs(sorpresa) >= SORPRESA:
-        b.pon("precios", "lectura", f"Es una sorpresa grande, {'al alza' if sorpresa > 0 else 'a la baja'}: solo uno de cada {'cinco' if abs(sorpresa) < RARA else 'diez'} datos se aleja tanto.")
+        b.detalla("precios", "lectura", f"Es una sorpresa grande, {'al alza' if sorpresa > 0 else 'a la baja'}: solo uno de cada {'cinco' if abs(sorpresa) < RARA else 'diez'} datos se aleja tanto.")
 
     # qué producto pesó más: solo hay cuentas con la canasta de agosto de 2024 en adelante
     causa = None
@@ -348,9 +353,10 @@ def _precios(b, D, e):
             varios = nombre.startswith(("los ", "las ")) or " y " in nombre
             if parte >= .25:
                 causa = (nombre, varios, parte) if sube == (i.cambio > 0) else None
+                cuando, paso = "en la quincena" if quinc else "en el mes", "subieron" if sube else "bajaron"
                 cambio = f"[{abs(top['variacion']):.0f}{N}%]({'' if sube else 'menos '}producto {top['clave']} {i.p} variacion)"
                 b.pon("precios", "dato", f"{nombre[0].upper()}{nombre[1:]}, que {'se encarec' if sube else 'se abarat'}{('ieron' if varios else 'ió') if sube else ('aron' if varios else 'ó')} {cambio}, "
-                      + (f"{'explican' if varios else 'explica'} {fraccion(parte)} {'del alza' if sube else 'de la baja'}." if parte <= 1 else f"{'pesaron' if varios else 'pesó'} más que todo lo demás junto: sin {'ese producto' if not varios else 'esos productos'}, los precios habrían {'bajado' if sube else 'subido'}."))
+                      + (f"{'explican' if varios else 'explica'} {fraccion(parte)} de lo que {paso} los precios {cuando}." if parte <= 1 else f"{'pesaron' if varios else 'pesó'} {cuando} más que todo lo demás junto: sin {'ese producto' if not varios else 'esos productos'}, los precios habrían {'bajado' if sube else 'subido'}."))
 
     # ¿es general?
     b.pon("precios", "dato", f"La subyacente, que quita los productos más volátiles, {f'pasó de {s.n(s.a, '')} a {s.n()}' if s.cambio else f'siguió en {s.n()}'}.")
@@ -394,30 +400,31 @@ def _banxico(b, D, e, i):
     cuando = dt.date.fromisoformat(d["fecha"])
     v = d["votos"]
     if v and v["unanimidad"]:
-        b.pon("banxico", "dato", "La decisión fue unánime.")
+        b.detalla("banxico", "dato", "La decisión fue unánime.")
     elif v and len({c["tasa"] for c in v["contra"]}) == 1 and (n := sum(len(c["nombres"]) for c in v["contra"])) in VOTOS:
         otra, previa = v["contra"][0]["tasa"], d["tasa"] - d["cambio"] / 100
         cuanto = round(otra - previa, 2)
         solo = "" if cuanto * d["cambio"] <= 0 else "solo " if abs(cuanto) < abs(d["cambio"]) / 100 else "más, "
-        b.pon("banxico", "dato", f"{VOTOS[n]} por {f'subirla {solo}a' if cuanto > 0 else f'bajarla {solo}a' if cuanto < 0 else 'dejarla en'} [{otra:.2f}{N}%](decision {d['fecha']} disenso 0).")
+        b.detalla("banxico", "dato", f"{VOTOS[n]} por {f'subir la tasa {solo}a' if cuanto > 0 else f'bajar la tasa {solo}a' if cuanto < 0 else 'dejar la tasa en'} [{otra:.2f}{N}%](decision {d['fecha']} disenso 0).")
     if i and i.exacta and 0 < (i.sale - cuando).days <= 14:
-        b.pon("banxico", "dato", f"La decisión fue antes de conocer el último dato de inflación, que salió el {b.en(i.sale)}.")
+        b.detalla("banxico", "dato", f"La decisión fue antes de conocer el último dato de inflación, que salió el {b.en(i.sale)}.")
     if not e["fed_dudosa"]:
         if u.cambio:
-            b.pon("banxico", "dato", f"La Reserva Federal {'subió' if u.cambio > 0 else 'bajó'} la suya a {u.n()} en {b.en(u.p)}.")
+            b.detalla("banxico", "dato", f"La Reserva Federal {'subió' if u.cambio > 0 else 'bajó'} la suya a {u.n()} en {b.en(u.p)}.")
         dif = round(d["tasa"] - u.v, 2)
         q = g.desde() if g.cambio and round(g.v, 2) == dif else None
-        b.pon("banxico", "dato", f"La diferencia {'entre las dos' if u.cambio else 'con la tasa de la Reserva Federal'} es de [{dif:g} {'punto' if dif == 1 else 'puntos'}](resta decision {d['fecha']} tasa | {u.id}@{u.p})"
+        b.detalla("banxico", "dato", f"La diferencia {'entre las dos' if u.cambio else 'con la tasa de la Reserva Federal'} es de [{dif:g} {'punto' if dif == 1 else 'puntos'}](resta decision {d['fecha']} tasa | {u.id}@{u.p})"
               + (f", la {'mayor' if g.cambio > 0 else 'menor'} desde [{b.en(q)}]({'mayor' if g.cambio > 0 else 'menor'}_desde {g.id}@{g.p})." if q else "."))
     neutral = decisiones.neutral(e["corte"])
     if x.ok and (corte := dt.date.fromisoformat(e["corte"])) and (corte - fin(x.p)).days <= 45:
         real = round(d["tasa"] - x.v, 2)
-        b.pon("banxico", "dato", f"Descontada la inflación que se espera a un año, la tasa real es de [{real:.2f}{N}%](resta decision {d['fecha']} tasa | {x.id}@{x.p}).".replace("[-", "[−"))
+        b.pon("banxico", "dato", f"Descontada la inflación que se espera a un año, la tasa real es de [{real:.2f}{N}%](resta decision {d['fecha']} tasa | {x.id}@{x.p})".replace("[-", "[−")
+              + (f"; Banxico considera neutral una de [{neutral['de']}](neutral de) a [{neutral['a']}{N}%](neutral a)." if neutral else "."))
         if neutral:
             donde = "por encima" if real > neutral["a"] else "por debajo" if real < neutral["de"] else "dentro"
             hace = {"por encima": "frena a la economía", "por debajo": "empuja a la economía", "dentro": "ni frena ni empuja a la economía con claridad"}[donde]
-            b.pon("banxico", "lectura", f"Queda {donde} del rango que Banxico considera neutral, de [{neutral['de']}](neutral de) a [{neutral['a']}{N}%](neutral a): {hace}.")
-            b.encabeza("banxico", "lectura", f"La tasa {hace}", ("Queda ", "Descontada "))
+            b.pon("banxico", "lectura", f"Queda {donde} de ese rango: {hace}.")
+            b.encabeza("banxico", "lectura", f"La tasa {hace}", ("Queda ",))
     if "banxico" not in b.encabezados:
         b.encabeza("banxico", "dato", f"Banxico {'dejó igual' if not d['cambio'] else 'subió' if d['cambio'] > 0 else 'bajó'} su tasa en su última decisión")
     if d["cambio"]:
@@ -465,25 +472,27 @@ def _actividad(b, D, e):
         b.pon("actividad", "dato", f"En el {b.en(pib.p)}, el PIB {paso(pib.v, abs_(pib, pib.v, pib.p))} en un año.")
         if e["sectores"]:
             _sectores(b, e["sectores"], pib)
-    ch = (z.v / z.antes - 1) * 100
-    mes = f"[{abs(ch):.1f}{N}%]({'' if ch > 0 else 'menos '}{z.id}@{z.p}/variacion)"
-    b.pon("actividad", "dato", f"En {b.en(y.p)}, la actividad económica {paso(y.v, abs_(y, y.v, y.p))} en un año y " + (f"{mes} en el mes." if round(ch, 1) and round(y.v, 1) and (ch > 0) == (y.v > 0) else f"{paso(ch, mes)} en el mes."))
-    top = max(z.d, key=z.d.get)
-    if top == z.p:
-        b.pon("actividad", "dato", "Es su nivel más alto hasta ahora.")
-    elif round(1 - z.v / z.d[top], 3) == 0:
-        b.pon("actividad", "dato", f"Está casi en su máximo, el de [{b.en(top)}](maximo {z.id}).")
-    else:
-        b.pon("actividad", "dato", f"Está [{(1 - z.v / z.d[top]) * 100:.1f}{N}%](menos {z.id}@{z.p} contra {z.id}@{top}) debajo de su máximo, el de [{b.en(top)}](maximo {z.id}).")
-    base = t.corre(y.p, 12)
-    if y.d.get(base, 0) < -.5 and y.v > 2:
-        b.pon("actividad", "lectura", f"Se compara con un mes débil, que un año antes había caído {abs_(y, y.d[base], base)}, así que el avance se ve mayor de lo que es.")
-    if k and k.ok and abs(k.v) >= 5:
-        b.pon("actividad", "dato", f"La inversión {'creció' if k.v > 0 else 'cayó'} {abs_(k, k.v, k.p)} anual en {b.en(k.p)}.")
-    lejos = round((1 - z.v / z.d[top]) * 100, 1)
     va = lambda v: "cae" if v <= -PLANA else "crece" if v >= PLANA else "casi no crece"
     ahora = va(pib.v if pib else y.v)
-    if pib and {ahora, va(y.v)} == {"crece", "cae"}:  # el mes dice lo contrario que el trimestre: se dicen los dos
+    contrario = pib and {ahora, va(y.v)} == {"crece", "cae"}  # el mes dice lo contrario que el trimestre
+    pon = b.detalla if pib and not contrario else b.pon  # con el PIB, el mes es detalle, salvo que lo contradiga
+    ch = (z.v / z.antes - 1) * 100
+    mes = f"[{abs(ch):.1f}{N}%]({'' if ch > 0 else 'menos '}{z.id}@{z.p}/variacion)"
+    pon("actividad", "dato", f"En {b.en(y.p)}, la actividad económica {paso(y.v, abs_(y, y.v, y.p))} en un año y " + (f"{mes} en el mes." if round(ch, 1) and round(y.v, 1) and (ch > 0) == (y.v > 0) else f"{paso(ch, mes)} en el mes."))
+    top = max(z.d, key=z.d.get)
+    if top == z.p:
+        pon("actividad", "dato", "Es su nivel más alto hasta ahora.")
+    elif round(1 - z.v / z.d[top], 3) == 0:
+        pon("actividad", "dato", f"Está casi en su máximo, el de [{b.en(top)}](maximo {z.id}).")
+    else:
+        pon("actividad", "dato", f"Está [{(1 - z.v / z.d[top]) * 100:.1f}{N}%](menos {z.id}@{z.p} contra {z.id}@{top}) debajo de su máximo, el de [{b.en(top)}](maximo {z.id}).")
+    base = t.corre(y.p, 12)
+    if y.d.get(base, 0) < -.5 and y.v > 2:
+        pon("actividad", "lectura", f"Se compara con un mes débil, que un año antes había caído {abs_(y, y.d[base], base)}, así que el avance se ve mayor de lo que es.")
+    if k and k.ok and abs(k.v) >= 5:
+        b.detalla("actividad", "dato", f"La inversión {'creció' if k.v > 0 else 'cayó'} {abs_(k, k.v, k.p)} anual en {b.en(k.p)}.")
+    lejos = round((1 - z.v / z.d[top]) * 100, 1)
+    if contrario:  # se dicen los dos
         b.encabeza("actividad", "dato", f"El PIB {'creció' if ahora == 'crece' else 'cayó'} en el {b.en(pib.p)}, pero la actividad {'cayó' if ahora == 'crece' else 'creció'} en {b.en(y.p)}")
     elif ahora == "cae":
         b.encabeza("actividad", "dato", "La economía produce menos que hace un año")
@@ -524,14 +533,14 @@ def _empleo(b, D, e):
     b.pon("empleo", "dato", f"La desocupación {w.paso(f'en {b.en(w.p)}')}.")
     ultimos = [v for v in list(w.d.values())[-120:]]
     if len(ultimos) >= 60 and sum(v <= w.v for v in ultimos) / len(ultimos) <= .3:
-        b.pon("empleo", "lectura", "En México casi siempre es baja, así que conviene verla junto con la informalidad.")
+        b.detalla("empleo", "lectura", "En México la desocupación casi siempre es baja, así que conviene verla junto con la informalidad.")
     if inf and inf.d:
         p = list(inf.d)[-1]
         b.pon("empleo", "dato", f"En el {b.en(p)}, [{inf.d[p]:.0f}](mx_informalidad@{p}) de cada cien personas ocupadas eran informales.")
     imss, puestos = D.get("mx_imss"), D.get("mx_imss_puestos")
     if imss and imss.d and puestos and (p := list(imss.d)[-1]) in puestos.d:
         v = round(imss.d[p], 1)
-        b.pon("empleo", "dato", f"En {b.en(p)} había [{puestos.d[p] / 1000:.1f} millones](millones mx_imss_puestos@{p}) de puestos en el IMSS, "
+        b.detalla("empleo", "dato", f"En {b.en(p)} había [{puestos.d[p] / 1000:.1f} millones](millones mx_imss_puestos@{p}) de puestos en el IMSS, "
               + (f"[{abs(v):.1f}{N}%]({'' if v > 0 else 'menos '}mx_imss@{p}) {'más' if v > 0 else 'menos'} que un año antes." if v else "los mismos que un año antes."))
     if len(ultimos) >= 60:
         como = {"bajo": "es baja", "inusualmente bajo": "es muy baja", "alto": "es alta", "inusualmente alto": "es muy alta", "normal": "está en lo normal"}[dibujo.lugar(ultimos, w.v)]
@@ -562,9 +571,9 @@ def _finanzas(b, D, e):
     primario, interes, deuda = (D.get(k) for k in ("mx_balance_primario", "mx_intereses", "mx_deuda"))
     if v and primario and s.p in primario.d:
         x = round(primario.d[s.p], 1)
-        b.pon("finanzas", "dato", "Sin contar los intereses de la deuda, " + (f"habría un {'déficit' if x < 0 else 'superávit'} de {fijo('mx_balance_primario', s.p)}." if x else "gastó lo mismo que recibió."))
+        b.detalla("finanzas", "dato", "Sin contar los intereses de la deuda, " + (f"habría un {'déficit' if x < 0 else 'superávit'} de {fijo('mx_balance_primario', s.p)} del PIB." if x else "gastó lo mismo que recibió."))
     if interes and s.p in interes.d:
-        b.pon("finanzas", "dato", f"Los intereses costaron {fijo('mx_intereses', s.p)}.")
+        b.detalla("finanzas", "dato", f"Los intereses costaron {fijo('mx_intereses', s.p)}.")
     if deuda and s.p in deuda.d:
         b.pon("finanzas", "dato", f"La deuda neta equivale a {fijo('mx_deuda', s.p)} del PIB.")
 
@@ -685,7 +694,7 @@ def arma(panel, corte=None):
     for k, n in PARTES:
         c = b.encabezados.get(k)
         c = c if c and sirve(c["texto"]) else None
-        partes.append(dict(id=k, titulo=n, encabezado=c, frases=[x | dict(ya=True) if c and x["texto"].startswith(b.ya[k]) else x for x in b.partes[k] if sirve(x["texto"])]))
+        partes.append(dict(id=k, titulo=n, encabezado=c, frases=[x | dict(ya=True) if c and x["texto"].startswith(b.ya[k]) else x for x in sorted(b.partes[k], key=lambda x: "detalle" in x) if sirve(x["texto"])]))
     puntos, tema, titular = next((x for x in sorted(b.titulares, reverse=True) if sirve(x[2])), (0, "banxico", "Sin cambios grandes en los datos de este mes"))
     pregunta = _pregunta(b, tema, D, e, i)
     e["pregunta"] = lambda de: _pregunta(b, de, D, e, i)  # la de cualquier parte, para el cuaderno

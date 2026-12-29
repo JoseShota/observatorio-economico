@@ -93,7 +93,7 @@ Las piezas que ya tienen estilo son `.rotulo` (el nombre de una sección, con su
 6. **El título de una gráfica dice lo que se ve** y se escribe con una condición, para que siga siendo cierto cuando cambie el dato. Qué se mide, en qué unidad y de cuándo es va en `.medida`.
 7. **Nada esencial detrás de un clic.** Un botón o un `details` sirve para el detalle, el método y la descarga.
 8. **Un enlace se ve como enlace**: azul y subrayado. Una cifra que lleva a su origen o una palabra del glosario van en la tinta del texto con un subrayado de puntos, para que el párrafo no parezca una lista de enlaces.
-9. **Primero el celular**, a 380 píxeles. Una página de tema no pasa de cinco pantallas de 844. En la portada, las cinco cifras se ven sin bajar, y cada tema lleva una sola figura en el celular (Precios, dos).
+9. **Primero el celular**, a 380 píxeles. Una página de tema no pasa de cinco pantallas de 844. La portada, seis: las cinco cifras se ven sin bajar, cada tema dice lo esencial y un botón abre su detalle y sus figuras (`.mas`, en `web/css/hoy.css`). Lo que se esconde siempre se puede abrir.
 10. **Lo que interpretamos va en cursiva** (`<em>`) y se dice en la página. Un pronóstico lleva su banda y el círculo abierto.
 11. **Lo que se mueve se puede detener.** El tablero tiene su botón y no se mueve si el equipo pide menos movimiento.
 

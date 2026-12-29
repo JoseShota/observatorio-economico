@@ -125,6 +125,7 @@ def pronosticos(objetivo: str | None = None) -> dict:
 @mcp.tool()
 def carta(fecha: str | None = None) -> dict:
     """El resumen del día: un titular, tres oraciones sobre la economía completa y siete partes (crecimiento, empleo, precios, el precio del dinero, el tipo de cambio, finanzas públicas y qué vigilar), cada una con su encabezado. Lo escriben reglas, no un modelo.
+    En cada parte van primero las frases esenciales; las que llevan `detalle` son para quien quiere saber más.
     Cada frase trae su tipo (dato, lectura o pronostico) y `cifras` dice de dónde sale cada número. Las de tipo lectura son interpretación del observatorio: dilo si las usas.
     `fecha` (2026-10-31) reconstruye la de un día anterior, desde 2010; sin ella, la de hoy."""
     return cartas.consulta(p.panel(), dt.date.fromisoformat(fecha) if fecha else None)

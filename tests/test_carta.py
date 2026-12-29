@@ -109,9 +109,9 @@ def test_la_carta_del_28_de_diciembre(copia):
     x = carta.arma(copia, DIA)
     assert carta.llano(x["titular"]) == "El jitomate saca a la inflación del rango de Banxico" and [q["id"] for q in x["partes"]][:6] == ["actividad", "empleo", "precios", "banxico", "dolar", "finanzas"]
     texto = " ".join(frases(x))
-    for y in ("saltó de 3.80 a 4.68 % en la primera quincena de diciembre", "Se esperaba 3.97 %. Es una sorpresa grande, al alza.", "subieron 1.02 %, lo más desde la primera quincena de enero de 2017",
-              "El jitomate, que se encareció 58 %, explica la mitad del alza.", "pasó de 3.62 a 3.77 %", "tarifas, pasó de 4.40 a 7.76 %", "En el tercer trimestre, el PIB creció 3.3 % en un año. Crecieron 16 de 20 sectores. El comercio al por mayor sumó 1.2 puntos al PIB",
-              "En octubre, la actividad económica creció 3.1 % en un año y 0.5 % en el mes.", "En noviembre había 23.2 millones de puestos en el IMSS, 1.8 % más que un año antes.", "el déficit del sector público fue de 4.1 % del PIB", "La deuda neta equivale a 51.0 % del PIB.", "mantuvo la tasa en 6.25 % el 17 de diciembre. Un integrante votó por subirla a 6.50 %."):
+    for y in ("saltó de 3.80 a 4.68 % en la primera quincena de diciembre", "Se esperaba una inflación anual de 3.97 %. Es una sorpresa grande, al alza.", "subieron 1.02 %, lo más desde la primera quincena de enero de 2017",
+              "El jitomate, que se encareció 58 %, explica la mitad de lo que subieron los precios en la quincena. La subyacente", "pasó de 3.62 a 3.77 %", "tarifas, pasó de 4.40 a 7.76 %", "En el tercer trimestre, el PIB creció 3.3 % en un año. Crecieron 16 de 20 sectores. El comercio al por mayor sumó 1.2 puntos al PIB",
+              "En octubre, la actividad económica creció 3.1 % en un año y 0.5 % en el mes.", "En noviembre había 23.2 millones de puestos en el IMSS, 1.8 % más que un año antes.", "el déficit del sector público fue de 4.1 % del PIB", "La deuda neta equivale a 51.0 % del PIB.", "mantuvo la tasa en 6.25 % el 17 de diciembre. Descontada la inflación que se espera a un año, la tasa real es de 2.35 %; Banxico considera neutral una de 1.8 a 3.6 %.", "Un integrante votó por subir la tasa a 6.50 %."):
         assert y in texto
     assert not x["omitidas"] and x["pregunta"]
 
@@ -133,6 +133,24 @@ def test_dieciseis_anios_sin_una_cifra_equivocada(copia):
         assert not re.search(r"\bnan\b|None|  | ,|\.\.|\bde el\b|\ba el\b|[-−]0\.00", texto + titulo), x["fecha"]
     titulares = {x["fecha"]: carta.llano(x["titular"]).replace(carta.N, " ") for x in cartas}
     assert titulares["2020-06-30"] == "La economía cae 22.1 % anual en abril" and titulares["2017-01-31"] == "La inflación sale del rango de Banxico"
+
+
+def test_lo_esencial_va_primero_y_el_detalle_se_entiende_solo(copia):
+    """En el celular el detalle sale al abrir cada parte: va después de lo esencial, y ninguna de las dos mitades empieza con una oración que depende de otra."""
+    depende = ("Está ", "Con eso ", "Queda ", "Lleva ", "Es ", "Se compara ")
+    for dia in (DIA, dt.date(2026, 11, 30), dt.date(2024, 6, 30), dt.date(2021, 4, 30), dt.date(2020, 6, 30), dt.date(2015, 1, 31), dt.date(2010, 1, 31)):
+        for q in carta.arma(copia, dia)["partes"]:
+            es = ["detalle" in f for f in q["frases"]]
+            assert es == sorted(es) and not es[0], (dia, q["id"])
+            for mitad in (False, True):
+                L = [carta.llano(f["texto"]) for f in q["frases"] if ("detalle" in f) == mitad and not f.get("ya")]
+                assert not L or not L[0].startswith(depende), (dia, L[0])
+            assert len(" ".join(carta.llano(f["texto"]) for f in q["frases"] if "detalle" not in f and not f.get("ya")).split()) < 80, (dia, q["id"])
+    x = {q["id"]: [carta.llano(f["texto"]) for f in q["frases"] if "detalle" not in f] for q in carta.arma(copia, DIA)["partes"]}
+    assert [any(y in " ".join(x["precios"]) for y in z) for z in (["La inflación anual"], ["El jitomate"], ["La subyacente"], ["La no subyacente"], ["Se esperaba"])] == [True] * 4 + [False]
+    sin_pib = copy.deepcopy(copia)
+    sin_pib["series"] = [s for s in sin_pib["series"] if s["id"] != "mx_pib"]
+    assert "detalle" not in next(q for q in carta.arma(sin_pib, DIA)["partes"] if q["id"] == "actividad")["frases"][0]  # sin el PIB, lo esencial es el mes
 
 
 def test_una_cifra_equivocada_no_sale(copia, monkeypatch):
@@ -234,6 +252,15 @@ def test_la_portada_dice_que_es_y_en_que_orden(api):
     assert "en vivo" not in api.get("/carta/2026-11-30").text and "Qué esperamos" not in api.get("/carta/2026-11-30").text
 
 
+def test_el_boton_del_celular_dice_lo_que_abre(copia, monkeypatch):
+    botones = lambda h: dict(re.findall(r'<section class="parte[^"]*" id="(\w+)">(?:(?!</section>).)*?<details class="mas"><summary>Ver ([^<]+)</summary></details>', h, re.S))
+    monkeypatch.setattr(carta, "hoy", lambda: DIA)
+    assert botones(carta_html.pagina(copia)) == dict(actividad="los sectores, el último mes y la inversión", empleo="los informales y los puestos del IMSS", precios="los productos y lo que se esperaba", banxico="la votación, la tasa real y la Reserva Federal",
+                                                     dolar="su gráfica", finanzas="los ingresos, el gasto y los intereses")
+    vieja = botones(carta_html.pagina(copia, dt.date(2010, 1, 31)))
+    assert "productos" not in vieja["precios"] and "la tasa real" not in vieja.get("banxico", "")  # lo que ese día no había no se ofrece
+
+
 # ---------------------------------------------------------------- la no subyacente, los sectores y las finanzas públicas
 # INEGI, boletín del 23 de diciembre de 2026, cuadro 1: variación e incidencia anual de la primera quincena de diciembre.
 @pytest.mark.parametrize("subyacente, variacion, incidencia", [(True, 3.77, 2.907), (False, 7.76, 1.775)])
@@ -254,7 +281,7 @@ def test_la_no_subyacente_cuadra_con_la_subyacente_de_inegi():
 
 def test_de_donde_salen_los_puntos(copia, monkeypatch):
     monkeypatch.setattr(carta, "hoy", lambda: DIA)
-    x = seccion(carta_html.pagina(copia), 'parte" id="precios')
+    x = seccion(carta_html.pagina(copia), 'parte noticia-del-dia" id="precios')
     assert "De dónde salen los 4.68 puntos de la inflación Subyacente 3.77 % en un año 2.91 No subyacente 7.76 % en un año 1.77" in x and "pesa 23 % del gasto y pone 38 % de la inflación" in x
     assert "De dónde salen" not in carta_html.pagina(copia, dt.date(2024, 6, 30)) and "La no subyacente" not in " ".join(frases(carta.arma(copia, dt.date(2024, 6, 30))))
 
