@@ -21,7 +21,7 @@ def al(dia, d=None):
     """Los insumos como estaban un día. Los archivos crecen a diario: sin esto, una prueba cambiaría de resultado sola."""
     d = d or motor.carga(PANEL)
     mes, encuesta = dia[:7], dia[:7] if dia[5:] >= "12-17" else t.corre(dia[:7], 1)
-    precios, trimestre = t.corre(mes, 1 if dia[8:] >= "15" else 2), insumos.trimestre_de(t.corre(mes, 1 if dia[8:] >= "31" else 2))
+    precios, trimestre = t.corre(mes, 1 if dia[8:] >= "15" else 2), insumos.trimestre_de(t.corre(mes, 3 if dia[8:] >= "31" else 4))
     tope = dict.fromkeys(("fix", "fed", "cetes28", "cetes91"), dia) | dict.fromkeys(("inpc_mes", "ipc_eua", "mx_subyacente"), precios) | dict(mx_tasa_objetivo=mes, primera=trimestre)
     r = {k: {q: y for q, y in x.items() if q <= tope.get(k, encuesta)} for k, x in d.items() if isinstance(x, dict) and k != "fotos"}
     fotos = {k: x for k, x in d["fotos"].items() if insumos.mes_del_corte(*k.rsplit("-", 1)) <= t.corre(encuesta, -1)}
