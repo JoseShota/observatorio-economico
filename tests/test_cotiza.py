@@ -59,7 +59,7 @@ def test_el_tablero_de_salidas(copia):
 
 def test_el_ojo_es_el_mismo_en_todas_partes():
     assert (RAIZ / "web/img/marca.svg").read_text(encoding="utf-8") == marca.icono()
-    assert {len(x) for x in marca.OJO} == {21} and {len(x) for x in marca.CHICO} == {16}
+    assert {len(x) for x in marca.OJO} == {20} and {len(x) for x in marca.CHICO} == {16}
     hoja = (RAIZ / "web/css/base.css").read_text(encoding="utf-8")
     color = dict(re.findall(r"--([\w-]+):(#\w+)", hoja))
     assert (marca.COLOR["K"], marca.COLOR["W"], marca.COLOR["I"]) == (color["tinta"], color["papel"], color["iris"])

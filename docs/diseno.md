@@ -59,7 +59,7 @@ Es la tira de los últimos datos. Se inspira en los tableros de fichas que [fabr
 
 ### El logotipo
 
-Un ojo dibujado con cuadros, como los íconos de las primeras computadoras. En la pupila hay tres barras y la última es verde, porque el verde es el último dato. Está en `app/marca.py`, una letra por cuadro; de ahí salen el del encabezado, el ícono de la pestaña y el de las imágenes al compartir.
+Un ojo dibujado con cuadros, como los íconos de las primeras computadoras. Está en `app/marca.py`, una letra por cuadro; de ahí salen el del encabezado, el ícono de la pestaña y el de las imágenes al compartir.
 
 ## Una página, por dentro
 

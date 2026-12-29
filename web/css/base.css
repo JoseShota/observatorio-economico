@@ -35,7 +35,7 @@ header,.submenu,footer{font-family:var(--rotulo)}
 .franja-alta{background:var(--marino);color:var(--sobre);font-size:13.5px}.franja-alta a{color:inherit}.franja-alta>div{display:flex;justify-content:space-between;align-items:center;gap:4px 20px;min-height:30px}
 .cabeza{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 32px;padding-block:16px 12px}
 .nombre{display:flex;align-items:center;gap:12px;font:700 var(--nombre)/1 var(--titulo);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}.nombre,.nombre:hover{color:var(--fuerte)}
-.marca{width:63px;height:auto;flex:none}.oK{fill:var(--tinta)}.oW,.oH{fill:var(--papel)}.oI{fill:var(--iris)}.oP{fill:#0d0b08}.oG{fill:#3ddc84}
+.marca{width:60px;height:auto;flex:none}.oK{fill:var(--tinta)}.oW,.oH{fill:var(--papel)}.oI{fill:var(--iris)}.oP{fill:#0d0b08}
 @media(hover:hover){.nombre:hover .marca{animation:parpadea .28s steps(3) 2 alternate}}@keyframes parpadea{to{transform:scaleY(.14)}}
 .consulta{font-size:14px}.consulta label{display:block;font-weight:700;margin-bottom:3px}.consulta div{display:flex;gap:4px}.consulta input{width:210px;min-width:0;min-height:32px;padding:2px 7px;font:16px var(--maquina)}.consulta .boton{min-height:32px;font-size:14px}
 .menu{display:flex;margin-inline:max(24px,calc(50% - 522px));border:solid var(--marino);border-width:1px 0}
