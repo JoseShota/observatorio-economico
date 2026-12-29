@@ -11,15 +11,20 @@ si la fuente corrige después una cifra, la página lo avisa. Las reglas para es
 import datetime as dt, email.utils, functools, json, re, sys, tomllib
 from html import escape
 
-from app import revisiones, sitio, transforma as t
-from app.dibujo import mayus
+from app import dibujo, fichas, revisiones, sitio, transforma as t
+from app.dibujo import mayus, num
 
 CARPETA = revisiones.RAIZ / "boletin"
+N = "\u00a0"  # espacio que no se corta entre la cifra y el signo
 SITIO = revisiones.SITIO
 MESES, periodo = t.MESES, t.periodo
+LETRA = dict(enumerate("dos tres cuatro cinco seis siete ocho nueve diez".split(), 2))
 PREGUNTAS = [("encaja", "¿Dónde encaja?"), ("alto", "¿Es alto o es bajo?"), ("cambio", "¿Es el nivel o es el cambio?"), ("rumbo", "¿Hacia dónde va?"), ("real", "¿Es nominal o es real?")]
 ANCLA = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 NUMERO = re.compile(r"[-−]?\d[\d,]*(?:\.\d+)?")
+PUNTOS, PALABRAS = 6, 25  # al abrir: hasta seis puntos, cada uno de menos de 25 palabras, como los pide la oficina de estadística británica
+OBLIGA = "2027-01"  # desde esta edición no se cierra una sin `puntos` ni `no_sabemos`; la de diciembre de 2026 es anterior al formato
+CRECEN = {"mx_igae_indice", "mx_pib_pc", "mx_exportaciones", "mx_importaciones", "mx_remesas_mes", "mx_salario_nominal"}  # series que casi siempre suben: su lugar en diez años no dice nada
 # Lo único que puede llevar dígitos sin ancla: días, rangos de días y años.
 FECHA = re.compile(rf"\b\d{{1,2}}(?: (?:al|y) \d{{1,2}})? de (?:{'|'.join(MESES)})\b|\b(?:19|20)\d\d\b")
 
@@ -131,6 +136,12 @@ def revisa(e):
     for texto in _textos(e):
         if re.search(r"\d", FECHA.sub("", ANCLA.sub("", texto))):
             fallas.append(f"número sin ancla en '{texto}'")
+    puntos = e.get("puntos", [])
+    if len(puntos) > PUNTOS:
+        fallas.append(f"{len(puntos)} puntos: caben {PUNTOS}")
+    fallas += [f"un punto de {n} palabras, y debe tener menos de {PALABRAS}: '{llano(x)}'" for x in puntos for n in [len(llano(x).split())] if n >= PALABRAS]
+    if e["edicion"] >= OBLIGA:
+        fallas += [f"falta `{k}`" for k in ("puntos", "no_sabemos") if not e.get(k)]
     return fallas
 
 
@@ -189,9 +200,16 @@ def llano(texto):
     return ANCLA.sub(r"\1", texto)
 
 
+def minutos(e):
+    """Cuánto toma leerla, a 200 palabras por minuto."""
+    n = max(1, round(sum(len(llano(x).split()) for x in _textos(e)) / 200))
+    return "un minuto" if n == 1 else f"{LETRA.get(n, n)} minutos"
+
+
 def cuerpo(e, vigente=(), rss=False):
-    """HTML de una edición. Todo texto pasa por escape(). En RSS van solo las palabras, sin gráficas ni tabla de cifras."""
-    cifras = []
+    """HTML de una edición. Todo texto pasa por escape() y se arma en el orden en que se lee: así las cifras quedan numeradas.
+    En RSS van solo las palabras, sin gráficas, índice ni tabla de cifras."""
+    cifras, series = [], e["datos"]["series"]
 
     def x(texto):
         partes, fin = [], 0
@@ -202,38 +220,56 @@ def cuerpo(e, vigente=(), rss=False):
             fin = m.end()
         return "".join(partes) + escape(texto[fin:])
 
-    def grafica(g):
+    def renglon(n, h):
+        """Un tema en el índice: su título y la cifra de su gráfica, con su regla si tiene historia para eso."""
+        s = series[h["grafica"]["series"][0]]
+        u = f"{N}%" if s["unidad"].startswith("%") else f"{N}puntos" if s["unidad"].startswith("puntos") else ""
+        que = s["nombre"].removesuffix(", México") + ("" if u else ", " + s["unidad"].removeprefix("índice, ").replace(" ", N))
+        return dibujo.renglon(llano(h["titulo"]), f'{que}. {mayus(periodo(s["datos"][-1][0]))}.', num(s["datos"][-1][1], s["dec"]) + u, s["datos"], dec=s["dec"],
+                              rango=fichas.FICHAS.get(s["id"], {}).get("rango"), enlace=f"#tema-{n}", nivel=s["id"] in CRECEN)
+
+    def grafica(g, alto):
         if rss:
             return ""
-        s = [e["datos"]["series"][i] for i in g["series"]]
+        s = [series[i] for i in g["series"]]
         s = [y | dict(datos=[o for o in y["datos"] if o[0] >= g["desde"]]) for y in s]
-        return sitio.grafica(s, "; ".join(f'{y["nombre"]}: {y["datos"][-1][1]} en {periodo(y["datos"][-1][0])}' for y in s) + ".", g["corto"], refs=g["refs"]) + f'<p class="nota">{x(g["nota"])}</p>'
+        dice = "; ".join(f'{y["nombre"]}: {y["datos"][-1][1]} en {periodo(y["datos"][-1][0])}' for y in s) + "."
+        return f'<figure class="lamina"><p class="medida">{x(g["nota"])}</p>{sitio.grafica(s, dice, g["corto"], alto, refs=g["refs"])}</figure>'
 
-    def hecho(h):
-        return (f'<section class="hecho"><h2>{x(h["titulo"])}</h2><p class="lee">{x(h["texto"])}</p><div class="lead"><div>{grafica(h["grafica"])}'
-                f'<div class="cierre"><div><h3>La sorpresa</h3><p>{x(h["sorpresa"])}</p></div><div><h3>Para Banxico</h3><p>{x(h["banxico"])}</p></div></div></div><dl>'
-                + "".join(f"<div><dt>{n}</dt><dd>{x(h[k])}</dd></div>" for k, n in PREGUNTAS) + "</dl></div></section>")
+    def hecho(n, h):
+        puntos = [("La sorpresa.", "sorpresa"), ("Para Banxico.", "banxico")]
+        con_titulo = lambda l: "".join(f"<p><b>{a}</b> {x(h[k])}</p>" for a, k in l)
+        return (f'<section class="tema" id="tema-{n}"><h2>{x(h["titulo"])}</h2><div class="relato"><p>{x(h["texto"])}</p></div>{grafica(h["grafica"], 330 if n == 1 else 290)}'
+                f'<div class="implica">{con_titulo(puntos)}</div><div class="preguntas">{con_titulo([(b, a) for a, b in PREGUNTAS])}</div></section>')
 
-    esp, con = e["esperado"], e["concepto"]  # todo se arma en el orden en que se lee: así las cifras quedan numeradas
-    h = [f'<p class="fecha">Boletín de {periodo(e["edicion"])}. Datos al {periodo(e["cierre"])}.</p><h1>{x(e["titulo"])}</h1><p class="entrada">{x(e["entrada"])}</p>']
+    esp, con = e["esperado"], e["concepto"]
+    h = [f'<p class="fecha">Boletín de {periodo(e["edicion"])}. Datos al {periodo(e["cierre"])}. Lectura de {minutos(e)}.{"" if rss else " Cada cifra subrayada lleva a su origen."}</p><h1>{x(e["titulo"])}</h1><p class="entrada">{x(e["entrada"])}</p>']
     if vigente:
         h.append('<div class="aviso">Después de publicar, la fuente corrigió: ' + "; ".join(f'{escape(c["descripcion"])}, decía {escape(c["escrito"])} y hoy es {escape(c["ahora"])}' for c in vigente) + ".</div>")
-    h += [hecho(y) for y in e["hechos"]]
-    h.append(f'<section><h2>Qué cambió en lo esperado</h2><p class="lee">{x(esp["texto"])}</p><div class="esperado"><table><thead><tr><th class="name">Mediana de la encuesta</th>'
+    if e.get("puntos"):
+        h.append('<ul class="puntos">' + "".join(f"<li>{x(y)}</li>" for y in e["puntos"]) + "</ul>")
+    elif not rss:
+        h.append(f'<nav class="indice renglones" aria-label="Los temas de esta edición">{"".join(renglon(n, y) for n, y in enumerate(e["hechos"], 1))}</nav>')
+    h += [hecho(n, y) for n, y in enumerate(e["hechos"], 1)]
+    h.append(f'<section class="par"><div><h2>Qué cambió en lo esperado</h2><p>{x(esp["texto"])}</p></div><div><table><thead><tr><th>Mediana de la encuesta</th>'
              f'<th>{escape(esp["columnas"][0])}</th><th>{escape(esp["columnas"][1])}</th></tr></thead><tbody>'
-             + "".join(f'<tr><td class="name">{x(a)}</td><td>{x(b)}</td><td class="obs">{x(c)}</td></tr>' for a, b, c in esp["filas"]) + f'</tbody></table></div><p class="nota">{x(esp["nota"])}</p></section>')
-    h.append(f'<section class="dos"><div><h2>{x(con["titulo"])}</h2><p class="lee">{x(con["texto"])}</p><p class="nota"><a href="/aprender">Más en Aprender</a></p></div>'
-             '<div><h2>Qué vigilar</h2>'
-             + "".join(f'<div class="fecha-c"><b>{int(v["fecha"][8:])} {MESES[int(v["fecha"][5:7]) - 1][:3]}</b><span>{x(v["texto"])}</span></div>' for v in e["vigilar"]) + "</div></section>")
-    h.append(f'<section class="valora"><div><h2>Valoración</h2><p class="lee">{x(e["valoracion"])}</p><p class="nota">Lo anterior son hechos. Este párrafo es una opinión.</p></div></section>')
-    fuentes = "".join(f'<li>{escape(d["referencia"])} <a href="{escape(d["url"])}">Ver documento</a></li>' for d in e["documentos"].values())
-    propias = ". ".join(sorted({f'{s["fuente"]}, {s["clave"]}' for s in e["datos"]["series"].values()}))
-    h.append(f'<section class="fuentes"><h2>Fuentes</h2><ul>{fuentes}<li>Series del observatorio: {escape(propias)}.</li></ul>')
-    if not rss:
-        tabla = "".join(f'<tr id="c{n}"><td>{escape(c)}</td><td>{escape(d)}</td></tr>' for n, (c, d) in enumerate(cifras, 1))
-        h.append(f'<details id="cifras"><summary>De dónde sale cada una de las {len(cifras)} cifras</summary><table class="izq"><tbody>{tabla}</tbody></table>'
-                 f'<p class="nota">Los datos del cierre están guardados en <a href="/api/boletin/{e["edicion"]}">/api/boletin/{e["edicion"]}</a>.</p></details>')
-    return "".join(h) + "</section>"
+             + "".join(f"<tr><td>{x(a)}</td><td>{x(b)}</td><td><b>{x(c)}</b></td></tr>" for a, b, c in esp["filas"]) + f'</tbody></table><p class="ayuda">{x(esp["nota"])}</p></div></section>')
+    h.append(f'<section class="par"><div><h2>{x(con["titulo"])}</h2></div><div><p>{x(con["texto"])}</p><p class="ayuda"><a href="/aprender">Más en Aprender</a></p></div></section>')
+    h.append(f'<section class="par opinion"><div><h2>Valoración</h2><p class="ayuda">Lo anterior son hechos. Este párrafo es una opinión.</p></div><div><p>{x(e["valoracion"])}</p></div></section>')
+    if e.get("no_sabemos"):
+        h.append('<section class="par"><div><h2>Lo que no sabemos</h2></div><div>' + "".join(f"<p>{x(y)}</p>" for y in e["no_sabemos"]) + "</div></section>")
+    h.append('<section class="par"><div><h2>Qué vigilar</h2></div><dl class="fechas">'
+             + "".join(f'<div><dt>{int(v["fecha"][8:])} {MESES[int(v["fecha"][5:7]) - 1][:3]}</dt><dd>{x(v["texto"])}</dd></div>' for v in e["vigilar"]) + "</dl></section>")
+    documentos = "".join(f'<li>{escape(d["referencia"])} <a href="{escape(d["url"])}">Ver documento</a></li>' for d in e["documentos"].values())
+    propias = ". ".join(sorted({f'{s["fuente"]}, {s["clave"]}' for s in series.values()}))
+    fuentes = f"<ul>{documentos}<li>Series del observatorio: {escape(propias)}.</li></ul>"
+    if rss:
+        return "".join(h) + f"<section><h2>Fuentes</h2>{fuentes}</section>"
+    tabla = "".join(f'<tr id="c{n}"><td>{escape(c)}</td><td>{escape(d)}</td></tr>' for n, (c, d) in enumerate(cifras, 1))
+    h.append(f'<section class="pie"><details><summary>Fuentes: {len(e["documentos"])} documentos y {len(series)} series</summary>{fuentes}</details>'
+             f'<details id="cifras"><summary>De dónde sale cada una de las {len(cifras)} cifras</summary><table class="texto-tabla"><tbody>{tabla}</tbody></table>'
+             f'<p>Los datos del cierre están guardados en <a href="/api/boletin/{e["edicion"]}">/api/boletin/{e["edicion"]}</a>.</p></details></section>')
+    return "".join(h)
 
 
 @functools.cache
@@ -254,12 +290,12 @@ def consulta(id):
 
 
 def pagina(id, panel=None):
-    """La edición y, abajo, el archivo. Se lee sin JavaScript; con él, las gráficas se recorren y cada cifra lleva a su origen."""
+    """La edición y, abajo, el archivo. Se lee sin JavaScript; con él, las gráficas se recorren y cada cifra lleva a su origen y de regreso."""
     r = resumen(id)
-    otras = "".join(f'<li>{f"<b>{mayus(periodo(i))}</b>" if i == id else f"""<a href="/boletin/{i}">{mayus(periodo(i))}</a>"""}: {escape(resumen(i)["titulo"])}</li>' for i in ediciones())
+    otras = "".join(f'<li><a href="/boletin/{i}">{mayus(periodo(i))}</a>. {escape(resumen(i)["titulo"])}</li>' for i in ediciones() if i != id)
     return sitio.marco(f"/boletin/{id}", r["titulo"], r["entrada"], f'''<article data-edicion="{id}">{articulo(id)}</article>
-<section><h2>Archivo</h2><ul>{otras}</ul><p class="nota">Una edición publicada no se cambia. Si una fuente corrige después una cifra, aquí se avisa. <a href="/boletin.xml">Suscribirse por RSS</a></p></section>''',
-                       panel, hojas=["antes", "boletin"], guion="boletin", tipo="article")
+<section class="par archivo"><div><h2>Otras ediciones</h2></div><div>{f"<ul>{otras}</ul>" if otras else "<p>Esta es la primera.</p>"}<p class="ayuda">Sale una al mes. Una edición publicada no se cambia: si una fuente corrige después una cifra, aquí se avisa. <a href="/boletin.xml">Suscribirse por RSS</a></p></div></section>''',
+                       panel, hojas=["boletin"], guion="boletin", tipo="article")
 
 
 def rss():

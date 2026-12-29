@@ -7,6 +7,23 @@ Cada edición son dos archivos: `AAAA-MM.toml`, el texto, y `AAAA-MM.json`, los 
 3. Corre `python -m app.boletin AAAA-MM`. Compara cada cifra con los datos y, si todo coincide, guarda el `.json`. Mientras sea borrador, `--rehacer` lo repite con los datos de hoy.
 4. Corre `python -m pytest` y abre un pull request. Integrarlo es aprobar la edición: se publica sola en la página y en el RSS.
 
+## Qué lleva, en el orden en que se lee
+
+| Pieza | Campo | Regla |
+|---|---|---|
+| El mes en una frase | `titulo` y `entrada` | El título lleva verbo y la noticia del mes. La entrada, una oración. |
+| Seis puntos | `puntos = ["…", "…"]` | Hasta seis, cada uno de menos de 25 palabras, con sus cifras ancladas. Muchos lectores solo leen esto. |
+| Tres temas | `[[hechos]]` | Uno por apartado y en orden de importancia: el primero es la noticia y su gráfica va a todo el ancho. |
+| Qué cambió en lo esperado | `[esperado]` | La encuesta de Banxico, antes y ahora. |
+| Un concepto | `[concepto]` | Explicado con las cifras del mes. |
+| Valoración | `valoracion` | La opinión del autor. |
+| Lo que no sabemos | `no_sabemos = ["…", "…"]` | Las dudas que dejan los datos: qué no prueban y qué falta por salir. |
+| Qué vigilar | `[[vigilar]]` | Fechas posteriores al cierre. |
+
+`puntos` y `no_sabemos` son obligatorios desde enero de 2027 y van arriba, antes de `[[hechos]]`. La edición de diciembre de 2026 es anterior y no los tiene: en su lugar abre con un índice de sus tres temas, y cierra con qué vigilar. El programa comprueba cuántos puntos son y cuántas palabras lleva cada uno.
+
+En la página, la cifra del índice sale de la primera serie de cada gráfica. Lleva su regla si la serie tiene cinco años o más y no es de las que casi siempre crecen (`CRECEN`, en `app/boletin.py`); si no, el dato anterior.
+
 ## Anclas
 
 | Ancla | Qué da |

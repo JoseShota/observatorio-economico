@@ -1,4 +1,4 @@
-import copy, json, xml.etree.ElementTree as ET
+import copy, json, re, xml.etree.ElementTree as ET
 
 import pytest
 from fastapi import HTTPException, Response
@@ -63,6 +63,48 @@ def test_desde_se_detiene_en_un_hueco(e):
         b.valor("mayor_desde mx_igae@2026-10", e)
 
 
+# ---------------------------------------------------------------- el formato de enero de 2027 en adelante
+@pytest.fixture
+def enero(e):
+    """La edición de diciembre con lo que se pide desde enero."""
+    punto = "La inflación anual pasó de [3.80](mx_inflacion_q@2026-11-q2) a [4.68 %](mx_inflacion_q@2026-12-q1) en la primera quincena de diciembre."
+    return e | dict(edicion="2027-01", puntos=[punto] * 6, no_sabemos=["Si el jitomate cederá en enero.", "Cuánto del dólar pasará a los precios."])
+
+
+def test_desde_enero_se_piden_los_puntos_y_lo_que_no_sabemos(e, enero):
+    assert b.revisa(enero) == [] and b.revisa(e) == []  # diciembre es anterior al formato
+    assert b.revisa(e | dict(edicion="2027-01")) == ["falta `puntos`", "falta `no_sabemos`"]
+    assert b.revisa(enero | dict(puntos=enero["puntos"] * 2)) == ["12 puntos: caben 6"]
+    largo = " ".join(["palabra"] * 24)
+    assert b.revisa(enero | dict(puntos=[largo])) == [] and "de 25 palabras" in b.revisa(enero | dict(puntos=[largo + " más"]))[0]
+    assert "número sin ancla" in b.revisa(enero | dict(no_sabemos=["Si llegará a 5 %."]))[0]
+
+
+def test_el_formato_nuevo_abre_con_los_puntos_y_cierra_con_lo_que_falta_saber(e, enero):
+    h = b.cuerpo(enero)
+    assert h.index("<h1") < h.index('class="puntos"') < h.index('id="tema-1"') < h.index("Valoración") < h.index("Lo que no sabemos") < h.index("Qué vigilar")
+    assert h.count("<li>La inflación anual pasó") == 6 and 'class="indice' not in h
+    d = b.cuerpo(e)
+    assert 'class="indice' in d and 'class="puntos"' not in d and "Lo que no sabemos" not in d
+
+
+# ---------------------------------------------------------------- cómo se presenta
+@pytest.mark.parametrize("id", TODAS)
+def test_cada_cifra_conserva_su_ancla(id):
+    """Todas las cifras del texto salen enlazadas, en orden, y cada enlace lleva a un renglón que dice de dónde viene."""
+    x = b.lee(id)
+    h, escritas = b.cuerpo(x), re.findall(r'<a class="cifra" href="/boletin/[\d-]+#c(\d+)" title="([^"]+)">([^<]+)</a>', b.cuerpo(x))
+    assert sorted(c for _, _, c in escritas) == sorted(c for c, _ in b.anclas(x)) and [int(n) for n, _, _ in escritas] == list(range(1, len(escritas) + 1))
+    assert all(f'<tr id="c{n}"><td>{c}</td><td>{origen}</td></tr>' in h for n, origen, c in escritas)
+
+
+def test_el_indice_compara_cada_cifra(e):
+    """La diferencia de tasas tiene más de diez años y lleva regla. La quincena empieza en 2024 y el índice del IGAE casi siempre crece: llevan el dato anterior."""
+    indice = b.cuerpo(e).split('<nav class="indice')[1].split("</nav>")[0]
+    assert indice.count('class="ultimo"') == 1 and "Inusualmente bajo" in indice and "Antes, 3.80" in indice and "Antes, 108.6" in indice
+    assert all(f'href="#tema-{n}"' in indice and f'id="tema-{n}"' in b.cuerpo(e) for n in (1, 2, 3))
+
+
 # ---------------------------------------------------------------- lo publicado no cambia, pero avisa
 def test_una_correccion_de_la_fuente_se_avisa_sin_tocar_el_texto(e):
     panel = dict(series=copy.deepcopy(list(e["datos"]["series"].values())))
@@ -125,4 +167,5 @@ def test_rss_valido():
     items = list(ET.fromstring(b.rss()).iter("item"))
     assert len(items) == len(TODAS) and items[0].findtext("link").endswith(f"/boletin/{TODAS[0]}")
     contenido = items[0].findtext("{http://purl.org/rss/1.0/modules/content/}encoded")
-    assert "Valoración" in contenido and "<script" not in contenido and 'href="/' not in contenido
+    assert "Valoración" in contenido and "<script" not in contenido and 'href="/' not in contenido and "<nav" not in contenido
+    assert all(c in contenido for c, _ in b.anclas(b.lee(TODAS[0])))
