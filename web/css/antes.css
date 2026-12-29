@@ -21,8 +21,6 @@ section.junta{margin-top:28px}.sub{color:var(--mut);margin-bottom:20px}
 .fig b small{font-size:14.5px;font-weight:400;color:var(--mut)}
 .fig span{font-weight:500}.fig em{font-style:normal;font-size:14px;color:var(--mut);grid-column:1;grid-row:2}
 .fig.una em{display:none}.fig.una{align-items:center}
-.fecha-c{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--rule);font-size:15px}
-.fecha-c b{font-weight:600;font-variant-numeric:tabular-nums}
 
 /* Tablas */
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
@@ -60,33 +58,6 @@ input[type=search]{font:inherit;color:var(--ink);background:var(--bg);border:1px
 .fija thead th{position:sticky;top:0;z-index:1;background:var(--bg);box-shadow:inset 0 -1px var(--ink);border:0}
 .ord{background:none;border:0;padding:4px 0;text-align:inherit;min-height:32px}[aria-sort=ascending] .ord,[aria-sort=descending] .ord{color:var(--ink);font-weight:600}[aria-sort=ascending] .ord::after{content:" ↑"}[aria-sort=descending] .ord::after{content:" ↓"}
 td .lig{padding:0;min-height:24px;text-align:left;text-decoration:none;font-weight:500}td .lig:hover{text-decoration:underline}
-
-/* Boletín */
-.entrada{font-size:20px;line-height:1.5;margin-top:16px}
-.cifra{color:inherit;text-decoration:underline dotted var(--s1) 2px;text-underline-offset:4px;white-space:nowrap}.cifra:hover{color:var(--link)}
-.hecho .lead{margin-top:20px}.hecho dl{margin:0}.hecho dl div{display:block;padding:9px 0;border-top:1px solid var(--rule)}.hecho dt{color:var(--ink);font-weight:600}
-.cierre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px;margin-top:20px;font-size:15px}.cierre h3{font-size:15px}
-.esperado{max-width:640px;margin-top:12px}
-.valora{background:var(--soft);margin-inline:calc(50% - 50vw);padding:36px calc(50vw - 50%)}
-.fuentes ul{margin:0;padding-left:1.1em;font-size:15px;max-width:80ch}.fuentes li{padding:4px 0;overflow-wrap:anywhere}
-.fuentes tr:target,.fuentes tr.vista{background:var(--soft)}.fuentes td:first-child{width:8.5em;font-weight:600}.fuentes .lig{display:block}
-article .dos h2{margin-bottom:10px}
-.archivo{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
-
-/* Laboratorio: un pronóstico por renglón, con sus bandas de 50 y 80 % */
-.lab{margin-top:14px;font-size:15px;font-variant-numeric:tabular-nums}
-.lab>div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:12px;align-items:center;min-height:44px;line-height:1.25;border-top:1px solid var(--rule)}
-.lab b{text-align:right;font-weight:500}.lab .ofi{font-weight:600}.lab .ofi b{font-weight:600}
-.lab .via{position:relative;height:44px}.lab .via>*{position:absolute}
-.lab .b80{top:19px;height:6px;border-radius:3px;background:color-mix(in oklab,var(--c) 30%,var(--bg))}.lab .b50{top:15px;height:14px;border-radius:4px;background:color-mix(in oklab,var(--c) 45%,var(--bg))}
-.lab .pto{top:14px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg)}
-.lab .dato{top:0;bottom:0;width:2px;margin-left:-1px;background:var(--s1)}
-.lab .esc{border-top:1px solid var(--ink);min-height:28px;color:var(--mut);font-size:13px}.lab .esc .via{height:20px}.lab .esc span span{transform:translateX(-50%);white-space:nowrap}
-.leyenda .b80,.leyenda .b50{background:color-mix(in oklab,var(--s2) 30%,var(--bg))}.leyenda .b80{height:6px}.leyenda .b50{height:14px;background:color-mix(in oklab,var(--s2) 45%,var(--bg))}.leyenda .pto{width:13px;height:13px;border-radius:50%;background:var(--s2)}.leyenda .dato{width:2px;height:16px;background:var(--s1)}
-.plazos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 40px}
-.cinta{fill:color-mix(in oklab,var(--s2) 16%,var(--bg))}
-.califica td{white-space:nowrap}.califica .name{white-space:normal;min-width:9.5em}
-.modelos dl div{grid-template-columns:7em minmax(0,1fr)}
 
 /* Controles */
 .barraop{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin:20px 0 8px}
