@@ -1,6 +1,6 @@
 """Dibujos que salen escritos del servidor: líneas, la malla de cien puntos y la regla de diez años. Los colores están en web/css/base.css.
 
-El verde es siempre el último dato. Una segunda serie va en gris y punteada; una tercera, en ocre.
+El verde es siempre el último dato y nada más. La línea principal va en el color de la tinta azul; una segunda serie, en gris y punteada.
 """
 import math
 from html import escape
@@ -47,7 +47,7 @@ def tramos(puntos):
 
 
 def linea(datos, otra=None, refs=(), dec=2, escalon=False, dice=""):
-    """Una serie en verde, otra punteada en gris si hace falta, y las líneas de referencia. Los valores van al final de cada línea."""
+    """Una serie, otra punteada en gris si hace falta, y las líneas de referencia. Los valores van al final de cada línea."""
     todos = [v for _, v in datos] + [v for _, v in otra or []] + list(refs)
     lo, hi = min(todos), max(todos)
     m = (hi - lo or 1) * .14
@@ -91,28 +91,32 @@ def lamina(series, anios=10, alto=300, refs=(), banda=None, nombre="", notas=(),
     S = [[(pos(p), v) for p, v in s["datos"] if pos(p) >= fin - anios - .001] for s in series]
     todos = [v for d in S for _, v in d] + [r["v"] for r in refs] + list(banda or []) + ([marca["v"]] if marca else [])
     lo, hi = min(todos), max(todos)
-    aire = (hi - lo or 1) * .08
+    aire = (hi - lo or 1) * (.2 if notas else .08)  # los letreros necesitan su lugar
     lo, hi, a, b = lo - aire, hi + aire, min(d[0][0] for d in S), max(fin, pos(marca["p"]) if marca else 0)
     X, Y = lambda x: round((x - a) / (b - a) * 100, 2), lambda v: round((hi - v) / (hi - lo) * 100, 2)
     ticks, dt = marcas(lo, hi)
-    s = [f'<div class="lienzo" role="img" aria-label="{escape(dice)}" style="--alto:{alto}px"><div>']
+    finales = sorted(([Y(v), i, X(x), Y(v), num(v, series[i].get("dec", 2))] for i, d in enumerate(S) for x, v in [(pos(marca["p"]), marca["v"]) if marca and not i else d[-1]]))
+    for k, f in enumerate(finales):  # que un número no tape al otro
+        if k and f[0] - finales[k - 1][0] < 3100 / alto:
+            f[0] = finales[k - 1][0] + 3100 / alto
+    margen = 18 + round(max(len(x) for x in [*(num(v, dt) for v in ticks), *(f[4] for f in finales)]) * 8.4)
+    s = [f'<div class="lienzo" role="img" aria-label="{escape(dice)}" style="--alto:{alto}px;--der:{margen}px"><div>']
     if banda:  # el nombre va del lado donde la línea pasa más lejos
         izq, der = (min(v for x, v in S[0] if c(X(x))) for c in (lambda x: x < 45, lambda x: x > 55))
         s.append(f'<i class="rango" style="top:{Y(banda[1])}%;height:{Y(banda[0]) - Y(banda[1]):.2f}%"></i><span class="dentro{" der" if der > izq else ""}" style="top:{Y(banda[0])}%">{escape(nombre)}</span>')
-    s += [f'<i class="raya" style="top:{Y(v)}%"></i><span class="y" style="top:{Y(v)}%">{num(v, dt)}</span>' for v in ticks]
+    # el eje va a la derecha, junto al último dato; una marca que quedaría debajo de su etiqueta no se escribe
+    libre = lambda v: all(abs(Y(v) - f[0]) > 3200 / alto for f in finales)
+    s += [f'<i class="raya" style="top:{Y(v)}%"></i>' + (f'<span class="y" style="top:{Y(v)}%">{num(v, dt)}</span>' if libre(v) else "") for v in ticks]
     s += [f'<i class="raya fuerte" style="top:{Y(r["v"])}%"></i><span class="dentro" style="top:{Y(r["v"])}%">{escape(r.get("t", ""))}</span>' for r in refs]
     n = [y for y in range(math.ceil(a), math.floor(b) + 1) if 1 < X(y) < 97]
     pocos, muchos = max(1, math.ceil(len(n) / 5)), max(1, math.ceil(len(n) / 11))
-    s += [f'<span class="x{"" if (n[-1] - y) % pocos == 0 else " sobra"}" style="left:{X(y)}%">{y}</span>' for y in n if (n[-1] - y) % muchos == 0 or (n[-1] - y) % pocos == 0]
+    s += [f'<i class="reja{(sobra := "" if (n[-1] - y) % pocos == 0 else " sobra")}" style="left:{X(y)}%"></i><span class="x{sobra}" style="left:{X(y)}%">{y}</span>' for y in n if (n[-1] - y) % muchos == 0 or (n[-1] - y) % pocos == 0]
     trazos = "".join(f'<path class="t{i}" d="' + "".join("M" + "L".join(f"{X(x)} {Y(v)}" for x, v in t) for t in tramos(d)) + '"/>' for i, d in reversed(list(enumerate(S))))
     if marca:
         trazos += f'<path class="t0 nuevo" d="M{X(S[0][-1][0])} {Y(S[0][-1][1])}L{X(pos(marca["p"]))} {Y(marca["v"])}"/>'
     s.append(f'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{trazos}</svg>')
-    finales = sorted(([Y(v), i, X(x), Y(v), num(v, series[i].get("dec", 2))] for i, d in enumerate(S) for x, v in [(pos(marca["p"]), marca["v"]) if marca and not i else d[-1]]))
-    for k, f in enumerate(finales):  # que un número no tape al otro
-        if k and f[0] - finales[k - 1][0] < 2700 / alto:
-            f[0] = finales[k - 1][0] + 2700 / alto
-        s.append(f'<i class="p{f[1]}" style="left:{f[2]}%;top:{f[3]}%"></i><b class="u{f[1]}" style="left:{f[2]}%;top:{f[0]:.2f}%">{f[4]}</b>')
+    for f in finales:
+        s.append(f'<i class="p{f[1]}" style="left:{f[2]}%;top:{f[3]}%"></i><b class="u{f[1]}" style="left:100%;top:{f[0]:.2f}%">{f[4]}</b>')
     for o in notas:
         x = pos(o["p"])
         if x >= a and X(x) < 84:
@@ -167,12 +171,20 @@ def mayus(x):
     return x[:1].upper() + x[1:]
 
 
-def renglon(nombre, cuando, cifra, datos, hoy=None, rango=None, dec=2, enlace=None, nivel=False):
-    """Un indicador en un renglón: nombre y periodo, cifra, su regla y una palabra. Con menos de cinco años de historia, o en una serie que casi siempre
-    crece (`nivel`), no hay regla: solo el dato anterior."""
+def flecha(v, x, dec=2):
+    """El cambio de `x` a `v`, con su flecha. No lleva color: que la inflación suba no es buena noticia, y que suba el empleo sí."""
+    d = round(v, dec) - round(x, dec)
+    return f"{'▲' if d > 0 else '▼'}\u00a0{num(abs(d), dec)}" if round(d, dec) else "="
+
+
+def renglon(nombre, cuando, cifra, datos, hoy=None, rango=None, dec=2, enlace=None, nivel=False, clave="", contra=""):
+    """Un indicador en un renglón, como en una tabla de cotizaciones: nombre y periodo, cifra, cambio, su regla y una palabra. Con menos de cinco años de
+    historia, o en una serie que casi siempre crece (`nivel`), no hay regla. `contra` dice contra qué se mide el cambio cuando no es el dato anterior."""
     titulo = f'<a href="{escape(enlace)}">{escape(nombre)}</a>' if enlace else escape(nombre)
     if nivel or len(datos) < 2 or pos(datos[-1][0]) - pos(datos[0][0]) < 4.9:
         dibujo, palabra = '<div class="regla vacia"></div>', f"Antes, {num(datos[-2][1], dec)}" if len(datos) > 1 else ""
     else:
         dibujo, palabra = regla(datos, hoy, rango, dec)
-    return f'<div class="renglon"><h3>{titulo}<small>{escape(cuando)}</small></h3><b>{escape(cifra)}</b>{dibujo}<span class="lugar">{mayus(palabra)}</span></div>'
+    v, x = (hoy, datos[-1][1]) if hoy is not None else (datos[-1][1], datos[-2][1] if len(datos) > 1 else datos[-1][1])
+    return (f'<div class="renglon"><h3>{titulo}<small>{f'<span class="clave-de">{clave}</span> ' if clave else ""}{escape(cuando)}</small></h3><b>{escape(cifra)}</b>'
+            f'<span class="cambia">{flecha(v, x, dec)}{f"<small>{escape(contra)}</small>" if contra else ""}</span>{dibujo}<span class="lugar">{mayus(palabra)}</span></div>')

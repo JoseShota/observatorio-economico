@@ -1,4 +1,4 @@
-"""El marco de todas las páginas: encabezado con las seis secciones, pie con autor y método, y lo que sale al compartir el enlace.
+"""El marco de todas las páginas: la franja de arriba, el nombre con el buscador, las secciones, el teletipo, el pie con autor y método, y lo que sale al compartir el enlace.
 
 Cada página tiene su dirección y sale escrita del servidor: título, texto, cifras y reglas se leen sin JavaScript. El navegador solo agrega las gráficas
 que se recorren con el cursor y lo que se elige con un botón. Una página se arma así:
@@ -10,14 +10,15 @@ que se recorren con el cursor y lo que se elige con un botón. Una página se ar
 import datetime as dt, json
 from html import escape
 
-from app import compartir, dibujo, revisiones
+from app import compartir, cotiza, dibujo, revisiones
 
 SITIO, NOMBRE = revisiones.SITIO, "Observatorio económico de México"
 REPO = "https://github.com/JoseShota/observatorio-economico"
-LETRA = "https://fonts.googleapis.com/css2?family=Piazzolla:ital,opsz,wght@0,8..30,400..800;1,8..30,400..700&display=swap"
 MENU = [("/", "Hoy"), ("/temas", "Temas"), ("/pronosticos", "Pronósticos"), ("/boletin", "Boletín"), ("/aprender", "Aprender"), ("/datos", "Datos")]
 TEMAS = [("/precios", "Precios"), ("/productos", "Por producto"), ("/tasas", "Tasas y peso"), ("/produccion", "Producción"), ("/empleo", "Empleo"), ("/estados", "Por estado"),
          ("/exterior", "Sector externo"), ("/bienestar", "Bienestar"), ("/mundo", "México y el mundo")]
+HERRAMIENTAS = []
+SUBMENUS = {"/temas": TEMAS, "/herramientas": HERRAMIENTAS}  # la sección que se enciende y sus páginas
 # Las direcciones de antes del rediseño, que vivían después del signo #. Siguen funcionando.
 ANTES = dict(hoy="/", leer="/aprender", laboratorio="/pronosticos", monetaria="/tasas", externo="/exterior", boletin="/boletin", datos="/datos",
              **{r[1:]: r for r, _ in TEMAS if r not in ("/tasas", "/exterior")})
@@ -60,17 +61,31 @@ def figura(titulo, medida, dibujo_, pie="", nivel=2):
 
 
 def _menu(ruta):
-    en_temas = ruta in dict(TEMAS) or ruta.startswith(("/temas", "/serie/"))
-    actual = "/temas" if en_temas else "/" if ruta.startswith("/carta") else "/" + ruta.split("/")[1]
+    """Las secciones y, si la página es de una que tiene submenú, sus páginas."""
+    de = next((x for x, l in SUBMENUS.items() if ruta in dict(l) or ruta.startswith(x)), None) or ("/temas" if ruta.startswith("/serie/") else None)
+    actual = de or ("/" if ruta.startswith("/carta") else "/" + ruta.split("/")[1])
     pon = lambda l, a: "".join(f'<a href="{r}"{" aria-current=" + chr(34) + "page" + chr(34) if r == a else ""}>{n}</a>' for r, n in l)
-    return (f'<nav class="menu" aria-label="Secciones">{pon(MENU, actual)}</nav>', f'<nav class="submenu" aria-label="Temas"><div>{pon(TEMAS, ruta)}</div></nav>' if en_temas else "")
+    return (f'<nav class="menu" aria-label="Secciones">{pon(MENU, actual)}</nav>', f'<nav class="submenu" aria-label="{dict(MENU).get(de, "")}"><div>{pon(SUBMENUS[de], ruta)}</div></nav>' if de and SUBMENUS[de] else "")
+
+
+ASPECTO = '<div class="aspecto" role="group" aria-label="Aspecto"><button type="button" data-aspecto="pagina" aria-pressed="false">Página</button><button type="button" data-aspecto="terminal" aria-pressed="false">Terminal</button></div>'
+
+
+def _alta(panel):
+    """La franja de arriba: cuándo se revisaron los datos, cuál sigue y los dos aspectos."""
+    texto = ""
+    if panel:
+        d = dt.datetime.fromisoformat(panel["estado"]["actualizado"]).astimezone(MEXICO)
+        sigue = cotiza.sigue(panel)
+        texto = f'Datos al {dibujo.corto(d.date().isoformat())}, {d:%H:%M}{f"<span class={chr(34)}mas-ancho{chr(34)}>, hora del centro de México. Siguiente dato: {escape(sigue)}</span>" if sigue else ""}'
+    return f'<div class="franja-alta"><div><span>{texto}</span>{ASPECTO}</div></div>'
 
 
 def _pie(panel):
     cuando = f'<p>Datos revisados el {revisado(panel)}, hora del centro de México.</p>' if panel else ""
-    return f'''<footer><div>
+    return f'''<footer><div>{cotiza.formulario("consulta-pie")}
 <div><p><b>{NOMBRE}</b></p><p>Lo hace José Bustamante, economista por el CIDE. <a href="https://github.com/JoseShota">Su perfil</a>.</p></div>
-<div><p><a href="/acerca">Quién lo hace y cómo se comprueba</a></p><p><a href="{REPO}">El código en GitHub</a></p></div>
+<div><p><a href="/acerca">Quién lo hace y cómo se comprueba</a></p><p><a href="{REPO}">El código en GitHub</a></p><p><a href="/consulta">Todas las claves</a></p></div>
 <div>{cuando}<p><a href="/boletin.xml">RSS del boletín</a>, <a href="/docs">API</a> y <a href="/datos">fuentes</a>.</p></div>
 </div></footer>'''
 
@@ -94,16 +109,18 @@ def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, i
 <meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{enlace}"><meta property="og:image" content="{SITIO}{escape(imagen or compartir.enlace(ruta, panel))}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/marca.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="Boletín del {NOMBRE}" href="/boletin.xml">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{escape(LETRA)}">
+<meta name="theme-color" content="#00305f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<script>try{{const a=localStorage.aspecto;if(a)document.documentElement.dataset.aspecto=a}}catch{{}}</script>
+<link rel="preload" href="/letra/Tinos-Bold.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letra/Arimo-Regular.woff2" as="font" type="font/woff2" crossorigin>
 {"".join(f'<link rel="stylesheet" href="/css/{h}.css">' + chr(10) for h in ("base", *hojas))}{cabeza}</head>
 <body{f' class="{clase}"' if clase else ""}>
 <a class="salta" href="#main">Ir al contenido</a>
-<header><div><a class="nombre" href="/">{MARCA}<span>{NOMBRE}</span></a>{menu}</div></header>
-{submenu}<main id="main"{" " + datos if datos else ""}>
+<header>{_alta(panel)}<div class="cabeza"><a class="nombre" href="/">{MARCA}<span>{NOMBRE}</span></a>{cotiza.formulario("consulta", panel)}</div>{menu}</header>
+{submenu}{cotiza.teletipo(panel) if panel else ""}<main id="main"{" " + datos if datos else ""}>
 {cuerpo}
 </main>
 {_pie(panel)}
+<script type="module" src="/js/marco.js"></script>
 {f'<script type="module" src="/js/{guion}.js"></script>' + chr(10) if guion else ""}</body>
 </html>
 '''

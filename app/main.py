@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, lecturas, paginas, panel as p, pronosticos as lab, revisiones as registro, serie_html, sitio, transforma as t
+from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, lecturas, paginas, panel as p, pronosticos as lab, revisiones as registro, serie_html, sitio, transforma as t
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -325,6 +325,13 @@ def imagen_al_compartir(pagina: str):
         return Response(compartir.imagen(pagina, p.copia()), media_type="image/png", headers={"Cache-Control": CACHE})
     except (AttributeError, IndexError, KeyError, OSError, StopIteration, TypeError, ValueError, ZeroDivisionError):
         return FileResponse(WEB / compartir.GENERAL[1:], headers={"Cache-Control": "public, max-age=0, s-maxage=60"})
+
+
+@app.get("/consulta", response_class=HTMLResponse, include_in_schema=False)
+def consulta_del_buscador(q: str = ""):
+    """El buscador del encabezado: una sola respuesta lleva directo a su página."""
+    directo = cotiza.encuentra(q[:80], p.panel())[0]
+    return RedirectResponse(directo, 303, headers={"Cache-Control": CACHE}) if directo else _html(cotiza.pagina(q[:80], p.panel()))
 
 
 @app.get("/serie/{id}", response_class=HTMLResponse, include_in_schema=False)

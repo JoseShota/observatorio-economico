@@ -12,8 +12,8 @@ export function marcas(lo, hi) {
   return [l, [0, 1, 2].find(d => l.every(v => Math.abs(v - v.toFixed(d)) < 1e-6)) ?? 3];
 }
 
-// La primera serie es la que importa: va en verde y su último dato lleva punto y cifra. La segunda va en gris punteado; las demás, en ocre y azul.
-const TRAZO = [['var(--hoy)', 2.6], ['var(--gris)', 2, '5 4'], ['var(--ocre)', 2.2], ['var(--azul)', 2.2]];
+// La primera serie es la que importa: su último dato lleva el punto y la etiqueta verdes. La segunda va en gris punteado. El eje va a la derecha, junto al último dato.
+const TRAZO = [['var(--trazo)', 2.1], ['var(--gris)', 1.7, '4 3'], ['var(--tercera)', 2], ['var(--cuarta)', 2]];
 const trazo = ([c, w, d]) => `stroke="${c}" stroke-width="${w}"${d ? ` stroke-dasharray="${d}"` : ''}`;
 const muestra = l => `<svg viewBox="0 0 22 8" aria-hidden="true"><path d="M0 4H22" ${trazo(l)}/></svg>`;
 
@@ -37,21 +37,24 @@ export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity
     if (!W) return;
     const vals = [...ser.flatMap(s => s.d.map(o => o[1])), ...refs.map(r => r.v), ...(banda || []), ...cinta.flatMap(o => [o[1], o[2]]), ...(marca ? [marca.v] : [])];
     let lo = Math.min(...vals), hi = Math.max(...vals);
-    const aire = (hi - lo || 1) * .08; lo -= aire; hi += aire;
+    const aire = (hi - lo || 1) * (notas.length ? .2 : .08); lo -= aire; hi += aire;
     const [tk, dt] = marcas(lo, hi);
-    const izq = 12 + Math.max(...tk.map(v => num(v, dt).length)) * 8;
     // el último valor va escrito al final de su línea; si quedan encimados, se separan
-    const finales = ser.map(s => s.d.at(-1)).map((o, i) => marca && !i ? [marca.x, marca.v] : o).map((o, i) => o && {x: o[0], v: o[1], t: num(o[1], ser[i].dec), i}).filter(Boolean), der = 14 + Math.max(...finales.map(f => f.t.length * (f.i ? 8 : 10)));
+    const finales = ser.map(s => s.d.at(-1)).map((o, i) => marca && !i ? [marca.x, marca.v] : o).map((o, i) => o && {x: o[0], v: o[1], t: num(o[1], ser[i].dec), i}).filter(Boolean), izq = 1,
+      der = 18 + Math.round(Math.max(...tk.map(v => num(v, dt).length), ...finales.map(f => f.t.length)) * 8.4); // lo mismo que app/dibujo.py, para que al cambiar una por otra nada se mueva
     const xs = [...ser.flatMap(s => s.d.map(o => o[0])), ...(marca ? [marca.x] : [])], a = Math.min(...xs), b = Math.max(...xs);
-    const X = x => izq + (x - a) / (b - a || 1) * (W - izq - der), Y = v => 12 + (hi - v) / (hi - lo) * (alto - 40);
+    const X = x => izq + (x - a) / (b - a || 1) * (W - izq - der), Y = v => 7 + (hi - v) / (hi - lo) * (alto - 33);
+    const altos = finales.map(f => ({...f, y: Y(f.v)})).sort((p, q) => p.y - q.y);
+    altos.forEach((f, k) => { if (k && f.y - altos[k - 1].y < 22) f.y = altos[k - 1].y + 22; });
     geo = {X, W};
     const halo = 'stroke="var(--fondo)" stroke-width="4" paint-order="stroke"';
-    let h = banda ? `<rect x="${izq}" width="${W - izq - der}" y="${Y(banda[1])}" height="${Y(banda[0]) - Y(banda[1])}" fill="var(--banda)" opacity=".7"/>` : '';
+    let h = `<rect x="${izq - .5}" y="6.5" width="${W - izq - der + .5}" height="${alto - 32}" fill="var(--fondo)" stroke="var(--gris)"/>`;
+    if (banda) h += `<rect x="${izq}" width="${W - izq - der}" y="${Y(banda[1])}" height="${Y(banda[0]) - Y(banda[1])}" fill="var(--banda)" opacity=".8"/>`;
     if (cinta.length) h += `<path class="cinta" d="M${[...cinta.map(o => [o[0], o[2]]), ...cinta.map(o => [o[0], o[1]]).reverse()].map(([x, v]) => `${X(x).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}Z"/>`;
-    h += tk.map(v => `<line x1="${izq}" x2="${W - der}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--linea)" stroke-width=".8"/><text x="${izq - 8}" y="${Y(v) + 4}" text-anchor="end">${num(v, dt)}</text>`).join('');
+    h += tk.map(v => `<line x1="${izq}" x2="${W - der}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--linea)" stroke-dasharray="1 2"/>` + (altos.every(f => Math.abs(f.y - Y(v)) > 17) ? `<text x="${W - der + 8}" y="${Y(v) + 5}">${num(v, dt)}</text>` : '')).join('');
     const cada = [1, 2, 5, 10].find(k => (b - a) / k * 52 < W - izq) || 10;
     for (let y = Math.ceil(a / cada) * cada; y <= b; y += cada)
-      if (X(y) > izq + 14 && X(y) < W - 22) h += `<text x="${X(y)}" y="${alto - 6}" text-anchor="middle">${y}</text>`;
+      if (X(y) > izq + 14 && X(y) < W - 22) h += `<line x1="${X(y)}" x2="${X(y)}" y1="7" y2="${alto - 26}" stroke="var(--linea)" stroke-dasharray="1 3"/><text x="${X(y)}" y="${alto - 7}" text-anchor="middle">${y}</text>`;
     h += refs.map(r => `<line x1="${izq}" x2="${W - der}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="var(--gris)"/>` + (r.t ? `<text x="${izq + 6}" y="${Y(r.v) + 16}" ${halo}>${esc(r.t)}</text>` : '')).join('');
     if (banda && nombre) { // del lado donde la línea pasa más lejos
       const menor = lado => Math.min(...ser[0].d.filter(o => lado((o[0] - a) / (b - a))).map(o => o[1])), alFinal = menor(x => x > .55) > menor(x => x < .45);
@@ -63,12 +66,11 @@ export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity
       h += `<path d="${ruta}" fill="none" ${trazo(s.linea)} stroke-linejoin="round"${s.linea[2] ? '' : ' stroke-linecap="round"'}/>`;
       if (s.d.length < 12) h += s.d.slice(0, -1).map(o => `<circle cx="${X(o[0])}" cy="${Y(o[1])}" r="3" fill="${s.color}"/>`).join('');
     }
-    const altos = finales.map(f => ({...f, y: Y(f.v) + 5})).sort((p, q) => p.y - q.y);
-    altos.forEach((f, k) => { if (k && f.y - altos[k - 1].y < 17) f.y = altos[k - 1].y + 17; });
-    if (marca) h += `<path d="M${ser[0].d.slice(-1).map(o => X(o[0]) + ' ' + Y(o[1]))}L${X(marca.x)} ${Y(marca.v)}" fill="none" stroke="var(--hoy)" stroke-width="2.2" stroke-dasharray="2 3"/>`;
-    h += altos.map(f => `<circle cx="${X(f.x)}" cy="${Y(f.v)}" r="${f.i ? 3.5 : 6}" fill="${ser[f.i].color}" stroke="var(--fondo)" stroke-width="2"/><text class="u${f.i}" x="${X(f.x) + 11}" y="${f.y}">${f.t}</text>`).join('');
+    if (marca) h += `<path d="M${ser[0].d.slice(-1).map(o => X(o[0]) + ' ' + Y(o[1]))}L${X(marca.x)} ${Y(marca.v)}" fill="none" stroke="var(--trazo)" stroke-width="2.1" stroke-dasharray="2 3"/>`;
+    h += altos.map(f => `<circle cx="${X(f.x)}" cy="${Y(f.v)}" r="${f.i ? 3.5 : 5}" fill="${f.i ? ser[f.i].color : 'var(--hoy)'}" stroke="var(--fondo)" stroke-width="1.5"/>`
+      + (f.i ? '' : `<rect data-fondo x="${W - der + 1}" y="${f.y - 12}" width="${der - 6}" height="24" fill="var(--hoy)"/>`) + `<text class="u${f.i}" x="${W - der + 8}" y="${f.y + 5}">${f.t}</text>`).join('');
     h += notas.map(n => ({...n, x: pos(n.p)})).filter(n => n.x >= a && X(n.x) < W - der - 40).map(n => `<text class="v" x="${Math.max(X(n.x), izq + n.t.length * 3.6)}" y="${Y(n.v) + (n.abajo ? 20 : -9)}" text-anchor="middle" ${halo}>${esc(n.t)}</text>`).join('');
-    svg.innerHTML = h + `<line class="cx" y1="8" y2="${alto - 28}" stroke="var(--gris)" visibility="hidden"/>`;
+    svg.innerHTML = h + `<line class="cx" y1="8" y2="${alto - 26}" stroke="var(--gris)" visibility="hidden"/>`;
   }
 
   const puntos = () => [...new Map(ser.flatMap(s => s.d.map(o => [o[2], o[0]])))].sort((p, q) => p[1] - q[1]);
