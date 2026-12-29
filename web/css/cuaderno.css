@@ -28,7 +28,7 @@ input[type=password]{min-height:36px;padding:3px 8px;background:light-dark(#fff,
 .con-unidad{display:flex;align-items:center;gap:8px;color:var(--fuerte)}.con-unidad input{flex:1;min-width:0;font-family:var(--cifras)}
 .oracion{margin-top:14px;font-size:20px;font-weight:700;line-height:1.35;min-height:2.7em;color:var(--fuerte);text-wrap:pretty}
 .prob>span{display:flex;align-items:center;gap:14px}.prob input{flex:1;min-width:0;min-height:40px;accent-color:var(--trazo)}.prob output{font:700 22px/1 var(--cifras);color:var(--fuerte);min-width:3.4em;text-align:right}
-.prob .cabos{display:flex;justify-content:space-between;font-size:13.5px}
+.prob .cabos{display:flex;justify-content:space-between}.cabos small{font-size:13.5px}
 .habitual{border:0;margin-top:4px}.habitual summary{font-size:14.5px;font-weight:400;padding:6px 0 3px}.habitual p{font-size:17px;margin-bottom:0!important}
 
 .principal{font-weight:700}

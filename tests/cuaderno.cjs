@@ -1,0 +1,170 @@
+// Recorre la página de escribir como lo haría una persona: contesta a ojo, escribe, apuesta, cierra, vuelve, termina y publica.
+// Un servidor va sin claves, como cualquiera lo ve; el otro, con ellas. Los dos guardan en un GitHub de mentira (tests/cuaderno.py).
+//
+//     node tests/cuaderno.cjs                    # antes, npm install --no-save playwright-core
+//     node tests/cuaderno.cjs --fotos carpeta    # guarda además una imagen de cada paso
+const {spawn} = require('child_process'), fs = require('fs'), {chromium, revisa} = require('./pantallas.cjs');
+
+const CLAVE = 'clave de prueba para el cuaderno', carpeta = process.argv.includes('--fotos') && process.argv[process.argv.indexOf('--fotos') + 1];
+const LECTURA = 'Texto de prueba: esto no dice nada de la economía. <img src=x onerror="window.colado=1">';
+const servidores = [];
+let pasos = 0;
+function debe(x, que) { if (!x) throw Error(`no pasa: ${que}`); pasos++; }
+
+async function sirve(puerto, env = {}) {
+  const s = spawn(process.env.PYTHON || 'python', ['-m', 'uvicorn', 'tests.cuaderno:app', '--port', puerto, '--log-level', 'warning'], {stdio: ['ignore', 'inherit', 'inherit'], env: {...process.env, CUADERNO_CLAVE: '', CUADERNO_GITHUB: '', ...env}});
+  servidores.push(s);
+  for (let i = 0; i < 150; i++) {
+    if (s.exitCode !== null) throw Error('el servidor no arrancó');
+    try { if ((await fetch(`http://127.0.0.1:${puerto}/api/panel`)).ok) return `http://127.0.0.1:${puerto}`; } catch { /* todavía no */ }
+    await new Promise(r => setTimeout(r, 200));
+  }
+  throw Error('el servidor no respondió en treinta segundos');
+}
+
+async function abre(navegador, sitio, {ancho = 1440, tema = 'light'} = {}) {
+  const c = await navegador.newContext({viewport: {width: ancho, height: 900}, colorScheme: tema, reducedMotion: 'reduce', baseURL: sitio, deviceScaleFactor: 2});
+  await c.route('**/api/**', r => r.continue()); // sin memoria del navegador, como en tests/pantallas.cjs
+  c.setDefaultTimeout(10000);
+  const p = await c.newPage();
+  p.errores = [];
+  p.on('pageerror', e => p.errores.push(e.message));
+  p.foto = async (nombre, sel) => carpeta && (sel ? p.locator(sel) : p).screenshot({path: `${carpeta}/${nombre}.png`, ...(!sel && {fullPage: true})});
+  p.limpia = async donde => { const f = [...p.errores, ...await revisa(p)]; debe(!f.length, `${donde}: ${f.join('; ')}`); };
+  return p;
+}
+const guia = (p, id) => p.locator(`.guia[data-id="${id}"]`);
+
+/** Contesta, escribe y apuesta. */
+async function escribe(p) {
+  const historia = guia(p, 'historia'), rumbo = guia(p, 'rumbo');
+  await historia.getByRole('button', {name: 'Normal', exact: true}).click();
+  debe(await historia.locator('details').getAttribute('open') !== null, 'al elegir a ojo se abre el dato');
+  debe(/^(Coincide|Con el dato)/.test(await historia.locator('.veredicto').textContent()), 'dice si coincide');
+  debe(await historia.locator('.ojo button:not(:disabled)').count() === 0, 'la respuesta a ojo ya no se cambia');
+  await rumbo.locator('summary').click();
+  await rumbo.locator('.veredicto', {hasText: 'no cuenta'}).waitFor();
+  debe(await rumbo.locator('.ojo button:not(:disabled)').count() === 0, 'si se ve el dato antes de elegir, no cuenta');
+  await guia(p, 'encaja').locator('textarea').fill('Respuesta de prueba.');
+  await p.locator('[name=lectura]').fill(LECTURA);
+  debe(await p.locator('.cuenta-palabras output').textContent() === '13', 'cuenta las palabras');
+  await p.locator('[name=cambio]').fill('Otro texto de prueba.');
+  await p.locator('[name=serie]').selectOption('mx_inflacion');
+  await p.locator('[name=umbral]').fill('4.4');
+  await p.locator('[name=probabilidad]').fill('65');
+  await p.waitForFunction(() => /^La inflación anual del mes será mayor que 4\.40.%.*Se sabrá el/.test(document.querySelector('.oracion').textContent));
+  await p.locator('.con-serie [data-signo="<"]').click();
+  await p.waitForFunction(() => document.querySelector('.oracion').textContent.includes('menor que'));
+  await p.locator('.habitual summary').click();
+  debe(/en cerca de \d+ de cada cien/.test(await p.locator('.habitual p').textContent()), 'dice qué tan seguido pasa');
+}
+
+/** Lo que se lee al volver. */
+async function sigue(p) {
+  debe(await p.locator('[name=lectura]').inputValue() === LECTURA, 'el borrador guarda la lectura');
+  debe(await guia(p, 'encaja').locator('textarea').inputValue() === 'Respuesta de prueba.', 'y las respuestas');
+  debe(await guia(p, 'historia').locator('.ojo [aria-pressed=true]').textContent() === 'Normal' && await guia(p, 'historia').locator('.ojo button:not(:disabled)').count() === 0, 'y lo elegido a ojo, sin poder cambiarlo');
+  debe(await guia(p, 'rumbo').locator('.ojo button:not(:disabled)').count() === 0, 'y lo que ya se había visto');
+  debe(await p.locator('[name=umbral]').inputValue() === '4.4' && await p.locator('[name=probabilidad]').inputValue() === '65' && await p.locator('.con-serie [aria-pressed=true]').getAttribute('data-signo') === '<', 'y la apuesta');
+}
+
+async function sinClave(navegador, sitio) {
+  const p = await abre(navegador, sitio);
+  await p.goto('/cuaderno/escribir', {waitUntil: 'networkidle'});
+  await p.locator('.fin .principal').click();
+  await p.locator('.errores:not([hidden])').waitFor();
+  debe((await p.locator('.errores').textContent()).includes('lectura'), 'sin lectura avisa qué falta');
+  debe(await p.locator('#final').isHidden(), 'y no enseña con qué comparar');
+  await escribe(p);
+  await p.foto('escribir');
+  await p.reload({waitUntil: 'networkidle'});
+  await sigue(p);
+
+  await p.locator('.fin .principal').click();
+  await p.locator('#final:not([hidden])').waitFor();
+  const final = await p.locator('#final').textContent();
+  debe(final.includes(LECTURA) && final.includes('Ahora compara') && final.includes('65'), 'al terminar se ve lo escrito y con qué compararlo');
+  debe(!await p.evaluate(() => window.colado) && await p.locator('#final img').count() === 0, 'lo que parece código se queda en texto');
+  await p.limpia('al terminar');
+  await p.foto('comparar', '#final');
+
+  await p.getByRole('button', {name: 'Publicar en el sitio'}).click();
+  const enlace = new URL(await p.getByRole('link', {name: 'Abrir en GitHub'}).getAttribute('href'));
+  debe(enlace.host === 'github.com' && enlace.pathname.endsWith('/new/main'), 'sin claves, publica en la página de GitHub');
+  debe(/^lecturas\/\d{4}-\d\d-\d\d\.md$/.test(enlace.searchParams.get('filename')) && enlace.searchParams.get('value').includes('## Cómo se califica\n\n`mx_inflacion@'), 'con el archivo ya escrito');
+
+  debe(await p.locator('#mias article').count() === 1, 'queda guardada en este dispositivo');
+  await p.locator('.otro-dato select').selectOption('usdmxn');
+  await p.waitForURL('**/cuaderno/escribir?dato=usdmxn');
+  await p.waitForLoadState('networkidle');
+  debe(await p.locator('[name=lectura]').inputValue() === '', 'otro dato empieza en blanco');
+  const seguir = p.locator('#mias article a', {hasText: 'Seguir'});
+  debe((await seguir.getAttribute('href')).includes('dato=mx_inflacion'), 'y se puede volver al anterior');
+  await p.getByRole('button', {name: 'Borrar'}).click();
+  debe(await p.locator('#mias article').count() === 1, 'borrar pide confirmar');
+  await p.getByRole('button', {name: '¿Borrar? Pulsa otra vez'}).click();
+  debe(await p.locator('#mias').isHidden(), 'y entonces sí borra');
+  await p.context().close();
+
+  for (const tema of ['light', 'dark']) { // en el celular, el recorrido completo también se lee
+    const c = await abre(navegador, sitio, {ancho: 380, tema});
+    await c.goto('/cuaderno/escribir', {waitUntil: 'networkidle'});
+    await escribe(c);
+    await c.limpia(`celular, ${tema}, con la apuesta puesta`);
+    await c.foto(`celular-escribir-${tema}`);
+    await c.locator('.fin .principal').click();
+    await c.locator('#final:not([hidden])').waitFor();
+    await c.limpia(`celular, ${tema}, al terminar`);
+    await c.foto(`celular-comparar-${tema}`, '#final');
+    await c.context().close();
+  }
+}
+
+async function conClave(navegador, sitio) {
+  const p = await abre(navegador, sitio);
+  await p.goto('/cuaderno/escribir', {waitUntil: 'networkidle'});
+  debe(await p.locator('.por-cerrar').isHidden(), 'lo que falta cerrar solo lo ve el autor');
+  await escribe(p);
+  await p.locator('.fin .principal').click();
+  await p.getByRole('button', {name: 'Publicar en el sitio'}).click();
+  await p.locator('.clave input').fill('otra cosa');
+  await p.getByRole('button', {name: 'Entrar y publicar'}).click();
+  await p.locator('.clave .aviso:not([hidden])').waitFor();
+  debe((await p.locator('.clave .aviso').textContent()).includes('no es la clave'), 'una clave equivocada no entra');
+  await p.foto('clave', '#final');
+  await p.locator('.clave input').fill(CLAVE);
+  await p.getByRole('button', {name: 'Entrar y publicar'}).click();
+  await p.locator('.publica b', {hasText: 'Publicada.'}).waitFor();
+  const fecha = await p.locator('#hoja').getAttribute('data-fecha'), {texto} = await (await p.request.get(`/prueba/guardado/${fecha}`)).json();
+  debe(texto.includes(LECTURA) && texto.includes('## Probabilidad\n\n65 %') && texto.includes('A ojo: normal. Con el dato:'), 'el archivo guardado lleva lo que se escribió');
+  debe(await p.evaluate(() => !JSON.stringify(localStorage).includes('clave de prueba') && !document.cookie), 'la clave no se queda en el navegador');
+
+  await p.locator('.fin .principal').click();
+  await p.getByRole('button', {name: 'Publicar en el sitio'}).click();
+  await p.locator('.publica .aviso').waitFor();
+  debe((await p.locator('.publica').textContent()).includes('no se cambia'), 'una lectura publicada no se reemplaza');
+
+  await p.goto('/carta/escribir', {waitUntil: 'networkidle'});
+  debe(p.url().endsWith('/cuaderno/escribir?autor=1'), 'la dirección de antes sigue sirviendo');
+  const cierre = p.locator('.cierre[data-fecha="2026-12-01"]');
+  await cierre.locator('textarea').fill('Lección de prueba.');
+  await cierre.getByRole('button', {name: 'Guardar lo que aprendí'}).click();
+  debe((await cierre.locator('[role=status]').textContent()).includes('si se cumplió'), 'una apuesta con palabras propias pide su resultado');
+  await cierre.getByRole('button', {name: 'No se cumplió'}).click();
+  await p.foto('cerrar', '.por-cerrar');
+  await cierre.getByRole('button', {name: 'Guardar lo que aprendí'}).click();
+  await cierre.locator('[role=status]', {hasText: 'Guardado.'}).waitFor();
+  const cerrada = (await (await p.request.get('/prueba/guardado/2026-12-01')).json()).texto;
+  debe(cerrada.endsWith('## Se cumplió\n\nNo\n\n## Qué aprendí\n\nLección de prueba.\n'), 'la lección queda al final y lo demás no se toca');
+  await p.limpia('al cerrar');
+}
+
+(async () => {
+  if (carpeta) fs.mkdirSync(carpeta, {recursive: true});
+  const navegador = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: process.env.CI ? 'chrome' : undefined});
+  const [solo, clave] = await Promise.all([sirve(8124), sirve(8125, {CUADERNO_CLAVE: CLAVE, CUADERNO_GITHUB: 'de mentira'})]);
+  await sinClave(navegador, solo);
+  await conClave(navegador, clave);
+  await navegador.close();
+  console.log(`el cuaderno, ${pasos} comprobaciones sin fallas`);
+})().catch(e => { console.error(e.message); process.exitCode = 1; }).finally(() => { servidores.forEach(s => s.kill()); if (process.exitCode) process.exit(1); });

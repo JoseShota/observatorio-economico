@@ -88,7 +88,7 @@ async function abre(contexto, ruta, {ancho, tema}) {
   } finally { await p.close(); }
 }
 
-(async () => {
+async function recorre() {
   if (carpeta) fs.mkdirSync(carpeta, {recursive: true});
   const servidor = spawn(process.env.PYTHON || 'python', ['-m', 'uvicorn', 'tests.pantallas:app', '--port', PUERTO, '--log-level', 'warning'], {stdio: ['ignore', 'inherit', 'inherit']});
   let mal = 0;
@@ -114,4 +114,7 @@ async function abre(contexto, ruta, {ancho, tema}) {
     console.log(mal ? `${mal} fallas` : `${PAGINAS.length} páginas en ${CASOS.length} pantallas, sin fallas`);
   } finally { servidor.kill(); }
   process.exitCode = mal ? 1 : 0;
-})().catch(e => { console.error(e.message); process.exit(1); });
+}
+
+if (require.main === module) recorre().catch(e => { console.error(e.message); process.exit(1); });
+else module.exports = {chromium, revisa: p => p.evaluate(revisa, {CONTRASTE, GRANDE, MINIMO})}; // también la usa tests/cuaderno.cjs
