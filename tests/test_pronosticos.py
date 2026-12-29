@@ -160,7 +160,7 @@ def quincena(monkeypatch):
 
 def test_avisa_si_ya_salio_una_quincena_despues_del_sello(quincena):
     g = _g(_f("promedio", .4, [.3, .5], [.2, .6]))
-    assert _limpio(h._quincena(MES, g, quincena(.31))) == "La primera quincena de enero salió después del sello y no está incluida: los precios subieron 0.31 %."
+    assert _limpio(h._quincena(MES, g, quincena(.31))) == "La primera quincena de enero salió después del sello, por lo que no está incluida; en ella, los precios subieron 0.31 %."
     s = _limpio(h._quincena(MES, g, quincena(1.02, 5, 5)))
     assert "más de lo que nuestra banda daba a todo el mes" in s and "quede arriba de la banda" in s and "las cinco veces que pasó algo parecido desde 2020" in s
     assert "nueve de las diez veces" in h._quincena(MES, g, quincena(1.02, 10, 9))
@@ -176,7 +176,7 @@ def test_no_avisa_de_una_quincena_que_no_hace_falta(quincena):
     assert h._quincena(MES, _g(_f("promedio", .4, *bandas), observado=.8), panel) == ""  # ya salió el dato
     assert h._quincena(MES, _g(_f("promedio", .4, *bandas), periodo="2099-03"), panel) == ""  # todavía no sale
     s = h._quincena(ANUAL, _g(_f("promedio", 4., *bandas), periodo="2100-01"), panel)
-    assert s == "La primera quincena de enero salió después del sello y no está incluida."  # a 12 meses no se compara con la banda
+    assert s == "La primera quincena de enero salió después del sello, por lo que no está incluida."  # a 12 meses no se compara con la banda
 
 
 def test_dice_si_fallamos_casi_siempre_del_mismo_lado():

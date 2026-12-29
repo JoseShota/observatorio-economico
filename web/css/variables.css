@@ -10,5 +10,4 @@
 .ks{width:13px;height:13px}
 /* el número del último dato va del lado por donde no pasa la línea */
 .lienzo .previo2{transform:translate(-112%,-100%);color:var(--hoy)}.lienzo .previo2.abajo{transform:translate(-70%,75%)}
-.otros{margin-top:12px;border-bottom:1px solid var(--linea)}
-@media(max-width:820px){.par{grid-template-columns:minmax(0,1fr)}.otros .tira{grid-template-columns:minmax(0,1fr) auto}.otros .tira small{grid-column:1/-1;grid-row:auto}.otros .tira b{grid-column:2}}
+@media(max-width:820px){.par{grid-template-columns:minmax(0,1fr)}}

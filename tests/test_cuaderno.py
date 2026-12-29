@@ -236,7 +236,7 @@ def test_el_titulo_del_cuaderno(copia):
     guarda("2026-12-27", copia)
     assert titulo() == "Una lectura de la economía"
     guarda("2026-12-28", copia, apuesta=apuesta(periodo="2026-12"), probabilidad=70)
-    assert titulo() == "Una apuesta abierta: se sabrá el 7 de enero de 2027"
+    assert titulo() == "Una apuesta abierta, que se sabrá el 7 de enero de 2027"
     cerrada = lambda fecha, si: (lecturas.CARPETA / f"{fecha}.md").write_text(f"## Mi lectura\n\nTexto.\n\n## Mi apuesta\n\nAlgo.\n\n## Probabilidad\n\n80 %\n\n## Se cumplió\n\n{si}\n")
     cerrada("2026-12-01", "No")
     assert titulo() == "La primera apuesta no se cumplió"

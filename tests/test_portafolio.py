@@ -188,7 +188,7 @@ def test_las_fuentes_caidas_salen_a_la_vista(panel):
     html = datos.pagina(panel)
     assert f"{total - 3} de {total} fuentes respondieron" in html and "Las demás fuentes" in html
     abiertas = html.split("Las demás fuentes")[0]
-    assert all(x in abiertas for x in ("Le falta su clave", "Llegó a su límite de consultas del día", "No respondió; se usa el respaldo o la última copia")) and "BLS_KEY" not in html
+    assert all(x in abiertas for x in ("Le falta su clave", "Llegó a su límite de consultas del día", "No respondió, así que se usa el respaldo o la última copia")) and "BLS_KEY" not in html
     assert set(F) <= set(datos.FUENTES), "una fuente nueva necesita su nombre en FUENTES"
 
 

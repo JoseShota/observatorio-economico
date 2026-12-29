@@ -154,7 +154,7 @@ def titulo_base(meses):
     ayuda, estorba = max(doce, key=g), min(doce, key=g)
     mes = lambda x: t.periodo(x["periodo"]).split(" de ")[0]
     if g(ayuda) <= .02:
-        return f"Ningún mes ayuda: siempre entra tanto o más de lo que sale, sobre todo en {mes(estorba)}"
+        return f"Ningún mes ayuda, pues siempre entra tanto o más de lo que sale, sobre todo en {mes(estorba)}"
     if g(estorba) >= -.02:
         return f"Todos los meses ayudan, sobre todo {mes(ayuda)}"
     return f"{mayus(mes(ayuda))} es el mes que más ayuda y {mes(estorba)}, el que más estorba"
@@ -232,7 +232,7 @@ def _figura(c, B):
             nombres.append(f"Lo que espera Banxico, {dibujo.corto(B['fecha'][:7])}")
     return sitio.figura(titulo_figura(c, B), "Inflación anual de cada mes, en %. La de Banxico es el promedio de cada trimestre.",
                         sitio.grafica(series, f"La inflación anual fue de {num(c['mes_anual'])} % en {t.periodo(c['mes'])}. Con tu ritmo sería de {num(c['meses'][-1]['anual'])} % en {t.periodo(c['meses'][-1]['periodo'])}.", nombres,
-                                      alto=310, banda=list(RANGO), nombre="Rango de Banxico", marca=dict(p=c["desde"], v=round(c["ahora"], 2)) if c["desde"][:7] > c["mes"] else None), "Dato original de INEGI hasta " + t.periodo(c["desde"]) + "; lo demás es la cuenta con tu ritmo.")
+                                      alto=310, banda=list(RANGO), nombre="Rango de Banxico", marca=dict(p=c["desde"], v=round(c["ahora"], 2)) if c["desde"][:7] > c["mes"] else None), "Dato original de INEGI hasta " + t.periodo(c["desde"]) + "; lo que sigue es la cuenta con tu ritmo.")
 
 
 # ---------------------------------------------------------------- la página
@@ -249,7 +249,7 @@ def consulta(ritmo=3.0, producto=None, cambio=0.0):
     q, B = indice.quincenas(), _banxico()
     c = camino(ritmo, golpe["efecto"] if golpe else 0.0)
     r = lambda x: round(x, 4) if isinstance(x, float) else x
-    return dict(titulo=titulo(c), nota="Es una cuenta con el INPC y no un pronóstico: el ritmo lo elige quien pregunta.", ritmo=ritmo, ritmo_diez_anios=r(ritmo_normal(q)), ultimo_dato=dict(periodo=c["desde"], inflacion_anual=r(c["ahora"])),
+    return dict(titulo=titulo(c), nota="Es una cuenta con el INPC y no un pronóstico, pues el ritmo lo elige quien pregunta.", ritmo=ritmo, ritmo_diez_anios=r(ritmo_normal(q)), ultimo_dato=dict(periodo=c["desde"], inflacion_anual=r(c["ahora"])),
                 golpe=golpe and dict(producto=canasta.busca(producto)["producto"], cambio=cambio, peso=r(golpe["peso"]), efecto=r(golpe["efecto"])),
                 meses=[{k: r(v) for k, v in x.items()} for x in c["meses"]], trimestres={k: r(v) for k, v in c["trimestres"].items()}, banxico=B,
                 metas=[{k: r(v) for k, v in x.items()} for x in metas(q, B)], fuente="Cálculo propio con el INPC de INEGI y los pronósticos de Banco de México", url=indice.URL)
@@ -282,21 +282,21 @@ def pagina(panel, elige={}):
     if L:
         ultimo, luego = L[-1], [abs(x["fue"] - x["dijo"]) for x in L if x["hecho"] >= "2023"]
         juicio = f'''<section>{sitio.figura(titulo_aciertos(L), "Inflación anual, promedio de cada trimestre, en %. En gris, lo que Banxico esperaba al cierre de cada año; punteado, su último pronóstico.", abanico(decisiones.pronosticos(), O),
-            "Banco de México, cuadro de pronósticos de cada anuncio desde agosto de 2021; INEGI, lo observado. Los pronósticos de 2021 y 2022 cargan con un alza de precios que casi nadie esperaba en el mundo.")}
-<p class="ayuda">El caso más nuevo: a fines del {t.periodo(ultimo["hecho"])} esperaba {num(ultimo["dijo"], 1)}{N}% para el {t.periodo(ultimo["para"])} y fue {num(ultimo["fue"], 1)}{N}%. Son {len(L)} pronósticos a un año que ya se pueden calificar, uno por trimestre{f". En los hechos desde 2023, el error promedio es de {num(sum(luego) / len(luego), 1)} puntos" if len(luego) > 3 else ""}.</p></section>'''
-    return sitio.marco(RUTA, h1, "Mueve el ritmo de los precios y mira a dónde llega la inflación, qué meses salen de la cuenta y qué ritmo pide la meta.", panel=panel, hojas=["temas", "herramientas"], guion="elige", consulta=k.consulta(), cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. Es una cuenta, no un pronóstico.</p>
+            "Banco de México, cuadro de pronósticos de cada anuncio desde agosto de 2021; INEGI, lo observado. Los pronósticos de 2021 y 2022 salen peor porque casi nadie en el mundo esperaba el alza de precios de esos años.")}
+<p class="ayuda">En el caso más nuevo, a fines del {t.periodo(ultimo["hecho"])} esperaba {num(ultimo["dijo"], 1)}{N}% para el {t.periodo(ultimo["para"])} y la inflación fue de {num(ultimo["fue"], 1)}{N}%. Con ese ya son {len(L)} los pronósticos a un año que se pueden calificar, uno por trimestre{f". En los hechos desde 2023, el error promedio es de {num(sum(luego) / len(luego), 1)} puntos" if len(luego) > 3 else ""}.</p></section>'''
+    return sitio.marco(RUTA, h1, "Mueve el ritmo de los precios y mira a dónde llega la inflación, qué meses salen de la cuenta y qué ritmo pide la meta.", panel=panel, hojas=["temas", "herramientas"], guion="elige", consulta=k.consulta(), cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. Es una cuenta y no un pronóstico.</p>
 <h1 id="camino">{escape(h1)}</h1>
-<div class="relato"><p>Hoy la inflación anual es de {num(c["ahora"])}{N}%, en la {t.periodo(c["desde"])}. El ritmo lo eliges tú: reparte el alza de un año entre sus quincenas como se ha repartido en los últimos diez, así que diciembre sube más que mayo.</p>{golpe}</div>
+<div class="relato"><p>Hoy la inflación anual es de {num(c["ahora"])}{N}%, en la {t.periodo(c["desde"])}. El ritmo lo eliges tú, y la cuenta reparte el alza de un año entre sus quincenas como se ha repartido en los últimos diez, por lo que diciembre sube más que mayo.</p>{golpe}</div>
 {k.forma(k.desliza("ritmo", "Ritmo de los precios", -2, 12, .1, f"{N}% anual"), k.botones("ritmo", "Ritmos conocidos", presets),
          k.lista("que", "Y además, de golpe", GOLPES), k.desliza("cuanto", "cambia", -50, 50, 5, f"{N}%", 0), nombre="Elige un ritmo")}
 {_figura(c, B)}
 <div class="par"><section><h2>{escape(titulo_base(c["meses"]))}</h2>
-<p class="ayuda">La inflación anual suma doce meses. Cada mes entra uno nuevo y sale el del año pasado: si sale un alza mayor que la que entra, la inflación baja. Es el <a href="/aprender#efecto-base">efecto base</a>.</p>
+<p class="ayuda">La inflación anual suma doce meses, así que cada mes entra uno nuevo y sale el del año pasado. Si el alza que sale es mayor que la que entra, la inflación baja, y a eso se le llama <a href="/aprender#efecto-base">efecto base</a>.</p>
 <table class="cuenta con-fuera"><thead><tr><th>Mes</th><th>Sale, %</th><th>Entra, %</th><th>Inflación anual, %</th></tr></thead><tbody>{filas}</tbody></table>
 <p class="ayuda">En negritas, los meses fuera del rango de 2 a 4{N}%.</p></section>
 <section><h2>Qué ritmo pide cada meta</h2>
-<p class="ayuda">Es el ritmo que hace falta desde hoy. La última columna dice en cuántos años, desde 2000, los precios subieron así de despacio, o menos, en estos mismos meses.</p>
+<p class="ayuda">Es el ritmo que hace falta desde hoy. Para saber si es realista, la última columna dice en cuántos años desde 2000 los precios subieron así de despacio, o menos, en estos mismos meses.</p>
 <table class="cuenta"><thead><tr><th>Para lograr esto</th><th>Hace falta</th><th>Ha pasado</th></tr></thead><tbody>{"".join(map(fila, M))}</tbody></table>
-<p class="ayuda">En los últimos diez años el ritmo fue de {num(normal, 1)}{N}% y de 2010 a 2019, de {num(antes, 1)}{N}%. <a href="/pronosticos">Lo que pronostica el observatorio</a> va aparte.</p></section></div>
+<p class="ayuda">En los últimos diez años el ritmo fue de {num(normal, 1)}{N}%, mientras que de 2010 a 2019 fue de {num(antes, 1)}{N}%. <a href="/pronosticos">Lo que pronostica el observatorio</a> va aparte.</p></section></div>
 {juicio}
 <p class="cierre">Calculado aquí con el <a href="{indice.URL}">INPC de INEGI</a>. Para programas: <a href="/api/camino?ritmo={ritmo}">/api/camino</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')

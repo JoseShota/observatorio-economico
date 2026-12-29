@@ -112,7 +112,7 @@ def pagina(q, panel):
     S = r.series(panel)
     if not q.strip():
         filas = "".join(f'<tr><th colspan="5">{escape(x.nombre)}</th></tr>' + "".join(_fila(S[i], panel) for _, ids in x.grupos for i in ids if i in S) for x in temas.TEMAS)
-        cuerpo = (f'<h1>Las claves de las {len(S)} series</h1><p class="entrada">Escríbelas en el buscador de arriba para ir directo a la serie. También entiende palabras, productos, estados y el número de una sección.</p>'
+        cuerpo = (f'<h1>Las claves de las {len(S)} series</h1><p class="entrada">Escríbelas en el buscador de arriba para ir directo a la serie. El buscador también entiende palabras, productos, estados y el número de una sección.</p>'
                   f'<section class="ancha"><table class="claves-todas"><thead><tr><th>Serie</th><th>Clave</th><th>Último</th><th>Cambio</th><th>Periodo</th></tr></thead><tbody>{filas}</tbody></table></section>')
         return sitio.marco("/consulta", "Las claves de todas las series", "La clave corta de cada serie, con su último dato.", cuerpo, panel=panel, hojas=["temas"], indexa=False)
     total = len(series) + len(otras)
@@ -121,7 +121,7 @@ def pagina(q, panel):
         grupos.setdefault(tipo, []).append(f'<li><a href="{escape(enlace)}">{escape(nombre)}</a></li>')
     listas = "".join(f'<section class="recuadro"><h2>{t}</h2><ul class="hallados">{"".join(l[:40])}</ul>{f"<p class={chr(34)}ayuda{chr(34)}>Y {len(l) - 40} más.</p>" if len(l) > 40 else ""}</section>' for t, l in grupos.items())
     titulo = f"No encontré «{escape(q)}»" if not total else f"{total} resultado{'s' * (total > 1)} para «{escape(q)}»"
-    nada = '<p class="entrada">Prueba con una palabra más corta, o mira <a href="/consulta">todas las claves</a>.</p>' if not total else ""
+    nada = '<p class="entrada">Prueba con una palabra más corta o mira <a href="/consulta">todas las claves</a>.</p>' if not total else ""
     lista = f'<section>{r.renglones(series, panel)}</section>' if series else ""
     return sitio.marco("/consulta", f"Buscar «{q}»", "Resultados del buscador.", f"<h1>{titulo}</h1>{nada}{lista}{listas}", panel=panel, hojas=["temas"], indexa=False)
 

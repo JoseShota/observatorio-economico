@@ -122,7 +122,7 @@ def por_que(d, P):
     a, b = (sum(d["pesos"][r][i] for r in rubros) for i in (0, 9))
     cambio = canasta.resume([P[r] for r in rubros])["variacion"]
     mucho = "subió" if cambio >= 0 else "bajó"
-    return f"Lo que más los separa es {nombre}: se lleva {num(a, 0)} de cada 100 pesos en los hogares con menos ingreso y {num(b, 0)} en los de más, y su precio {mucho} {num(abs(cambio), 1)}{N}%."
+    return f"Lo que más los separa es {nombre}, que se lleva {num(a, 0)} de cada 100 pesos en los hogares con menos ingreso y {num(b, 0)} en los de más ingreso, y su precio {mucho} {num(abs(cambio), 1)}{N}%."
 
 
 # ---------------------------------------------------------------- la página
@@ -138,7 +138,7 @@ def consulta(periodo=None):
     return dict(periodo=p, contra=contra, inflacion=general, titulo=titulo_deciles(d), deciles=[dict(decil=i + 1, inflacion=round(d["inflacion"][i], 4), parte_del_gasto=round(d["gasto"][i], 4)) for i in range(10)],
                 rubros=[dict(rubro=k, productos=len(RUBROS[k]), variacion=round(P[k]["variacion"], 4), peso_inpc=round(P[k]["peso"], 4), peso_por_decil=[round(x, 3) for x in d["pesos"][k]]) for k in RUBROS],
                 campos={k: dict(nombre=CAMPOS[k][0], variacion=round(v, 4)) for k, v in de_campos(P).items()},
-                fuente=f"Cálculo propio con el INPC y la ENIGH {ANIO}, INEGI", nota="Todos los hogares pagan los mismos precios; solo cambia en qué gastan. Los diez grupos juntos dan la inflación general.", url=indice.URL)
+                fuente=f"Cálculo propio con el INPC y la ENIGH {ANIO}, INEGI", nota="Aquí todos los hogares pagan los mismos precios, y lo que cambia es en qué gastan. Los diez grupos juntos dan la inflación general.", url=indice.URL)
 
 
 def pagina(panel, elige={}):
@@ -163,17 +163,17 @@ def pagina(panel, elige={}):
     deciles = "".join(f'<li{" aria-current=" + chr(34) + "true" + chr(34) if i in (0, 9) else ""}><span>{orilla(i)}</span><span class="riel"><i style="width:{max(v, 0) / max(peor, general) * 100:.1f}%"></i><u style="left:{general / max(peor, general) * 100:.1f}%"></u></span><b>{num(v)}{N}%</b></li>' for i, v in enumerate(d["inflacion"]))
     H = historia()
     veces = sum(x["pobres"] > x["ricos"] for x in H)
-    atras = (f"En {'todos los' if veces == len(H) else veces or 'ninguno'} {'' if veces == len(H) else f'de los '}{len(H)} meses que se pueden calcular, desde {t.periodo(H[0]['periodo'])}, la inflación de los hogares con menos ingreso fue mayor que la de los de más.")
+    atras = (f"En {'todos los' if veces == len(H) else veces or 'ninguno'} {'' if veces == len(H) else f'de los '}{len(H)} meses que se pueden calcular, desde {t.periodo(H[0]['periodo'])}, la inflación de los hogares con menos ingreso fue mayor que la de quienes tienen más.")
     return sitio.marco(RUTA, h1, "Escribe en qué gastas y mira tu propia inflación, y cómo cambia entre los hogares con menos y con más ingreso.", panel=panel, hojas=["temas", "herramientas"], guion="elige", consulta=k.consulta() if propio or cual != "promedio" else "", cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. {mayus(t.periodo(p))}.</p>
 <h1 id="tuya">{escape(h1)}</h1>
-<div class="relato"><p>La general es de {num(general)}{N}%. Lo que hoy cuesta {num(c["hoy"], 0)} pesos al mes costaba {num(c["antes"], 0)} hace un año: {num(abs(c["hoy"] - c["antes"]), 0)} pesos {"más" if c["hoy"] >= c["antes"] else "menos"}.{f" Lo que más pesa es {CAMPOS[mas['campo']][1]}, con {num(mas['mas'], 0)}." if mas["mas"] > .5 else ""}</p></div>
-<p class="ayuda antes-de-mandos">Cambia los números por lo que gastas al mes, en pesos. Empieza con los de un hogar que se parezca al tuyo.</p>
+<div class="relato"><p>La general es de {num(general)}{N}%. Lo que hoy cuesta {num(c["hoy"], 0)} pesos al mes costaba {num(c["antes"], 0)} hace un año, es decir, son {num(abs(c["hoy"] - c["antes"]), 0)} pesos {"más" if c["hoy"] >= c["antes"] else "menos"}.{f" Lo que más pesa es {CAMPOS[mas['campo']][1]}, con {num(mas['mas'], 0)}." if mas["mas"] > .5 else ""}</p></div>
+<p class="ayuda antes-de-mandos">Empieza con un hogar que se parezca al tuyo y luego cambia los números por lo que gastas al mes, en pesos.</p>
 {perfiles}
 {k.forma(f'<div class="campos">{campos}</div>', nombre="Lo que gastas al mes", boton="Calcular mi inflación")}
 <div class="par"><section><h2>Cuánto más pagas al mes por lo mismo</h2><p class="ayuda">Pesos más que hace un año y cuánto subió el precio de cada rubro.</p><ul class="lista de-gastos">{filas}</ul></section>
-<section><h2>{escape(titulo_deciles(d))}</h2><p class="ayuda">Inflación anual por grupo de hogares: cada uno es uno de cada diez, ordenados por ingreso. La línea vertical es la general, {num(general)}{N}%.</p>
+<section><h2>{escape(titulo_deciles(d))}</h2><p class="ayuda">Inflación anual de los hogares, ordenados por ingreso en diez grupos del mismo tamaño. La línea vertical es la general, {num(general)}{N}%.</p>
 <ol class="lista de-diez">{deciles}</ol>
 <p class="explica">{escape(por_que(d, P))}</p><p class="ayuda">{atras}</p></section></div>
-<section class="prosa"><h2>Cómo se hace la cuenta</h2><p>Los 292 productos del INPC se juntan en los rubros de la ENIGH, la encuesta de gasto de INEGI. Tu inflación compara lo que gastas hoy con lo que costaba lo mismo un año antes. La de cada grupo de hogares reparte el peso de cada rubro como se reparte ese gasto en la encuesta de {ANIO}, así que los diez juntos dan la inflación oficial.</p>
-<p><b>Con qué tener cuidado.</b> Todos pagan aquí el mismo cambio de precio: la cuenta no sabe si compras en otra tienda, en otra ciudad u otra marca. En los grupos de hogares sí cuenta la vivienda propia, con la renta que se pagaría por ella, como en el INPC; en tu cuenta no, porque no la pagas cada mes.</p></section>
-<p class="cierre">Calculado aquí con el <a href="{indice.URL}">INPC</a> y la <a href="https://www.inegi.org.mx/programas/enigh/nc/{ANIO}/">ENIGH {ANIO}</a> de INEGI. Lo que escribes va en la dirección de la página, para que puedas guardarla. Para programas: <a href="/api/tu-inflacion">/api/tu-inflacion</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')
+<section class="prosa"><h2>Cómo se hace la cuenta</h2><p>Los 292 productos del INPC se juntan en los rubros de la ENIGH, la encuesta de gasto de INEGI. Con ello, tu inflación compara lo que gastas hoy con lo que costaba lo mismo un año antes. La de cada grupo de hogares reparte el peso de cada rubro como se reparte ese gasto en la encuesta de {ANIO}, así que los diez juntos dan la inflación oficial.</p>
+<p><b>Con qué tener cuidado.</b> A todos se les aplica el mismo cambio de precio, pues la cuenta no sabe en qué tienda o ciudad compras ni de qué marca. En los grupos de hogares sí entra la vivienda propia, con la renta que se pagaría por ella, como en el INPC; en tu cuenta no aparece, ya que no la pagas cada mes.</p></section>
+<p class="cierre">Calculado aquí con el <a href="{indice.URL}">INPC</a> y la <a href="https://www.inegi.org.mx/programas/enigh/nc/{ANIO}/">ENIGH {ANIO}</a> de INEGI. Lo que escribes queda en la dirección de la página, así que puedes guardarla. Para programas: <a href="/api/tu-inflacion">/api/tu-inflacion</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')

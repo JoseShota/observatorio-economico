@@ -64,7 +64,7 @@ def ficha(nombre, fecha, S, panel, vez=0):
         base = t.corre(toca, 12)
         if e is not None and base in m and p in m:
             anual = (m[p] * (1 + e / 100) / m[base] - 1) * 100
-            x |= dict(esperado=e, espera=f"Los especialistas esperan {num(e)}{N}% en el mes, que dejaría la anual en {num(anual)}{N}%. Menos de {num(e - SORPRESA)} o más de {num(e + SORPRESA)} sería una sorpresa grande.")
+            x |= dict(esperado=e, espera=f"Los especialistas esperan {num(e)}{N}% en el mes, lo que dejaría la anual en {num(anual)}{N}%. Menos de {num(e - SORPRESA)} o más de {num(e + SORPRESA)} sería una sorpresa grande.")
             return x
     c = usual(a["datos"], d)
     if c:
@@ -172,11 +172,11 @@ def pagina(panel):
     lejos = [(f, n) for f, n in F if (f, n) not in cerca]
     meses = sorted({f[:7] for f, _ in cerca})[:3]
     despues = "".join(f"<tr id='d{f}'><td>{dibujo.corto(f)}</td><td>{escape(', '.join(n))}</td></tr>" for f, n in lejos)
-    return sitio.marco(RUTA, titulo(F, hoy), "Las próximas publicaciones de INEGI, Banxico y la Reserva Federal: cuánto era el dato, qué se espera y qué sería una sorpresa.", panel=panel, hojas=["temas", "herramientas"], cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. Hoy es {DIAS[hoy.weekday()]} {hoy.day} de {t.MESES[hoy.month - 1]}.</p>
+    return sitio.marco(RUTA, titulo(F, hoy), "Las próximas publicaciones de INEGI, Banxico y la Reserva Federal, con el último dato, lo que se espera y lo que sería una sorpresa.", panel=panel, hojas=["temas", "herramientas"], cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. Hoy es {DIAS[hoy.weekday()]} {hoy.day} de {t.MESES[hoy.month - 1]}.</p>
 <h1 id="agenda">{escape(titulo(F, hoy))}</h1>
 <div class="agenda"><div>{"".join(dia(f, L) for f, L in fichas_(panel, cerca))}
 {f'<details><summary>Más adelante: {len(lejos)} fechas hasta {t.periodo(lejos[-1][0][:7])}</summary><table class="texto-tabla"><thead><tr><th>Día</th><th>Qué sale</th></tr></thead><tbody>{despues}</tbody></table></details>' if despues else ""}</div>
 <aside>{"".join(hoja(int(m[:4]), int(m[5:]), F, hoy) for m in meses)}
-<div class="recuadro"><h3>Llévala a tu calendario</h3><p>Se actualiza sola, con el último dato y lo que se espera de cada uno.</p>
+<div class="recuadro"><h3>Llévala a tu calendario</h3><p>Se actualiza sola y trae el último dato y lo que se espera de cada publicación.</p>
 <p class="suscribe"><a class="boton" href="webcal://{host}/agenda.ics">Apple u Outlook</a> <a class="boton" href="https://calendar.google.com/calendar/r?cid=webcal://{host}/agenda.ics">Google</a> <a class="boton" href="/agenda.ics" download="agenda-economica.ics">Descargar</a></p></div></aside></div>
-<p class="cierre">Fechas oficiales de INEGI, Banxico y la Reserva Federal; INEGI publica las suyas con un mes de anticipación, más o menos. Lo que se espera es la mediana de la encuesta de Banxico a especialistas. Donde no hay encuesta, «lo común» es lo que cada dato ha cambiado de una vez a otra, en ocho de cada diez veces, en los últimos diez años. Para programas: <a href="/api/agenda">/api/agenda</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')
+<p class="cierre">Las fechas son las oficiales de INEGI, Banxico y la Reserva Federal, aunque INEGI publica las suyas con un mes de anticipación, más o menos. Lo que se espera es la mediana de la encuesta de Banxico a especialistas y, donde no hay encuesta, «lo común» es lo que cada dato ha cambiado de una vez a otra en ocho de cada diez veces de los últimos diez años. Para programas: <a href="/api/agenda">/api/agenda</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')

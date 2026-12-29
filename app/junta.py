@@ -77,7 +77,7 @@ def inflacion_que_cuadra(actual, g, neutral, a, b):
 def titulo(regla, actual):
     d = round(regla - actual, 2)
     return (f"Una regla sencilla pide una tasa de {num(regla, 1)}{N}%, casi la de Banxico" if abs(d) <= CERCA else
-            f"Una regla sencilla pide una tasa de {num(regla, 1)}{N}%; Banxico la tiene en {num(actual)}{N}%")
+            f"Una regla sencilla pide una tasa de {num(regla, 1)}{N}%, y Banxico la tiene en {num(actual)}{N}%")
 
 
 def titulo_historia(d):
@@ -155,7 +155,7 @@ def consulta(panel, inflacion="general", neutral=None, peso_inflacion=.5, peso_a
                 brecha=dict(valor=round(c["g"], 2), periodo=c["g_mes"], nota="IGAE desestacionalizado contra su tendencia de Hodrick y Prescott, en %"), neutral_real=c["neutral"], neutral_de_banxico=c["rango"], meta=META,
                 pesos=dict(inflacion=peso_inflacion, actividad=peso_actividad), con_otros_supuestos=[dict(inflacion=f["medida"], neutral_baja=round(f["tasas"][0], 2), neutral_media=round(f["tasas"][1], 2), neutral_alta=round(f["tasas"][2], 2)) for f in c["cuadro"]],
                 historia=[dict(periodo=p, regla=round(v, 2), banxico=c["banxico"].get(p)) for p, v in c["H"].items()],
-                nota="Es una cuenta con la regla de Taylor (1993), no un pronóstico de lo que hará Banxico ni una recomendación.", fuente="Cálculo propio con datos de INEGI y Banxico")
+                nota="Es una cuenta con la regla de Taylor (1993). No pronostica lo que hará Banxico ni recomienda nada.", fuente="Cálculo propio con datos de INEGI y Banxico")
 
 
 def _figura(c):
@@ -168,7 +168,7 @@ def _figura(c):
     return sitio.figura(titulo_historia(d), "Tasa de interés anual, en %. La regla, con la inflación y la brecha de cada mes y los supuestos de arriba.",
                         sitio.grafica([linea("banxico", "Tasa de Banxico", {p: v for p, v in B.items() if p <= fin}), linea("regla", "Lo que pide la regla", {p: v for p, v in H.items() if p <= fin})],
                                       f"Tasa de Banxico, hoy en {num(c['actual'])} %. La regla, hoy en {num(c['regla'])} %.", ["Banxico", "La regla"], alto=310, anios=10, rangos=True),
-                        f"Calculado aquí con el IGAE desestacionalizado y la inflación de INEGI y la tasa de Banxico. La historia usa los datos como se conocen hoy.{nota}")
+                        f"Calculado aquí con el IGAE desestacionalizado y la inflación de INEGI y la tasa de Banxico. La historia usa los datos como se conocen hoy, que no siempre son los que tuvo la Junta.{nota}")
 
 
 def _cuenta(c, a, b):
@@ -177,7 +177,7 @@ def _cuenta(c, a, b):
     s = lambda v: "−" if round(v, 2) < 0 else "+"
     lado = lambda v, si, no: si if v >= 0 else no
     i, act = a * (x - META), b * g
-    piso = "" if c["neutral"] + x + i + act > 0 else "<small>La cuenta da menos de cero y ninguna tasa baja de ahí.</small>"
+    piso = "" if c["neutral"] + x + i + act > 0 else "<small>La cuenta da menos de cero, aunque aquí ninguna tasa baja de ahí.</small>"
     return (f'<table class="cuenta suma"><thead><tr><th>Qué suma</th><th>Puntos</th></tr></thead><tbody>'
             + fila("Tasa neutral, sin inflación", f"Banxico la ubica entre {num(c['rango']['de'], 1)} y {num(c['rango']['a'], 1)}{N}%.", c["neutral"])
             + fila(mayus(DICE[c["medida"]]).replace("La inflación", "Inflación"), f"{mayus(t.periodo(c['cuando']))}.", x, "+")
@@ -212,19 +212,19 @@ def pagina(panel, elige={}):
     L, rev = c["juntas"][-8:], revision(c["S"]["mx_igae_indice"]["datos"])
     cuadra = c["cuadra"]
     vuelta = (f"Para que esta regla diera la tasa que hay, {DICE[cual]} tendría que ser de {num(cuadra, 1)}{N}%." if abs(c["regla"] - c["actual"]) > CERCA else "")
-    return sitio.marco(RUTA, h1, "La regla de Taylor con los datos de México: elige tus supuestos y compara la tasa que pide con la de Banxico.", panel=panel, hojas=["temas", "herramientas"], guion="elige", consulta=k.consulta(), cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. Es una cuenta, no un pronóstico ni una recomendación.</p>
+    return sitio.marco(RUTA, h1, "La regla de Taylor con los datos de México, para elegir tus supuestos y comparar la tasa que pide con la de Banxico.", panel=panel, hojas=["temas", "herramientas"], guion="elige", consulta=k.consulta(), cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. Es una cuenta y no un pronóstico ni una recomendación.</p>
 <h1 id="junta">{escape(h1)}</h1>
 <div class="relato"><p>Con otros supuestos razonables, la regla va de {num(min(todas), 1)} a {num(max(todas), 1)}{N}%. {vuelta}{f" La próxima decisión es el {t.periodo(prox)}." if prox else ""}</p></div>
 {k.forma(k.botones("inflacion", "Inflación que usa la regla", MEDIDAS), k.desliza("neutral", "Tasa neutral, sin inflación", 0, 6, .1, f"{N}%"),
          k.desliza("a", "Peso de la inflación", 0, 2, .1), k.desliza("b", "Peso de la actividad", 0, 2, .1), reglas, nombre="Tus supuestos")}
 {_figura(c)}
 <div class="par"><section><h2>De dónde sale {num(c["regla"], 1)}{N}%</h2>
-<p class="ayuda">La regla de John Taylor parte de la {glosario.liga("neutral", "tasa neutral")}, le suma la inflación y agrega algo más si los precios o la actividad van arriba de lo normal.</p>
+<p class="ayuda">La regla de John Taylor parte de la {glosario.liga("neutral", "tasa neutral")}, le suma la inflación y agrega algo más cuando los precios o la actividad van arriba de lo normal.</p>
 {_cuenta(c, a, b)}</section>
 <section><h2>{escape(titulo_cuadro(c["cuadro"], c["actual"]))}</h2>
 <p class="ayuda">Tasa que pide la regla, en %, según la inflación que se mire y la tasa neutral. En negritas, las que quedan más de un cuarto de punto arriba de la de hoy, {num(c["actual"])}{N}%.</p>
 <table class="cuenta cruce"><thead><tr><th>Inflación</th>{"".join(f"<th>Neutral {num(n, 1)}</th>" for n in cols)}</tr></thead><tbody>{filas}</tbody></table>
-<p class="ayuda">La actividad también se mueve: la brecha que se calcula al momento cambia {num(rev, 1)} puntos en promedio cuando pasan los años y hay más datos.</p></section></div>
-<section><h2>{escape(titulo_votos(L))}</h2><p class="ayuda">Las últimas {len(L)} decisiones de política monetaria. Debajo de cada votación dividida, quién votó distinto y por qué tasa.</p>{_votos(L)}</section>
-<section class="prosa"><h2>Con qué tener cuidado</h2><p>La regla mira dos cosas; la Junta de Gobierno mira muchas más, como el tipo de cambio, la Reserva Federal y hacia dónde va la inflación. Que Banxico esté lejos de la regla no significa que se equivoque: sirve para preguntarse qué está viendo que la regla no ve.</p></section>
+<p class="ayuda">La actividad también se mueve, pues la brecha que se calcula al momento cambia {num(rev, 1)} puntos en promedio cuando pasan los años y hay más datos.</p></section></div>
+<section><h2>{escape(titulo_votos(L))}</h2><p class="ayuda">Las últimas {len(L)} decisiones de política monetaria. Si la votación se dividió, debajo dice quién votó distinto y por qué tasa.</p>{_votos(L)}</section>
+<section class="prosa"><h2>Con qué tener cuidado</h2><p>La regla solo mira la inflación y la actividad, mientras que la Junta de Gobierno también toma en cuenta el tipo de cambio, lo que hace la Reserva Federal y hacia dónde van los precios. Por ello, que Banxico esté lejos de la regla no significa que se equivoque, aunque sí sirve para preguntarse qué está viendo que la regla no ve.</p></section>
 <p class="cierre">Calculado aquí con datos de INEGI y Banxico. El rango de la tasa neutral sale del <a href="{escape(c["rango"]["url"])}">{escape(c["rango"]["fuente"].removeprefix("Banxico, "))}</a>. Para programas: <a href="/api/junta">/api/junta</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')

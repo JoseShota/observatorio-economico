@@ -99,7 +99,7 @@ def _que_cambio(S, filas):
         partes = (f"<h4>Datos nuevos</h4><ul>{''.join(f'<li>{x}</li>' for x in nuevos)}</ul>" if nuevos else "") + "".join(
             f"<h4>{titulo}</h4><ul>{''.join(_cambio(S, r) for r in d[k])}</ul>" for k, titulo in (("corregidos", "Corregido por su fuente"), ("otros", "Cambio de fuente")) if d[k])
         bloques += f'<div class="dia"><h3>{t.periodo(d["fecha"])}</h3><div>{partes}</div></div>'
-    return f'''<section id="cambios"><h2>Qué cambió</h2><p class="prosa">Las estadísticas se corrigen después de publicarse. Cada día se compara lo que dice la fuente con la copia de ayer y se anota la diferencia, para poder juzgar una decisión con lo que se sabía entonces.
+    return f'''<section id="cambios"><h2>Qué cambió</h2><p class="prosa">Las estadísticas se corrigen después de publicarse. Por ello, cada día se compara lo que dice la fuente con la copia de ayer y se anota la diferencia, para poder juzgar una decisión con lo que se sabía entonces.
 Desde el {t.periodo(dias[-1]["fecha"])}, el registro lleva {lista(cuenta)}.</p>{bloques}
 <p class="ayuda"><a href="{sitio.REPO}/blob/main/datos/revisiones.csv">El historial completo</a> está en GitHub.</p></section>'''
 
@@ -114,7 +114,7 @@ def _estado(clave, f):
         hora = dt.datetime.fromtimestamp(f["consultado"], sitio.MEXICO)
         return "bien", f"<span data-al>Respondió el {hora.day} de {sitio.MESES[hora.month - 1]}, {hora:%H:%M}</span>"
     error = f["error"] or ""
-    return ("espera", "Le falta su clave") if error.startswith("falta") else ("espera", "Llegó a su límite de consultas del día; se usa el respaldo") if "límite" in error else ("mal", "No respondió; se usa el respaldo o la última copia")
+    return ("espera", "Le falta su clave") if error.startswith("falta") else ("espera", "Llegó a su límite de consultas del día, así que se usa el respaldo") if "límite" in error else ("mal", "No respondió, así que se usa el respaldo o la última copia")
 
 
 def _fuentes(panel, series):
@@ -132,7 +132,7 @@ def _fuentes(panel, series):
     ayuda += f'<details><summary>{mayus(_cuantas(len(avisos), "una serie", "series"))} con aviso de calidad</summary><ul>{renglones(avisos, lambda s: "; ".join(s["avisos"]))}</ul></details>' if avisos else ""
     faltan = panel.get("pendientes") or []
     ayuda += f'<p class="aviso">Sin dato por ahora: {escape(lista([x["nombre"] for x in faltan]))}. Falta la clave de su fuente o llegó a su límite de consultas.</p>' if faltan else ""
-    return f'''<section><h2>{titulo}</h2><p class="prosa">Primero se consulta a quien produce el dato. Si no responde, se usa el mismo dato oficial reproducido por otro organismo, y la página lo dice. Un hueco se queda como hueco.</p>
+    return f'''<section><h2>{titulo}</h2><p class="prosa">Primero se consulta a quien produce el dato. Si no responde, se usa el mismo dato oficial reproducido por otro organismo, y la página lo dice; si tampoco hay respaldo, el hueco se queda como hueco.</p>
 {pon(mal) if mal else ""}
 <div class="abajo">{ayuda}</div></section>'''
 
@@ -143,9 +143,9 @@ def _usar():
                 ("/api/carta", "El resumen de hoy, con el origen de cada cifra"), ("/api/pronosticos", "Los pronósticos guardados, con sus bandas y sus errores")]
     filas = "".join(f'<li><a href="{escape(r)}"><code>{escape(r).replace("?", "<wbr>?").replace("&amp;", "<wbr>&amp;")}</code></a><small>{n}</small></li>' for r, n in ejemplos)
     return f'''<section class="prosa"><h2>Cómo se comprueba</h2>
-<p>Una cifra que se calcula aquí lleva una prueba que la compara con un boletín oficial. Cada serie pasa por revisiones antes de publicarse: si está atrasada, si le faltan periodos o si trae un valor imposible. <a href="{sitio.REPO}/blob/main/docs/metodo.md">El método completo y sus límites</a></p></section>
+<p>Toda cifra que se calcula aquí lleva una prueba que la compara con un boletín oficial. Además, antes de publicarse, cada serie se revisa por si está atrasada, le faltan periodos o trae un valor imposible. <a href="{sitio.REPO}/blob/main/docs/metodo.md">El método completo y sus límites</a></p></section>
 <section class="usar"><div><h2>Para tu programa</h2><p>La API es pública y no pide clave.</p><ul class="ejemplos">{filas}</ul><p class="ayuda"><a href="/docs">Toda la API, para probarla en el navegador</a></p></div>
-<div><h2>Para preguntarle a un modelo</h2><p>El conector le da a Claude, o a otro modelo que acepte conectores MCP, los mismos datos de esta página con su periodo y su fuente. Esta es su dirección:</p>
+<div><h2>Para preguntarle a un modelo</h2><p>El conector le da a Claude, o a otro modelo que acepte conectores MCP, los mismos datos de esta página con su periodo y su fuente. Su dirección es esta:</p>
 <p class="conector"><code>{sitio.SITIO}/mcp</code><button class="boton" type="button" data-copia="{sitio.SITIO}/mcp" hidden>Copiar</button></p>
 <p>En Claude, abre los conectores, elige agregar uno personalizado y pega la dirección. No pide cuenta ni contraseña. <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Los pasos, en la ayuda de Claude</a></p></div></section>'''
 
@@ -155,8 +155,8 @@ def pagina(panel):
     directas, calculadas = sum(s["directa"] is True for s in series), sum(s["directa"] is None for s in series)
     otras = len(series) - directas - calculadas
     letra = lambda n: LETRA[n] if n < len(LETRA) else str(n)
-    detalle = [f"{letra(calculadas)} se calculan aquí con ellas"] * bool(calculadas) + [f"{letra(otras)} son el mismo dato oficial leído por medio de otro organismo"] * bool(otras)
-    return sitio.marco("/datos", "Datos y fuentes", f"Las {len(series)} series del observatorio: búscalas, descárgalas, mira qué cambió y cómo está cada fuente.", f'''<p data-al class="fecha">Datos revisados el {sitio.revisado(panel)}, hora del centro de México</p>
+    detalle = [f"{letra(calculadas)} se calcula{"n" if calculadas != 1 else ""} aquí con ellas"] * bool(calculadas) + [f"{letra(otras)} {"son" if otras != 1 else "es"} el mismo dato oficial leído por medio de otro organismo"] * bool(otras)
+    return sitio.marco("/datos", "Datos y fuentes", f"Las {len(series)} series del observatorio, para buscarlas, descargarlas y ver qué cambió y cómo está cada fuente.", f'''<p data-al class="fecha">Datos revisados el {sitio.revisado(panel)}, hora del centro de México</p>
 <h1>{directas} de {len(series)} series llegan directo de quien produce el dato</h1>
 <p class="entrada">{mayus(lista(detalle))}{"." if detalle else ""} Aquí puedes buscarlas, descargarlas y ver qué ha cambiado.</p>
 {_series(series)}

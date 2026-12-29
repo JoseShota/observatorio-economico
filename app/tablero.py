@@ -87,7 +87,7 @@ def frase(x):
         cuando = "con el último dato" if x["desde"] == x["ahora"]["p"] else "desde " + agenda._el(x["desde"])
         return f"{'Pasó' if x['lado'] == 'mas' else 'Bajó'} de {lim}, {cuando}."
     if "falta" not in x:
-        return "Sin límite: solo avisa cuando sale un dato."
+        return "Sin límite, solo avisa cuando sale un dato."
     u = agenda.usual(x["ahora"]["datos"], d)
     suele = f" De un dato a otro suele moverse {num(u, d)} o menos." if u else ""
     return f"Le faltan {num(x['falta'], d)} {_unidad(s)} para {'pasar de' if x['cerca'] == 'mas' else 'bajar de'} tu límite.{suele}"
@@ -155,13 +155,13 @@ def pagina(panel, elige={}):
     feed = direccion(L, "/avisos.xml")
     return sitio.marco(RUTA, titulo(E), "Elige las series que quieres vigilar, ponles un límite y recibe un aviso cuando lo crucen.", panel=panel, hojas=["temas", "herramientas"], guion="tablero", consulta=direccion(L).removeprefix(RUTA) if propio else "", indexa=not propio, cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. Con el último dato de cada serie.</p>
 <h1 id="tablero">{escape(titulo(E))}</h1>
-<div class="relato"><p>{"Este es un ejemplo. Quita lo que no te sirva, agrega lo tuyo y escribe tus límites." if not propio else "Este navegador recuerda tu tablero, y la dirección de la página lo lleva a otro lado."}</p></div>
+<div class="relato"><p>{"Este es un ejemplo. Puedes quitar lo que no te sirva, agregar lo tuyo y escribir tus límites." if not propio else "Este navegador recuerda tu tablero, y la dirección de la página lo lleva a otro lado."}</p></div>
 <form class="tablero" action="{RUTA}" data-elige><input type="hidden" name="ver" value="{",".join(i for i, *_ in L)}">
 <ul>{"".join(fila(x, n) for n, x in enumerate(E))}</ul>
 <div class="agrega"><label class="campo"><span>Agregar una serie</span><select id="agrega" name="agrega"><option value="">Elige una</option>{opciones}</select></label><noscript><button class="boton">Actualizar</button></noscript></div></form>
-<section class="recuadro avisos"><h2>Que te avise</h2><p>Copia esta dirección en un lector de RSS. Te llega un aviso cuando una serie cruza tu límite y otro cuando sale un dato nuevo. Si cambias el tablero, cambia la dirección.</p>
+<section class="recuadro avisos"><h2>Que te avise</h2><p>Copia esta dirección en un lector de RSS y te llegará un aviso cuando una serie cruce tu límite y otro cuando salga un dato nuevo. Si cambias el tablero, también cambia la dirección.</p>
 <p><input type="text" readonly aria-label="Dirección de tus avisos" value="{escape(revisiones.SITIO + feed)}"></p><p class="suscribe"><a class="boton" href="https://feedly.com/i/subscription/feed/{escape(_cita(revisiones.SITIO + feed))}">Abrir en Feedly</a> <a class="boton" href="{escape(feed)}">Ver el RSS</a> <a class="boton" href="/agenda">Agenda de datos</a></p></section>
-<p class="cierre">El sitio no guarda tu tablero ni pide cuenta: todo va en la dirección. En gris dentro de cada casilla, un límite que solo se cruza uno de cada diez meses. Los datos se revisan varias veces al día.</p>''')
+<p class="cierre">El sitio no guarda tu tablero ni pide una cuenta, pues todo va en la dirección. Lo que aparece en gris dentro de cada casilla es un límite que solo se cruza uno de cada diez meses. Los datos se revisan varias veces al día.</p>''')
 
 
 def _cita(x):

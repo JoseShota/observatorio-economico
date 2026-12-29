@@ -114,7 +114,7 @@ def test_una_correccion_de_la_fuente_se_avisa_sin_tocar_el_texto(e):
     c = b.correcciones(e, panel)
     assert [(x["escrito"], x["ahora"]) for x in c] == [("3.1 %", "2.7"), ("0.8 puntos", "0.4")]
     h = b.cuerpo(e, c)
-    assert "Después de publicar, la fuente corrigió" in h and "decía 3.1 % y hoy es 2.7" in h and ">3.1 %</a>" in h
+    assert "Después de que se publicó esta edición, la fuente corrigió" in h and "decía 3.1 % y hoy es 2.7" in h and ">3.1 %</a>" in h
 
 
 def test_no_se_vuelve_a_cerrar_una_edicion_por_accidente():

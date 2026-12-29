@@ -166,7 +166,7 @@ def consulta(panel, a, b, como="usual", adelanto=0, sin_pandemia=False):
     return dict(titulo=titulo(c, S), a=dict(id=a, nombre=S[a]["nombre"], medida=c["ux"], fuente=S[a]["fuente"]), b=dict(id=b, nombre=S[b]["nombre"], medida=c["uy"], fuente=S[b]["fuente"]), adelanto=c["k"], correlacion=round(c["r"], 3),
                 meses=len(c["pares"]), desde=c["pares"][0][0], hasta=c["pares"][-1][0], datos_utiles=round(c["utiles"], 1), hace_falta=round(c["cota"], 3), distinguible_del_azar=abs(c["r"]) >= c["cota"],
                 por_adelanto={j: None if v is None else round(v, 3) for j, v in c["todas"].items()}, primera_mitad=corr(c["mitades"][0]) and round(corr(c["mitades"][0]), 3), segunda_mitad=corr(c["mitades"][1]) and round(corr(c["mitades"][1]), 3),
-                una_es_parte_de_la_otra=c["parte"], nota="`adelanto` positivo: la primera serie se toma esos meses antes que la segunda. Correlación no es causa.")
+                una_es_parte_de_la_otra=c["parte"], nota="`adelanto` positivo: la primera serie se toma esos meses antes que la segunda. Que haya correlación no quiere decir que una cause a la otra.")
 
 
 def _serie(s, d, u, k=0):
@@ -192,8 +192,8 @@ def pagina(panel, elige={}):
                 " Adelantar o atrasar una de las dos hasta un año no la mejora." if fuerza(c["r"], c["cota"]) != "nada" and not ade else "")
     avisos = [x for x in (
         "Una es parte de la otra o se calcula con ella, así que se parecen por construcción." if c["parte"] else "",
-        f'Las dos solo suben o solo bajan en estos años, y dos cosas así se parecen aunque no tengan nada que ver. Compara mejor su <a href="{escape(k.liga(como="cambio"))}" data-elige>cambio en doce meses</a>.' if c["crecen"] and como != "cambio" else "",
-        f"Los meses seguidos se parecen, así que estos {len(P)} valen como {num(c['utiles'], 0)} datos sueltos. Por eso hace falta una correlación de {num(c['cota'])} para descartar el azar." if c["utiles"] < len(P) * .8 else "") if x]
+        f'En estos años las dos solo suben o solo bajan, y dos series así se parecen aunque no tengan nada que ver, por lo que conviene comparar su <a href="{escape(k.liga(como="cambio"))}" data-elige>cambio en doce meses</a>.' if c["crecen"] and como != "cambio" else "",
+        f"Los meses seguidos se parecen, así que estos {len(P)} valen como {num(c['utiles'], 0)} datos sueltos. Por ello hace falta una correlación de {num(c['cota'])} para descartar el azar." if c["utiles"] < len(P) * .8 else "") if x]
     xa, xb = _serie(A, c["x"], c["ux"], ade), _serie(B, c["y"], c["uy"])
     de, hasta = max(xa["datos"][0][0], xb["datos"][0][0]), max(P[-1][0], min(xa["datos"][-1][0], xb["datos"][-1][0]))
     for s in (xa, xb):
@@ -207,12 +207,12 @@ def pagina(panel, elige={}):
     k.v.pop("sin")  # la casilla ya va en el formulario
     return sitio.marco(RUTA, h1, "Elige dos series de la economía mexicana y mira si se mueven juntas, cuál va antes y si la relación aguanta con los años.", panel=panel, hojas=["temas", "herramientas"], guion="elige", consulta=k.consulta(), cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}.{f" {escape(pregunta)}" if pregunta else ""}</p>
 <h1 id="cruza">{escape(h1)}</h1>
-<div class="relato"><p>Su correlación es de {num(c["r"])} en {len(P)} meses, de {t.periodo(P[0][0])} a {t.periodo(P[-1][0])}{f", {escape(cuando(ade, S, c))}" if ade else ""}. Va de −1 a 1: cerca de 1, suben y bajan juntas; cerca de 0, no tienen nada que ver.{adelanto} <em>Que se muevan juntas no dice cuál mueve a cuál.</em></p></div>
+<div class="relato"><p>Su correlación es de {num(c["r"])} en {len(P)} meses, de {t.periodo(P[0][0])} a {t.periodo(P[-1][0])}{f", {escape(cuando(ade, S, c))}" if ade else ""}. La correlación va de −1 a 1. Cerca de 1, las dos suben y bajan juntas; cerca de −1, una sube cuando la otra baja, y cerca de 0 no tienen nada que ver.{adelanto} <em>Que se muevan juntas no dice cuál mueve a cuál.</em></p></div>
 {k.forma(k.lista("a", "La primera", grupos), k.lista("b", "La segunda", grupos), k.lista("como", "Qué se compara", COMO), k.desliza("meses", "La primera va antes", -TOPE, TOPE, 1, " meses", 0), palomita, nombre="Elige dos series")}
 {"".join(f'<p class="aviso">{x}</p>' for x in avisos)}
 <div class="par"><section class="dos-pisos"><h2>Las dos, en el tiempo</h2>{una(xa, c["ux"])}{una(xb, c["uy"])}<p class="ayuda">Cada una lleva su propia escala.</p></section>
 <section><h2>Cada punto es un mes</h2><p class="medida">Hacia la derecha, {escape(ta)}; hacia arriba, {escape(tb)}. En verde, el último mes con las dos.</p>{nube(c, _dec(c["ux"], A), _dec(c["uy"], B))}</section></div>
-<div class="par"><section><h2>{escape("Ningún adelanto mejora la relación" if m == ade or not mejora else mayus(cuando(m, S, c)).replace("Si ", "Se parecen más si ", 1))}</h2><p class="medida">Correlación según cuántos meses antes se toma {escape(ta)}. Dentro de la franja, pudo salir por azar.</p>{barras(c)}</section>
+<div class="par"><section><h2>{escape("Ningún adelanto mejora la relación" if m == ade or not mejora else mayus(cuando(m, S, c)).replace("Si ", "Se parecen más si ", 1))}</h2><p class="medida">Correlación según cuántos meses antes se toma {escape(ta)}. Lo que queda dentro de la franja pudo salir por azar.</p>{barras(c)}</section>
 <section><h2>{escape(titulo_mitades(c))}</h2><table class="cuenta"><thead><tr><th>Años</th><th>Meses</th><th>Correlación</th></tr></thead><tbody>{mitad("Primera mitad", c["mitades"][0])}{mitad("Segunda mitad", c["mitades"][1])}{mitad("Últimos cinco años", c["cinco"])}{mitad("Con la pandemia" if sin else "Sin la pandemia", otra)}</tbody></table></section></div>
 <section><h2>Otras preguntas</h2><ul class="ideas">{ideas}</ul></section>
 <p class="cierre">{escape(A["nombre"])}: {escape(A["fuente"])}. {escape(B["nombre"])}: {escape(B["fuente"])}. La correlación se calcula aquí. Para programas: <a href="/api/cruza?a={a}&amp;b={b}">/api/cruza</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')
