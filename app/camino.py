@@ -286,11 +286,11 @@ def pagina(panel, elige={}):
 <h1 id="camino">{escape(h1)}</h1>
 <div class="relato"><p>Hoy la inflación anual es de {num(c["ahora"])}{N}%, en la {t.periodo(c["desde"])}. El ritmo lo eliges tú: reparte el alza de un año entre sus quincenas como se ha repartido en los últimos diez, así que diciembre sube más que mayo.</p>{golpe}</div>
 {k.forma(k.desliza("ritmo", "Ritmo de los precios", -2, 12, .1, f"{N}% anual"), k.botones("ritmo", "Ritmos conocidos", presets),
-         k.lista("que", "Y además, de golpe", GOLPES), k.desliza("cuanto", "cambia", -50, 50, 5, f"{N}%", 0))}
+         k.lista("que", "Y además, de golpe", GOLPES), k.desliza("cuanto", "cambia", -50, 50, 5, f"{N}%", 0), nombre="Elige un ritmo")}
 {_figura(c, B)}
 <div class="par"><section><h2>{escape(titulo_base(c["meses"]))}</h2>
 <p class="ayuda">La inflación anual suma doce meses. Cada mes entra uno nuevo y sale el del año pasado: si sale un alza mayor que la que entra, la inflación baja. Es el <a href="/aprender#efecto-base">efecto base</a>.</p>
-<table class="cuenta"><thead><tr><th>Mes</th><th>Sale, %</th><th>Entra, %</th><th>Inflación anual, %</th></tr></thead><tbody>{filas}</tbody></table>
+<table class="cuenta con-fuera"><thead><tr><th>Mes</th><th>Sale, %</th><th>Entra, %</th><th>Inflación anual, %</th></tr></thead><tbody>{filas}</tbody></table>
 <p class="ayuda">En negro, los meses fuera del rango de 2 a 4{N}%.</p></section>
 <section><h2>Qué ritmo pide cada meta</h2>
 <p class="ayuda">Es el ritmo que hace falta desde hoy. La última columna dice en cuántos años, desde 2000, los precios subieron así de despacio, o menos, en estos mismos meses.</p>

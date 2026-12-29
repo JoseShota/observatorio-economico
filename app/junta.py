@@ -214,7 +214,7 @@ def pagina(panel, elige={}):
 <h1 id="junta">{escape(h1)}</h1>
 <div class="relato"><p>Con otros supuestos razonables, la regla va de {num(min(todas), 1)} a {num(max(todas), 1)}{N}%. {vuelta}{f" La próxima decisión es el {t.periodo(prox)}." if prox else ""}</p></div>
 {k.forma(k.botones("inflacion", "Inflación que usa la regla", MEDIDAS), k.desliza("neutral", "Tasa neutral, sin inflación", 0, 6, .1, f"{N}%"),
-         k.desliza("a", "Peso de la inflación", 0, 2, .1), k.desliza("b", "Peso de la actividad", 0, 2, .1), reglas)}
+         k.desliza("a", "Peso de la inflación", 0, 2, .1), k.desliza("b", "Peso de la actividad", 0, 2, .1), reglas, nombre="Tus supuestos")}
 {_figura(c)}
 <div class="par"><section><h2>De dónde sale {num(c["regla"], 1)}{N}%</h2>
 <p class="ayuda">La regla de John Taylor parte de la {glosario.liga("neutral", "tasa neutral")}, le suma la inflación y agrega algo más si los precios o la actividad van arriba de lo normal.</p>
@@ -225,4 +225,4 @@ def pagina(panel, elige={}):
 <p class="ayuda">La actividad también se mueve: la brecha que se calcula al momento cambia {num(rev, 1)} puntos en promedio cuando pasan los años y hay más datos.</p></section></div>
 <section><h2>{escape(titulo_votos(L))}</h2><p class="ayuda">Las últimas {len(L)} decisiones de política monetaria. Debajo de cada votación dividida, quién votó distinto y por qué tasa.</p>{_votos(L)}</section>
 <section class="prosa"><h2>Con qué tener cuidado</h2><p>La regla mira dos cosas; la Junta de Gobierno mira muchas más, como el tipo de cambio, la Reserva Federal y hacia dónde va la inflación. Que Banxico esté lejos de la regla no significa que se equivoque: sirve para preguntarse qué está viendo que la regla no ve.</p></section>
-<p class="cierre">Calculado aquí con datos de INEGI y Banxico. La <a href="{escape(c["rango"]["url"])}">tasa neutral</a> es de {escape(c["rango"]["fuente"].removeprefix("Banxico, "))}. Para programas: <a href="/api/junta">/api/junta</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')
+<p class="cierre">Calculado aquí con datos de INEGI y Banxico. El rango de la tasa neutral sale del <a href="{escape(c["rango"]["url"])}">{escape(c["rango"]["fuente"].removeprefix("Banxico, "))}</a>. Para programas: <a href="/api/junta">/api/junta</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')

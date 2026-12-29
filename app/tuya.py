@@ -157,7 +157,7 @@ def pagina(panel, elige={}):
     perfiles = '<div class="seg" role="group" aria-label="Empezar con otro hogar">' + "".join(
         f'<a href="{RUTA}?perfil={x}" data-elige{" aria-current=" + chr(34) + "true" + chr(34) if x == cual and not propio else ""}>{escape(n)}</a>' for x, n in PERFILES.items()) + "</div>"
     tope = max(abs(x["mas"]) for x in c["partes"]) or 1
-    filas = "".join(f'<li><span>{escape(CAMPOS[x["campo"]][0])}</span><span class="riel"><i style="width:{abs(x["mas"]) / tope * 100:.1f}%"></i></span><b>{"−" if x["mas"] < -.5 else ""}${num(abs(x["mas"]), 0)}</b><small>{num(x["cambio"], 1)}{N}%</small></li>' for x in c["partes"])
+    filas = "".join(f'<li{" class=" + chr(34) + "baja" + chr(34) if x["mas"] < 0 else ""}><span>{escape(CAMPOS[x["campo"]][0])}</span><span class="riel"><i style="width:{abs(x["mas"]) / tope * 100:.1f}%"></i></span><b>{"−" if x["mas"] < -.5 else ""}${num(abs(x["mas"]), 0)}</b><small>{num(x["cambio"], 1)}{N}%</small></li>' for x in c["partes"])
     peor, mejor = max(d["inflacion"]), min(d["inflacion"])
     orilla = lambda i: "1, menos ingreso" if not i else "10, más ingreso" if i == 9 else str(i + 1)
     deciles = "".join(f'<li{" aria-current=" + chr(34) + "true" + chr(34) if i in (0, 9) else ""}><span>{orilla(i)}</span><span class="riel"><i style="width:{max(v, 0) / max(peor, general) * 100:.1f}%"></i><u style="left:{general / max(peor, general) * 100:.1f}%"></u></span><b>{num(v)}{N}%</b></li>' for i, v in enumerate(d["inflacion"]))
@@ -169,7 +169,7 @@ def pagina(panel, elige={}):
 <div class="relato"><p>La general es de {num(general)}{N}%. Lo que hoy cuesta {num(c["hoy"], 0)} pesos al mes costaba {num(c["antes"], 0)} hace un año: {num(abs(c["hoy"] - c["antes"]), 0)} pesos {"más" if c["hoy"] >= c["antes"] else "menos"}.{f" Lo que más pesa es {CAMPOS[mas['campo']][1]}, con {num(mas['mas'], 0)}." if mas["mas"] > .5 else ""}</p></div>
 <p class="ayuda antes-de-mandos">Cambia los números por lo que gastas al mes, en pesos. Empieza con los de un hogar que se parezca al tuyo.</p>
 {perfiles}
-{k.forma(f'<div class="campos">{campos}</div>', boton="Calcular mi inflación")}
+{k.forma(f'<div class="campos">{campos}</div>', nombre="Lo que gastas al mes", boton="Calcular mi inflación")}
 <div class="par"><section><h2>Cuánto más pagas al mes por lo mismo</h2><p class="ayuda">Pesos más que hace un año y cuánto subió el precio de cada rubro.</p><ul class="lista de-gastos">{filas}</ul></section>
 <section><h2>{escape(titulo_deciles(d))}</h2><p class="ayuda">Inflación anual por grupo de hogares: cada uno es uno de cada diez, ordenados por ingreso. La línea vertical es la general, {num(general)}{N}%.</p>
 <ol class="lista de-diez">{deciles}</ol>

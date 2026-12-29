@@ -40,11 +40,11 @@ class Controles:
         return self.liga().removeprefix(self.ruta) if any(k in self.v for k in self.elige) else ""
 
     # ------------------------------------------------------------ cómo se dibujan
-    def forma(self, *campos, boton="Calcular"):
-        """El formulario. Lo elegido con un enlace se conserva como campo oculto."""
+    def forma(self, *campos, nombre="Elige", boton="Calcular"):
+        """La ventana de los mandos. Lo elegido con un enlace se conserva como campo oculto."""
         texto = "".join(campos)
         ocultos = "".join(f'<input type="hidden" name="{k}" value="{escape(str(v))}">' for k, v in self.v.items() if f'name="{k}"' not in texto and v not in (None, ""))
-        return f'<form class="mandos" action="{self.ruta}" data-elige>{ocultos}{texto}<noscript><button class="boton">{escape(boton)}</button></noscript></form>'
+        return f'<form class="mandos" action="{self.ruta}" data-elige><p class="barra">{escape(nombre)}</p>{ocultos}{texto}<noscript><button class="boton">{escape(boton)}</button></noscript></form>'
 
     def desliza(self, clave, nombre, de, a, paso, unidad="", dec=1, ayuda=""):
         v = self.v[clave]
@@ -64,5 +64,5 @@ class Controles:
 
     def botones(self, clave, nombre, opciones):
         """Unas cuantas opciones a la vista, cada una con su enlace."""
-        return (f'<div class="seg" role="group" aria-label="{escape(nombre)}">' + "".join(
-            f'<a href="{escape(self.liga(**{clave: k}))}" data-elige{" aria-current=" + chr(34) + "true" + chr(34) if k == self.v[clave] else ""}>{escape(n)}</a>' for k, n in opciones.items()) + "</div>")
+        return (f'<div class="con-nombre"><span>{escape(nombre)}</span><div class="seg" role="group" aria-label="{escape(nombre)}">' + "".join(
+            f'<a href="{escape(self.liga(**{clave: k}))}" data-elige{" aria-current=" + chr(34) + "true" + chr(34) if k == self.v[clave] else ""}>{escape(n)}</a>' for k, n in opciones.items()) + "</div></div>")
