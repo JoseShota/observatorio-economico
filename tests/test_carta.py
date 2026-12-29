@@ -109,9 +109,9 @@ def test_la_carta_del_28_de_diciembre(copia):
     x = carta.arma(copia, DIA)
     assert carta.llano(x["titular"]) == "El jitomate saca a la inflación del rango de Banxico" and [q["id"] for q in x["partes"]][:6] == ["actividad", "empleo", "precios", "banxico", "dolar", "finanzas"]
     texto = " ".join(frases(x))
-    for y in ("saltó de 3.80 a 4.68 % en la primera quincena de diciembre", "Se esperaba una inflación anual de 3.97 %. Es una sorpresa grande, al alza.", "subieron 1.02 %, lo más desde la primera quincena de enero de 2017",
-              "El jitomate, que se encareció 58 %, explica la mitad de lo que subieron los precios en la quincena. La subyacente", "pasó de 3.62 a 3.77 %", "tarifas, pasó de 4.40 a 7.76 %", "En el tercer trimestre, el PIB creció 3.3 % en un año. Crecieron 16 de 20 sectores. El comercio al por mayor sumó 1.2 puntos al PIB",
-              "En octubre, la actividad económica creció 3.1 % en un año y 0.5 % en el mes.", "En noviembre había 23.2 millones de puestos en el IMSS, 1.8 % más que un año antes.", "el déficit del sector público fue de 4.1 % del PIB", "La deuda neta equivale a 51.0 % del PIB.", "mantuvo la tasa en 6.25 % el 17 de diciembre. Descontada la inflación que se espera a un año, la tasa real es de 2.35 %; Banxico considera neutral una de 1.8 a 3.6 %.", "Un integrante votó por subir la tasa a 6.50 %."):
+    for y in ("saltó de 3.80 a 4.68 % en la primera quincena de diciembre", "Se esperaba una inflación anual de 3.97 %. La sorpresa es grande y al alza.", "subieron 1.02 %, lo más desde la primera quincena de enero de 2017",
+              "El jitomate, que se encareció 58 %, explica la mitad de lo que subieron los precios en la quincena. La subyacente", "pasó de 3.62 a 3.77 %", "tarifas, pasó de 4.40 a 7.76 %", "En el tercer trimestre, el PIB creció 3.3 % en un año. Crecieron 16 de 20 sectores, y ninguno le sumó tanto al PIB como el comercio al por mayor, con 1.2 puntos.",
+              "En octubre, la actividad económica creció 3.1 % en un año y 0.5 % en el mes.", "En noviembre había 23.2 millones de puestos en el IMSS, 1.8 % más que un año antes.", "el déficit del sector público fue de 4.1 % del PIB", "La deuda neta equivale a 51.0 % del PIB.", "Los intereses de la deuda costaron 3.5 % del PIB, y sin ellos habría un déficit de 0.6 %.", "mantuvo la tasa en 6.25 % el 17 de diciembre. Descontada la inflación esperada a un año, la tasa real es de 2.35 %; para Banxico, la neutral va de 1.8 a 3.6 %.", "Un integrante votó por subir la tasa a 6.50 %."):
         assert y in texto
     assert not x["omitidas"] and x["pregunta"]
 
@@ -127,7 +127,7 @@ def test_dieciseis_anios_sin_una_cifra_equivocada(copia):
     for x in cartas:
         dicen = [carta.llano(q["encabezado"]["texto"]) for q in x["partes"] if q["encabezado"]]
         titulo, texto = carta.llano(x["titular"]), " ".join(frases(x))
-        assert len(dicen) >= 6 and max(map(len, dicen)) < 105 and len(x["resumen"]) == 3, x["fecha"]
+        assert len(dicen) >= 6 and max(map(len, dicen)) < 105 and len(x["resumen"]) == 2, x["fecha"]
         texto += " " + ". ".join(dicen) + ". " + " ".join(carta.llano(f["texto"]) for f in x["resumen"])
         assert 240 < len(texto.split()) < 510 and len(titulo) < 95, (x["fecha"], titulo)
         assert not re.search(r"\bnan\b|None|  | ,|\.\.|\bde el\b|\ba el\b|[-−]0\.00", texto + titulo), x["fecha"]
@@ -137,7 +137,7 @@ def test_dieciseis_anios_sin_una_cifra_equivocada(copia):
 
 def test_lo_esencial_va_primero_y_el_detalle_se_entiende_solo(copia):
     """En el celular el detalle sale al abrir cada parte: va después de lo esencial, y ninguna de las dos mitades empieza con una oración que depende de otra."""
-    depende = ("Está ", "Con eso ", "Queda ", "Lleva ", "Es ", "Se compara ")
+    depende = ("Está ", "Con ello", "Así, ", "Queda ", "Lleva ", "Es ", "La sorpresa ", "Se compara ")
     for dia in (DIA, dt.date(2026, 11, 30), dt.date(2024, 6, 30), dt.date(2021, 4, 30), dt.date(2020, 6, 30), dt.date(2015, 1, 31), dt.date(2010, 1, 31)):
         for q in carta.arma(copia, dia)["partes"]:
             es = ["detalle" in f for f in q["frases"]]
@@ -198,12 +198,12 @@ def api(monkeypatch, copia, tmp_path):
 
 def test_la_pagina_se_lee_sin_javascript(api):
     h = api.get("/carta/2026-12-28").text
-    assert re.findall(r'<script[^>]* src="([^"]+)"', h) == ["/js/marco.js"] and h.count("<script") == 1 and h.count("<h1") == 1 and h.count('class="linea') == 4 and h.count('class="lienzo"') == 1 and h.count('class="regla"') == 6 and "Carta reconstruida" in h and 'name="robots" content="noindex"' in h
+    assert re.findall(r'<script[^>]* src="([^"]+)"', h) == ["/js/marco.js"] and h.count("<script") == 1 and h.count("<h1") == 1 and h.count('class="linea') == 4 and h.count('class="lienzo"') == 1 and h.count('class="regla"') == 6 and "Esta Carta se reconstruyó" in h and 'name="robots" content="noindex"' in h
     n = [int(x) for x in re.findall(r'href="#c(\d+)"', h)]
     assert n == list(range(1, len(n) + 1)) and all(f'id="c{x}"' in h for x in n)
     assert "Lectura de José" not in h  # sin lectura no hay hueco
     hoy = api.get("/")
-    assert hoy.status_code == 200 and "Carta reconstruida" not in hoy.text and "noindex" not in hoy.text and "s-maxage" in hoy.headers["Cache-Control"]
+    assert hoy.status_code == 200 and "se reconstruyó" not in hoy.text and "noindex" not in hoy.text and "s-maxage" in hoy.headers["Cache-Control"]
     vieja = api.get("/carta", follow_redirects=False)
     assert vieja.status_code == 308 and vieja.headers["location"] == "/"
 
@@ -282,7 +282,7 @@ def test_la_no_subyacente_cuadra_con_la_subyacente_de_inegi():
 def test_de_donde_salen_los_puntos(copia, monkeypatch):
     monkeypatch.setattr(carta, "hoy", lambda: DIA)
     x = seccion(carta_html.pagina(copia), 'parte noticia-del-dia" id="precios')
-    assert "De dónde salen los 4.68 puntos de la inflación Subyacente 3.77 % en un año 2.91 No subyacente 7.76 % en un año 1.77" in x and "pesa 23 % del gasto y pone 38 % de la inflación" in x
+    assert "De dónde salen los 4.68 puntos de la inflación Subyacente 3.77 % en un año 2.91 No subyacente 7.76 % en un año 1.77" in x and "pesa 23 % del gasto, pero pone 38 % de la inflación" in x
     assert "De dónde salen" not in carta_html.pagina(copia, dt.date(2024, 6, 30)) and "La no subyacente" not in " ".join(frases(carta.arma(copia, dt.date(2024, 6, 30))))
 
 

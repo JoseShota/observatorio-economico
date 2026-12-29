@@ -115,11 +115,17 @@ Si la serie tiene un rango oficial, manda el rango: 4.68 % de inflación es com�
 
 ## Texto
 
-- Español de México, frases completas y cortas. Quien decide política pública y quien es economista leen el mismo texto; la primera vez que sale una palabra técnica se explica en la misma oración.
-- «Los precios suben más despacio», no «la inflación bajó». «La más alta desde…», no «récord». «Subió de 3.80 a 4.68 %», no «se disparó».
-- La inflación lleva dos decimales; lo demás uno, salvo las tasas y el tipo de cambio. El signo va con espacio que no se corta: 4.68 %. Una diferencia entre tasas son puntos, no por ciento.
+- Español de México y frases completas. Quien decide política pública y quien es economista leen el mismo texto; la primera vez que sale una palabra técnica se explica en la misma oración.
+- Primero la afirmación y después el dato que la prueba o el contexto que la matiza.
+- Las oraciones se unen por lo que las relaciona. La causa va con «pues» o «ya que»; la consecuencia, con «así que», «por lo que» o «con ello»; la reserva, con «aunque», «si bien» o «sin embargo». Los dos puntos se guardan para las listas, y el punto y coma, para dos hechos que se leen juntos.
+- El largo cambia. Una oración corta sirve para rematar o para dar una sola cifra; cuatro cortas seguidas suenan a formulario. Como referencia, de 14 a 20 palabras en promedio y ninguna de más de 40.
+- Dos textos vecinos no empiezan igual. Si varias series piden la misma advertencia, cada una la dice con lo suyo.
+- Una aclaración va dentro de la oración, entre comas, y solo si alguien se equivocaría sin ella.
+- «Los precios suben más despacio», en vez de «la inflación bajó». «La más alta desde…», en vez de «récord». «Subió de 3.80 a 4.68 %», en vez de «se disparó».
+- La inflación lleva dos decimales; lo demás uno, salvo las tasas y el tipo de cambio. El signo va con espacio que no se corta: 4.68 %. Una diferencia entre tasas son puntos y no por ciento.
 - Si conviven el valor de un día y el promedio del mes, cada uno dice cuál es.
 - Sin tarjetas iguales para cosas distintas, sin tríos por reflejo, sin «no es esto, es aquello» y sin moraleja al final.
+- El README y `/acerca` van en primera persona, porque los firma el autor. Un cambio ahí lo revisa él antes de publicarse.
 
 ## Antes de entregar
 

@@ -56,7 +56,7 @@ def pagina(panel):
 <h1>{escape(h1)}</h1>
 <div class="relato"><p>{escape(temas.intenta(relato, filas) or "")}</p></div>
 <div class="cuatro">{paneles}</div>
-<p class="cierre">Primero se consulta al organismo de cada país. Japón, Corea y China se leen de la OCDE y el BIS porque sus oficinas piden registro o no ofrecen una API abierta. Para Estados Unidos se muestra el tope del rango de la Fed.</p>
-<section class="prosa"><h2>Por qué estos países</h2><p><b>Estados Unidos</b> fija la demanda de exportaciones, el costo del dinero en dólares y buena parte de las remesas. <b>Canadá</b> comparte el tratado comercial.</p>
-<p><b>China</b> compite con México en el mercado estadounidense y le vende insumos. <b>Brasil</b> es la comparación natural en tasas y flujos hacia América Latina. La <b>zona euro</b>, <b>Japón</b> y <b>Corea</b> invierten en plantas aquí.</p></section>
+<p class="cierre">Siempre se consulta primero al organismo de cada país, aunque Japón, Corea y China se leen de la OCDE y el BIS porque sus oficinas piden registro o no ofrecen una API abierta. En la tasa de Estados Unidos se muestra el tope del rango de la Fed.</p>
+<section class="prosa"><h2>Por qué estos países</h2><p>De <b>Estados Unidos</b> dependen la demanda de exportaciones, el costo del dinero en dólares y buena parte de las remesas, mientras que <b>Canadá</b> comparte el tratado comercial.</p>
+<p><b>China</b> compite con México en el mercado estadounidense, aunque también le vende insumos. Para comparar las tasas y el dinero que llega a América Latina, el referente natural es <b>Brasil</b>. La <b>zona euro</b>, <b>Japón</b> y <b>Corea</b> están porque invierten en plantas aquí.</p></section>
 <div class="todas">{r.clave(False)}<section class="grupo"><h2>Dónde se nota</h2>{r.renglones([i for i in ("us_imp_mexico", "dif_tasas") if i in S], panel, dict(us_imp_mexico="México en las compras de Estados Unidos", dif_tasas="Lo que paga de más la tasa de México"))}</section></div>''')

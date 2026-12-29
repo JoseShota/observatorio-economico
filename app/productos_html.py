@@ -157,7 +157,7 @@ def pagina(panel, elige={}):
                               sitio.grafica(s, f"Cambio en un año del precio de {f['producto']}, {num(datos[-1][1], 1)} % en {t.periodo(datos[-1][0])}, junto a la inflación general.",
                                             [corto(f), "Inflación general"][:len(s)], alto=280, refs=[dict(v=0, t="")]), "Dato original. INEGI, INPC.", 3)
     else:
-        figura = '<p class="aviso">Lleva poco tiempo en la canasta: todavía no hay historia que comparar.</p>'
+        figura = '<p class="aviso">Lleva poco tiempo en la canasta, por lo que todavía no hay historia que comparar.</p>'
     parecidos = f'<p class="ayuda">También coinciden: {", ".join(f"""<a href="{direccion(producto=llave(x["producto"]))}#producto" data-elige>{escape(x["producto"])}</a>""" for x in otros[:8])}{f" y {len(otros) - 8} más, en la tabla" if len(otros) > 8 else ""}.</p>' if otros else ""
     producto = f'''<section id="producto" class="ancla">{f'<p class="aviso">{escape(nota)}</p>' if nota else ""}<h2>{escape(titulo_producto(f, R["inflacion"]))}</h2>{parecidos}
 <div class="par"><div>{figura}</div><dl class="lectura"><div><dt>La cuenta</dt><dd>{escape(cuenta)}</dd></div><div><dt>Su grupo</dt><dd>{escape(g["nombre"])}, {"dentro" if g["subyacente"] else "fuera"} de la inflación subyacente.</dd></div>
@@ -192,8 +192,8 @@ def pagina(panel, elige={}):
 {producto}
 {grupos}
 {tabla}
-<section><h2>Cómo leer estos puntos</h2><dl class="lectura en-tres"><div><dt>Qué miden</dt><dd>Cuánto de la inflación viene de cada producto: su peso en el gasto por lo que cambió su precio. La suma de los {len(canasta.catalogo())} da la inflación general.</dd></div>
-<div><dt>Cómo se leen</dt><dd>Lo que pesa mucho mueve la inflación aunque suba poco. Lo que pesa poco necesita subir mucho. Por eso conviene mirar los puntos y no solo el cambio de precio.</dd></div>
-<div><dt>Con qué tener cuidado</dt><dd>Los pesos salen del gasto promedio de los hogares en 2022. Una familia que paga renta o que gasta más en comida vive otra inflación.</dd></div></dl>
-<details><summary>De dónde sale y cómo se comprobó</summary><p class="ayuda">Calculado aquí con los índices y ponderadores del <a href="{escape(R["url"])}">INPC de INEGI</a> y su <a href="{escape(R["metodo"])}">método oficial</a>. INEGI publica en cada boletín los 20 productos que más empujan y más frenan: se compararon los de seis boletines y todos coinciden.
-El grupo de cada producto se dedujo de sus documentos y se comprobó contra los índices oficiales de cada grupo. En la canasta de consumo mínimo hay dos productos deducidos de la misma forma: complementos de vestir y otros servicios relacionados con la vivienda.</p></details></section>''')
+<section><h2>Cómo leer estos puntos</h2><dl class="lectura en-tres"><div><dt>Qué miden</dt><dd>Cuánto de la inflación viene de cada producto, que se obtiene al multiplicar su peso en el gasto por lo que cambió su precio. La suma de los {len(canasta.catalogo())} da la inflación general.</dd></div>
+<div><dt>Cómo se leen</dt><dd>Lo que pesa mucho mueve la inflación aunque suba poco, mientras que lo que pesa poco necesita subir mucho. Por ello conviene mirar los puntos y no solo el cambio de precio.</dd></div>
+<div><dt>Con qué tener cuidado</dt><dd>Los pesos salen del gasto promedio de los hogares en 2022, así que una familia que paga renta o que gasta más en comida vive otra inflación.</dd></div></dl>
+<details><summary>De dónde sale y cómo se comprobó</summary><p class="ayuda">Calculado aquí con los índices y ponderadores del <a href="{escape(R["url"])}">INPC de INEGI</a> y su <a href="{escape(R["metodo"])}">método oficial</a>. INEGI publica en cada boletín los 20 productos que más empujan y más frenan, así que se compararon los de seis boletines y todos coinciden.
+El grupo de cada producto se dedujo de sus documentos y se comprobó contra los índices oficiales de cada grupo. En la canasta de consumo mínimo hay dos productos que se dedujeron de la misma forma, los complementos de vestir y otros servicios relacionados con la vivienda.</p></details></section>''')

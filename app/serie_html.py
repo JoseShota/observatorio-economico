@@ -109,7 +109,7 @@ def tabla(s):
 def correcciones(s, anotadas):
     """Lo que la fuente cambió después de publicarlo, según nuestro registro."""
     if s["directa"] is None:
-        return "<p>Se calcula con otras series, así que cambia cuando su fuente corrige una de ellas.</p>"
+        return "<p>Esta serie se calcula con otras, así que cambia cuando la fuente corrige una de ellas.</p>"
     x = [y for y in anotadas if y["antes"] is not None]
     if not x:
         return "<p>Ninguna cifra ha cambiado desde el 26 de diciembre de 2026, cuando empezó nuestro registro.</p>"

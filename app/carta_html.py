@@ -63,7 +63,7 @@ class Dibujos:
         I, total, n = {x["id"]: x["incidencia"] for x in r["componentes"]}, r["inflacion"], g[False]
         fila = lambda nombre, x, clase: f'<div{clase}><span><b>{nombre}</b> {num(x["variacion"])}{N}% en un año</span><i style="width:{x["incidencia"] / total * 100:.1f}%"></i><strong>{num(x["incidencia"])}</strong></div>'
         return (f'<figure class="origen"><h4>De dónde salen los {num(total)} puntos de la inflación</h4>{fila("Subyacente", g[True], "")}{fila("No subyacente", n, " class=" + chr(34) + "no" + chr(34))}'
-                f'<figcaption>La no subyacente pesa {round(n["peso"])}{N}% del gasto y pone {round(n["incidencia"] / total * 100)}{N}% de la inflación. <span class="resto">Dentro de ella: frutas y verduras, {num(I["frutas_verduras"])}; energía y tarifas, {num(I["energeticos"] + I["tarifas"])}; '
+                f'<figcaption>La no subyacente pesa {round(n["peso"])}{N}% del gasto{", pero" if round(n["incidencia"] / total * 100) > round(n["peso"]) else " y"} pone {round(n["incidencia"] / total * 100)}{N}% de la inflación. <span class="resto">Dentro de ella: frutas y verduras, {num(I["frutas_verduras"])}; energía y tarifas, {num(I["energeticos"] + I["tarifas"])}; '
                 f'carnes, pescado y huevo, {num(I["pecuarios"])}.</span> {dibujo.mayus(t.periodo(r["periodo"]))}. Cálculo propio con datos de INEGI.</figcaption></figure>')
 
     def explica_banxico(self):
@@ -75,7 +75,7 @@ class Dibujos:
         v, (a, b) = round(real[-1][1], 2), (neutral["de"], neutral["a"])
         donde = "Arriba" if v > b else "Abajo" if v < a else "Dentro"
         return (f'<div class="dato"><h4>Tasa real esperada</h4><b>{num(v)}{N}%</b>{dibujo.regla(real, None, (a, b), 2)[0]}<p class="lugar"><strong>{donde} del rango neutral</strong>, el corchete, de {num(a, 1)} a {num(b, 1)}{N}%. '
-                f'Es la tasa menos la inflación que se espera a un año, según la encuesta de {t.periodo(x[-1][0])}. Cálculo propio con datos de Banxico.</p></div>')
+                f'Se obtiene al restarle a la tasa la inflación que se espera a un año, según la encuesta de {t.periodo(x[-1][0])}. Cálculo propio con datos de Banxico.</p></div>')
 
     def explica_finanzas(self):
         """Ingresos, gasto, déficit y deuda, contra un año antes."""
@@ -263,7 +263,7 @@ def pagina(panel, corte=None):
     vigila = portada.vigilar(panel, cabeza(sigue)) if c["vivo"] else ""
     palabras = len(" ".join(carta.llano(f["texto"]) for p in c["partes"] for f in p["frases"]).split())
     cuanto = "Lectura de un minuto" if palabras < 170 else "Lectura de dos minutos"
-    aviso = _atraso(panel, dia) if c["vivo"] else ('<p class="aviso">Carta reconstruida con las mismas reglas de hoy. Usa los plazos habituales de publicación y las cifras vigentes, así que algún dato puede traer correcciones que ese día no se conocían. '
+    aviso = _atraso(panel, dia) if c["vivo"] else ('<p class="aviso">Esta Carta se reconstruyó con las mismas reglas de hoy. Como usa los plazos habituales de publicación y las cifras vigentes, algún dato puede traer correcciones que ese día no se conocían. '
                                   '<a href="/">Ir a la de hoy</a></p>')
     pregunta = f'<section class="pregunta recuadro"><h2>Para pensar</h2><p>{x(c["pregunta"]["texto"])}' + (f' Se sabrá el {t.periodo(c["pregunta"]["fecha"])}.' if c["pregunta"]["fecha"] else "") + "</p>" + ('<p class="contesta"><a class="boton" href="/cuaderno/escribir">Escribe tu respuesta</a></p>' if c["vivo"] else "") + "</section>" if c["pregunta"] else ""
     propia = _elige_lectura(c)
@@ -284,7 +284,7 @@ def pagina(panel, corte=None):
 {aviso}<p class="entrada">{resumen}</p>{lamina}{_novedades(c, panel)}</div>{portada.cinco(c, panel)}</div>
 <div class="partes">{cuerpo}</div>
 {adelante}{pregunta_y_fechas}{_lectura(propia, panel) if propia else ""}{portada.puertas() if c["vivo"] else ""}
-<section class="pie"><details><summary>Cómo se lee la regla</summary><p>La línea junta los últimos diez años. La franja es donde cayeron ocho de cada diez datos; la marca negra, el dato anterior, y el punto, el último. El corchete es el rango de Banxico, de 2 a 4 %. <a href="/temas">Todos los indicadores en su regla</a></p></details>
+<section class="pie"><details><summary>Cómo se lee la regla</summary><p>La línea junta los últimos diez años y la franja señala dónde cayeron ocho de cada diez datos. Sobre ella, la marca negra es el dato anterior y el punto, el último. El corchete, que aparece en la inflación, es el rango de Banxico, de 2 a 4 %. <a href="/temas">Todos los indicadores en su regla</a></p></details>
 <details><summary>De dónde sale cada una de las {len(cifras)} cifras</summary><div class="ancha"><table class="texto-tabla"><tbody>{tabla}</tbody></table></div></details>
-<details><summary>Cómo se escribe esta Carta</summary><p>La escriben reglas, no un modelo de lenguaje. Cada oración tiene una condición fija y cada cifra se vuelve a leer de su fuente antes de publicarse; si no coincide, la oración no sale. <a href="{sitio.REPO}/blob/main/docs/carta.md">Las reglas y sus umbrales</a> son públicos.</p></details>
+<details><summary>Cómo se escribe esta Carta</summary><p>La escriben reglas y no un modelo de lenguaje. Cada oración tiene una condición fija, y cada cifra se vuelve a leer de su fuente antes de publicarse, por lo que una oración que no coincide no sale. <a href="{sitio.REPO}/blob/main/docs/carta.md">Las reglas y sus umbrales</a> son públicos.</p></details>
 {f'<details><summary>Cartas de otros meses</summary><p class="otras">{" ".join(anteriores)}</p></details>' if anteriores else ""}</section>''')

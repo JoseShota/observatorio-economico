@@ -63,7 +63,7 @@ def titulo(R):
     v, sectores = round(R["pib"], 1) + 0.0, [f for f in R["sectores"] if f["grupo"]]
     f = sectores[0] if v > 0 else sectores[-1]
     if not v or f["puntos"] * v <= 0:
-        return "La economía produce lo mismo que hace un año: lo que unos sectores sumaron, otros lo restaron" if not v else f"La economía produce {num(abs(v), 1)}{N}% {'más' if v > 0 else 'menos'} que hace un año"
+        return "La economía produce lo mismo que hace un año, pues lo que unos sectores sumaron otros lo restaron" if not v else f"La economía produce {num(abs(v), 1)}{N}% {'más' if v > 0 else 'menos'} que hace un año"
     if v > 0:
         return f"{mayus(f['texto'])} {_verbo(f, 'pone', 'ponen')} {puntos(f['puntos'])} de los {num(v, 1)} puntos que creció el PIB" if f["puntos"] < v else f"{mayus(f['texto'])} {_verbo(f, 'empuja', 'empujan')} el PIB {puntos(f['puntos'])} puntos, y otros sectores lo frenan"
     return f"{mayus(f['texto'])} le {_verbo(f, 'quita', 'quitan')} {puntos(f['puntos'])} puntos al PIB, que cae {num(-v, 1)}{N}%"
@@ -78,7 +78,7 @@ def relato(R):
     L, v = [f for f in R["sectores"] if f["grupo"]], round(R["pib"], 1) + 0.0
     sube, baja = sum(round(f["cambio"], 1) > 0 for f in L), sum(round(f["cambio"], 1) < 0 for f in L)
     dice = f"El PIB {f'creció {num(v, 1)}' if v > 0 else f'cayó {num(-v, 1)}'}{N}% en un año." if v else "El PIB no cambió en un año."
-    dice += f" {'Creció' if sube == 1 else 'Crecieron'} {sube} de {len(L)} sectores y {'cayó' if baja == 1 else 'cayeron'} {baja}."
+    dice += f" De los {len(L)} sectores, {'creció' if sube == 1 else 'crecieron'} {sube} y {'cayó' if baja == 1 else 'cayeron'} {baja}."
     grupos = sorted(((x, _suma(R, g)) for g, _, x in GRUPOS), key=lambda o: -abs(o[1]))
     for lista, uno, varios in (([o for o in grupos if round(o[1], 2) > 0], "sumó", "sumaron"), ([o for o in grupos if round(o[1], 2) < 0], "restó", "restaron")):
         if lista:
@@ -175,7 +175,7 @@ def pagina(panel, elige={}):
 <section id="sector" class="ancla"><h2>{escape(titulo_sector(f, R, q == X["periodos"][-1]))}</h2>
 <div class="par"><div>{figura}</div><dl class="lectura">{dentro("La cuenta", dice)}{dentro("Dónde está", grupo) if grupo else ""}{dentro("Cómo lo llama INEGI", oficial)}</dl></div></section>
 {grupos}
-<section><h2>Cómo leer estos puntos</h2><dl class="lectura en-tres"><div><dt>Qué miden</dt><dd>Cuánto del crecimiento viene de cada sector: lo que pesaba hace un año por lo que cambió. Los veinte, más los impuestos a los productos, suman el cambio del PIB.</dd></div>
-<div><dt>Cómo se leen</dt><dd>Un sector grande mueve al PIB aunque crezca poco. Uno chico necesita crecer mucho para que se note.</dd></div>
-<div><dt>Con qué tener cuidado</dt><dd>Son cifras originales, así que se comparan con el mismo trimestre de otro año. Pueden diferir una décima de la <a href="/serie/mx_pib">cifra desestacionalizada</a>, y se revisan.</dd></div></dl></section>
+<section><h2>Cómo leer estos puntos</h2><dl class="lectura en-tres"><div><dt>Qué miden</dt><dd>Cuánto del crecimiento viene de cada sector, que se obtiene al multiplicar lo que pesaba hace un año por lo que cambió. Los veinte, junto con los impuestos a los productos, suman el cambio del PIB.</dd></div>
+<div><dt>Cómo se leen</dt><dd>Un sector grande mueve al PIB aunque crezca poco, mientras que uno chico necesita crecer mucho para que se note.</dd></div>
+<div><dt>Con qué tener cuidado</dt><dd>Son cifras originales, así que solo se comparan con el mismo trimestre de otro año. Además, se revisan y pueden diferir una décima de la <a href="/serie/mx_pib">cifra desestacionalizada</a>.</dd></div></dl></section>
 <p class="cierre">{escape(X["fuente"])}; los puntos se calculan aquí. <a href="/api/sectores?periodo={q}&amp;formato=csv" download="pib_por_sector_{q}.csv">Descargar este trimestre en CSV</a>.</p>''')

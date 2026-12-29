@@ -25,7 +25,7 @@ La portada contesta, en este orden, qué es esto, qué pasó, cómo está la eco
 |---|---|
 | Arriba de todo | Una línea que dice qué es el sitio, quién lo hace y cómo se comprueba. |
 | El titular | La noticia más fuerte, sea del tema que sea, con la gráfica grande de ese tema y diez años de historia. |
-| El resumen | Tres oraciones con la economía completa: el PIB y la desocupación, la inflación y la tasa, el dólar. |
+| El resumen | Dos oraciones con la economía completa: el PIB y la desocupación en una; la inflación, la tasa y el dólar en la otra. |
 | La economía en cinco cifras | Crecimiento, desocupación, inflación, tasa de Banxico y dólar. Cada una con su periodo, su cambio, su regla de diez años (los cortes están en [`docs/diseno.md`](diseno.md)) y contra qué se compara. |
 | Siete partes | Crecimiento, Empleo, Precios, El precio del dinero, El tipo de cambio, Finanzas públicas y Qué vigilar. |
 | Qué esperamos | Nuestros pronósticos junto a la encuesta de Banxico, con el error de los dos. |
@@ -122,7 +122,7 @@ Si las dos cifras publicadas son iguales, «se mantuvo». El cambio se calcula c
 - Solo puede ser titular si el cambio del mes está entre los diez más grandes de cada cien.
 
 **Finanzas públicas**
-- Todo va en doce meses y como parte del PIB; la deuda, al cierre del mes. Los intereses y el déficit sin intereses se dicen aparte.
+- Todo va en doce meses y como parte del PIB; la deuda, al cierre del mes. Los intereses y lo que quedaría sin ellos van juntos en una oración.
 - El encabezado compara el déficit con el de un año antes, redondeados a una décima: mayor, menor o igual.
 
 **Qué vigilar**
