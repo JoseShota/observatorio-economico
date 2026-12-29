@@ -1,43 +1,54 @@
-/* La portada: la Carta del día y las de otras fechas. Arriba, la noticia con su gráfica y, al lado, los datos de hoy; abajo, una parte por tema. */
-.abre{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px 40px;align-items:start}.abre>section{margin-top:0}
-.nuevo{margin-top:12px;font:15px/1.45 var(--rotulo);max-width:640px}
-.grande{margin-top:18px}
-.cuadro table{width:calc(100% + 22px);margin-inline:-11px;margin-top:-9px;font-size:15px}.cuadro :is(th,td){padding:6px 6px}.cuadro :is(th,td):first-child{padding-left:11px}.cuadro :is(th,td):last-child{padding-right:11px;color:var(--gris);font-family:var(--rotulo);font-size:14px;white-space:nowrap}.cuadro thead th,.cuadro thead th:last-child{background:var(--suave);color:var(--gris);font-size:13.5px;border-bottom:1px solid var(--linea)}
-.cuadro td:nth-child(2),.cuadro td:nth-child(3){white-space:nowrap}.cuadro b{color:var(--fuerte)}.cuadro .ayuda{margin-top:9px;font-size:13.5px}
-.partes{margin-top:34px;display:grid;gap:30px}
-.parte{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:12px 44px;margin-top:0;align-items:start}.parte>.rotulo{grid-column:1/-1}
-.texto{font-size:20px;line-height:1.42;text-wrap:pretty}
-.cifra{color:inherit;text-decoration:none}h1 .cifra{pointer-events:none}.texto .cifra:hover,.pregunta .cifra:hover{text-decoration:underline}
-/* al lado: la cifra sobre su regla y la gráfica pequeña */
-.lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 36px}.lado>:is(:only-child,.mueven,.dato:not(:has(+figure:not(.mueven)))){grid-column:1/-1}
-.dato{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:baseline;align-content:start}.dato>:not(h3,b){grid-column:1/-1}
-.dato b{font:700 25px/1.1 var(--cifras);color:var(--hoy);white-space:nowrap}
-.dato .regla{margin-top:4px}.dato .lugar{font-size:13.5px;line-height:1.4;margin-top:4px}.lugar strong{font-weight:700;color:var(--fuerte)}
-.lado figcaption{margin-top:2px}
-/* las alzas y las bajas */
-.mueven>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}.mueven table{font-size:14.5px}.mueven :is(th,td){padding:4px 6px}.mueven td+td{white-space:nowrap}.lado .mueven figcaption{margin-top:6px}
-.fechas{font:15px/1.35 var(--rotulo)}.fechas div{display:grid;grid-template-columns:4em minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px dotted var(--gris)}.recuadro .fechas div:first-child{border-top:0;padding-top:0}.fechas dt{font-weight:700}
-.pregunta{max-width:760px}.pregunta p,.propia p:not(.ayuda){font-size:20px;max-width:660px}
-.contesta{margin-top:10px}
+/* La portada: la Carta del día y las de otras fechas. Qué es, la noticia con su gráfica y, al lado, la economía en cinco cifras; abajo, una parte por tema, los pronósticos y la agenda. */
+.que-es{font:15px/1.45 var(--rotulo);color:var(--gris);border-bottom:1px solid var(--linea);padding-bottom:10px;margin-bottom:16px}.que-es b{color:var(--fuerte)}
+.abre{display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:16px 36px;align-items:start}.abre>section{margin-top:0}
+.abre .entrada{font-size:19px;margin-top:10px}.nuevo{margin-top:12px;font:15px/1.45 var(--rotulo);max-width:640px}
+.grande{margin-top:18px}.abre .grande .lienzo{height:270px}
+.cifra{color:inherit;text-decoration:none}h1 .cifra{pointer-events:none}:is(.texto,.pregunta,.entrada) .cifra:hover{text-decoration:underline}
+/* las cinco cifras */
+.cinco ol{list-style:none;padding:0;margin:0}.cinco li{display:grid;grid-template-columns:minmax(0,1fr) auto 62px;gap:0 8px;align-items:baseline;padding:7px 0 8px;border-top:1px dotted var(--gris)}.cinco li:first-child{border:0;padding-top:0}
+.cinco h3{font-size:16px}.cinco h3 small{font-weight:400;font-size:13px;color:var(--gris);white-space:nowrap}.cinco li>b{font:700 23px/1.1 var(--cifras);color:var(--hoy);white-space:nowrap}.cambia{font:14px/1 var(--rotulo);text-align:right;white-space:nowrap}
+.cinco .regla{grid-column:1/-1;height:25px;margin-top:1px}.cinco .ultimo{box-shadow:0 0 0 1.5px var(--papel)}.cinco li p{grid-column:1/-1;font:13.5px/1.35 var(--rotulo);color:var(--gris)}.cinco li strong{color:var(--fuerte)}
+.cinco .clave{border-top:1px solid var(--linea);padding-top:7px;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 12px}.clave i{display:inline-block;vertical-align:middle;margin-right:6px}
+.c-ultimo{width:11px;height:11px;border-radius:50%;background:var(--hoy)}.c-antes{width:2px;height:14px;background:var(--fuerte)}.c-franja{width:22px;height:10px;background:var(--banda)}.quien{flex-basis:100%}
+/* una parte por tema: su encabezado, el texto y, al lado, la figura que lo explica */
+.partes{margin-top:30px;display:grid;gap:26px}
+.parte{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:10px 44px;margin-top:0;align-items:start}.parte>.rotulo{grid-column:1/-1}
+.dice{font:700 25px/1.14 var(--titulo);text-wrap:balance}
+.texto{font-size:18.5px;line-height:1.42;text-wrap:pretty}.texto .dice+p{margin-top:7px}.texto .sigue{margin-top:8px;display:flex;flex-wrap:wrap;gap:2px 18px}
+.lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 36px;align-items:start}.lado.una{grid-template-columns:minmax(0,1fr)}.lado h4{font:700 15.5px/1.3 var(--rotulo);color:var(--fuerte)}
+.lado figcaption{margin-top:2px}.lado .mueven figcaption{margin-top:6px}.una .chica{max-width:400px}
+.dato{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:baseline;align-content:start}.dato>:not(h4,b){grid-column:1/-1}
+.dato b{font:700 25px/1.1 var(--cifras);color:var(--hoy);white-space:nowrap}.dato .regla{margin-top:4px}.dato .lugar{font-size:13.5px;line-height:1.4;margin-top:4px}.lugar strong{color:var(--fuerte)}
+.origen>div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:1px 8px;align-items:center;font:14.5px/1.35 var(--rotulo);margin-top:5px}.origen span{grid-column:1/-1;color:var(--gris)}.origen :is(span b,strong){color:var(--fuerte)}
+.origen i{display:block;height:13px;background:var(--trazo)}.origen .no i{background:var(--tercera)}.origen strong{font-size:15px;text-align:right}.origen figcaption{margin-top:6px}
+.mueven>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}.mueven table,.cuentas table{font-size:14.5px}:is(.mueven,.cuentas) :is(th,td){padding:4px 6px}.mueven td+td{white-space:nowrap}
+.cuentas :is(th,td):not(:first-child){text-align:right}.cuentas figcaption{margin-top:6px}
+/* lo que esperamos, lo que sigue y la pregunta */
+:is(.esperamos,.vigila,.puertas){margin-top:34px}:is(.esperamos,.vigila) .dice{margin-top:9px}:is(.esperamos,.vigila) table{font-size:15px;margin-top:10px}:is(.esperamos,.vigila) :is(th,td){text-align:left;vertical-align:baseline;padding:6px 10px 6px 6px}
+.esperamos small{display:block;color:var(--gris);font-size:13.5px}.esperamos td b{color:var(--fuerte);font-size:17px;white-space:nowrap}:is(.esperamos,.vigila) .ayuda{margin-top:8px;max-width:900px}.vigila td:first-child{white-space:nowrap;font-weight:700}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:0 40px;align-items:start}
+.pregunta{max-width:760px}.pregunta p,.propia p:not(.ayuda){font-size:20px;max-width:660px}.dos .pregunta p{font-size:17.5px}.contesta{margin-top:10px}
 .propia{border-top:5px double var(--fuerte);padding-top:14px}.propia p+p{margin-top:12px}
+.puertas ul{list-style:none;padding:0;margin-top:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 24px}.puertas a{font:700 17px/1.2 var(--rotulo)}.puertas p{font:14.5px/1.4 var(--rotulo);color:var(--gris);margin-top:4px}
 .pie{font-size:17px}.pie p{max-width:640px}.pie td:first-child{white-space:nowrap;font-weight:700}.pie table{font-size:14.5px}tr:target{background:var(--banda)!important}
 .otras{display:flex;flex-wrap:wrap;gap:4px 20px}.otras a{padding:6px 0}
 
-@media(max-width:1000px) and (min-width:821px){.lado{grid-template-columns:minmax(0,1fr)}.abre{grid-template-columns:minmax(0,1fr) 290px;gap:16px 28px}}
-@media(min-width:821px){.en-celular{display:none}}
+@media(max-width:1000px) and (min-width:821px){.lado{grid-template-columns:minmax(0,1fr)}.abre{grid-template-columns:minmax(0,1fr) 340px;gap:16px 24px}.dos{grid-template-columns:minmax(0,1fr) 270px;gap:0 28px}}
 @media(max-width:820px){
-  /* en el celular la tabla va entre el titular y la gráfica, para que los datos estén en la primera pantalla */
-  .abre{grid-template-columns:minmax(0,1fr);gap:0}.noticia{display:contents}.abre>section{margin-top:12px;order:1}.noticia>.grande{order:2;margin-top:18px}
-  .nuevo{font-size:14px;margin-top:8px}.grande .lienzo{height:200px}.partes{margin-top:26px;gap:24px}
-  .cuadro table{font-size:14.5px}.cuadro :is(th,td){padding-block:5px}
-  .parte{grid-template-columns:minmax(0,1fr);gap:8px}.texto,.pregunta p,.propia p:not(.ayuda){font-size:18px;line-height:1.38}
-  /* la gráfica pequeña se queda junto a la cifra, sin letras: el valor ya está escrito */
-  .lado{grid-template-columns:minmax(0,1fr) auto 112px;gap:0 14px;align-items:baseline}.lado>.dato{display:contents}.lado:not(:has(figure:not(.mueven)))>.dato{display:grid}
-  .dato b{font-size:21px}.dato>.regla{height:26px;margin-top:2px}
-  .lado>.dato>:is(.regla,.lugar){grid-column:1/-1}.lado>.dato .lugar{order:4;line-height:1.35;margin:0}
-  .lado>.mueven{order:5;margin-top:8px}.mueven>div{gap:0 10px}.mueven table{font-size:14px}.mueven :is(th,td){padding:4px 4px}
-  .lado>figure:not(.mueven){grid-column:3;grid-row:1;align-self:center;overflow:clip;overflow-clip-margin:4px;height:34px}.lado figure:not(.mueven) figcaption,.lado .linea :is(text,.otra,.ref){display:none}
-  .lado .linea{width:148px;margin-top:-10px}.lado .serie{stroke-width:3.5}.lado circle.hoy{r:6.5}.lado .malla{width:112px;margin:0}.lado .malla circle.hoy{r:4.8}
-  .calendario{display:none}.pregunta{margin-top:24px}.pie{margin-top:26px}
+  /* en el celular las cinco cifras van entre el titular y la gráfica, para que se vean sin bajar */
+  main{padding-top:12px}.que-es{font-size:13.5px;line-height:1.35;padding-bottom:7px;margin-bottom:9px}.que-es span{display:none}
+  .abre{grid-template-columns:minmax(0,1fr);gap:0}.noticia{display:contents}.noticia .fecha{margin:0}.noticia h1{margin-top:3px;font-size:29px}.abre>section{margin-top:10px;order:1}.noticia>.grande{order:2;margin-top:16px}.noticia>.nuevo{order:3;font-size:14px;margin-top:8px}
+  .abre .entrada{display:none}.abre .grande .lienzo{height:200px}
+  .cinco li{grid-template-columns:minmax(0,1fr) auto 54px;padding:5px 0 6px}.cinco li>b{font-size:20px}.cinco h3{font-size:15px}.cinco .regla{height:22px}
+  .partes{margin-top:22px;gap:20px}.parte{grid-template-columns:minmax(0,1fr);gap:6px}.dice{font-size:22px}.texto{font-size:17.5px;line-height:1.38}.pregunta p,.propia p:not(.ayuda){font-size:18px;line-height:1.38}
+  /* una figura por tema: la que explica; la gráfica pequeña sale donde no hay otra */
+  .texto>:is(p,.sigue){display:inline}.texto .dice{margin-bottom:6px}.texto .sigue a{margin-right:12px}
+  .lado{grid-template-columns:minmax(0,1fr)}.lado:not(.una)>.chica,#finanzas .cuentas{display:none}#finanzas .chica{display:block!important}.chica:has(.malla){display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}.chica .malla{width:160px;height:auto}.dato b{font-size:21px}.mueven>div{gap:0 10px}.mueven table{font-size:14px}.mueven :is(th,td){padding:4px 4px}
+  .mueven tbody tr:nth-child(n+4){display:none}
+  :is(.esperamos,.vigila,.puertas,.dos .pregunta){margin-top:26px}.dos{grid-template-columns:minmax(0,1fr)}
+  /* la tabla de pronósticos se vuelve una lista: nombre y cifra, y debajo lo demás */
+  .esperamos thead{display:none}.esperamos tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;padding:7px 6px}.esperamos td{padding:0;border:0}.esperamos small{display:inline-block;margin-right:6px}
+  .esperamos td:nth-child(n+4){grid-column:1/-1;font-size:13.5px;color:var(--gris)}.esperamos td:nth-child(4)::before{content:attr(data-t) ": "}.esperamos td:nth-child(3){display:none}
+  .vigila table{font-size:14px}.vigila :is(th,td){padding:5px 6px 5px 4px}
+  .puertas ul{grid-template-columns:repeat(2,minmax(0,1fr))}.puertas p{display:none}.pie{margin-top:26px}
 }
-.parte .sigue{margin-top:8px;display:flex;flex-wrap:wrap;gap:2px 18px}

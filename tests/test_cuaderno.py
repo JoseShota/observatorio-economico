@@ -131,15 +131,15 @@ def test_el_puntaje():
 # ---------------------------------------------------------------- la hoja
 def test_antes_de_escribir_no_se_ve_ninguna_interpretacion(copia):
     c = carta.arma(copia)
-    interpreta = [limpio(carta.llano(f["texto"])) for q in c["partes"] for f in q["frases"] if f["tipo"] != "dato"]
-    assert len(interpreta) >= 5
+    interpreta = [limpio(carta.llano(f["texto"])) for q in c["partes"] for f in [*q["frases"], q["encabezado"]] if f and f["tipo"] != "dato"]
+    assert len(interpreta) >= 8
     for id in ("mx_inflacion_q", "mx_tasa_objetivo", "usdmxn", "mx_igae", "mx_desempleo"):
         h = limpio(cuaderno_html.escribir(copia, dict(dato=id)))
         assert not [x for x in interpreta if x in h], id
         assert h.count("<h1") == 1 and "undefined" not in h and "None" not in h
     campos, h, errores = cuaderno.compone(dict(lectura="Texto de prueba."), copia)
     final = limpio(cuaderno_html.final(campos, h, lecturas.arma(h.fecha, campos)))
-    assert not errores and "todavía no es un alza general" in final  # y al terminar, sí
+    assert not errores and "todavía no es general" in final  # y al terminar, sí
 
 
 def test_toda_serie_se_puede_leer(completo):

@@ -79,7 +79,7 @@ app/canasta.py      peso, variación e incidencia de los 292 productos del INPC
 app/imss.py         puestos de trabajo, leídos del informe mensual del IMSS
 app/panel.py        arma, valida y renueva el panel
 app/revisiones.py   historial de datos nuevos y corregidos
-app/carta.py        las reglas que escriben la Carta; app/carta_html.py la dibuja
+app/carta.py        las reglas que escriben la Carta; app/carta_html.py la dibuja, con las cinco cifras, los pronósticos y la agenda de app/portada.py
 app/lecturas.py     lo que concluye el autor: lo lee, lo guarda y vigila que ninguna apuesta cambie
 app/apuestas.py     una apuesta sobre un dato y cómo se califica
 app/cuaderno.py     el dato y las preguntas para escribir una lectura; app/cuaderno_html.py, sus páginas

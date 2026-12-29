@@ -1,6 +1,6 @@
 # Cómo se escribe la Carta
 
-La Carta es el resumen de dos minutos del observatorio. Se escribe sola con los datos del día y siempre tiene la misma estructura. No la redacta un modelo de lenguaje: cada oración es una regla de [`app/carta.py`](../app/carta.py), con una condición fija. Con los mismos datos sale siempre el mismo texto.
+La Carta es el resumen de dos minutos del observatorio y es la portada. Está pensada para un economista que entra por primera vez y para quien regresa a diario. Se escribe sola con los datos del día y siempre tiene la misma estructura. No la redacta un modelo de lenguaje: cada oración es una regla de [`app/carta.py`](../app/carta.py), con una condición fija. Con los mismos datos sale siempre el mismo texto.
 
 La conclusión no la escriben las reglas. La escribe el autor, a mano, en [el cuaderno](cuaderno.md).
 
@@ -11,17 +11,45 @@ La conclusión no la escriben las reglas. La escribe el autor, a mano, en [el cu
 | 1. Entra la serie | Se lee de la fuente oficial y se valida. | `app/panel.py` |
 | 2. Se junta con su ficha | Cómo se llama en una oración, si está desestacionalizada, si es real o nominal, qué rango la juzga, cuánto tarda en publicarse. No cambia cuando llega un dato. | `app/fichas.py` |
 | 3. Se calcula lo que cambió | El cambio, qué tan raro es y desde cuándo no se veía algo así. | `Dato`, en `app/carta.py` |
-| 4. Se aplican las reglas | Cada parte tiene las suyas y propone un titular. | `_precios`, `_banxico`, `_dolar`, `_actividad`, `_empleo`, `_vigilar` |
+| 4. Se aplican las reglas | Cada parte tiene las suyas, escribe su encabezado y propone un titular. | `_actividad`, `_empleo`, `_precios`, `_banxico`, `_dolar`, `_finanzas`, `_vigilar`, `_resumen` |
 | 5. Se vuelve a leer cada cifra | Una segunda función busca el número en su origen. Si no coincide, esa oración no sale. | `valor` y `fallas` |
-| 6. Se dibuja | Es la portada, y se lee sin JavaScript. | `app/carta_html.py` y `app/dibujo.py` |
+| 6. Se dibuja | Es la portada, y se lee sin JavaScript. | `app/carta_html.py`, `app/portada.py` y `app/dibujo.py` |
 
 El trabajo diario de GitHub avisa por correo si una oración se quedó fuera.
 
 ## La estructura
 
-Un titular y seis partes, siempre en este orden: **Precios, Banxico, El dólar, Actividad, Empleo y Qué vigilar**. Al lado de cada parte va su cifra principal sobre la regla de diez años, con la palabra que dice si es alta o baja (los cortes están en [`docs/diseno.md`](diseno.md)), y una gráfica pequeña. Precios lleva también las listas de los cuatro productos que más empujaron y los cuatro que más frenaron la inflación de ese periodo, ordenados por los puntos que aportan, con el cambio de su precio (`canasta.consulta`). Arriba, junto al titular, «Los datos de hoy» son doce series con su último dato y su cambio frente al anterior. Al final van una pregunta para pensar y la lista de dónde sale cada cifra.
+La portada contesta, en este orden, qué es esto, qué pasó, cómo está la economía, por qué, qué esperamos, qué sigue y qué más hay.
 
-Si el titular sale de un dato, abajo de él va la gráfica grande de ese tema, con diez años de historia. En un día sin cambios grandes no hay gráfica grande. Si en la semana no salió nada, la página lo dice y da la fecha del siguiente dato. Si las fuentes llevan más de dos días sin contestar, avisa de cuándo son las cifras.
+| Lugar | Qué lleva |
+|---|---|
+| Arriba de todo | Una línea que dice qué es el sitio, quién lo hace y cómo se comprueba. |
+| El titular | La noticia más fuerte, sea del tema que sea, con la gráfica grande de ese tema y diez años de historia. |
+| El resumen | Tres oraciones con la economía completa: el PIB y la desocupación, la inflación y la tasa, el dólar. |
+| La economía en cinco cifras | Crecimiento, desocupación, inflación, tasa de Banxico y dólar. Cada una con su periodo, su cambio, su regla de diez años (los cortes están en [`docs/diseno.md`](diseno.md)) y contra qué se compara. |
+| Siete partes | Crecimiento, Empleo, Precios, El precio del dinero, El tipo de cambio, Finanzas públicas y Qué vigilar. |
+| Qué esperamos | Nuestros pronósticos junto a la encuesta de Banxico, con el error de los dos. |
+| Para pensar | Una pregunta que las reglas no contestan. |
+| Qué más puedes hacer aquí | Cuatro puertas al resto del sitio, y al final de dónde sale cada cifra. |
+
+**El orden de los temas** va de la economía real a lo financiero: primero si se produce más, luego quién trabaja, qué pasa con los precios, qué hace Banxico con la tasa y cómo queda el dólar. Las finanzas públicas van al final porque cambian despacio, y por lo mismo no proponen titular. El titular puede ser de cualquier tema; el orden de las cifras y de las partes no cambia, para que quien regresa sepa dónde buscar.
+
+**Lo que se espera** de cada cifra sale del consenso guardado para ese dato. Si no hay, es lo que la encuesta de Banxico espera para el cierre del año; desde noviembre, para el del año siguiente. La desocupación lleva al lado la informalidad, porque sola engaña. En la Carta de otra fecha no se usa la encuesta, porque la guardada es la de hoy.
+
+**Cada parte** abre con un encabezado que la resume, sigue con sus oraciones y lleva al lado la figura que la explica:
+
+| Parte | Figura |
+|---|---|
+| Crecimiento | Los sectores que más sumaron y los que más restaron al PIB del último trimestre, con la cuenta de `/sectores`. |
+| Empleo | De cada cien ocupados, cuántos son informales. |
+| Precios | Cuántos puntos de la inflación ponen la subyacente y la no subyacente, y los cuatro productos que más la empujaron y la frenaron. |
+| El precio del dinero | La tasa sin la inflación que se espera, contra el rango neutral, y la tasa junto a la de la Reserva Federal. |
+| El tipo de cambio | Los últimos dos años. |
+| Finanzas públicas | Ingresos, gasto, déficit y deuda contra un año antes, y diez años de déficit. |
+
+La portada no repite la oración que ya es encabezado ni la gráfica que ya salió en grande. El tablero que gira tampoco repite las cinco cifras.
+
+En un día sin cambios grandes no hay gráfica grande. Si en la semana no salió nada, la página lo dice y da la fecha del siguiente dato. Si las fuentes llevan más de dos días sin contestar, avisa de cuándo son las cifras.
 
 Hay tres tipos de oración y la página los distingue:
 
@@ -43,6 +71,22 @@ Si las dos cifras publicadas son iguales, «se mantuvo». El cambio se calcula c
 
 ## Umbrales de cada parte
 
+**Crecimiento**
+- El PIB va primero, con su trimestre, y se cuenta cuántos de los veinte sectores crecieron y cuál sumó más. Si el PIB cae, cuántos cayeron y cuál restó más. Es un cálculo propio con cifras originales de INEGI.
+- El encabezado dice que la economía «crece» o «produce menos» si el PIB cambió medio punto o más en un año, y que «casi no crece» si cambió menos. Es un corte editorial.
+- «Casi en su nivel más alto»: el nivel mensual de actividad está a menos de 0.05 % de su máximo. Si está más lejos, se dice cuánto.
+- Si el último trimestre y el último mes van en sentidos contrarios, y los dos por medio punto o más, el encabezado dice los dos.
+- Después va el dato mensual (IGAE): su cambio en un año, su cambio en el mes y la distancia al nivel más alto de la serie.
+- Efecto base: se avisa si el mismo mes del año anterior había caído más de 0.5 % y ahora crece más de 2 %.
+- La inversión se menciona si cambió 5 % o más en un año.
+- Propone titular en tres casos: pasa de crecer a caer o al revés, su cambio está entre los cinco más grandes de cada cien, o el mes fue muy fuerte después de un año de caída.
+
+**Empleo**
+- El encabezado usa la palabra de la regla de diez años para la desocupación (muy baja, baja, en lo normal, alta o muy alta) y la parte de los ocupados que son informales, si es de 42 % o más.
+- Se avisa que la desocupación «casi siempre es baja» cuando está entre las tres décimas partes más bajas de diez años, y se da la informalidad al lado.
+- Los puestos del IMSS van con su cambio en un año. Son cifras originales.
+- Para el titular se juzga el promedio de tres meses contra el de los tres anteriores, porque una encuesta brinca de un mes a otro. Tiene que estar entre los cinco cambios más grandes de cada cien.
+
 **Precios**
 - Manda el dato que salió al último: el de la quincena o el del mes.
 - «Sorpresa grande»: 0.13 puntos o más de distancia con lo esperado. En el dato mensual se compara con la encuesta de Banxico. De las 120 sorpresas entre diciembre de 2016 y noviembre de 2026, una de cada cinco llegó a 0.13 y una de cada diez a 0.17.
@@ -50,26 +94,32 @@ Si las dos cifras publicadas son iguales, «se mantuvo». El cambio se calcula c
 - «La presión es mayor de lo que parece»: la subyacente está más de medio punto arriba de la general.
 - Se nombra al producto que más pesó solo si explica la cuarta parte del cambio de los precios o más, y si los precios se movieron más de 0.1 %.
 - Las cuentas por producto existen desde la segunda quincena de agosto de 2024, cuando empezó la canasta actual.
+- La no subyacente son frutas, verduras, carnes, pescado, huevo, energía y tarifas del gobierno. INEGI publica su cambio en el boletín, pero no en la serie que lee el sitio, así que se calcula con los 292 productos. Existe desde agosto de 2025, un año después de la canasta actual; antes no se dice nada.
+- La figura de los puntos sale si la inflación es de 0.5 % o más y ninguna de las dos partes resta.
+- El encabezado es si el alza o el alivio es general. Si el cambio fue pequeño, dónde está la inflación frente al rango de Banxico.
 
-**Banxico**
+**El precio del dinero**
 - La tasa, la votación y los votos en contra salen del comunicado de cada decisión.
 - Si la inflación salió hasta 14 días después de la decisión, se avisa que Banxico no la conocía.
 - La tasa real es la tasa objetivo menos la inflación que se espera a un año. Es un cálculo propio y se omite si la encuesta tiene más de 45 días.
-- «Frena» o «empuja» sale de comparar esa tasa real con el rango que Banxico publica como neutral: de 1.8 a 3.6 % desde agosto de 2024. En fechas anteriores se usa el rango vigente entonces, y antes de mayo de 2018 no se dice nada.
+- El encabezado es si la tasa frena o empuja. «Frena» o «empuja» sale de comparar esa tasa real con el rango que Banxico publica como neutral: de 1.8 a 3.6 % desde agosto de 2024. En fechas anteriores se usa el rango vigente entonces, y antes de mayo de 2018 no se dice nada.
 
-**El dólar**
-- Se compara con el promedio de tres meses atrás. La lectura sobre importaciones y remesas aparece si el cambio es de 3 % o más.
+**El tipo de cambio**
+- Se compara con el promedio de tres meses atrás. La lectura sobre importaciones y remesas aparece, y es el encabezado, si el cambio es de 3 % o más. Con menos, el dólar «se ha movido poco».
 - Solo puede ser titular si el cambio del mes está entre los diez más grandes de cada cien.
 
-**Actividad**
-- El cambio contra el año anterior y el del mes van juntos, con la distancia al nivel más alto de la serie.
-- Efecto base: se avisa si el mismo mes del año anterior había caído más de 0.5 % y ahora crece más de 2 %.
-- La inversión se menciona si cambió 5 % o más en un año.
-- Propone titular en tres casos: pasa de crecer a caer o al revés, su cambio está entre los cinco más grandes de cada cien, o el mes fue muy fuerte después de un año de caída.
+**Finanzas públicas**
+- Todo va en doce meses y como parte del PIB; la deuda, al cierre del mes. Los intereses y el déficit sin intereses se dicen aparte.
+- El encabezado compara el déficit con el de un año antes, redondeados a una décima: mayor, menor o igual.
 
-**Empleo**
-- Se avisa que la desocupación «casi siempre es baja» cuando está entre las tres décimas partes más bajas de diez años, y se da la informalidad al lado.
-- Para el titular se juzga el promedio de tres meses contra el de los tres anteriores, porque una encuesta brinca de un mes a otro. Tiene que estar entre los cinco cambios más grandes de cada cien.
+**Qué vigilar**
+- «El alza será más general si la subyacente sigue subiendo» aparece cuando la inflación subió y la subyacente se movió menos de la mitad.
+- «Falta ver si baja del 4 %» aparece cuando la inflación bajó y sigue arriba del rango. Si no toca ninguna de las dos, el encabezado es la fecha del siguiente dato.
+- La tabla lleva las seis próximas fechas que mueven decisiones, una por dato, con lo que se espera de cada uno (`VIGILA`, en `app/portada.py`). Las demás están en `/agenda`.
+
+**Qué esperamos**
+- El error es el promedio de los pronósticos rehechos con lo que se sabía en cada fecha, el nuestro y el de la encuesta en los mismos periodos. Se enseña también cuando la encuesta nos gana, como en el PIB.
+- Si después de guardar el pronóstico de inflación salió una quincena que no conocía, se avisa debajo de la tabla.
 
 ## Cómo se elige el titular
 
@@ -105,7 +155,7 @@ La inflación quincenal en datos abiertos empieza en 2024 y tiene huecos. Lo que
 
 ## Cómo se comprueba
 
-`tests/test_carta.py` arma una Carta por mes desde 2010 y falla si se omite una sola oración. También compara la votación y las tasas con los comunicados, y prueba que la Carta salga aunque falte una fuente. Al escribir las reglas se revisaron 611 fechas y 13,136 cifras, sin ninguna equivocada.
+`tests/test_carta.py` arma una Carta por mes desde 2010 y falla si se omite una sola oración. También compara la no subyacente con el boletín de INEGI (7.76 % y 1.775 puntos en la primera quincena de diciembre de 2026), los sectores con el cuadro 2 del PIB, y la votación y las tasas con los comunicados. Y prueba que la Carta salga aunque falte una fuente. Al escribir las reglas se revisaron 611 fechas y 13,136 cifras, sin ninguna equivocada.
 
 Que la cifra coincida no garantiza que la frase sea la mejor lectura. Para eso conviene leer Cartas de meses conocidos: [abril de 2020](https://observatorio-economico-nine.vercel.app/carta/2020-06-30), [el pico de inflación de 2022](https://observatorio-economico-nine.vercel.app/carta/2022-09-30) o [la caída del peso de junio de 2024](https://observatorio-economico-nine.vercel.app/carta/2024-06-30).
 
