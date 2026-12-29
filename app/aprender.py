@@ -665,12 +665,20 @@ def _termometro(T):
             f'la raya gruesa, el dato anterior, y el punto, el último. Poco común es quedar fuera de la franja. En los dos de precios, el corchete es el {liga("meta")}.</p><div class="renglones termo">{filas}</div></section>')
 
 
-def _lentes(T):
-    """La misma serie en nivel, mes a mes y contra un año antes: en la pandemia y en los últimos seis años."""
+def salto(T):
+    """(título, salto anual de mayo de 2021, fuente): la economía «creció» mucho y seguía peor que antes. Si una revisión lo cambia, el título deja de decirlo."""
     s = T.S["mx_igae_indice"]
     d = dict(map(tuple, s["datos"]))
+    falta, sube = (d["2021-05"] / d["2020-02"] - 1) * 100, (d["2021-05"] / d["2020-05"] - 1) * 100
+    return (f"En mayo de 2021 la economía creció {num(sube, 1)}{N}% y seguía peor que antes de la pandemia" if round(falta, 1) < 0 < sube else "Cuatro ejemplos para no leer mal un dato"), sube, s["fuente"]
+
+
+def _lentes(T):
+    """La misma serie en nivel, mes a mes y contra un año antes: en la pandemia y en los últimos seis años."""
+    s, (h1, sube, _) = T.S["mx_igae_indice"], salto(T)
+    d = dict(map(tuple, s["datos"]))
     men, an = t.variacion(d, 1), t.variacion(d, 12)
-    falta, salto = (d["2021-05"] / d["2020-02"] - 1) * 100, an["2021-05"]
+    falta = (d["2021-05"] / d["2020-02"] - 1) * 100
     abajo = round(falta, 1) < 0
     u, peor = s["datos"][-1], min((v, p) for p, v in men.items() if "2019" <= p < "2023")
     arriba = round(u[1] - 100, 1)
@@ -688,14 +696,13 @@ def _lentes(T):
         (f"El nivel: en mayo de 2021 todavía faltaba {num(abs(falta), 1)}{N}%" if abajo else "El nivel: en mayo de 2021 ya se había recuperado", "Actividad económica, 2018 = 100.",
          "Dice cuánto se produce. Aquí se ve el tamaño del golpe y cuándo se recuperó lo perdido."),
         (f"Mes a mes: la peor caída fue de {num(abs(peor[0]), 1)}{N}%", "Cambio en un mes, en %.", f"Fue en {t.periodo(peor[1])}. Es la lectura más rápida y la que más brinca: hacen falta tres o cuatro meses para creerle a un giro."),
-        (f"Contra un año antes: {_cambio(salto, 'subió', 'bajó')} en mayo de 2021", "Cambio en un año, en %.",
+        (f"Contra un año antes: {_cambio(sube)} en mayo de 2021", "Cambio en un año, en %.",
          f"Es la que usan las noticias, y puede engañar: el salto venía de compararse con un año hundido. Eso es el {liga('efecto-base')}.")],
         ("2021-05", None, "2021-05"), " pasada")
     hoy = tres(t.corre(u[0], 72), u[0], [
         (f"El nivel: hoy está en {num(u[1], 1)}", "Actividad económica, 2018 = 100.", f"La economía produce {'lo mismo' if not arriba else f'{num(abs(arriba), 1)}{N}% ' + ('más' if arriba > 0 else 'menos')} que en 2018."),
         (f"Mes a mes: {'no cambió' if not round(men[u[0]], 1) else _cambio(men[u[0]])} en {t.periodo(u[0])}", "Cambio en un mes, en %.", "Un mes no hace tendencia."),
         (f"Contra un año antes: {'no cambió' if not round(an[u[0]], 1) else _cambio(an[u[0]])}", "Cambio en un año, en %.", f"En {t.periodo(u[0])}, sin contar el alza de precios.")])
-    h1 = (f"En mayo de 2021 la economía {'creció' if salto > 0 else 'cayó'} {num(abs(salto), 1)}{N}% y seguía peor que antes de la pandemia" if abajo and salto > 0 else "Cuatro ejemplos para no leer mal un dato")
     return h1, (f'<section id="nivel"><h2>La misma serie cuenta tres historias</h2><p class="ayuda">¿Es el nivel o es el cambio? Las tres gráficas salen de los mismos números, el {liga("igae")} de 2019 a 2022.</p>{pandemia}'
                 f'<details><summary>Las mismas tres lecturas en los últimos seis años</summary>{hoy}</details><p class="fuente">Dato {liga("desestacionalizado", "desestacionalizado")}, descontada la inflación. {escape(s["fuente"])}.</p></section>')
 

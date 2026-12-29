@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from app import aprender as a, carta, catalogo, dibujo, glosario as g, paginas, revisiones, transforma as t
+from app import aprender as a, catalogo, compartir, dibujo, glosario as g, paginas, revisiones, transforma as t
 from app.dibujo import num
 
 DIA = dt.date(2026, 12, 28)
@@ -300,3 +300,14 @@ def test_ninguna_palabra_tecnica_queda_sin_explicar():
         assert all(s[k].endswith(".") and len(s[k]) <= 205 for k in ("mide", "lee", "ojo")), s["id"]
         for palabra, explica in SIN_EXPLICAR.items():
             assert not re.search(palabra, x) or re.search(explica, x, re.I), (s["id"], palabra)
+
+
+# ---------------------------------------------------------------- la imagen al compartir
+def test_la_imagen_dice_lo_mismo_que_la_pagina(sitio_):
+    T = a.Todo(sitio_)
+    for ruta in a.RUTAS:
+        x, h = compartir.tarjeta(ruta.strip("/"), sitio_), paginas.RUTAS[ruta](sitio_)
+        assert x["titulo"] == llano(re.search(r"<h1>(.*?)</h1>", h)[1]) and f"/compartir{ruta}.png" in h, ruta
+        if ruta != "/aprender/ejemplos":
+            D = T.piezas[ruta.split("/")[2] if ruta.count("/") > 1 else T.hoy]
+            assert x["cifra"] == D.n().replace("\u00a0", " ") and x["cuando"] == dibujo.mayus(D.cuando), ruta

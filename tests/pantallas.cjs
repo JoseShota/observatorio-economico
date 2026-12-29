@@ -11,7 +11,7 @@ const {chromium} = (() => { try { return require('playwright-core'); } catch { r
 
 const PUERTO = 8123, SITIO = `http://127.0.0.1:${PUERTO}`, CONTRASTE = 4.5, GRANDE = 3, MINIMO = 13;
 // tests/test_app.py comprueba que aquí estén todas las de app/paginas.py
-const TODAS = ['/', '/temas', '/precios', '/productos', '/tasas', '/produccion', '/empleo', '/estados', '/exterior', '/bienestar', '/mundo', '/pronosticos', '/boletin', '/aprender', '/datos', '/acerca', '/carta/2020-06-30', '/no-existe'];
+const TODAS = ['/', '/temas', '/precios', '/productos', '/tasas', '/produccion', '/empleo', '/estados', '/exterior', '/bienestar', '/mundo', '/serie/mx_inflacion', '/serie/usdmxn', '/serie/mx_pobreza', '/estados?estado=ciudad-de-mexico&indicador=desocupacion', '/productos?producto=huevo&periodo=2026-11&horizonte=periodo', '/pronosticos', '/boletin', '/aprender', '/datos', '/acerca', '/carta/2020-06-30', '/no-existe'];
 TODAS.push('/aprender/ejemplos', '/aprender/inflacion', '/aprender/tasa-de-banxico', '/aprender/dolar', '/aprender/actividad', '/aprender/desocupacion', '/aprender/consumo', '/aprender/inversion',
   '/aprender/fabricas', '/aprender/salario', '/aprender/petroleo', '/aprender/tasa-de-la-fed', '/aprender/industria-de-eua');
 const PAGINAS = process.argv.includes('--solo') ? process.argv[process.argv.indexOf('--solo') + 1].split(',') : TODAS;

@@ -52,6 +52,7 @@ circle.hoy{fill:var(--hoy)}.resto{fill:var(--banda)}
 .lienzo{position:relative;margin-top:12px;height:var(--alto)}.lienzo>div{position:absolute;inset:14px 62px 28px 34px}.lienzo :is(i,b,span){position:absolute;display:block;white-space:nowrap}
 .lienzo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.lienzo path{fill:none;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .t0{stroke:var(--hoy);stroke-width:2.6px;stroke-linecap:round}.t0.nuevo{stroke-dasharray:2 3}.t1{stroke:var(--gris);stroke-width:2px;stroke-dasharray:5 4}.t2{stroke:var(--ocre);stroke-width:2.2px}.t3{stroke:var(--azul);stroke-width:2.2px}
+.cinta{fill:var(--banda)}
 .rango{left:0;right:0;background:var(--banda);opacity:.7}.raya{left:0;right:0;height:1px;background:var(--linea)}.raya.fuerte{background:var(--gris)}
 .lienzo span{font-size:14.5px;line-height:1;color:var(--gris)}.lienzo .y{right:calc(100% + 8px);transform:translateY(-50%)}.lienzo .x{top:calc(100% + 10px);transform:translateX(-50%)}
 .lienzo .dentro{left:8px;margin-top:-5px;transform:translateY(-100%);color:var(--tinta);text-shadow:0 0 3px var(--fondo),0 0 3px var(--fondo)}.lienzo .dentro.der{left:auto;right:8px}.lienzo .letrero{transform:translate(-50%,-170%);font-weight:700;color:var(--tinta);text-shadow:0 0 3px var(--fondo),0 0 3px var(--fondo),0 0 3px var(--fondo)}.lienzo .letrero.abajo{transform:translate(-50%,70%)}
@@ -86,6 +87,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0}td small{display:bl
 .controles{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-top:18px}
 .seg{display:inline-flex;flex-wrap:wrap;gap:0 18px}.seg button{background:none;border:0;border-bottom:3px solid transparent;padding:0;min-height:44px;font-size:16.5px;color:var(--gris)}
 .seg button[aria-pressed=true]{color:var(--tinta);font-weight:700;border-color:currentColor}
+@media(scripting:none){[data-grafica] .seg{display:none}}
 .boton{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:none;border:1px solid var(--gris);border-radius:4px;font-size:16px;text-decoration:none}
 select,input[type=search]{min-height:44px;padding:0 10px;background:var(--fondo);border:1px solid var(--gris);border-radius:4px;font-size:16.5px;max-width:100%}
 label.elige{display:flex;align-items:center;gap:10px;font-size:16.5px;color:var(--gris)}

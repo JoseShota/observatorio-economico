@@ -1,0 +1,29 @@
+/* La página de datos y la de quién lo hace. */
+#series{margin-top:34px}.buscador{display:block;margin-top:12px;max-width:640px}.buscador span{display:block;font-size:16.5px;color:var(--gris)}.buscador input{width:100%;min-height:54px;margin-top:6px;padding:0 14px;font-size:20px}
+#cuantas{margin:12px 0}#lista+.ayuda{margin-top:14px}
+summary{font-size:19px}
+.series{list-style:none;padding:0}
+.series li{display:grid;grid-template-columns:minmax(0,1fr) 11em 3em;gap:2px 24px;align-items:baseline;padding:9px 0;border-top:1px solid var(--linea)}
+.series small{display:block;font-size:14.5px;line-height:1.35;color:var(--gris)}.series div>a{font-weight:600;text-decoration-color:var(--linea)}
+.series p{text-align:right}.series b{font-weight:750;white-space:nowrap}.baja{font-size:16px;text-align:right}
+/* qué cambió, por día */
+.dia{display:grid;grid-template-columns:12em minmax(0,1fr);gap:4px 32px;margin-top:18px;padding-top:12px;border-top:1px solid var(--linea)}.dia+.ayuda{margin-top:18px}
+.dia h4{font-size:16px;font-weight:600;color:var(--gris)}.dia ul+h4{margin-top:12px}.dia ul{padding:0;list-style:none;max-width:640px}.dia li+li{margin-top:4px}
+.fuentes{margin-top:18px}details .fuentes{margin-top:0}.fuentes td:first-child{font-weight:600}.fuentes td small{font-weight:400}.fuentes td+td{width:20em}
+.abajo{margin-top:20px}.abajo ul{padding-left:1.1em;font-size:17px}.abajo li+li{margin-top:4px}
+/* para usar los datos fuera de aquí */
+.usar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px}.usar h2+p{margin-top:8px}.usar p+p,.usar ul{margin-top:12px}
+code{font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.ejemplos{list-style:none;padding:0}.ejemplos li{padding:8px 0;border-top:1px solid var(--linea)}.ejemplos small{display:block;font-size:15px;color:var(--gris)}
+.conector{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 14px;background:var(--suave)}
+/* quién lo hace: cada manera de comprobar, con su ejemplo de hoy al lado */
+.prueba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 64px;margin-top:36px;padding-top:24px;border-top:1px solid var(--linea)}
+.prueba>div>p{margin-top:8px}.ejemplo{font-size:17px}.ejemplo>:first-child{margin-top:0}.ejemplo ul{padding:0;list-style:none}.ejemplo li+li{margin-top:8px}.ejemplo .regla{margin-top:8px}
+.grande-dato b{font-size:42px;line-height:1;font-weight:800;letter-spacing:-.01em;color:var(--hoy);white-space:nowrap}.grande-dato b.abierta{color:var(--tinta)}.grande-dato span{display:block;margin-top:6px;font-weight:600}
+
+@media(max-width:820px){
+  .prueba{grid-template-columns:minmax(0,1fr);margin-top:26px;padding-top:18px}.grande-dato b{font-size:34px}
+  .series li{grid-template-columns:minmax(0,1fr) auto;padding:9px 0}.series .baja{grid-column:1/-1;text-align:left;justify-self:start;padding:4px 0}
+  .dia{grid-template-columns:minmax(0,1fr)}.fuentes td+td{width:9.5em;font-size:15.5px}
+  .usar{grid-template-columns:minmax(0,1fr)}
+}
