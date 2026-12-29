@@ -63,7 +63,7 @@ Cada archivo de `pronosticos/sellados/` dice cuándo se guardó, con qué datos,
 
 1. **Que existía antes del dato:** `gh attestation verify ARCHIVO --repo JoseShota/observatorio-economico` muestra la firma con fecha, guardada en un registro público fuera de este repositorio.
 2. **Que no ha cambiado:** `python -m lab.sello --revisa` lo compara con el archivo original en la historia de git.
-3. **Que sale del código:** `python -m lab.sello --repite ARCHIVO` lo vuelve a calcular con la copia de los datos que había en el commit que indica `codigo`.
+3. **Que sale del código:** `python -m lab.sello --repite ARCHIVO` lo vuelve a calcular con el código y los datos que había en el commit que indica `codigo`. Necesita la historia completa de git y `requirements-lab.txt`.
 
 ## Contra qué se comprobó
 
