@@ -53,6 +53,7 @@ python -m app.boletin 2027-01   # revisa una edición del boletín y guarda sus 
 python -m lab.sello         # vista previa de los pronósticos que toca sellar; --revisa comprueba los ya sellados
 python -m lab.califica      # recalcula las calificaciones de pronosticos/ (dos o tres minutos)
 python -m lab.inflacion.datos   # guarda las quincenas nuevas de los subcomponentes y las clases del INPC
+node docs/captura.cjs       # vuelve a tomar las fotos de la portada que enseña el README
 uvicorn app.main:app --reload
 ```
 
@@ -77,6 +78,12 @@ La guía es `docs/diseno.md`: léela antes de tocar una página. Lo indispensabl
 - El verde (`--hoy`) es siempre el último dato y nada más. Nunca dos ejes verticales. Todo debe leerse a 380 px y en tema oscuro.
 - Los textos que vienen de datos pasan por `escape()` en Python o por `esc()` en el navegador.
 - `tests/pantallas.cjs` falla si algo se desborda, tiene un contraste menor a 4.5, mide menos de 13 px o muestra un hueco. Una página nueva se agrega a su lista.
+
+## Datos, autoría e imágenes al compartir
+
+- `app/datos.py` es `/datos` y `app/acerca.py`, `/acerca`. Una fuente nueva necesita su nombre en `FUENTES`. Si un cambio del registro no es una corrección de la fuente, se comprueba en la historia de git y se escribe en `MOTIVOS`.
+- `app/compartir.py` dibuja la imagen de cada página cuando alguien la pide; `marco` pone su dirección. Una página nueva agrega su función a `PAGINAS`; sin ella sale `web/img/compartir.png`, que no lleva cifra. Una serie que casi siempre crece va en `CRECEN`.
+- El README dice qué contesta el sitio y cómo se comprueba. Lo técnico va en `docs/metodo.md` y `docs/api.md`.
 
 ## Lo que sigue
 
