@@ -4,7 +4,8 @@ Una página que deja elegir algo (un estado, un producto) recibe además `elige`
 
 Cada página vive en un archivo propio: app/temas.py, app/aprender.py, app/datos.py…
 """
-from app import acerca, aprender, datos, estados_html, mundo_html, productos_html, pronosticos_html, temas
+from app import acerca, aprender, datos, estados_html, mundo_html, productos_html, pronosticos_html, temas, variables_html
 
 RUTAS = temas.RUTAS | {"/productos": productos_html.pagina, "/estados": estados_html.pagina, "/mundo": mundo_html.pagina, "/pronosticos": pronosticos_html.pagina,
+                       "/pronosticos/dolar": variables_html.dolar, "/pronosticos/banxico": variables_html.banxico, "/pronosticos/pib": variables_html.pib,
                        "/datos": datos.pagina, "/acerca": acerca.pagina} | aprender.RUTAS

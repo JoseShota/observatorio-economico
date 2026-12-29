@@ -268,8 +268,8 @@ def _quienes(g, regla):
     return s + (f'<details class="tiras"><summary>Los {LETRA.get(len(modelos), len(modelos))} modelos que promediamos</summary>{_tiras(modelos, g, escala)}</details>' if len(modelos) > 1 else "")
 
 
-def meses(filas):
-    """Mes por mes: la banda que dimos, lo que pronosticamos y lo que pasó. Los que quedaron fuera van en negro."""
+def meses(filas, u=" %"):
+    """Mes por mes: la banda que dimos, lo que pronosticamos y lo que pasó. Los que quedaron fuera van en negro. `u` es la unidad."""
     a, b = pos(filas[0]["periodo"]), pos(filas[-1]["periodo"])
     lo, hi = _escala([v for f in filas for v in (f["banda80_baja"], f["banda80_alta"], f["observado"], f["pronostico"]) if v is not None])
     X, Y = lambda x: round(1.5 + (x - a) / (b - a or 1) * 97, 2), lambda v: round((hi - v) / (hi - lo) * 100, 2)
@@ -279,9 +279,9 @@ def meses(filas):
         if f["banda80_alta"] is not None:
             s.append(f'<i class="b80" style="left:{x}%;top:{Y(f["banda80_alta"])}%;height:{Y(f["banda80_baja"]) - Y(f["banda80_alta"]):.2f}%"></i>')
         s.append(f'<i class="dijo" style="left:{x}%;top:{Y(f["pronostico"])}%"></i><i class="{"fue" if _dentro(f) else "fue fuera"}" style="left:{x}%;top:{Y(f["observado"])}%"></i>')
-    u = filas[-1]
-    s.append(f'<i class="p0" style="left:{X(b)}%;top:{Y(u["observado"])}%"></i><b class="u0" style="left:{X(b)}%;top:{Y(u["observado"])}%">{num(u["observado"])}</b>')
-    dice = f"{sum(map(_dentro, filas))} de {len(filas)} datos cayeron dentro de la banda. El último, {num(u['observado'])} % en {t.periodo(u['periodo'])}, contra {num(u['pronostico'])} % pronosticado."
+    f = filas[-1]
+    s.append(f'<i class="p0" style="left:{X(b)}%;top:{Y(f["observado"])}%"></i><b class="u0" style="left:{X(b)}%;top:{Y(f["observado"])}%">{num(f["observado"])}</b>')
+    dice = f"{sum(map(_dentro, filas))} de {len(filas)} datos cayeron dentro de la banda. El último, {num(f['observado'])}{u} en {t.periodo(f['periodo'])}, contra {num(f['pronostico'])}{u} pronosticado."
     return f'<div class="lienzo meses" role="img" aria-label="{escape(dice)}" style="--alto:280px"><div>{"".join(s)}</div></div>'
 
 

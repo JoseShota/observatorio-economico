@@ -124,6 +124,12 @@ def observado(datos, p):
     return _prepara(datos)[0].get(p) if p < max(datos["fix"])[:7] else None
 
 
+def avance(datos, p):
+    """Lo que va de un mes que ya empezó y no termina."""
+    dias = {k: v for k, v in datos["fix"].items() if k[:7] == p}
+    return dict(dias=len(dias), hasta=max(dias), promedio=round(sum(dias.values()) / len(dias), 4)) if dias and p == max(datos["fix"])[:7] else None
+
+
 def carpeta(ronda):
     return ronda
 

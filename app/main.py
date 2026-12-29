@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, lecturas, paginas, panel as p, pronosticos as lab, revisiones as registro, serie_html, sitio, transforma as t
+from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, lecturas, paginas, panel as p, revisiones as registro, serie_html, sitio, transforma as t, variables
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -97,11 +97,13 @@ def productos(producto: str | None = None, periodo: str | None = None, horizonte
 
 @mcp.tool()
 def pronosticos(objetivo: str | None = None) -> dict:
-    """Pronósticos de inflación del observatorio y de sus rivales, guardados antes de que saliera el dato, con sus bandas de 50 y 80 % y sus errores.
-    objetivo: inflacion_mes (mes en curso), inflacion_mes_siguiente (el que sigue) o inflacion_12m (anual, a 12 meses); sin él, los tres.
-    En `sellados` el primero es el vigente; `promedio` es el pronóstico oficial. `historial` trae el error de cada competidor (recm) y sus comparaciones.
-    Da siempre la banda junto con el pronóstico, y no llames mejor a uno si su comparación dice distinguible=false."""
-    return lab.consulta(p.panel(), objetivo)
+    """Pronósticos del observatorio y de sus rivales, guardados antes de que saliera el dato, con sus bandas de 50 y 80 % y sus errores.
+    objetivo: inflacion_mes (mes en curso), inflacion_mes_siguiente, inflacion_12m (anual, a 12 meses), dolar_mes (promedio del mes siguiente), dolar_12m,
+    decision (probabilidad de que Banxico baje, deje igual o suba su tasa) o pib_trimestre (cambio trimestral, primera cifra); sin él, los tres de inflación.
+    En `sellados` el primero es el vigente; `promedio` es el pronóstico oficial. `historial` trae el error de cada competidor (recm, o rps en decision) y sus comparaciones.
+    En el dólar, Banxico y el PIB, `reconstruidos` son los últimos rehechos con lo que se sabía: si usas uno, di que no está sellado.
+    Da siempre la banda o las tres probabilidades junto con el pronóstico, y no llames mejor a uno si su comparación dice distinguible=false."""
+    return variables.responde(p.panel(), objetivo)
 
 
 @mcp.tool()
@@ -221,10 +223,10 @@ def api_canasta_producto(producto: str, respuesta: Response, formato: str = Quer
     return _tabla(lambda: inpc.historia(producto), formato, "datos", ["clave", "producto"], respuesta)
 
 
-@app.get("/api/pronosticos", summary="Pronósticos de inflación sellados antes del dato, con sus bandas y calificaciones")
+@app.get("/api/pronosticos", summary="Pronósticos de inflación, del dólar, de Banxico y del PIB sellados antes del dato, con sus bandas y calificaciones")
 def api_pronosticos(respuesta: Response, objetivo: str | None = None):
     try:
-        r = lab.consulta(p.panel(), objetivo)
+        r = variables.responde(p.panel(), objetivo)
     except KeyError as e:
         raise HTTPException(404, e.args[0])
     respuesta.headers["Cache-Control"] = "no-store" if p.vencido() else CACHE
@@ -234,7 +236,7 @@ def api_pronosticos(respuesta: Response, objetivo: str | None = None):
 @app.get("/api/pronosticos/historia", summary="Historial reconstruido de cada competidor frente al dato, en JSON o CSV")
 def api_pronosticos_historia(respuesta: Response, objetivo: str = "inflacion_mes", momento: str = Query("encuesta", pattern="^(antes|encuesta)$"),
                              formato: str = Query("json", pattern="^(json|csv)$")):
-    return _tabla(lambda: dict(objetivo=objetivo, momento=momento, filas=lab.historia(objetivo, momento)), formato, "filas", ["objetivo", "momento"], respuesta)
+    return _tabla(lambda: dict(objetivo=objetivo, momento=momento, filas=variables.toda_historia(objetivo, momento)), formato, "filas", ["objetivo", "momento"], respuesta)
 
 
 @app.get("/api/revisiones", summary="Datos nuevos y cifras corregidas, con la fecha en que se detectaron")
@@ -367,7 +369,8 @@ def llms():
     return ("# Observatorio económico de México\n\nConector MCP: /mcp\nEsquema OpenAPI: /openapi.json\n"
             "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\n"
             "Inflación por producto: /api/canasta?periodo=2026-11&horizonte=anual&formato=csv y /api/canasta/jitomate\n"
-            "El resumen del día: /api/carta y /api/carta?fecha=2026-10-31\nPronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n\n## Series\n" + filas + "\n")
+            "El resumen del día: /api/carta y /api/carta?fecha=2026-10-31\nPronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n"
+            "Del dólar, de la próxima decisión de Banxico y del PIB: /api/pronosticos?objetivo=dolar_mes, dolar_12m, decision o pib_trimestre\n\n## Series\n" + filas + "\n")
 
 
 app.router.routes.extend(mcp_app.routes)  # atiende /mcp sin redirecciones

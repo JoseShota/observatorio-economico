@@ -448,12 +448,140 @@
      "vigente": [
       {
        "momento": "encuesta",
+       "ronda": "2026-11",
+       "periodo": "2026-12",
+       "corte": "2026-11-30",
+       "observado": null,
+       "avance": {
+        "dias": 19,
+        "hasta": "2026-12-28",
+        "promedio": 19.8572
+       },
+       "fallas": [
+        0.039,
+        0.051,
+        0.057,
+        0.066,
+        0.067,
+        0.11,
+        0.113,
+        0.124,
+        0.133,
+        0.134,
+        0.141,
+        0.174,
+        0.199,
+        0.203,
+        0.219,
+        0.223,
+        0.246,
+        0.278,
+        0.305,
+        0.325,
+        0.475,
+        0.48,
+        0.585,
+        0.669,
+        0.684,
+        0.708,
+        0.725,
+        0.75,
+        0.75,
+        0.772,
+        0.831,
+        0.837,
+        0.84,
+        0.86,
+        0.864,
+        0.889,
+        0.891,
+        0.912,
+        0.943,
+        0.966,
+        0.982,
+        0.999,
+        1.006,
+        1.053,
+        1.072,
+        1.075,
+        1.078,
+        1.094,
+        1.115,
+        1.121,
+        1.201,
+        1.203,
+        1.213,
+        1.362,
+        1.409,
+        1.418,
+        1.445,
+        1.45,
+        1.485,
+        1.526,
+        1.533,
+        1.558,
+        1.594,
+        1.628,
+        1.635,
+        1.653,
+        1.706,
+        1.707,
+        1.746,
+        1.792,
+        1.843,
+        2.008,
+        2.016,
+        2.034,
+        2.046,
+        2.106,
+        2.123,
+        2.148,
+        2.154,
+        2.173,
+        2.285,
+        2.501,
+        2.522,
+        2.526,
+        2.626,
+        2.656,
+        2.672,
+        2.679,
+        2.77,
+        2.783,
+        2.858,
+        2.902,
+        2.917,
+        2.925,
+        2.99,
+        3.134,
+        3.167,
+        3.171,
+        3.197,
+        3.473,
+        3.474,
+        3.502,
+        3.509,
+        3.577,
+        3.633,
+        3.682,
+        3.685,
+        3.725,
+        3.735,
+        3.803,
+        4.006,
+        4.059,
+        4.517,
+        5.24,
+        5.318,
+        5.576,
+        5.597,
+        5.93,
+        9.322,
+        12.742
+       ],
        "pronosticos": [
         {
          "rival": "promedio",
-         "ronda": "2026-11",
-         "corte": "2026-11-30",
-         "periodo": "2026-12",
          "valor": 19.7329,
          "bandas": {
           "50": [
@@ -465,13 +593,31 @@
            20.3678
           ]
          },
-         "observado": null
+         "insumos": {
+          "FIX": {
+           "ultimo": "2026-11-30",
+           "valor": 19.7268
+          },
+          "Tasa objetivo de Banxico": {
+           "ultimo": "2026-11",
+           "valor": 6.25
+          },
+          "Tasa de la Reserva Federal": {
+           "ultimo": "2026-09-17",
+           "valor": 4.0
+          },
+          "INPC": {
+           "ultimo": "2026-10",
+           "valor": 0.65
+          },
+          "IPC de Estados Unidos": {
+           "ultimo": "2026-10",
+           "valor": 142.3995
+          }
+         }
         },
         {
          "rival": "encuesta",
-         "ronda": "2026-11",
-         "corte": "2026-11-30",
-         "periodo": "2026-12",
          "valor": 18.93,
          "bandas": {
           "50": [
@@ -483,13 +629,15 @@
            19.7902
           ]
          },
-         "observado": null
+         "insumos": {
+          "Encuesta, mes siguiente": {
+           "ultimo": "2026-11",
+           "valor": 18.93
+          }
+         }
         },
         {
          "rival": "sin_cambio",
-         "ronda": "2026-11",
-         "corte": "2026-11-30",
-         "periodo": "2026-12",
          "valor": 19.7268,
          "bandas": {
           "50": [
@@ -501,13 +649,15 @@
            20.3624
           ]
          },
-         "observado": null
+         "insumos": {
+          "FIX": {
+           "ultimo": "2026-11-30",
+           "valor": 19.7268
+          }
+         }
         },
         {
          "rival": "tasas",
-         "ronda": "2026-11",
-         "corte": "2026-11-30",
-         "periodo": "2026-12",
          "valor": 19.7444,
          "bandas": {
           "50": [
@@ -519,13 +669,23 @@
            20.3947
           ]
          },
-         "observado": null
+         "insumos": {
+          "FIX": {
+           "ultimo": "2026-11-30",
+           "valor": 19.7268
+          },
+          "Tasa objetivo de Banxico": {
+           "ultimo": "2026-11",
+           "valor": 6.25
+          },
+          "Tasa de la Reserva Federal": {
+           "ultimo": "2026-09-17",
+           "valor": 4.0
+          }
+         }
         },
         {
          "rival": "ppa",
-         "ronda": "2026-11",
-         "corte": "2026-11-30",
-         "periodo": "2026-12",
          "valor": 19.7215,
          "bandas": {
           "50": [
@@ -537,7 +697,20 @@
            20.3459
           ]
          },
-         "observado": null
+         "insumos": {
+          "FIX": {
+           "ultimo": "2026-11-30",
+           "valor": 19.7268
+          },
+          "INPC": {
+           "ultimo": "2026-10",
+           "valor": 0.65
+          },
+          "IPC de Estados Unidos": {
+           "ultimo": "2026-10",
+           "valor": 142.3995
+          }
+         }
         }
        ]
       }
@@ -995,12 +1168,136 @@
      "vigente": [
       {
        "momento": "encuesta",
+       "ronda": "2026-11",
+       "periodo": "2027-11",
+       "corte": "2026-11-30",
+       "observado": null,
+       "avance": null,
+       "fallas": [
+        0.053,
+        0.093,
+        0.161,
+        0.213,
+        0.278,
+        0.357,
+        0.451,
+        0.726,
+        0.793,
+        0.994,
+        1.042,
+        1.107,
+        1.311,
+        1.647,
+        1.674,
+        1.899,
+        1.923,
+        1.952,
+        1.957,
+        2.059,
+        2.319,
+        2.337,
+        2.435,
+        2.562,
+        2.755,
+        2.886,
+        2.933,
+        3.025,
+        3.175,
+        3.23,
+        3.283,
+        3.342,
+        3.395,
+        3.493,
+        3.506,
+        3.689,
+        3.742,
+        3.956,
+        4.038,
+        4.126,
+        4.227,
+        4.367,
+        4.46,
+        4.584,
+        4.592,
+        4.593,
+        4.675,
+        5.101,
+        5.282,
+        5.343,
+        5.386,
+        6.105,
+        6.155,
+        6.595,
+        6.788,
+        6.814,
+        7.158,
+        7.728,
+        7.834,
+        7.98,
+        8.15,
+        8.36,
+        8.425,
+        8.68,
+        8.984,
+        9.053,
+        9.125,
+        9.136,
+        9.247,
+        9.294,
+        9.418,
+        9.571,
+        9.681,
+        9.685,
+        9.773,
+        9.839,
+        10.019,
+        10.051,
+        10.098,
+        10.145,
+        10.169,
+        10.267,
+        10.508,
+        10.663,
+        10.9,
+        10.94,
+        11.529,
+        11.787,
+        11.933,
+        12.015,
+        12.208,
+        12.409,
+        12.69,
+        12.729,
+        12.954,
+        12.96,
+        13.33,
+        13.4,
+        13.494,
+        13.535,
+        14.006,
+        14.478,
+        14.606,
+        14.621,
+        14.671,
+        15.261,
+        15.479,
+        15.525,
+        16.48,
+        16.631,
+        16.865,
+        16.95,
+        17.139,
+        17.186,
+        17.485,
+        18.268,
+        18.363,
+        18.924,
+        19.48,
+        23.329
+       ],
        "pronosticos": [
         {
          "rival": "promedio",
-         "ronda": "2026-11",
-         "corte": "2026-11-30",
-         "periodo": "2027-11",
          "valor": 19.8763,
          "bandas": {
           "50": [
@@ -1012,13 +1309,31 @@
            22.7104
           ]
          },
-         "observado": null
+         "insumos": {
+          "FIX": {
+           "ultimo": "2026-11-30",
+           "valor": 19.7268
+          },
+          "Tasa objetivo de Banxico": {
+           "ultimo": "2026-11",
+           "valor": 6.25
+          },
+          "Tasa de la Reserva Federal": {
+           "ultimo": "2026-09-17",
+           "valor": 4.0
+          },
+          "INPC": {
+           "ultimo": "2026-10",
+           "valor": 0.65
+          },
+          "IPC de Estados Unidos": {
+           "ultimo": "2026-10",
+           "valor": 142.3995
+          }
+         }
         },
         {
          "rival": "encuesta",
-         "ronda": "2026-11",
-         "corte": "2026-11-30",
-         "periodo": "2027-11",
          "valor": 19.2,
          "bandas": {
           "50": [
@@ -1030,13 +1345,15 @@
            22.2714
           ]
          },
-         "observado": null
+         "insumos": {
+          "Encuesta, 12 meses": {
+           "ultimo": "2026-11",
+           "valor": 19.2
+          }
+         }
         },
         {
          "rival": "sin_cambio",
-         "ronda": "2026-11",
-         "corte": "2026-11-30",
-         "periodo": "2027-11",
          "valor": 19.7268,
          "bandas": {
           "50": [
@@ -1048,13 +1365,15 @@
            22.5295
           ]
          },
-         "observado": null
+         "insumos": {
+          "FIX": {
+           "ultimo": "2026-11-30",
+           "valor": 19.7268
+          }
+         }
         },
         {
          "rival": "tasas",
-         "ronda": "2026-11",
-         "corte": "2026-11-30",
-         "periodo": "2027-11",
          "valor": 20.1356,
          "bandas": {
           "50": [
@@ -1066,13 +1385,23 @@
            23.3323
           ]
          },
-         "observado": null
+         "insumos": {
+          "FIX": {
+           "ultimo": "2026-11-30",
+           "valor": 19.7268
+          },
+          "Tasa objetivo de Banxico": {
+           "ultimo": "2026-11",
+           "valor": 6.25
+          },
+          "Tasa de la Reserva Federal": {
+           "ultimo": "2026-09-17",
+           "valor": 4.0
+          }
+         }
         },
         {
          "rival": "ppa",
-         "ronda": "2026-11",
-         "corte": "2026-11-30",
-         "periodo": "2027-11",
          "valor": 19.6169,
          "bandas": {
           "50": [
@@ -1084,7 +1413,20 @@
            22.3511
           ]
          },
-         "observado": null
+         "insumos": {
+          "FIX": {
+           "ultimo": "2026-11-30",
+           "valor": 19.7268
+          },
+          "INPC": {
+           "ultimo": "2026-10",
+           "valor": 0.65
+          },
+          "IPC de Estados Unidos": {
+           "ultimo": "2026-10",
+           "valor": 142.3995
+          }
+         }
         }
        ]
       }
@@ -1858,154 +2200,344 @@
      "vigente": [
       {
        "momento": "antes",
+       "ronda": "2027-02",
+       "periodo": "2027-02-11",
+       "corte": "2026-12-17",
+       "observado": null,
+       "avance": null,
+       "fallas": null,
        "pronosticos": [
         {
          "rival": "promedio",
-         "ronda": "2027-02-11",
-         "corte": "2026-12-17",
-         "periodo": "2027-02-11",
-         "valor": [
-          0.1202,
-          0.7417,
-          0.1381
-         ],
+         "valor": {
+          "baja": 0.1202,
+          "igual": 0.7417,
+          "alza": 0.1381
+         },
          "bandas": null,
-         "observado": null
+         "insumos": {
+          "Última decisión": {
+           "ultimo": "2026-12-17",
+           "valor": 0
+          },
+          "Inflación esperada a 12 meses": {
+           "ultimo": "2026-11",
+           "valor": 3.9
+          },
+          "Inflación subyacente": {
+           "ultimo": "2026-11",
+           "valor": 3.65
+          },
+          "Tasa objetivo de Banxico": {
+           "ultimo": "2026-12-17",
+           "valor": 6.25
+          },
+          "Tasa de la Reserva Federal": {
+           "ultimo": "2026-12-10",
+           "valor": 4.25
+          },
+          "Cetes a 28 días": {
+           "ultimo": "2026-12-15",
+           "valor": 6.21
+          },
+          "Cetes a 91 días": {
+           "ultimo": "2026-12-15",
+           "valor": 6.47
+          }
+         }
         },
         {
          "rival": "otras_veces",
-         "ronda": "2027-02-11",
-         "corte": "2026-12-17",
-         "periodo": "2027-02-11",
-         "valor": [
-          0.1196,
-          0.7717,
-          0.1087
-         ],
+         "valor": {
+          "baja": 0.1196,
+          "igual": 0.7717,
+          "alza": 0.1087
+         },
          "bandas": null,
-         "observado": null
+         "insumos": {
+          "Última decisión": {
+           "ultimo": "2026-12-17",
+           "valor": 0
+          }
+         }
         },
         {
          "rival": "economia",
-         "ronda": "2027-02-11",
-         "corte": "2026-12-17",
-         "periodo": "2027-02-11",
-         "valor": [
-          0.1224,
-          0.7967,
-          0.0809
-         ],
+         "valor": {
+          "baja": 0.1224,
+          "igual": 0.7967,
+          "alza": 0.0809
+         },
          "bandas": null,
-         "observado": null
+         "insumos": {
+          "Última decisión": {
+           "ultimo": "2026-12-17",
+           "valor": 0
+          },
+          "Inflación esperada a 12 meses": {
+           "ultimo": "2026-11",
+           "valor": 3.9
+          },
+          "Inflación subyacente": {
+           "ultimo": "2026-11",
+           "valor": 3.65
+          },
+          "Tasa objetivo de Banxico": {
+           "ultimo": "2026-12-17",
+           "valor": 6.25
+          },
+          "Tasa de la Reserva Federal": {
+           "ultimo": "2026-12-10",
+           "valor": 4.25
+          }
+         }
         },
         {
          "rival": "mercado",
-         "ronda": "2027-02-11",
-         "corte": "2026-12-17",
-         "periodo": "2027-02-11",
-         "valor": [
-          0.0615,
-          0.7798,
-          0.1588
-         ],
+         "valor": {
+          "baja": 0.0615,
+          "igual": 0.7798,
+          "alza": 0.1588
+         },
          "bandas": null,
-         "observado": null
+         "insumos": {
+          "Última decisión": {
+           "ultimo": "2026-12-17",
+           "valor": 0
+          },
+          "Tasa objetivo de Banxico": {
+           "ultimo": "2026-12-17",
+           "valor": 6.25
+          },
+          "Cetes a 28 días": {
+           "ultimo": "2026-12-15",
+           "valor": 6.21
+          },
+          "Cetes a 91 días": {
+           "ultimo": "2026-12-15",
+           "valor": 6.47
+          }
+         }
         },
         {
          "rival": "bosque",
-         "ronda": "2027-02-11",
-         "corte": "2026-12-17",
-         "periodo": "2027-02-11",
-         "valor": [
-          0.1768,
-          0.6485,
-          0.1747
-         ],
+         "valor": {
+          "baja": 0.1768,
+          "igual": 0.6485,
+          "alza": 0.1747
+         },
          "bandas": null,
-         "observado": null
+         "insumos": {
+          "Última decisión": {
+           "ultimo": "2026-12-17",
+           "valor": 0
+          },
+          "Inflación esperada a 12 meses": {
+           "ultimo": "2026-11",
+           "valor": 3.9
+          },
+          "Inflación subyacente": {
+           "ultimo": "2026-11",
+           "valor": 3.65
+          },
+          "Tasa objetivo de Banxico": {
+           "ultimo": "2026-12-17",
+           "valor": 6.25
+          },
+          "Tasa de la Reserva Federal": {
+           "ultimo": "2026-12-10",
+           "valor": 4.25
+          },
+          "Cetes a 28 días": {
+           "ultimo": "2026-12-15",
+           "valor": 6.21
+          },
+          "Cetes a 91 días": {
+           "ultimo": "2026-12-15",
+           "valor": 6.47
+          }
+         }
         }
        ]
       },
       {
        "momento": "encuesta",
+       "ronda": "2026-12",
+       "periodo": "2026-12-17",
+       "corte": "2026-12-12",
+       "observado": "igual",
+       "avance": null,
+       "fallas": null,
        "pronosticos": [
         {
          "rival": "promedio",
-         "ronda": "2026-12-17",
-         "corte": "2026-12-12",
-         "periodo": "2026-12-17",
-         "valor": [
-          0.3459,
-          0.608,
-          0.0461
-         ],
+         "valor": {
+          "baja": 0.3459,
+          "igual": 0.608,
+          "alza": 0.0461
+         },
          "bandas": null,
-         "observado": 1
+         "insumos": {
+          "Última decisión": {
+           "ultimo": "2026-11-05",
+           "valor": -25
+          },
+          "Inflación esperada a 12 meses": {
+           "ultimo": "2026-11",
+           "valor": 3.9
+          },
+          "Inflación subyacente": {
+           "ultimo": "2026-11",
+           "valor": 3.65
+          },
+          "Tasa objetivo de Banxico": {
+           "ultimo": "2026-11-05",
+           "valor": 6.25
+          },
+          "Tasa de la Reserva Federal": {
+           "ultimo": "2026-12-10",
+           "valor": 4.25
+          },
+          "Cetes a 28 días": {
+           "ultimo": "2026-12-08",
+           "valor": 6.2
+          },
+          "Cetes a 91 días": {
+           "ultimo": "2026-12-08",
+           "valor": 6.45
+          }
+         }
         },
         {
          "rival": "encuesta",
-         "ronda": "2026-12-17",
-         "corte": "2026-12-12",
-         "periodo": "2026-12-17",
-         "valor": [
-          0.03,
-          0.94,
-          0.03
-         ],
+         "valor": {
+          "baja": 0.03,
+          "igual": 0.94,
+          "alza": 0.03
+         },
          "bandas": null,
-         "observado": 1
+         "insumos": {
+          "Encuesta de Banxico, baja / igual / alza": {
+           "ultimo": "2026-11",
+           "valor": [
+            3,
+            94,
+            3
+           ]
+          }
+         }
         },
         {
          "rival": "otras_veces",
-         "ronda": "2026-12-17",
-         "corte": "2026-12-12",
-         "periodo": "2026-12-17",
-         "valor": [
-          0.7317,
-          0.2439,
-          0.0244
-         ],
+         "valor": {
+          "baja": 0.7317,
+          "igual": 0.2439,
+          "alza": 0.0244
+         },
          "bandas": null,
-         "observado": 1
+         "insumos": {
+          "Última decisión": {
+           "ultimo": "2026-11-05",
+           "valor": -25
+          }
+         }
         },
         {
          "rival": "economia",
-         "ronda": "2026-12-17",
-         "corte": "2026-12-12",
-         "periodo": "2026-12-17",
-         "valor": [
-          0.4859,
-          0.5041,
-          0.01
-         ],
+         "valor": {
+          "baja": 0.4859,
+          "igual": 0.5041,
+          "alza": 0.01
+         },
          "bandas": null,
-         "observado": 1
+         "insumos": {
+          "Última decisión": {
+           "ultimo": "2026-11-05",
+           "valor": -25
+          },
+          "Inflación esperada a 12 meses": {
+           "ultimo": "2026-11",
+           "valor": 3.9
+          },
+          "Inflación subyacente": {
+           "ultimo": "2026-11",
+           "valor": 3.65
+          },
+          "Tasa objetivo de Banxico": {
+           "ultimo": "2026-11-05",
+           "valor": 6.25
+          },
+          "Tasa de la Reserva Federal": {
+           "ultimo": "2026-12-10",
+           "valor": 4.25
+          }
+         }
         },
         {
          "rival": "mercado",
-         "ronda": "2026-12-17",
-         "corte": "2026-12-12",
-         "periodo": "2026-12-17",
-         "valor": [
-          0.0988,
-          0.87,
-          0.0312
-         ],
+         "valor": {
+          "baja": 0.0988,
+          "igual": 0.87,
+          "alza": 0.0312
+         },
          "bandas": null,
-         "observado": 1
+         "insumos": {
+          "Última decisión": {
+           "ultimo": "2026-11-05",
+           "valor": -25
+          },
+          "Tasa objetivo de Banxico": {
+           "ultimo": "2026-11-05",
+           "valor": 6.25
+          },
+          "Cetes a 28 días": {
+           "ultimo": "2026-12-08",
+           "valor": 6.2
+          },
+          "Cetes a 91 días": {
+           "ultimo": "2026-12-08",
+           "valor": 6.45
+          }
+         }
         },
         {
          "rival": "bosque",
-         "ronda": "2026-12-17",
-         "corte": "2026-12-12",
-         "periodo": "2026-12-17",
-         "valor": [
-          0.4528,
-          0.45,
-          0.0971
-         ],
+         "valor": {
+          "baja": 0.4528,
+          "igual": 0.45,
+          "alza": 0.0971
+         },
          "bandas": null,
-         "observado": 1
+         "insumos": {
+          "Última decisión": {
+           "ultimo": "2026-11-05",
+           "valor": -25
+          },
+          "Inflación esperada a 12 meses": {
+           "ultimo": "2026-11",
+           "valor": 3.9
+          },
+          "Inflación subyacente": {
+           "ultimo": "2026-11",
+           "valor": 3.65
+          },
+          "Tasa objetivo de Banxico": {
+           "ultimo": "2026-11-05",
+           "valor": 6.25
+          },
+          "Tasa de la Reserva Federal": {
+           "ultimo": "2026-12-10",
+           "valor": 4.25
+          },
+          "Cetes a 28 días": {
+           "ultimo": "2026-12-08",
+           "valor": 6.2
+          },
+          "Cetes a 91 días": {
+           "ultimo": "2026-12-08",
+           "valor": 6.45
+          }
+         }
         }
        ]
       }
@@ -3024,12 +3556,56 @@
      "vigente": [
       {
        "momento": "antes",
+       "ronda": "2026-09",
+       "periodo": "2026-Q3",
+       "corte": "2026-08-05",
+       "observado": 0.9,
+       "avance": null,
+       "fallas": [
+        0.04,
+        0.061,
+        0.081,
+        0.103,
+        0.107,
+        0.179,
+        0.186,
+        0.279,
+        0.302,
+        0.307,
+        0.336,
+        0.374,
+        0.383,
+        0.388,
+        0.442,
+        0.473,
+        0.513,
+        0.516,
+        0.516,
+        0.56,
+        0.617,
+        0.64,
+        0.67,
+        0.738,
+        0.752,
+        0.787,
+        0.817,
+        0.827,
+        0.855,
+        0.889,
+        0.96,
+        0.987,
+        1.007,
+        1.021,
+        1.109,
+        1.32,
+        2.214,
+        2.547,
+        13.177,
+        17.392
+       ],
        "pronosticos": [
         {
          "rival": "promedio",
-         "ronda": "2026-Q3",
-         "corte": "2026-08-05",
-         "periodo": "2026-Q3",
          "valor": 0.3449,
          "bandas": {
           "50": [
@@ -3041,13 +3617,27 @@
            1.3523
           ]
          },
-         "observado": 0.9
+         "insumos": {
+          "PIB": {
+           "ultimo": "2026-Q2",
+           "valor": 1.5
+          },
+          "Actividad industrial": {
+           "ultimo": "2026-05",
+           "valor": -0.773
+          },
+          "Ventas al menudeo": {
+           "ultimo": "2026-05",
+           "valor": -0.559
+          },
+          "Producción industrial de Estados Unidos": {
+           "ultimo": "2026-06",
+           "valor": 0.079
+          }
+         }
         },
         {
          "rival": "encuesta",
-         "ronda": "2026-Q3",
-         "corte": "2026-08-05",
-         "periodo": "2026-Q3",
          "valor": 0.44,
          "bandas": {
           "50": [
@@ -3059,13 +3649,15 @@
            1.44
           ]
          },
-         "observado": 0.9
+         "insumos": {
+          "Encuesta de Banxico": {
+           "ultimo": "2026-07",
+           "valor": 0.44
+          }
+         }
         },
         {
          "rival": "normal",
-         "ronda": "2026-Q3",
-         "corte": "2026-08-05",
-         "periodo": "2026-Q3",
          "valor": 0.3713,
          "bandas": {
           "50": [
@@ -3077,13 +3669,15 @@
            1.3982
           ]
          },
-         "observado": 0.9
+         "insumos": {
+          "PIB": {
+           "ultimo": "2026-Q2",
+           "valor": 1.5
+          }
+         }
         },
         {
          "rival": "inercia",
-         "ronda": "2026-Q3",
-         "corte": "2026-08-05",
-         "periodo": "2026-Q3",
          "valor": 0.3849,
          "bandas": {
           "50": [
@@ -3095,13 +3689,15 @@
            1.3984
           ]
          },
-         "observado": 0.9
+         "insumos": {
+          "PIB": {
+           "ultimo": "2026-Q2",
+           "valor": 1.5
+          }
+         }
         },
         {
          "rival": "puente",
-         "ronda": "2026-Q3",
-         "corte": "2026-08-05",
-         "periodo": "2026-Q3",
          "valor": 0.2033,
          "bandas": {
           "50": [
@@ -3113,13 +3709,23 @@
            1.1286
           ]
          },
-         "observado": 0.9
+         "insumos": {
+          "PIB": {
+           "ultimo": "2026-Q2",
+           "valor": 1.5
+          },
+          "Actividad industrial": {
+           "ultimo": "2026-05",
+           "valor": -0.773
+          },
+          "Ventas al menudeo": {
+           "ultimo": "2026-05",
+           "valor": -0.559
+          }
+         }
         },
         {
          "rival": "eua",
-         "ronda": "2026-Q3",
-         "corte": "2026-08-05",
-         "periodo": "2026-Q3",
          "valor": 0.4466,
          "bandas": {
           "50": [
@@ -3131,18 +3737,71 @@
            1.5832
           ]
          },
-         "observado": 0.9
+         "insumos": {
+          "PIB": {
+           "ultimo": "2026-Q2",
+           "valor": 1.5
+          },
+          "Producción industrial de Estados Unidos": {
+           "ultimo": "2026-06",
+           "valor": 0.079
+          }
+         }
         }
        ]
       },
       {
        "momento": "encuesta",
+       "ronda": "2026-12",
+       "periodo": "2026-Q4",
+       "corte": "2026-12-28",
+       "observado": null,
+       "avance": null,
+       "fallas": [
+        0.004,
+        0.005,
+        0.042,
+        0.107,
+        0.128,
+        0.141,
+        0.191,
+        0.192,
+        0.193,
+        0.201,
+        0.228,
+        0.268,
+        0.275,
+        0.286,
+        0.364,
+        0.384,
+        0.4,
+        0.41,
+        0.415,
+        0.444,
+        0.475,
+        0.482,
+        0.51,
+        0.514,
+        0.525,
+        0.579,
+        0.62,
+        0.672,
+        0.795,
+        0.803,
+        0.815,
+        0.823,
+        0.872,
+        0.906,
+        1.162,
+        1.233,
+        2.07,
+        2.189,
+        9.984,
+        12.256
+       ],
        "pronosticos": [
         {
          "rival": "promedio",
-         "ronda": "2026-Q4",
-         "corte": "2027-01-05",
-         "periodo": "2026-Q4",
          "valor": 0.4496,
          "bandas": {
           "50": [
@@ -3154,13 +3813,27 @@
            1.3213
           ]
          },
-         "observado": null
+         "insumos": {
+          "PIB": {
+           "ultimo": "2026-Q3",
+           "valor": 0.88
+          },
+          "Actividad industrial": {
+           "ultimo": "2026-10",
+           "valor": 1.299
+          },
+          "Ventas al menudeo": {
+           "ultimo": "2026-10",
+           "valor": 0.237
+          },
+          "Producción industrial de Estados Unidos": {
+           "ultimo": "2026-11",
+           "valor": -0.122
+          }
+         }
         },
         {
          "rival": "encuesta",
-         "ronda": "2026-Q4",
-         "corte": "2027-01-05",
-         "periodo": "2026-Q4",
          "valor": 0.0,
          "bandas": {
           "50": [
@@ -3172,13 +3845,15 @@
            0.773
           ]
          },
-         "observado": null
+         "insumos": {
+          "Encuesta de Banxico": {
+           "ultimo": "2026-12",
+           "valor": 0.0
+          }
+         }
         },
         {
          "rival": "normal",
-         "ronda": "2026-Q4",
-         "corte": "2027-01-05",
-         "periodo": "2026-Q4",
          "valor": 0.3968,
          "bandas": {
           "50": [
@@ -3190,13 +3865,15 @@
            1.4253
           ]
          },
-         "observado": null
+         "insumos": {
+          "PIB": {
+           "ultimo": "2026-Q3",
+           "valor": 0.88
+          }
+         }
         },
         {
          "rival": "inercia",
-         "ronda": "2026-Q4",
-         "corte": "2027-01-05",
-         "periodo": "2026-Q4",
          "valor": 0.4161,
          "bandas": {
           "50": [
@@ -3208,13 +3885,15 @@
            1.3629
           ]
          },
-         "observado": null
+         "insumos": {
+          "PIB": {
+           "ultimo": "2026-Q3",
+           "valor": 0.88
+          }
+         }
         },
         {
          "rival": "puente",
-         "ronda": "2026-Q4",
-         "corte": "2027-01-05",
-         "periodo": "2026-Q4",
          "valor": 0.6216,
          "bandas": {
           "50": [
@@ -3226,13 +3905,23 @@
            1.3192
           ]
          },
-         "observado": null
+         "insumos": {
+          "PIB": {
+           "ultimo": "2026-Q3",
+           "valor": 0.88
+          },
+          "Actividad industrial": {
+           "ultimo": "2026-10",
+           "valor": 1.299
+          },
+          "Ventas al menudeo": {
+           "ultimo": "2026-10",
+           "valor": 0.237
+          }
+         }
         },
         {
          "rival": "eua",
-         "ronda": "2026-Q4",
-         "corte": "2027-01-05",
-         "periodo": "2026-Q4",
          "valor": 0.3111,
          "bandas": {
           "50": [
@@ -3244,7 +3933,16 @@
            1.4991
           ]
          },
-         "observado": null
+         "insumos": {
+          "PIB": {
+           "ultimo": "2026-Q3",
+           "valor": 0.88
+          },
+          "Producción industrial de Estados Unidos": {
+           "ultimo": "2026-11",
+           "valor": -0.122
+          }
+         }
         }
        ]
       }

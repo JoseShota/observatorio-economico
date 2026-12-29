@@ -1,0 +1,12 @@
+/* Pronósticos del dólar, de Banxico y del PIB. Usa lo de pronosticos.css y agrega las probabilidades de una decisión: abajo la baja, en medio lo neutro y arriba el alza. */
+.s-baja{background:light-dark(var(--cuarta),var(--tercera))}.s-igual{background:var(--media)}.s-alza{background:light-dark(var(--tercera),var(--cuarta))}
+.quienes h3:not(:first-child){margin-top:26px}
+.salidas .riel{height:26px}.salidas .riel i{top:5px;height:16px;min-width:2px}
+.insumos{margin-top:12px}.insumos+.ayuda,.ancha+.ayuda{margin-top:10px}.quien{margin-top:0}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}.par+.leyenda{margin-top:16px}
+.de-quien{margin-top:34px;margin-bottom:8px}#historial .califica{margin-bottom:12px}details .califica{margin-top:14px}
+.columnas i.c{box-shadow:0 0 0 1px var(--fondo)}.columnas .fue{box-shadow:0 0 0 2px var(--fondo)}.columnas .x.primera{transform:none}
+.ks{width:13px;height:13px}
+.lienzo .previo2{transform:translate(-100%,-150%);color:var(--hoy)}.lienzo .previo2.abajo{transform:translate(-60%,80%)}
+.otros{margin-top:12px;border-bottom:1px solid var(--linea)}
+@media(max-width:820px){.par{grid-template-columns:minmax(0,1fr)}.otros .tira{grid-template-columns:minmax(0,1fr) auto}.otros .tira small{grid-column:1/-1;grid-row:auto}.otros .tira b{grid-column:2}}

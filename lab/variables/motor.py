@@ -73,13 +73,20 @@ def banda(valor, previas, escala, o):
     return {n: [round(pon(-w), 4), round(pon(w), 4)] for n, w in ancho.items()}
 
 
+def fallas(previas, escala, o):
+    """El tamaño de los errores propios que usa la banda, de menor a mayor y en la escala de hoy. Con ellos la página contesta qué tan probable es pasar de un valor."""
+    e = [abs(e / s * escala if o["escala"] else e) for e, s in previas][-o["ventana"]:]
+    return [round(x, 3) for x in sorted(e)] if len(e) >= o["minimo"] else None
+
+
 def recorre(tema, momento, datos, solo=None):
     """{(objetivo, competidor): [pronósticos]}, una fila por ronda y en orden, cada una con lo que se sabía en su corte. Con `solo` basta esa ronda si ninguna
     banda sale de las anteriores."""
     m = TEMAS[tema]
     parejas = [(o, r) for o, x in m.OBJETIVOS.items() for r, y in x["rivales"].items() if momento in x["momentos"] and momento in y.get("momentos", x["momentos"])]
     filas = {x: [] for x in parejas}
-    for ronda in [solo] if solo and all(map(probable, m.OBJETIVOS.values())) else m.rondas(datos, momento):
+    todas = m.rondas(datos, momento)
+    for ronda in [solo] if solo and all(map(probable, m.OBJETIVOS.values())) else todas:
         d = m.visto(datos, ronda, momento)
         for (objetivo, rival), previas in filas.items():
             o = OBJETIVOS[objetivo]
@@ -93,6 +100,8 @@ def recorre(tema, momento, datos, solo=None):
                 x |= dict(bandas=banda(v, errores, d["escala"], o), escala=d["escala"])
                 y = en_su_medida(x, o)
                 x["error"] = None if x["observado"] is None else y["observado"] - y["valor"]
+                if ronda == todas[-1] and rival == OFICIAL:
+                    x["fallas"] = fallas(errores, d["escala"], o)
             previas.append(x)
     return filas
 
@@ -133,8 +142,19 @@ def historial(datos):
         return dict(zip(claves, procesos.map(_parte, claves, [datos] * len(claves))))
 
 
-def _publica(x):
-    return {k: x[k] for k in ("rival", "ronda", "corte", "periodo", "valor", "bandas", "observado")}
+def _con_nombre(v):
+    """Las probabilidades de una decisión, cada una con su resultado. Es la misma forma en que se sellan."""
+    return dict(zip(banxico.RESULTADOS, v)) if isinstance(v, (list, tuple)) else v
+
+
+def _vigente(m, o, momento, partes, datos):
+    """El último pronóstico de cada competidor, rehecho con lo que se sabía. No está sellado: sirve mientras llega el sello de su ronda."""
+    u = partes[OFICIAL][-1]
+    usados = m.visto(datos, u["ronda"], momento)["insumos"]
+    return dict(momento=momento, ronda=m.carpeta(u["ronda"]), periodo=u["periodo"], corte=u["corte"], observado=banxico.RESULTADOS[u["observado"]] if probable(o) and u["observado"] is not None else u["observado"],
+                avance=m.avance(datos, u["periodo"]) if hasattr(m, "avance") else None, fallas=u.get("fallas"),
+                pronosticos=[dict(rival=v[-1]["rival"], valor=_con_nombre(v[-1]["valor"]), bandas=v[-1]["bandas"], insumos={i: dict(ultimo=usados[i][0], valor=usados[i][1]) for i in o["rivales"][r]["usa"]})
+                             for r, v in partes.items() if v and v[-1]["ronda"] == u["ronda"]])
 
 
 def dolar_del_dia(datos, dia=20):
@@ -167,7 +187,7 @@ def califica(datos, sellos=()):
             guardados = {mo: {r: [_desella(x) | dict(observado=m.observado(datos, x["periodo"])) for x in sellos if (x["objetivo"], x["rival"], x["momento"]) == (id, r, mo)] for r in partes[mo]} for mo in o["momentos"]}
             objetivos.append(dict(
                 id=id, nombre=o["nombre"], unidad=o["unidad"], error=o["error"], adelante=o["adelante"], regla=o["regla"], momentos=o["momentos"], rivales={r: x["nombre"] for r, x in o["rivales"].items()},
-                historial=calificado, vigente=[dict(momento=mo, pronosticos=[_publica(v[-1]) for v in partes[mo].values() if v and v[-1]["ronda"] == partes[mo][OFICIAL][-1]["ronda"]]) for mo in o["momentos"]],
+                historial=calificado, vigente=[_vigente(m, o, mo, partes[mo], datos) for mo in o["momentos"]],
                 sellados=[dict(momento=mo, guardados=sum(map(len, v.values())), **compara(o, v, mismos=False)) for mo, v in guardados.items()]))
         temas.append(dict(id=tema, objetivos=objetivos))
     return dict(temas=temas, dolar_del_dia_20=dolar_del_dia(datos)), h
@@ -240,7 +260,7 @@ def arma(panel, ahora, codigo=None, corrida=None, **copias):
                 if not filas or filas[-1]["ronda"] != ronda:
                     continue
                 o, x = OBJETIVOS[objetivo], filas[-1]
-                valor = dict(zip(banxico.RESULTADOS, x["valor"])) if probable(o) else x["valor"]
+                valor = _con_nombre(x["valor"])
                 s = dict(objetivo=objetivo, rival=rival, ronda=m.carpeta(ronda), momento=momento, periodo=x["periodo"], unidad=o["unidad"], valor=valor, bandas=x["bandas"],
                          sellado=ahora.isoformat(timespec="seconds"), corte=x["corte"], dato_desde=desde[objetivo],
                          insumos={i: dict(ultimo=usados[i][0], valor=usados[i][1]) for i in o["rivales"][rival]["usa"]}, datos_del_sitio=panel["estado"]["actualizado"], codigo=codigo, corrida=corrida)
