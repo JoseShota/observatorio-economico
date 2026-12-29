@@ -22,7 +22,7 @@ Cada edición son dos archivos: `AAAA-MM.toml`, el texto, y `AAAA-MM.json`, los 
 
 `puntos` y `no_sabemos` son obligatorios desde enero de 2027 y van arriba, antes de `[[hechos]]`. La edición de diciembre de 2026 es anterior y no los tiene: en su lugar abre con un índice de sus tres temas, y cierra con qué vigilar. El programa comprueba cuántos puntos son y cuántas palabras lleva cada uno.
 
-En la página, la cifra del índice sale de la primera serie de cada gráfica. Lleva su regla si la serie tiene cinco años o más y no es de las que casi siempre crecen (`CRECEN`, en `app/boletin.py`); si no, el dato anterior.
+En la página, la cifra del índice sale de la primera serie de cada gráfica. Lleva su regla si la serie tiene cinco años o más y no es de las que casi siempre crecen (`CRECEN`, en `app/fichas.py`); si no, el dato anterior.
 
 ## Anclas
 
