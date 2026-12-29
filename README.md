@@ -42,9 +42,16 @@ También hay un historial reconstruido desde 2005, que no es lo mismo que haberl
 
 Las fuentes, las pruebas y los límites están en [el método](docs/metodo.md).
 
+## Cuatro decisiones de José y por qué las tomó
+
+- **Los textos diarios los escriben reglas y la conclusión la escribe él.** El sitio se consulta a diario, así que la información debe llegar estructurada y seguir siempre el mismo patrón. La conclusión es su manera de ver si interpretó bien los datos.
+- **Cada pronóstico se guarda antes del dato y se califica en público.** Así se ponen a prueba los modelos y se corrigen sus errores cada vez.
+- **La portada es una carta de dos minutos y no un tablero.** Se lee como un boletín de noticias sobre la economía mexicana.
+- **La inflación se abre en sus 292 productos.** Es una manera de entender qué está moviendo de verdad el alza de los precios.
+
 ## Quién hizo cada parte
 
-José decide qué se mide, cómo se explica y qué se publica, y aprueba cada cambio del código. Cuando una Carta lleva conclusión, también la escribe él. El programa y los textos fijos los escribió Claude, un modelo de lenguaje, con sus indicaciones; el historial de este repositorio lo muestra cambio por cambio.
+José decide qué se mide, cómo se explica y qué se publica, y aprueba cada cambio del código. El programa y los textos fijos los escribió Claude, un modelo de lenguaje, con sus indicaciones; el historial de este repositorio lo muestra cambio por cambio.
 
 ## Úsalo o córrelo
 
