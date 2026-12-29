@@ -1,11 +1,11 @@
-import csv, json
+import csv, json, re
 from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from app import catalogo as c, fuentes as f, main, microdatos, paginas, panel as p, revisiones, sitio, transforma as t
+from app import catalogo as c, dibujo, fuentes as f, main, microdatos, paginas, panel as p, revisiones, sitio, transforma as t
 
 
 @pytest.fixture
@@ -248,3 +248,24 @@ def test_una_direccion_que_no_existe():
     r = api.get("/nada", headers={"accept": "text/html"})
     assert r.status_code == 404 and "No encontré esa página" in r.text and "noindex" in r.text
     assert api.get("/nada").json() and api.get("/api/series/nada", headers={"accept": "text/html"}).status_code == 404
+
+
+# ---------------------------------------------------------------- dibujos
+def test_la_palabra_de_la_regla():
+    v = [float(x) for x in range(101)]
+    assert [dibujo.lugar(v, x) for x in (5, 10, 20, 50, 80, 90, 95)] == ["inusualmente bajo", "bajo", "bajo", "normal", "alto", "alto", "inusualmente alto"]
+    assert [dibujo.lugar(v, x, [2, 4]) for x in (1, 2, 4, 4.01)] == ["abajo del rango de Banxico", "dentro del rango de Banxico", "dentro del rango de Banxico", "arriba del rango de Banxico"]
+    datos = [[f"{a}-{m:02d}", float(a * 12 + m)] for a in range(2016, 2027) for m in range(1, 13)]
+    h, palabra = dibujo.regla(datos, pronostico=24330.0)
+    assert palabra == "inusualmente alto" and 'class="abierto"' in h and "Pronóstico" in h and "$dice" not in h
+    assert "vacia" in dibujo.renglon("Remesas", "2026", "1", datos, nivel=True) and "vacia" in dibujo.renglon("Nueva", "2026", "1", datos[-24:])
+
+
+def test_la_grafica_grande_escapa_y_separa_sus_letreros():
+    datos = [[f"{a}-{m:02d}", 4 + m / 10] for a in range(2016, 2027) for m in range(1, 13)]
+    h = dibujo.lamina([dict(datos=datos), dict(datos=[[q, v + .01] for q, v in datos])], nombre="<b>", banda=[2, 4], notas=dibujo.extremos(datos), marca=dict(p="2027-01-q1", v=5.9), dice='"x"')
+    alturas = sorted(float(x) for x in re.findall(r'<b class="u\d" style="left:[\d.]+%;top:([\d.]+)%">', h))
+    assert "<b>" not in h and "&quot;x&quot;" in h and 'class="t0 nuevo"' in h and alturas[1] - alturas[0] > 8
+    s = dict(id="x", nombre="</script>", unidad="%", dec=1, frec="M", datos=datos, clave="no sale")
+    g = sitio.grafica([s], "algo")
+    assert g.count("</script>") == 1 and "no sale" not in g

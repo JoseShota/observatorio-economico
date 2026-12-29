@@ -54,7 +54,7 @@ def linea(datos, otra=None, refs=(), dec=2, escalon=False, dice=""):
 
 def marcas(lo, hi):
     """Marcas redondas de un eje y los decimales que hacen falta para escribirlas sin redondear."""
-    bruto = (hi - lo) / 4
+    bruto = (hi - lo) / 5
     pot = 10 ** math.floor(math.log10(bruto))
     paso = next(k * pot for k in (1, 2, 2.5, 5, 10) if k * pot >= bruto * .999)
     n = [round(i * paso, 9) for i in range(math.ceil(lo / paso), math.floor(hi / paso + 1e-9) + 1)]
@@ -80,8 +80,9 @@ def lamina(series, anios=10, alto=300, refs=(), banda=None, nombre="", notas=(),
     X, Y = lambda x: round((x - a) / (b - a) * 100, 2), lambda v: round((hi - v) / (hi - lo) * 100, 2)
     ticks, dt = marcas(lo, hi)
     s = [f'<div class="lienzo" role="img" aria-label="{escape(dice)}" style="--alto:{alto}px"><div>']
-    if banda:
-        s.append(f'<i class="rango" style="top:{Y(banda[1])}%;height:{Y(banda[0]) - Y(banda[1]):.2f}%"></i><span class="dentro" style="top:{Y(banda[0])}%">{escape(nombre)}</span>')
+    if banda:  # el nombre va del lado donde la línea pasa más lejos
+        izq, der = (min(v for x, v in S[0] if c(X(x))) for c in (lambda x: x < 45, lambda x: x > 55))
+        s.append(f'<i class="rango" style="top:{Y(banda[1])}%;height:{Y(banda[0]) - Y(banda[1]):.2f}%"></i><span class="dentro{" der" if der > izq else ""}" style="top:{Y(banda[0])}%">{escape(nombre)}</span>')
     s += [f'<i class="raya" style="top:{Y(v)}%"></i><span class="y" style="top:{Y(v)}%">{num(v, dt)}</span>' for v in ticks]
     s += [f'<i class="raya fuerte" style="top:{Y(r["v"])}%"></i><span class="dentro" style="top:{Y(r["v"])}%">{escape(r.get("t", ""))}</span>' for r in refs]
     n = [y for y in range(math.ceil(a), math.floor(b) + 1) if 1 < X(y) < 97]

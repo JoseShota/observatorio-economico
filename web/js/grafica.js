@@ -7,7 +7,7 @@ export const limpia = () => { vivas.forEach(o => o.disconnect()); vivas = []; };
 
 /** Marcas redondas de un eje y los decimales que hacen falta para escribirlas sin redondear (0.25 no es 0.3). */
 export function marcas(lo, hi) {
-  const bruto = (hi - lo) / 4, pot = 10 ** Math.floor(Math.log10(bruto)), paso = [1, 2, 2.5, 5, 10].map(k => k * pot).find(k => k >= bruto), l = [];
+  const bruto = (hi - lo) / 5, pot = 10 ** Math.floor(Math.log10(bruto)), paso = [1, 2, 2.5, 5, 10].map(k => k * pot).find(k => k >= bruto * .999), l = [];
   for (let v = Math.ceil(lo / paso) * paso; v <= hi + 1e-9; v += paso) l.push(Math.abs(v) < 1e-9 ? 0 : v);
   return [l, [0, 1, 2].find(d => l.every(v => Math.abs(v - v.toFixed(d)) < 1e-6)) ?? 3];
 }
@@ -54,7 +54,10 @@ export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity
     for (let y = Math.ceil(a / cada) * cada; y <= b; y += cada)
       if (X(y) > izq + 14 && X(y) < W - 22) h += `<text x="${X(y)}" y="${alto - 6}" text-anchor="middle">${y}</text>`;
     h += refs.map(r => `<line x1="${izq}" x2="${W - der}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="var(--gris)"/>` + (r.t ? `<text x="${izq + 6}" y="${Y(r.v) + 16}" ${halo}>${esc(r.t)}</text>` : '')).join('');
-    if (banda && nombre) h += `<text x="${izq + 6}" y="${Y(banda[0]) - 7}">${esc(nombre)}</text>`;
+    if (banda && nombre) { // del lado donde la línea pasa más lejos
+      const menor = lado => Math.min(...ser[0].d.filter(o => lado((o[0] - a) / (b - a))).map(o => o[1])), alFinal = menor(x => x > .55) > menor(x => x < .45);
+      h += `<text x="${alFinal ? W - der - 6 : izq + 6}" y="${Y(banda[0]) - 7}"${alFinal ? ' text-anchor="end"' : ''}>${esc(nombre)}</text>`;
+    }
     for (const s of [...ser].reverse()) {
       let ruta = '', ant = null;
       for (const [x, v] of s.d) { ruta += (ant == null || x - ant > PASO[s.frec] * 1.5 ? 'M' : 'L') + X(x).toFixed(1) + ' ' + Y(v).toFixed(1); ant = x; }

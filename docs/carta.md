@@ -13,13 +13,15 @@ La conclusión no la escriben las reglas. La escribe el autor, a mano, en [`lect
 | 3. Se calcula lo que cambió | El cambio, qué tan raro es y desde cuándo no se veía algo así. | `Dato`, en `app/carta.py` |
 | 4. Se aplican las reglas | Cada parte tiene las suyas y propone un titular. | `_precios`, `_banxico`, `_dolar`, `_actividad`, `_empleo`, `_vigilar` |
 | 5. Se vuelve a leer cada cifra | Una segunda función busca el número en su origen. Si no coincide, esa oración no sale. | `valor` y `fallas` |
-| 6. Se dibuja | Texto y gráficas pequeñas, sin JavaScript. | `app/carta_html.py` |
+| 6. Se dibuja | Es la portada, y se lee sin JavaScript. | `app/carta_html.py` y `app/dibujo.py` |
 
 El trabajo diario de GitHub avisa por correo si una oración se quedó fuera.
 
 ## La estructura
 
-Un titular y seis partes, siempre en este orden: **Precios, Banxico, El dólar, Actividad, Empleo y Qué vigilar**. Después van siete barras de diez años, que muestran si cada dato es alto o bajo frente a su historia; una pregunta para pensar, y la lista de dónde sale cada cifra.
+Un titular y seis partes, siempre en este orden: **Precios, Banxico, El dólar, Actividad, Empleo y Qué vigilar**. Al lado de cada parte va su cifra principal sobre la regla de diez años, con la palabra que dice si es alta o baja (los cortes están en [`docs/diseno.md`](diseno.md)), y una gráfica pequeña. Al final van una pregunta para pensar y la lista de dónde sale cada cifra.
+
+Si el titular sale de un dato, abajo de él va la gráfica grande de ese tema, con diez años de historia. En un día sin cambios grandes no hay gráfica grande. Si en la semana no salió nada, la página lo dice y da la fecha del siguiente dato. Si las fuentes llevan más de dos días sin contestar, avisa de cuándo son las cifras.
 
 Hay tres tipos de oración y la página los distingue:
 

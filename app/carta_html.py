@@ -169,6 +169,12 @@ def _novedades(c, panel):
     return '<p class="nuevo"><b>Sin datos nuevos esta semana.</b>' + (f" El siguiente sale el {_dia(sigue[0][0])}: {escape(carta._lista([carta._nombre(n) for n in sigue[0][1]]))}." if sigue else "") + "</p>"
 
 
+def _atraso(panel, dia):
+    """Si las fuentes llevan más de dos días sin contestar, se dice: las cifras de abajo pueden no ser las últimas."""
+    cuando = dt.datetime.fromisoformat(panel["estado"]["actualizado"]).astimezone(sitio.MEXICO).date()
+    return f'<p class="aviso">La última vez que se pudieron consultar las fuentes fue el {t.periodo(cuando.isoformat())}. Puede haber datos más recientes que los de esta página.</p>' if (dia - cuando).days > 2 else ""
+
+
 def pagina(panel, corte=None):
     c = carta.arma(panel, corte)
     e, cifras = c["_e"], []
@@ -200,7 +206,7 @@ def pagina(panel, corte=None):
     cuerpo = "".join(map(parte, c["partes"]))
     palabras = len(" ".join(carta.llano(f["texto"]) for p in c["partes"] for f in p["frases"]).split())
     cuanto = "Lectura de un minuto" if palabras < 170 else "Lectura de dos minutos"
-    aviso = "" if c["vivo"] else ('<p class="aviso">Carta reconstruida con las mismas reglas de hoy. Usa los plazos habituales de publicación y las cifras vigentes, así que algún dato puede traer correcciones que ese día no se conocían. '
+    aviso = _atraso(panel, dia) if c["vivo"] else ('<p class="aviso">Carta reconstruida con las mismas reglas de hoy. Usa los plazos habituales de publicación y las cifras vigentes, así que algún dato puede traer correcciones que ese día no se conocían. '
                                   '<a href="/">Ir a la de hoy</a></p>')
     pregunta = f'<section class="pregunta"><h2>Para pensar</h2><p>{x(c["pregunta"]["texto"])}' + (f' Se sabrá el {t.periodo(c["pregunta"]["fecha"])}.' if c["pregunta"]["fecha"] else "") + "</p></section>" if c["pregunta"] else ""
     propia = _elige_lectura(c)

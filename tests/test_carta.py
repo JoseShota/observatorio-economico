@@ -1,5 +1,5 @@
 """La Carta: que ninguna cifra salga mal, que no se use lo que ese día no se sabía y que la página diga lo mismo que las reglas."""
-import datetime as dt, json, re
+import copy, datetime as dt, json, re
 from pathlib import Path
 
 import pytest
@@ -176,7 +176,7 @@ def api(monkeypatch, copia, tmp_path):
 
 def test_la_pagina_se_lee_sin_javascript(api):
     h = api.get("/carta/2026-12-28").text
-    assert "<script" not in h and h.count("<h1") == 1 and h.count('class="linea"') == 4 and h.count('class="lienzo"') == 1 and h.count('class="regla"') == 5 and "Carta reconstruida" in h and 'name="robots" content="noindex"' in h
+    assert "<script" not in h and h.count("<h1") == 1 and h.count('class="linea') == 4 and h.count('class="lienzo"') == 1 and h.count('class="regla"') == 5 and "Carta reconstruida" in h and 'name="robots" content="noindex"' in h
     n = [int(x) for x in re.findall(r'href="#c(\d+)"', h)]
     assert n == list(range(1, len(n) + 1)) and all(f'id="c{x}"' in h for x in n)
     assert "Lectura de José" not in h  # sin lectura no hay hueco
@@ -184,6 +184,27 @@ def test_la_pagina_se_lee_sin_javascript(api):
     assert hoy.status_code == 200 and "Carta reconstruida" not in hoy.text and "noindex" not in hoy.text and "s-maxage" in hoy.headers["Cache-Control"]
     vieja = api.get("/carta", follow_redirects=False)
     assert vieja.status_code == 308 and vieja.headers["location"] == "/"
+
+
+def test_los_dias_sin_noticia_y_las_fuentes_caidas_se_dicen(copia, monkeypatch):
+    def portada(dia):
+        monkeypatch.setattr(carta, "hoy", lambda: dt.date.fromisoformat(dia))
+        return carta_html.pagina(copia)
+    dato, quieto, viejo = portada("2026-12-28"), portada("2027-01-02"), portada("2027-02-20")
+    assert "Nuevo en la semana" in dato and "última vez que se pudieron consultar" not in dato and 'class="lienzo"' in dato
+    assert "Sin datos nuevos esta semana.</b> El siguiente sale el 7 de enero: la inflación del mes y la confianza del consumidor." in quieto
+    assert "Sin cambios grandes" in viejo and 'class="lienzo"' not in viejo and "consultar las fuentes fue el 28 de diciembre de 2026" in viejo
+
+
+def test_cada_parte_lleva_su_cifra_en_la_regla(copia, monkeypatch):
+    monkeypatch.setattr(carta, "hoy", lambda: DIA)
+    h = carta_html.pagina(copia).replace(carta.N, " ")
+    for nombre, cifra, palabra in [("Inflación", "4.68 %", "Arriba del rango de Banxico"), ("Tasa de Banxico", "6.25 %", "Bajo"), ("Pesos por dólar", "19.92", "Normal"), ("Actividad", "3.1 %", "Alto"), ("Desocupación", "2.8 %", "Normal")]:
+        dato = h.split(f'<div class="dato"><h3>{nombre}</h3>')[1].split("</p>")[0]
+        assert dato.startswith(f"<b>{cifra}</b>") and f"<strong>{palabra}.</strong>" in dato and "2026" in dato, nombre
+    c = copy.deepcopy(copia)
+    c["series"] = [s for s in c["series"] if not s["id"].startswith(("mx_desempleo", "usdmxn"))]
+    assert "<h3>Desocupación</h3>" not in carta_html.pagina(c) and "<h3>Actividad</h3>" in carta_html.pagina(c)
 
 
 def test_rutas_de_la_carta(api):
