@@ -148,7 +148,7 @@ def resumen(panel):
     S = mensuales(r.series(panel))
     a, b, q = PARES[0]
     c = cruza(S, a, b)
-    return dict(titulo=titulo(c, S), cifra=num(c["r"]), nombre="Correlación, de −1 a 1", cuando=f"{t.periodo(c['pares'][0][0])} a {t.periodo(c['pares'][-1][0])}", fuente="Calculado aquí con datos de INEGI y la Reserva Federal")
+    return dict(titulo=titulo(c, S), cifra=num(c["r"]), nombre="Correlación, de −1 a 1", cuando=f"{t.periodo(c['pares'][0][0])} a {t.periodo(c['pares'][-1][0])}", fuente="calculado aquí con datos de INEGI y la Reserva Federal")
 
 
 def consulta(panel, a, b, como="usual", adelanto=0, sin_pandemia=False):

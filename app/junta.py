@@ -142,7 +142,7 @@ def resumen(panel):
     c = cuenta(panel)
     todas = [x for f in c["cuadro"] for x in f["tasas"]]
     return dict(titulo=titulo(c["regla"], c["actual"]), cifra=f"{num(c['regla'], 1)}{N}%", nombre="Tasa que pide la regla de Taylor", cuando=t.periodo(c["cuando"]),
-                nota=f"Con otros supuestos, de {num(min(todas), 1)} a {num(max(todas), 1)}{N}%.", fuente="Calculado aquí con datos de INEGI y Banxico")
+                nota=f"Con otros supuestos, de {num(min(todas), 1)} a {num(max(todas), 1)}{N}%.", fuente="calculado aquí con datos de INEGI y Banxico")
 
 
 def consulta(panel, inflacion="general", neutral=None, peso_inflacion=.5, peso_actividad=.5):

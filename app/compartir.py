@@ -199,8 +199,16 @@ def _serie(p, panel, series):
     return _al_dia(series, panel, s["id"], UNIDAD.get(u) or (u[2:] if u.startswith("% ") else mayus(u))) | dict(titulo=s["nombre"])
 
 
+def _herramienta(p, panel, series):
+    """La respuesta de hoy de una herramienta. La portada de la sección lleva la del camino de la inflación."""
+    from app import herramientas  # sus páginas usan el marco, y el marco usa este módulo
+    m = next((x for x in herramientas.TODAS if x.RUTA == f"/{p}"), None)
+    d = {k: v.replace("\u00a0", " ") for k, v in (m or herramientas.TODAS[0]).resumen(panel).items()}
+    return dict(titulo=d["titulo"] if m else "Herramientas para leer la economía y decidir", cifra=d["cifra"], nombre=d["nombre"], cuando=mayus(d["cuando"]).rstrip("."), fuente=d["fuente"], regla=None, lugar=None)
+
+
 PAGINAS = dict(hoy=_inicio, carta=_inicio, temas=_temas, precios=_precios, tasas=_tasas, produccion=_produccion, empleo=_empleo, exterior=_exterior, bienestar=_bienestar, mundo=_mundo,
-               estados=_estados, productos=_productos, pronosticos=_pronosticos, boletin=_boletin, aprender=_aprender, datos=_datos, acerca=_acerca, serie=_serie)
+               estados=_estados, productos=_productos, pronosticos=_pronosticos, boletin=_boletin, aprender=_aprender, datos=_datos, acerca=_acerca, serie=_serie, **dict.fromkeys(("herramientas", "camino", "tu-inflacion", "junta", "cruza", "parecidos", "calor", "bolsillo", "agenda", "tablero"), _herramienta))
 
 
 def _cinta(panel):

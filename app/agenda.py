@@ -154,7 +154,7 @@ def hoja(anio, mes, F, hoy):
 def resumen(panel):
     F = fechas(panel)
     f, (x, *_) = fichas_(panel, F[:1])[0]
-    return dict(titulo=titulo(F), cifra=dibujo.corto(f)[:-5], nombre=x["nombre"], cuando=x["ultimo"], fuente="Calendarios de INEGI, Banxico y la Reserva Federal")
+    return dict(titulo=titulo(F), cifra=dibujo.corto(f)[:-5], nombre=x["nombre"], cuando=x["ultimo"], fuente="calendarios de INEGI, Banxico y la Reserva Federal")
 
 
 def consulta(panel):

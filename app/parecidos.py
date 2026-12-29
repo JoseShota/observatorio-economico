@@ -150,7 +150,7 @@ def resumen(panel):
     D, precio = _tabla(panel)
     x = busca(D, USUAL)
     C = {k: [despues(D, precio, k, p) for _, p in x["cerca"]] for k in ("inflacion", "tasa")}
-    return dict(titulo=titulo(x, raro(D, USUAL, x)), cifra=mayus(dibujo.corto(x["cerca"][0][1])), nombre="El mes más parecido a hoy", cuando=t.periodo(x["fin"]), nota=frase(C), fuente="Calculado aquí con datos de INEGI y Banxico")
+    return dict(titulo=titulo(x, raro(D, USUAL, x)), cifra=mayus(dibujo.corto(x["cerca"][0][1])), nombre="El mes más parecido a hoy", cuando=t.periodo(x["fin"]), nota=frase(C), fuente="calculado aquí con datos de INEGI y Banxico")
 
 
 def consulta(panel, variables=None):

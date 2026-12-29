@@ -106,7 +106,7 @@ def franja(clases_, meses):
 def resumen(panel):
     M = mapa(panel)
     L, total = extremos(M), sum(len(f) for _, f in M)
-    return dict(titulo=titulo(L, total), cifra=f"{len(L)} de {total}", nombre="Indicadores en un extremo de sus diez años", cuando="Con el último dato de cada uno", fuente="Calculado aquí con fuentes oficiales")
+    return dict(titulo=titulo(L, total), cifra=f"{len(L)} de {total}", nombre="Indicadores en un extremo de sus diez años", cuando="Con el último dato de cada uno", fuente="calculado aquí con fuentes oficiales")
 
 
 def consulta(panel):
