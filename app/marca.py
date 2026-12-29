@@ -1,46 +1,41 @@
-"""El logotipo: un ojo dibujado con cuadros, como los íconos de las primeras computadoras. En la pupila hay tres barras y la última es verde, porque en
-todo el sitio el verde es el último dato.
+"""El logotipo: un ojo dibujado con cuadros, como los íconos de las primeras computadoras.
 
     svg()                   el ojo dentro de una página; toma sus colores de web/css/base.css
     cuadros(OJO)            cada cuadro con su columna, su renglón y su letra, para dibujarlo en una imagen
     python -m app.marca     vuelve a escribir web/img/marca.svg, el ícono de la pestaña
 
-Una letra por cuadro: K es el contorno, W lo blanco, I el iris, P la pupila, H el brillo y G el último dato.
+Una letra por cuadro: K es el contorno, W lo blanco, I el iris castaño, J su anillo beige, P la pupila y H el brillo.
 """
 from pathlib import Path
 
 OJO = """
-...K......K......K...
-....K.....K.....K....
-.K..K..KKKKKKK..K..K.
-..K..KKWWWWWWWKK..K..
-...KKWWIIIIIIIWWKK...
-..KWWWIIPPPPPIIWWWK..
-.KWWWIIPPPPPGPIIWWWK.
-KWWWWIIPPPHPGPIIWWWWK
-KWWWWIIPHPHPGPIIWWWWK
-.KWWWIIPHPHPGPIIWWWK.
-..KWWWIIPPPPPIIWWWK..
-...KKWWIIIIIIIWWKK...
-.....KKWWWWWWWKK.....
-.......KKKKKKK.......
+......KKKKKKKK......
+....KKWWWWWWWWKK....
+..KKWWWIIIIIIWWWKK..
+.KWWWWIJJJJJJIWWWWK.
+KWWWWIJJPPPPJJIWWWWK
+KWWWWIJPPHHPPJIWWWWK
+KWWWWIJPPHPPPJIWWWWK
+KWWWWIJJPPPPJJIWWWWK
+.KWWWWIJJJJJJIWWWWK.
+..KKWWWIIIIIIWWWKK..
+....KKWWWWWWWWKK....
+......KKKKKKKK......
 """.strip().split("\n")
 # en la pestaña hay 16 cuadros de ancho: el mismo ojo, más chico
 CHICO = """
-..K....K.....K..
-...K...K....K...
 .....KKKKKK.....
-...KKWIIIIWKK...
-..KWWIPPPPIWWK..
-.KWWIPPPPGPIWWK.
-KWWWIPPHPGPIWWWK
-KWWWIPPHPGPIWWWK
-.KWWIPPPPPPIWWK.
-..KWWIPPPPIWWK..
-...KKWIIIIWKK...
+...KKWWWWWWKK...
+..KWWIIIIIIWWK..
+.KWWIIPPPPIIWWK.
+KWWWIPPHHPPIWWWK
+KWWWIPPHPPPIWWWK
+.KWWIIPPPPIIWWK.
+..KWWIIIIIIWWK..
+...KKWWWWWWKK...
 .....KKKKKK.....
 """.strip().split("\n")
-COLOR = dict(K="#1e1912", W="#faf5ea", I="#2f5a9c", P="#0d0b08", H="#faf5ea", G="#3ddc84")
+COLOR = dict(K="#1e1912", W="#faf5ea", I="#7a4a22", J="#c0935a", P="#0d0b08", H="#faf5ea")
 
 
 def cuadros(ojo):
