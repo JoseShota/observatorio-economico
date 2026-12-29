@@ -30,7 +30,7 @@ def _apuesta(panel, S):
     sello, mes = dt.datetime.fromisoformat(r["sellado"]).astimezone(sitio.MEXICO).date().isoformat(), t.periodo(r["periodo"])
     if r["observado"] is None:
         cifra, regla = f'<b class="abierta">{num(x["valor"])}{N}%</b> <span>Inflación de {mes}, pronóstico</span>', dibujo.regla(S["mx_inflacion_mes"]["datos"], pronostico=x["valor"])[0]
-        texto = f'Se guardó el {t.periodo(sello)} y el dato sale el {t.periodo(r["dato_desde"])}. El círculo abierto es el pronóstico; el punto verde, el último dato, y la marca negra, el anterior.'
+        texto = f'Se guardó el {t.periodo(sello)} y el dato sale el {t.periodo(r["dato_desde"])}. El círculo abierto es el pronóstico; el punto verde, el último dato, y la raya, el anterior.'
     else:
         error = abs(round(round(r["observado"], 2) - round(x["valor"], 2), 2))
         cifra, regla = f'<b>{num(r["observado"])}{N}%</b> <span>Inflación de {mes}</span>', ""
@@ -72,7 +72,7 @@ def pagina(panel):
 {_prueba("El código está abierto", f'<p>Todo se puede leer, correr y criticar. Lo que se calcula aquí lleva una prueba que lo compara con los boletines oficiales, y las pruebas corren con cada cambio.</p>', f'<ul><li><a href="{repo}">El código en GitHub</a></li><li><a href="{repo}/actions/workflows/pruebas.yml">El resultado de las pruebas</a></li><li><a href="{repo}/blob/main/docs/metodo.md">El método y sus límites</a></li><li><a href="{repo}/issues/new">Avisar de un error</a></li></ul>')}
 <section class="prosa"><h2>Quién hizo cada parte</h2>
 <p>José decide qué se mide, cómo se explica y qué se publica, y aprueba cada cambio del código. El programa y los textos fijos los escribió Claude, un modelo de lenguaje, con sus indicaciones; el historial de GitHub lo muestra cambio por cambio.</p>
-<p>El texto diario de la portada no lo escribe un modelo. Lo escriben <a href="{repo}/blob/main/docs/carta.md">reglas públicas</a>, y cada cifra se vuelve a leer de su fuente antes de salir. Las conclusiones firmadas son de José.</p></section>
+<p>El texto diario de la portada no lo escribe un modelo. Lo escriben <a href="{repo}/blob/main/docs/carta.md">reglas públicas</a>, y cada cifra se vuelve a leer de su fuente antes de salir. Cuando una Carta lleva conclusión, la escribe José.</p></section>
 <section class="prosa" lang="en"><h2>In English</h2>
 <p>This is a live observatory of the Mexican economy by José Bustamante, an economist trained at CIDE. It reads official statistics straight from the agencies that produce them, shows each figure against its own ten-year history, and explains it in plain Spanish. Inflation forecasts are sealed before each release and scored in public. The daily text is written by published rules, not by a language model. <a href="{repo}#in-english">More on GitHub</a></p></section>''',
                        panel, hojas=["datos"])

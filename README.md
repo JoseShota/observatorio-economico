@@ -20,7 +20,7 @@ La portada del 28 de diciembre de 2026, con datos de INEGI. Lo hace [José Busta
 | Qué productos empujan la inflación | [Por producto](https://observatorio-economico-nine.vercel.app/productos). Los 292 de la canasta, con lo que aporta cada uno. |
 | Cómo está el empleo en tu estado | [Por estado](https://observatorio-economico-nine.vercel.app/estados). Desocupación e informalidad, por trimestre desde 2023. |
 | Qué se sabía cuando se tomó una decisión | [Qué cambió](https://observatorio-economico-nine.vercel.app/datos#cambios). Cada corrección de una fuente queda anotada con su fecha. |
-| Cómo leer un dato económico | [Aprender](https://observatorio-economico-nine.vercel.app/aprender). |
+| Cómo leer un dato económico | [Aprender](https://observatorio-economico-nine.vercel.app/aprender). Cinco preguntas para entender cualquier dato, con ejercicios. |
 
 ## Los pronósticos se guardan antes de que salga el dato
 
@@ -44,7 +44,7 @@ Las fuentes, las pruebas y los límites están en [el método](docs/metodo.md).
 
 ## Quién hizo cada parte
 
-José decide qué se mide, cómo se explica y qué se publica, y aprueba cada cambio del código. Las conclusiones firmadas también son suyas. El programa y los textos fijos los escribió Claude, un modelo de lenguaje, con sus indicaciones; el historial de este repositorio lo muestra cambio por cambio.
+José decide qué se mide, cómo se explica y qué se publica, y aprueba cada cambio del código. Cuando una Carta lleva conclusión, también la escribe él. El programa y los textos fijos los escribió Claude, un modelo de lenguaje, con sus indicaciones; el historial de este repositorio lo muestra cambio por cambio.
 
 ## Úsalo o córrelo
 
