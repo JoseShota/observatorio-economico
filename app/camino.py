@@ -293,7 +293,7 @@ def pagina(panel, elige={}):
 <div class="par"><section><h2>{escape(titulo_base(c["meses"]))}</h2>
 <p class="ayuda">La inflación anual suma doce meses. Cada mes entra uno nuevo y sale el del año pasado: si sale un alza mayor que la que entra, la inflación baja. Es el <a href="/aprender#efecto-base">efecto base</a>.</p>
 <table class="cuenta con-fuera"><thead><tr><th>Mes</th><th>Sale, %</th><th>Entra, %</th><th>Inflación anual, %</th></tr></thead><tbody>{filas}</tbody></table>
-<p class="ayuda">En negro, los meses fuera del rango de 2 a 4{N}%.</p></section>
+<p class="ayuda">En negritas, los meses fuera del rango de 2 a 4{N}%.</p></section>
 <section><h2>Qué ritmo pide cada meta</h2>
 <p class="ayuda">Es el ritmo que hace falta desde hoy. La última columna dice en cuántos años, desde 2000, los precios subieron así de despacio, o menos, en estos mismos meses.</p>
 <table class="cuenta"><thead><tr><th>Para lograr esto</th><th>Hace falta</th><th>Ha pasado</th></tr></thead><tbody>{"".join(map(fila, M))}</tbody></table>

@@ -222,7 +222,7 @@ def pagina(panel, elige={}):
 <p class="ayuda">La regla de John Taylor parte de la {glosario.liga("neutral", "tasa neutral")}, le suma la inflación y agrega algo más si los precios o la actividad van arriba de lo normal.</p>
 {_cuenta(c, a, b)}</section>
 <section><h2>{escape(titulo_cuadro(c["cuadro"], c["actual"]))}</h2>
-<p class="ayuda">Tasa que pide la regla, en %, según la inflación que se mire y la tasa neutral. En negro, las que quedan más de un cuarto de punto arriba de la de hoy, {num(c["actual"])}{N}%.</p>
+<p class="ayuda">Tasa que pide la regla, en %, según la inflación que se mire y la tasa neutral. En negritas, las que quedan más de un cuarto de punto arriba de la de hoy, {num(c["actual"])}{N}%.</p>
 <table class="cuenta cruce"><thead><tr><th>Inflación</th>{"".join(f"<th>Neutral {num(n, 1)}</th>" for n in cols)}</tr></thead><tbody>{filas}</tbody></table>
 <p class="ayuda">La actividad también se mueve: la brecha que se calcula al momento cambia {num(rev, 1)} puntos en promedio cuando pasan los años y hay más datos.</p></section></div>
 <section><h2>{escape(titulo_votos(L))}</h2><p class="ayuda">Las últimas {len(L)} decisiones de política monetaria. Debajo de cada votación dividida, quién votó distinto y por qué tasa.</p>{_votos(L)}</section>
