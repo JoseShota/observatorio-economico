@@ -135,7 +135,7 @@ def figura_produccion(S, panel):
     titulo = f"La economía produce {num(abs(v), 1)}{N}% {'más' if v > 0 else 'menos'} que en el promedio de 2018" if v else "La economía produce lo mismo que en el promedio de 2018"
     return sitio.figura(titulo, "Nivel de la actividad económica (IGAE), sin inflación. El promedio de 2018 es 100.",
                         sitio.grafica([z], f"Nivel de la actividad económica, hoy en {num(z['datos'][-1][1], 1)}.", alto=300, anios=10, rangos=True, refs=[dict(v=100, t="")],
-                                      notas=dibujo.extremos(_diez(z["datos"]), 1)[1:]), f"Dato desestacionalizado: ya sin los efectos de cada temporada. {z['fuente']}.")
+                                      notas=dibujo.extremos(_diez(z["datos"]), 1)[1:]), f"Dato desestacionalizado, es decir, ya sin los efectos de cada temporada. {z['fuente']}.")
 
 
 def figura_empleo(S, panel):
@@ -147,7 +147,7 @@ def figura_empleo(S, panel):
     titulo = f"En diez años, la desocupación de México fue {cual} que la de Estados Unidos en {cuantas} de {len(w)} meses"
     return sitio.figura(titulo, "Personas que no trabajan y buscan empleo, % de quienes trabajan o buscan trabajo.",
                         sitio.grafica([m, u], f"Desocupación de México, hoy en {num(m['datos'][-1][1], 1)} %, y de Estados Unidos, en {num(u['datos'][-1][1], 1)} %.", ["México", "Estados Unidos"], alto=300, anios=10, rangos=True),
-                        f"Datos desestacionalizados: ya sin los efectos de cada temporada. {m['fuente']} y {u['fuente']}.")
+                        f"Datos desestacionalizados, es decir, ya sin los efectos de cada temporada. {m['fuente']} y {u['fuente']}.")
 
 
 def figura_externo(S, panel):
@@ -199,7 +199,7 @@ def expectativas(S, panel):
         anios = sorted({*anios, anio})
     tabla = "".join(f"<tr><th scope={chr(34)}row{chr(34)}>{escape(q)}</th>{''.join(f'<td>{escape(v.get(a, ''))}</td>' for a in anios)}</tr>" for q, v in filas.items())
     trimestres = "; ".join(f"{t.periodo(p)}, {num(v)}{N}%" for p, v in x["tasa"])
-    return (f'<section class="esperan"><h2>{escape(titulo)}</h2><p class="ayuda">Encuesta de Banxico, {t.periodo(x["fecha"])}. Cada cifra es la mediana, la respuesta de en medio.</p>'
+    return (f'<section class="esperan"><h2>{escape(titulo)}</h2><p class="ayuda">Encuesta de Banxico, {t.periodo(x["fecha"])}. Cada cifra es la mediana, es decir, la respuesta de en medio.</p>'
             f'<table><thead><tr><th>Lo que esperan</th>{"".join(f"<th>{a}</th>" for a in anios)}</tr></thead><tbody>{tabla}</tbody></table>'
             f'<details><summary>La tasa, trimestre por trimestre</summary><p class="ayuda">{trimestres}.</p></details></section>')
 
@@ -222,39 +222,39 @@ TEMAS = [
         ("Cuánto suben en un año", ["mx_inflacion_q", "mx_subyacente_q", "mx_inflacion", "mx_subyacente", "mx_inflacion_alimentos"]),
         ("El último mes", ["mx_inflacion_mes", "mx_sorpresa"]),
         ("Lo que esperan los especialistas", ["mx_esperada_mes", "mx_esperada_mes_siguiente", "mx_esperada_12m"]),
-        ("Estados Unidos", ["us_inflacion"])], partes=["precios"], principal="mx_inflacion", omite="Con eso |Lleva ", sigue='<a href="/productos">Qué productos mueven la inflación</a> <a href="/camino">Cuándo regresa a la meta</a> <a href="/tu-inflacion">Tu propia inflación</a>'),
+        ("Estados Unidos", ["us_inflacion"])], partes=["precios"], principal="mx_inflacion", omite="Con ello |Lleva ", sigue='<a href="/productos">Qué productos mueven la inflación</a> <a href="/camino">Cuándo regresa a la meta</a> <a href="/tu-inflacion">Tu propia inflación</a>'),
     Tema("/tasas", "monetaria", "Tasas y peso", "Cuánto cuesta el dinero en México: la tasa de Banxico, los bonos, el crédito y el tipo de cambio.", titulo_tasas, figura_tasas, [
         ("Lo que deciden los bancos centrales", ["mx_tasa_objetivo", "us_tasa_fed", "dif_tasas"]),
         ("La tasa, descontada la inflación", ["mx_tasa_real_ex", "mx_tasa_real"]),
         ("Lo que se paga por prestarle al gobierno", ["mx_cetes28", "mx_bono10", "us_bono10"]),
         ("El crédito de los bancos, sin inflación", ["mx_credito", "mx_credito_empresas", "mx_credito_consumo", "mx_credito_vivienda"]),
-        ("El peso", ["usdmxn", "mx_reservas"])], partes=["banxico", "dolar"], principal="mx_tasa_objetivo", omite="La diferencia |La decisión fue antes |Comprar cien ", extra=expectativas, sigue='<a href="/junta">Qué tasa pediría una regla</a>'),
+        ("El peso", ["usdmxn", "mx_reservas"])], partes=["banxico", "dolar"], principal="mx_tasa_objetivo", omite="La diferencia |Con ello, la diferencia |La decisión se tomó antes |Así, comprar cien ", extra=expectativas, sigue='<a href="/junta">Qué tasa pediría una regla</a>'),
     Tema("/produccion", "produccion", "Producción", "Cuánto produce México: el PIB y sus sectores, la actividad de cada mes, la industria, el consumo y la inversión.", titulo_produccion, figura_produccion, [
         ("El PIB y sus tres grandes partes", ["mx_pib", "mx_pib_primarias", "mx_pib_secundarias", "mx_pib_terciarias"]),
         ("Toda la economía, mes por mes", ["mx_igae", "mx_igae_indice", "mx_adelantado"]),
         ("La industria", ["mx_industria", "mx_construccion", "mx_manufactura"]),
         ("Quién gasta", ["mx_consumo", "mx_inversion", "mx_menudeo", "mx_confianza"]),
-        ("Estados Unidos, el principal cliente", ["us_pib", "us_industria"])], partes=["actividad"], principal="mx_igae", extra=aportan, idea="El PIB es la suma de todo lo que se produce, pero llega tarde y se revisa. Los indicadores de cada mes muestran antes hacia dónde va."),
+        ("Estados Unidos, el principal cliente", ["us_pib", "us_industria"])], partes=["actividad"], principal="mx_igae", extra=aportan, idea="El PIB es la suma de todo lo que se produce, aunque llega tarde y se revisa. Por ello conviene seguir también los indicadores de cada mes, que muestran antes hacia dónde va."),
     Tema("/empleo", "empleo", "Empleo", "Quién trabaja en México y cuánto gana.", titulo_empleo, figura_empleo, [
         ("Quién trabaja", ["mx_desempleo", "mx_informalidad", "mx_subocupacion", "mx_participacion"]),
         ("El empleo formal", ["mx_imss", "mx_imss_puestos", "mx_immex"]),
         ("Cuánto gana", ["mx_salario_real", "mx_salario_nominal"]),
-        ("Estados Unidos", ["us_desempleo", "us_nomina"])], partes=["empleo"], principal="mx_desempleo", idea="En México el desempleo abierto es bajo casi siempre. La señal está en la informalidad, las horas y el salario real.",
+        ("Estados Unidos", ["us_desempleo", "us_nomina"])], partes=["empleo"], principal="mx_desempleo", omite="En México la desocupación ", idea="En México la desocupación casi siempre es baja, por lo que dice poco por sí sola. La señal está más bien en la informalidad, en las horas que se trabajan y en el salario real.",
          sigue='<a href="/estados">La desocupación y la informalidad de cada estado</a>'),
     Tema("/exterior", "externo", "Sector externo", "Qué vende México, a quién y con qué lo compara Estados Unidos.", titulo_externo, figura_externo, [
         ("Lo que México vende y compra", ["mx_exportaciones", "mx_importaciones", "mx_balanza"]),
         ("Su lugar en las compras de Estados Unidos", ["us_imp_mexico", "us_imp_china", "us_imp_canada"]),
         ("La inversión que llega de fuera", ["mx_ied", "mx_ied_nueva"]),
-        ("Remesas y petróleo", ["mx_remesas_mes", "petroleo_wti"])], principal="us_imp_mexico", idea="Alrededor de cuatro quintas partes de lo que México exporta va a Estados Unidos, así que su ciclo industrial se siente aquí.",
+        ("Remesas y petróleo", ["mx_remesas_mes", "petroleo_wti"])], principal="us_imp_mexico", idea="Alrededor de cuatro quintas partes de lo que México exporta va a Estados Unidos, por lo que aquí se siente cuando la industria de ese país se frena o se acelera.",
          sigue='<a href="/mundo">México frente a otras siete economías</a>'),
     Tema("/finanzas", "finanzas", "Finanzas públicas", "Cuánto recibe, cuánto gasta y cuánto debe el sector público de México, como parte del PIB.", titulo_finanzas, figura_finanzas, [
         ("Lo que entra y lo que sale", ["mx_balance", "mx_ingresos", "mx_tributarios", "mx_gasto"]),
-        ("Lo que se debe", ["mx_deuda", "mx_intereses", "mx_balance_primario"])], principal="mx_balance", idea="Hay déficit cuando se gasta más de lo que se recibe. Lo que falta se pide prestado, y lo prestado paga intereses. Por eso el déficit, la deuda y los intereses se leen juntos, "
-         "y como parte del PIB, que es con lo que el país los paga."),
+        ("Lo que se debe", ["mx_deuda", "mx_intereses", "mx_balance_primario"])], principal="mx_balance", idea="Hay déficit cuando se gasta más de lo que se recibe, y lo que falta se pide prestado con intereses. Por ello, el déficit, la deuda y los intereses se leen juntos "
+         "y como parte del PIB, que es de donde el país los paga."),
     Tema("/bienestar", "bienestar", "Bienestar", "Pobreza, desigualdad e ingreso de los hogares en México.", titulo_bienestar, figura_bienestar, [
         ("Pobreza", ["mx_pobreza", "mx_pobreza_intl"]),
         ("Desigualdad", ["mx_gini", "mx_razon_deciles"]),
-        ("Ingreso y salud", ["mx_pib_pc", "mx_remesas", "mx_esperanza"])], principal="mx_pobreza", idea="Pobreza, desigualdad e ingreso se miden cada uno o dos años. Sirven para juzgar una década, no un trimestre."),
+        ("Ingreso y salud", ["mx_pib_pc", "mx_remesas", "mx_esperanza"])], principal="mx_pobreza", idea="La pobreza, la desigualdad y el ingreso se miden cada uno o dos años, así que sirven más para juzgar una década que un trimestre."),
 ]
 DE = {x.id: x for x in TEMAS}
 
@@ -288,7 +288,7 @@ def pagina(x, panel):
 <div class="relato">{texto}{idea}</div></div>{ficha}</div>
 {figura}{f'<p class="sigue">{x.sigue}</p>' if x.sigue else ""}{extra}
 <div class="todas">{r.clave(con_rango)}{r.TITULOS}{grupos}</div>
-<p class="cierre">Cada nombre abre su serie, con toda su historia y la descarga. <a href="/aprender">Cómo leer un dato</a>.</p>''')
+<p class="cierre">Cada nombre lleva a la página de su serie, donde están toda su historia y la descarga. <a href="/aprender">Cómo leer un dato</a>.</p>''')
 
 
 # ---------------------------------------------------------------- /temas
@@ -337,7 +337,7 @@ def cuadro(panel):
     return sitio.marco("/temas", titulo, "Los indicadores principales de la economía mexicana, cada uno frente a sus últimos diez años.", panel=panel, hojas=["temas"], cuerpo=f'''<h1>{escape(titulo)}</h1>
 <p class="entrada">{f"{cuales}." if cuales else "Cada renglón compara el último dato con los de diez años."}</p>
 <div class="todas cuadro">{r.clave()}{r.TITULOS}{grupos}</div>
-<p class="cierre">Fuera de lo común: más alto, o más bajo, que nueve de cada diez datos de diez años, o fuera del rango de Banxico. No dice si es buena noticia.</p>''')
+<p class="cierre">Un indicador está fuera de lo común cuando es más alto, o más bajo, que nueve de cada diez datos de los últimos diez años, o cuando sale del rango de Banxico. Eso no dice si la noticia es buena o mala.</p>''')
 
 
 RUTAS = {x.ruta: (lambda panel, x=x: pagina(x, panel)) for x in TEMAS} | {"/temas": cuadro}

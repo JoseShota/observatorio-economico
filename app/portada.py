@@ -12,8 +12,8 @@ N = carta.N
 CINCO = [("mx_pib", "Crecimiento (PIB)", "actividad"), ("mx_desempleo", "Desocupación", "empleo"), ("mx_inflacion", "Inflación", "precios"), ("mx_tasa_objetivo", "Tasa de Banxico", "banxico"), ("usdmxn", "Dólar", "dolar")]
 # Lo que mueve decisiones. Lo demás está en /agenda.
 VIGILA = ("Inflación del mes", "Inflación quincenal", "Actividad económica (IGAE)", "PIB, estimación oportuna", "PIB trimestral", "Empleo (ENOE)", "Decisión de Banxico", "Decisión de la Reserva Federal")
-PUERTAS = [("/productos", "¿Cuánto subió lo que compras?", "El precio de 292 productos, del huevo a la renta, y cuánto pesa cada uno."), ("/estados", "¿Cómo está tu estado?", "Desocupación e informalidad de las 32 entidades."),
-           ("/herramientas", "¿Y si cambian los supuestos?", "Mueve la inflación, la tasa o el dólar y mira qué pasaría."), ("/aprender", "¿Cómo se lee un dato?", "Cinco preguntas para saber si es alto, si es real y hacia dónde va.")]
+PUERTAS = [("/productos", "¿Cuánto subió lo que compras?", "El precio de 292 productos, desde el huevo hasta la renta, y cuánto pesa cada uno en el gasto."), ("/estados", "¿Cómo está tu estado?", "La desocupación y la informalidad de cada entidad, comparadas con las del país."),
+           ("/herramientas", "¿Y si cambian los supuestos?", "Mueve la inflación, la tasa o el dólar y la cuenta se rehace con tus números."), ("/aprender", "¿Cómo se lee un dato?", "Cinco preguntas que ayudan a saber si es alto, si es real y hacia dónde va.")]
 
 
 # ---------------------------------------------------------------- la economía en cinco cifras
@@ -136,7 +136,7 @@ def esperamos(panel):
     return (f'<section class="esperamos" id="esperamos"><h2 class="rotulo">Qué esperamos</h2><h3 class="dice">{escape(_intenta(_dice, O))}</h3>'
             f'<table><thead><tr><th>Pronóstico y cuándo se sabrá</th><th>Nosotros</th><th>Ocho de cada diez veces</th><th>Encuesta de Banxico</th><th>Cómo nos ha ido</th></tr></thead><tbody>{filas}</tbody></table>'
             + (f'<p class="ayuda"><b>Inflación.</b> {nota}</p>' if nota else "")
-            + '<details class="mas"><summary>Ver cómo nos ha ido</summary></details><p class="ayuda detalle">El error es el promedio de rehacer cada pronóstico con lo que se sabía en su fecha. <a href="/pronosticos">Cómo se hacen y se califican</a></p></section>') if filas else ""
+            + '<details class="mas"><summary>Ver cómo nos ha ido</summary></details><p class="ayuda detalle">Ese error es el promedio que resulta de rehacer cada pronóstico con lo que se sabía en su fecha. <a href="/pronosticos">Cómo se hacen y se califican</a></p></section>') if filas else ""
 
 
 # ---------------------------------------------------------------- qué vigilar

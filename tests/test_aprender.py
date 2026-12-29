@@ -63,7 +63,7 @@ def test_las_cinco_preguntas_con_el_dato_de_diciembre(fijo):
     assert f"dan {num(sum(v[-6:]) / 6)} %; las seis anteriores, {num(sum(v[-12:-6]) / 6)} %" in r["¿Hacia dónde va?"][1] and r["¿Hacia dónde va?"][0] == "Los precios suben más rápido."
     T = a.Todo(fijo)  # la tasa de diciembre ya se sabe, aunque el mes no termine
     b = T.piezas["tasa-de-banxico"]
-    assert "hace un año estaba en 7.00 %, así que bajó 0.75 puntos" in llano(" ".join(a.nivel(b, T)[1])) and a.rumbo(b, T)[0] == "Sin cambios desde noviembre de 2026."
+    assert "Hace un año estaba en 7.00 %, así que bajó 0.75 puntos" in llano(" ".join(a.nivel(b, T)[1])) and a.rumbo(b, T)[0] == "Sin cambios desde noviembre de 2026."
 
 
 def test_las_doce_piezas_contestan_todo_con_el_dato_de_hoy(sitio_):
@@ -147,7 +147,7 @@ def test_efecto_base_y_recuperacion(fijo):
     def dice(v, antes):
         T = a.Todo(con(fijo, mx_igae=ultimo(v, antes)), DIA)
         return llano(" ".join(a.nivel(T.piezas["actividad"], T)[1]))
-    assert "Una parte del avance es recuperación. Eso es el efecto base." in dice(5.0, -2.0) and "un nivel 2.9 % arriba de hace dos años" in dice(5.0, -2.0)
+    assert "Una parte del avance es recuperación. A eso se le llama efecto base." in dice(5.0, -2.0) and "un nivel 2.9 % arriba de hace dos años" in dice(5.0, -2.0)
     assert "Todo el avance es recuperación" in dice(1.0, -5.0) and "un nivel 4.0 % abajo" in dice(1.0, -5.0)
     assert "Una parte de la caída es regreso" not in dice(-1.0, 5.0) and "La caída no borra lo ganado" in dice(-1.0, 5.0) and "cuánto menos se produjo" in dice(-1.0, 5.0)
     assert not any("recuperación" in x or "efecto base" in x for x in (dice(2.0, 3.0), dice(-22.1, 0.2), dice(4.0, -0.4)))  # un año antes casi quieto no explica nada
@@ -161,9 +161,9 @@ def test_en_la_inflacion_dice_si_lo_raro_es_lo_que_entra_o_lo_que_sale(fijo):
         T = a.Todo(con(fijo, mx_inflacion_q=lambda d: d.update({p: anual, t.corre(p, 1): antes})), DIA)
         T.e["quincenas"] = q | {p: entra, t.corre(p, 24): sale}
         return llano(" ".join(a.nivel(T.piezas["inflacion"], T)[1]))
-    assert "Lo raro fue la de hace un año: es efecto base." in dice(.42, -.30, 4.5, 3.8) and "Lo raro es la de ahora, así que no es solo efecto base." in dice(1.0, .4, 4.4, 3.8)
+    assert "Lo raro fue la de hace un año, así que es efecto base." in dice(.42, -.30, 4.5, 3.8) and "Lo raro es la de ahora, así que no es solo efecto base." in dice(1.0, .4, 4.4, 3.8)
     assert "común" not in dice(.45, .40, 3.85, 3.80) and "bajó de 4.00 a 3.60 % porque entró una quincena con 0.00 % y salió la de hace un año, con 0.40 %" in dice(0.0, .40, 3.6, 4.0)
-    assert "La cifra anual no cambió: la que entró, con 0.40 %, se parece a la que salió, con 0.40 %." in dice(.40, .40, 3.8, 3.8) and "porque" not in dice(.10, .40, 4.0, 3.8)  # no cuadra: no lo dice
+    assert "La cifra anual no cambió, pues la que entró, con 0.40 %, se parece a la que salió, con 0.40 %." in dice(.40, .40, 3.8, 3.8) and "porque" not in dice(.10, .40, 4.0, 3.8)  # no cuadra: no lo dice
 
 
 def test_si_falta_una_serie_la_pagina_sigue(sitio_):

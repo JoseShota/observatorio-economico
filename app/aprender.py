@@ -33,39 +33,39 @@ PIEZAS = {
     "inflacion": Z("mx_inflacion", "Inflación", "la inflación", (1, 3), (2, 1), "/precios", "Es cuánto se encarece la vida.",
                    "INEGI anota cada quincena lo que cuesta la misma canasta de 292 productos y la compara con la de un año antes.", dec=2, parte="precios", sale=["Inflación quincenal", "Inflación del mes"]),
     "tasa-de-banxico": Z("mx_tasa_objetivo", "Tasa de Banxico", "la tasa de Banxico", (1, 2), (0, 1), "/tasas", "Es el precio del dinero.",
-                         "La decide la Junta de Gobierno del Banco de México, casi siempre ocho veces al año. De ella parten los demás intereses.", dec=2, anual=False, parte="banxico", sale=["Decisión de Banxico"]),
+                         "La decide la Junta de Gobierno del Banco de México, casi siempre ocho veces al año, y de ella parten los demás intereses.", dec=2, anual=False, parte="banxico", sale=["Decisión de Banxico"]),
     "dolar": Z("usdmxn", "Dólar", "el dólar", (0, 2), (1, 0), "/tasas", "Es el precio de lo que viene de fuera.",
                "El Banco de México lo calcula cada día con lo que cotizan los bancos.", dec=2, anual=False, parte="dolar"),
     "actividad": Z("mx_igae", "Actividad", "la actividad", (2, 1), (0, 3), "/produccion", "Es cuánto produce el país.",
                    "INEGI junta cada mes el campo, la industria y los servicios en un indicador, el IGAE, que adelanta al PIB.", parte="actividad", sale=["Actividad económica (IGAE)"]),
     "desocupacion": Z("mx_desempleo", "Desocupación", "la desocupación", (2, 0), (1, 3), "/empleo", "Es la gente que busca trabajo y no lo encuentra.",
-                      "INEGI lo pregunta cada mes en una encuesta a hogares, la ENOE. Se cuenta como parte de quienes trabajan o buscan trabajo.", anual=False, parte="empleo", sale=["Empleo (ENOE)"]),
+                      "INEGI lo pregunta cada mes en la ENOE, una encuesta a hogares, y lo cuenta como parte de quienes trabajan o buscan trabajo.", anual=False, parte="empleo", sale=["Empleo (ENOE)"]),
     "consumo": Z("mx_consumo", "Consumo", "el consumo", (2, 2), (1, 2), "/produccion", "Es lo que gastan los hogares.",
-                 "INEGI estima cada mes los bienes y servicios que compran, hechos aquí o importados.", sale=["Consumo privado"]),
-    "inversion": Z("mx_inversion", "Inversión", "la inversión", (1, 1), (0, 2), "/produccion", "Es lo que permitirá producir mañana.",
-                   "INEGI suma lo que se gasta en máquinas, equipo y construcción.", sale=["Inversión fija"]),
+                 "INEGI estima cada mes los bienes y servicios que compran, tanto los hechos aquí como los importados.", sale=["Consumo privado"]),
+    "inversion": Z("mx_inversion", "Inversión", "la inversión", (1, 1), (0, 2), "/produccion", "Es lo que se gasta hoy para poder producir mañana.",
+                   "INEGI suma cada mes las compras de máquinas y equipo y lo que se construye.", sale=["Inversión fija"]),
     "fabricas": Z("mx_manufactura", "Fábricas", "las fábricas", (1, 0), (1, 4), "/produccion", "Es lo que sale de las fábricas del país.",
-                  "INEGI mide cada mes cuánto producen, no a qué precio lo venden.", sale=["Actividad industrial"]),
+                  "INEGI mide cada mes cuánto producen, sin importar a qué precio lo venden.", sale=["Actividad industrial"]),
     "salario": Z("mx_salario_real", "Salario real", "el salario real", (3, 2), (2, 2), "/empleo", "Es lo que alcanza a comprar una hora de trabajo.",
-                 "Se calcula aquí: el pago por hora en las fábricas, que publica la OCDE con datos de INEGI, menos el alza de precios."),
+                 "Se calcula aquí, al descontar el alza de precios del pago por hora en las fábricas que publica la OCDE con datos de INEGI."),
     "petroleo": Z("petroleo_wti", "Petróleo", "el petróleo", (0, 3), (2, 0), "/exterior", "Es el precio de la energía.",
-                  "El WTI es el barril que sirve de referencia en Estados Unidos. La mezcla mexicana suele venderse más barata.", dec=2, anual=False, fuera=True),
+                  "El WTI es el barril que sirve de referencia en Estados Unidos, aunque la mezcla mexicana suele venderse más barata.", dec=2, anual=False, fuera=True),
     "tasa-de-la-fed": Z("us_tasa_fed", "Tasa de la Fed", "la tasa de la Fed", (0, 1), (0, 0), "/tasas", "Es el precio del dinero en Estados Unidos.",
-                        "La decide un comité de la Reserva Federal, que anuncia un rango. Aquí va el tope.", dec=2, anual=False, sale=["Decisión de la Reserva Federal"], fuera=True),
+                        "La decide un comité de la Reserva Federal, que anuncia un rango del que aquí va el tope.", dec=2, anual=False, sale=["Decisión de la Reserva Federal"], fuera=True),
     "industria-de-eua": Z("us_industria", "Industria de EUA", "la industria de Estados Unidos", (0, 0), (0, 4), "/produccion", "Es el principal cliente de las fábricas mexicanas.",
                           "La Reserva Federal mide cada mes lo que producen sus fábricas, sus minas y sus plantas de luz y gas.", fuera=True)}
 DEL_DIA = dict(precios="inflacion", banxico="tasa-de-banxico", dolar="dolar", actividad="actividad", empleo="desocupacion")  # la parte que encabeza la Carta
 
 FLECHAS = [
     ("industria-de-eua", "fabricas", "Cuando Estados Unidos produce más, pide más partes y autos a las fábricas mexicanas."),
-    ("fabricas", "desocupacion", "Más pedidos significan más contrataciones, y baja la desocupación."),
+    ("fabricas", "desocupacion", "Con más pedidos hay más contrataciones y, con ello, baja la desocupación."),
     ("fabricas", "actividad", "Lo que sale de las fábricas es parte de lo que produce el país."),
-    ("desocupacion", "salario", "Con menos gente buscando trabajo, las empresas pagan más para atraerla."),
-    ("salario", "consumo", "Un salario que compra más se convierte en gasto de los hogares."),
+    ("desocupacion", "salario", "Cuando hay menos gente buscando trabajo, las empresas pagan más para atraerla."),
+    ("salario", "consumo", "Si el salario alcanza para más, los hogares gastan más."),
     ("consumo", "inflacion", "Si se gasta más rápido de lo que se produce, los precios suben."),
-    ("consumo", "actividad", "Lo que compran los hogares es la parte más grande de la economía: si gastan más, se produce más."),
+    ("consumo", "actividad", "Lo que compran los hogares es la parte más grande de la economía, así que si gastan más, se produce más."),
     ("petroleo", "inflacion", "El petróleo caro sube el transporte y la energía, y de ahí pasa a otros precios."),
-    ("dolar", "inflacion", "Un dólar más caro encarece lo importado. El efecto es parcial y tarda meses."),
+    ("dolar", "inflacion", "Un dólar más caro encarece lo importado, aunque el efecto es parcial y tarda meses."),
     ("inflacion", "salario", "La inflación se come una parte del aumento de los salarios."),
     ("inflacion", "tasa-de-banxico", "Si la inflación se aleja de 3 %, Banxico sube la tasa o tarda más en bajarla."),
     ("tasa-de-la-fed", "dolar", "Si la Fed sube su tasa, el dólar rinde más y el peso tiende a perder valor."),
@@ -73,8 +73,8 @@ FLECHAS = [
     ("tasa-de-banxico", "dolar", "Una tasa alta en México atrae capital, y el dólar tiende a bajar."),
     ("tasa-de-banxico", "inversion", "Un crédito más caro significa menos proyectos nuevos."),
     ("tasa-de-banxico", "consumo", "Con tasas altas, las familias compran menos a crédito."),
-    ("inversion", "actividad", "Construir y comprar máquinas es producir hoy, y permite producir más mañana."),
-    ("inversion", "desocupacion", "Construir y equipar plantas crea empleo."),
+    ("inversion", "actividad", "Construir y comprar máquinas cuenta como producción de hoy y permite producir más mañana."),
+    ("inversion", "desocupacion", "Construir y equipar una planta crea empleo."),
     ("actividad", "desocupacion", "Para producir más hace falta más gente.")]
 ORDEN = ["industria-de-eua", "fabricas", "actividad", "desocupacion", "salario", "consumo", "inflacion", "tasa-de-banxico", "inversion", "dolar", "tasa-de-la-fed", "petroleo"]
 
@@ -175,7 +175,7 @@ def en_pesos(D, T):
     if D.id == "inflacion":
         return f"El carrito que hace un año se llenaba con 1,000 pesos hoy se llena con {mil}, si lleva lo mismo que compra en promedio un hogar del país."
     if D.id == "tasa-de-banxico":
-        return f"Pedir prestados 1,000 pesos por un año a esa tasa cuesta {pesos(10 * v)} de interés. A una familia el banco le cobra más, pero parte de ahí."
+        return f"Pedir prestados 1,000 pesos por un año a esa tasa cuesta {pesos(10 * v)} de interés. A una familia el banco le cobra más, aunque parte de ahí."
     if D.id == "tasa-de-la-fed":
         b = T.piezas.get("tasa-de-banxico")
         return f"Prestar 1,000 dólares por un año a esa tasa deja {pesos(10 * v)} de interés." + (f" Prestar 1,000 pesos a la de Banxico deja {pesos(10 * b.v)}." if b else "")
@@ -214,7 +214,7 @@ def encaja(D, T):
     varias = z["texto"].startswith("las ")
     texto = [z["quien"]]
     if not ca and z["fuera"]:
-        texto.append(f"Llega de fuera: México {_pron(z)} recibe, no {_pron(z)} decide.")
+        texto.append(f"Llega de fuera, así que México {_pron(z)} recibe pero no {_pron(z)} decide.")
     if z["parte"] and T.vivo:
         texto.append(f'Qué pasó esta vez está en <a href="/#{z["parte"]}">la Carta de hoy</a>.')
     li = lambda xs: "".join(f'<li><a href="/aprender/{k}">{PIEZAS[k]["nombre"]}</a></li>' for k, _ in xs)
@@ -257,7 +257,7 @@ def alto(D, T):
     texto.append((compara if rango else mayus(compara)) + ".")
     texto.append(f"En ocho de cada diez {dato[4:]} estuvo entre {D.n(p10, False)} y {D.n(p90)}." if D.u else f"En ocho de cada diez {dato[4:]} estuvo entre {D.n(p10)} y {D.n(p90)}.")
     if D.id == "desocupacion" and pc <= 30:
-        texto.append("En México casi siempre es baja: sin un seguro de desempleo, pocos pueden dedicarse solo a buscar.")
+        texto.append("En México casi siempre es baja, pues sin un seguro de desempleo pocos pueden dedicarse solo a buscar.")
     X, cajas = escala(D, rango), [0] * CAJAS
     fuera = 0
     for x in v:
@@ -294,17 +294,17 @@ def nivel(D, T):
     """3. ¿Es el nivel o es el cambio?"""
     a = D.hace(D.ciclo)
     if not D.z["anual"]:
-        texto = {"tasa-de-banxico": "Dice en cuánto está la tasa, no cuánto se movió.", "tasa-de-la-fed": "Dice en cuánto está la tasa, no cuánto se movió.", "dolar": "Dice cuánto cuesta un dólar, no si subió.",
-                 "petroleo": "Dice cuánto cuesta un barril, no si subió.", "desocupacion": "Dice cuánta gente busca trabajo, no si es más o menos que antes."}[D.id]
+        texto = {"tasa-de-banxico": "Dice en cuánto está la tasa, pero no cuánto se movió.", "tasa-de-la-fed": "Dice en cuánto está la tasa, pero no cuánto se movió.", "dolar": "Dice cuánto cuesta un dólar, pero no si subió.",
+                 "petroleo": "Dice cuánto cuesta un barril, pero no si subió.", "desocupacion": "Dice cuánta gente busca trabajo, pero no si es más o menos que antes."}[D.id]
         texto = [texto]
         if a is not None:
             if D.v == a:
-                texto.append(f"Para ver el cambio hay que compararla: hace un año estaba igual, en {D.n()}.")
+                texto.append(f"Para ver el cambio hay que compararla con la de hace un año, que era igual, de {D.n()}.")
             elif D.u:
                 dif = round(D.v - a, D.dec)
-                texto.append(f"Para ver el cambio hay que compararla: hace un año estaba en {D.n(a)}, así que {'subió' if dif > 0 else 'bajó'} {num(abs(dif), D.dec)} {liga('puntos', 'puntos')}. Son puntos y no por ciento, porque la cifra ya es un porcentaje.")
+                texto.append(f"Para ver el cambio hay que compararla con otra fecha. Hace un año estaba en {D.n(a)}, así que {'subió' if dif > 0 else 'bajó'} {num(abs(dif), D.dec)} {liga('puntos', 'puntos')}. Se dice puntos y no por ciento porque la cifra ya es un porcentaje.")
             else:
-                texto.append(f"Para ver el cambio hay que compararlo: frente al promedio de {t.periodo(t.corre(D.mes, 12))} {'no cambió' if not round((D.v / a - 1) * 100, 1) else _cambio((D.v / a - 1) * 100)}.")
+                texto.append(f"Para ver el cambio hay que compararlo y, frente al promedio de {t.periodo(t.corre(D.mes, 12))}, {'no cambió' if not round((D.v / a - 1) * 100, 1) else _cambio((D.v / a - 1) * 100)}.")
         if D.id == "desocupacion":
             texto.append("Puede bajar porque más gente encontró trabajo o porque dejó de buscar.")
         datos = [o for o in D.datos if o[0] >= t.corre(D.mes, 2 * D.ciclo)]
@@ -314,25 +314,25 @@ def nivel(D, T):
         return "Es un nivel.", texto, fig
 
     if D.id == "inflacion":
-        texto = ["Dice qué tan rápido suben los precios, no si están altos." + (" Si el número baja sin llegar a cero, siguen subiendo, más despacio." if D.v > 0 else "")]
+        texto = ["Dice qué tan rápido suben los precios, pero no si están altos." + (" Si el número baja sin llegar a cero, siguen subiendo, aunque más despacio." if D.v > 0 else "")]
         m = {p: v for p, v in (T.e["quincenas"] if D.q else dict(T.S["mx_inflacion_mes"]["datos"])).items()}
         h, b = (round(m[p], 2) if p in m else None for p in (D.p, t.corre(D.p, D.ciclo)))
         if None not in (h, b) and ((h - b) * (D.v - D.antes) > 0 or D.v == D.antes):  # la identidad se cumple con las cifras redondeadas
             una, la, el = ("una quincena", "la", "la que entró") if D.q else ("un mes", "el", "el que entró")
             if D.v == D.antes:
-                texto.append(f"La cifra anual no cambió: {el}, con {num(h)}{N}%, se parece {'a la' if D.q else 'al'} que salió, con {num(b)}{N}%.")
+                texto.append(f"La cifra anual no cambió, pues {el}, con {num(h)}{N}%, se parece {'a la' if D.q else 'al'} que salió, con {num(b)}{N}%.")
             else:
                 texto.append(f"La cifra anual {'subió' if D.v > D.antes else 'bajó'} de {D.n(D.antes, False)} a {D.n()} porque entró {una} con {num(h)}{N}% y salió {la} de hace un año, con {num(b)}{N}%.")
                 comun = [m[p] for p in (t.corre(D.p, D.ciclo * k) for k in range(1, 11)) if p in m]
                 if abs(D.v - D.antes) >= .1 and len(comun) >= 8:
                     c = round(dibujo.cuantil(comun, .5), 2)
-                    raro = f"Lo raro fue {la} de hace un año: es {liga('efecto-base')}." if abs(b - c) > abs(h - c) else f"Lo raro es {la} de ahora, así que no es solo {liga('efecto-base')}."
+                    raro = f"Lo raro fue {la} de hace un año, así que es {liga('efecto-base')}." if abs(b - c) > abs(h - c) else f"Lo raro es {la} de ahora, así que no es solo {liga('efecto-base')}."
                     texto.append(f"En esas fechas lo común es {num(c)}{N}%. <em>{raro}</em>")
         return "Es un cambio.", texto, _camino(D, "Lo que costaba 100 pesos hace dos años, hace uno y hoy.", 2)
 
-    texto = [{"actividad": "Dice cuánto más se produjo que un año antes, no cuánto se produjo.", "consumo": "Dice cuánto más se gastó que un año antes, no cuánto se gastó.", "inversion": "Dice cuánto más se invirtió que un año antes, no cuánto se invirtió.",
-              "fabricas": "Dice cuánto más se fabricó que un año antes, no cuánto se fabricó.", "industria-de-eua": "Dice cuánto más se produjo que un año antes, no cuánto se produjo.",
-              "salario": "Dice cuánto más compra el pago que un año antes, no si es alto o bajo."}[D.id]]
+    texto = [{"actividad": "Dice cuánto más se produjo que un año antes, pero no cuánto se produjo en total.", "consumo": "Dice cuánto más se gastó que un año antes, pero no cuánto se gastó en total.", "inversion": "Dice cuánto más se invirtió que un año antes, pero no cuánto se invirtió en total.",
+              "fabricas": "Dice cuánto más se fabricó que un año antes, pero no cuánto se fabricó en total.", "industria-de-eua": "Dice cuánto más se produjo que un año antes, pero no cuánto se produjo en total.",
+              "salario": "Dice cuánto más compra el pago que un año antes, pero no si es alto o bajo."}[D.id]]
     if D.v < 0:
         texto[0] = texto[0].replace("cuánto más", "cuánto menos")
     c = _dos_anios(D)
@@ -340,12 +340,12 @@ def nivel(D, T):
         suma = round(c[2] - 100, 1)
         total = f"{'arriba' if suma > 0 else 'abajo'} de hace dos años"
         antes = f"Se compara con un año en que {'no hubo cambio' if not a else _cambio(a, 'había subido', 'había caído')}"
-        texto.append(f"{antes}. Juntos, los dos años dejan {'el nivel donde estaba' if not suma else f'un nivel {num(abs(suma), 1)}{N}% {total}'}.")
+        texto.append(f"{antes} y, juntos, los dos años dejan {'el nivel donde estaba' if not suma else f'un nivel {num(abs(suma), 1)}{N}% {total}'}.")
         cuenta_ = abs(a) > .5 and abs(a) >= abs(D.v) / 4
         if a < 0 < D.v and cuenta_:
-            texto.append(f"<em>{'Todo el avance es recuperación' if suma <= 0 else 'Una parte del avance es recuperación'}.</em> Eso es el {liga('efecto-base')}.")
+            texto.append(f"<em>{'Todo el avance es recuperación' if suma <= 0 else 'Una parte del avance es recuperación'}.</em> A eso se le llama {liga('efecto-base')}.")
         elif D.v < 0 < a and cuenta_:
-            texto.append(f"<em>{'Una parte de la caída es regreso' if suma < 0 else 'La caída no borra lo ganado'}.</em> Eso es el {liga('efecto-base')}.")
+            texto.append(f"<em>{'Una parte de la caída es regreso' if suma < 0 else 'La caída no borra lo ganado'}.</em> A eso se le llama {liga('efecto-base')}.")
     x = T.S.get("mx_igae_indice")
     if D.id == "actividad" and x:
         z = [o for o in x["datos"] if o[0] >= t.corre(D.p, 36)]
@@ -406,7 +406,7 @@ def rumbo(D, T):
         f = next((x for x in (X or {}).get("filas", []) if x["nombre"] == f"Dólar al cierre de {cierre}"), None)
         if D.id == "dolar" and f:
             texto.append(f"Los especialistas que {liga('encuesta', 'encuesta Banxico')} lo ven en {num(f['valor'])} pesos al cierre de {cierre}.")
-        texto.append("<em>Un precio que cambia todos los días puede dar la vuelta sin aviso.</em>")
+        texto.append("<em>Como cambia todos los días, puede dar la vuelta sin aviso.</em>")
     else:
         x = _tendencia(D)
         if not x:
@@ -423,7 +423,7 @@ def rumbo(D, T):
         else:
             corta = "Crece más rápido." if va > 0 and m1 > 0 else "Crece más despacio." if va < 0 and m1 > 0 else "Cae menos que antes." if va > 0 else "Cae."
         k = {3: "los últimos tres meses", 6: "las últimas seis quincenas"}[D.k]
-        texto.append(f"En promedio, {k} dan {D.n(m1)}; {'las seis' if D.q else 'los tres'} anteriores, {D.n(m0)}. Un solo dato no hace tendencia.")
+        texto.append(f"En promedio, {k} dan {D.n(m1)}; {'las seis' if D.q else 'los tres'} anteriores, {D.n(m0)}. Se comparan promedios porque un solo dato no hace tendencia.")
         s = T.S.get("mx_subyacente_q" if D.q else "mx_subyacente")
         if D.id == "inflacion" and s and s["datos"][-1][0] == D.p:
             texto.append(f"La {liga('subyacente', 'subyacente')}, que quita lo que más brinca, está en {num(s['datos'][-1][1])}{N}%.")
@@ -471,23 +471,23 @@ def _cuenta_salario(T, hoy=False):
         return "", ""
     p, w, i, r = x
     verbo = lambda v: "no cambió" if not v else _cambio(v)
-    frase = f"En {t.periodo(p)} el pago por hora en las fábricas {verbo(w)} en un año y los precios {'no cambiaron' if not i else _cambio(i, 'subieron', 'bajaron')}: compró {'lo mismo' if not r else f'{num(abs(r), 1)}{N}% ' + ('más' if r > 0 else 'menos')}."
-    return frase, _figura("Cambio en un año. No es una resta exacta: el aumento también se gasta a precios nuevos.", cuenta([("Lo que dice el recibo", w, False), ("El alza de precios", i, False), ("Lo que compra", r, hoy)], 1, frase))
+    frase = f"En {t.periodo(p)} el pago por hora en las fábricas {verbo(w)} en un año y los precios {'no cambiaron' if not i else _cambio(i, 'subieron', 'bajaron')}, así que compró {'lo mismo' if not r else f'{num(abs(r), 1)}{N}% ' + ('más' if r > 0 else 'menos')}."
+    return frase, _figura("Cambio en un año. No es una resta exacta, pues el aumento también se gasta a precios nuevos.", cuenta([("Lo que dice el recibo", w, False), ("El alza de precios", i, False), ("Lo que compra", r, hoy)], 1, frase))
 
 
-PANADERIA = ('<div class="ejemplo-corto"><p class="medida">Por ejemplo</p><p>Una panadería vende 100 panes a 10 pesos: cobra 1,000. Al año siguiente vende los mismos 100 panes a 11 pesos y cobra 1,100.</p>'
-             '<p>En nominal creció 10 %. En real no creció: son los mismos panes.</p></div>')
+PANADERIA = ('<div class="ejemplo-corto"><p class="medida">Por ejemplo</p><p>Una panadería vende 100 panes a 10 pesos y cobra 1,000. Al año siguiente vende los mismos 100 panes a 11 pesos y cobra 1,100.</p>'
+             '<p>En términos nominales creció 10 %, aunque en términos reales no creció, pues son los mismos panes.</p></div>')
 
 
 def real(D, T):
     """5. ¿Es nominal o es real?"""
     frase, fig = _cuenta_salario(T, D.id == "salario")
     if D.id == "inflacion":
-        return "Es la vara que separa lo uno de lo otro.", [f"{liga('nominal', 'Nominal')} es lo que dice el recibo; real, lo que alcanza a comprar. Un sueldo que en el año sube menos de {D.n()} compra menos que antes." if D.v > 0 else f"{liga('nominal', 'Nominal')} es lo que dice el recibo; real, lo que alcanza a comprar.", frase], fig
+        return "Es la vara que separa lo nominal de lo real.", [f"{liga('nominal', 'Nominal')} es lo que dice el recibo y real, lo que alcanza a comprar. Así, un sueldo que en el año sube menos de {D.n()} compra menos que antes." if D.v > 0 else f"{liga('nominal', 'Nominal')} es lo que dice el recibo y real, lo que alcanza a comprar.", frase], fig
     if D.id == "salario":
         return "Es real.", [f"Ya se le quitó el alza de precios, así que dice lo que el pago alcanza a comprar. {frase}"], fig
     if D.id == "desocupacion":
-        return "Ni lo uno ni lo otro.", [f"Cuenta personas, no pesos. Lo {liga('nominal', 'nominal y lo real')} importan en lo que ganan quienes sí trabajan. {frase}"], fig
+        return "Ninguna de las dos cosas.", [f"Cuenta personas y no pesos. La diferencia entre lo {liga('nominal', 'nominal y lo real')} importa, en cambio, en lo que ganan quienes sí trabajan. {frase}"], fig
     if D.id == "tasa-de-banxico":
         y = T.S.get("mx_esperada_12m")
         texto = ["Para saber cuánto pesa hay que quitarle la inflación."]
@@ -495,10 +495,10 @@ def real(D, T):
         if y:
             i = round(y["datos"][-1][1], 2)
             r = round(D.v - i, 2)
-            texto.append(f"Los especialistas esperan {num(i)}{N}% en un año: la {liga('tasa-real')} es de {num(r)}{N}%.")
+            texto.append(f"Los especialistas esperan {num(i)}{N}% en un año, por lo que la {liga('tasa-real')} es de {num(r)}{N}%.")
             x = decisiones.neutral(T.dia)
             if x:
-                texto.append(f"<em>{'Queda arriba' if r > x['a'] else 'Queda abajo' if r < x['de'] else 'Queda dentro'} del rango {liga('neutral', 'neutral')}, de {x['de']} a {x['a']}{N}%: {'frena a la economía' if r > x['a'] else 'empuja a la economía' if r < x['de'] else 'ni frena ni empuja a la economía con claridad'}.</em>")
+                texto.append(f"<em>{'Queda arriba' if r > x['a'] else 'Queda abajo' if r < x['de'] else 'Queda dentro'} del rango {liga('neutral', 'neutral')}, de {x['de']} a {x['a']}{N}%, así que {'frena a la economía' if r > x['a'] else 'empuja a la economía' if r < x['de'] else 'ni frena ni empuja a la economía con claridad'}.</em>")
             fig = _figura("La tasa, la inflación que se espera a un año y la resta.", cuenta([("Tasa de Banxico", D.v, True), ("Inflación esperada", i, False), ("Tasa real", r, False)], 2, f"Tasa de {D.n()} menos inflación esperada de {num(i)} %: tasa real de {num(r)} %."))
         return "Es nominal.", texto, fig
     us = T.S.get("us_inflacion")
@@ -507,7 +507,7 @@ def real(D, T):
         if us:
             p, i = us["datos"][-1][0], round(us["datos"][-1][1], 2)
             r = round(D.v - i, 2)
-            texto.append(f"En {t.periodo(p)} los precios de allá {_cambio(i, 'subían', 'bajaban', dec=2)} al año. Descontados, la tasa queda en {num(r)}{N}%.")
+            texto.append(f"En {t.periodo(p)} los precios de allá {_cambio(i, 'subían', 'bajaban', dec=2)} al año. Al descontarlos, la tasa queda en {num(r)}{N}%.")
             fig = _figura("La tasa, la inflación de Estados Unidos y la resta.", cuenta([("Tasa de la Fed", D.v, True), ("Inflación de allá", i, False), ("Lo que queda", r, False)], 2, f"Tasa de {D.n()} menos inflación de {num(i)} %: quedan {num(r)} %."))
         return "Es nominal.", texto, fig
     if D.id == "dolar":
@@ -521,8 +521,8 @@ def real(D, T):
                 fig = _figura(f"Cambio en un año, {t.periodo(p)}. El dólar, en promedio del mes.", cuenta([("El dólar", x, False), ("Precios en México", y, False), ("Precios en Estados Unidos", z, False)], 1, f"El dólar cambió {num(x, 1)} %, los precios en México {num(y, 1)} % y en Estados Unidos {num(z, 1)} %."))
         return "Es nominal.", texto, fig
     if D.id == "petroleo":
-        return "Es nominal, y en dólares.", ["No descuenta la inflación, así que un barril de 80 dólares hoy compra menos que uno de 80 hace diez años. En pesos cambia además con el dólar: puede encarecerse aquí aunque afuera no se mueva."], PANADERIA
-    return "Es real.", [f"Ya se le quitó el alza de precios. Lo que cambia es la cantidad de cosas, no lo que cuestan. Es lo contrario de un dato {liga('nominal', 'nominal')}, que mezcla las dos."], PANADERIA
+        return "Es nominal, y en dólares.", ["No descuenta la inflación, así que un barril de 80 dólares hoy compra menos que uno de 80 hace diez años. Además, en pesos cambia con el dólar, por lo que puede encarecerse aquí aunque afuera no se mueva."], PANADERIA
+    return "Es real.", [f"Ya se le quitó el alza de precios, así que lo que cambia es la cantidad de cosas y no lo que cuestan. Un dato {liga('nominal', 'nominal')}, en cambio, mezcla las dos."], PANADERIA
 
 
 PREGUNTAS = [("¿Dónde encaja?", encaja), ("¿Es alto o es bajo?", alto), ("¿Es el nivel o es el cambio?", nivel), ("¿Hacia dónde va?", rumbo), ("¿Es nominal o es real?", real)]
@@ -590,7 +590,7 @@ def _ficha(T, k, id):
     z, D, ca, ef = PIEZAS[k], T.piezas[k], T.causas(k), T.efectos(k)
     li = lambda xs: "".join(f'<li><a href="/aprender/{b}#mapa" data-ir="{b}">{PIEZAS[b]["nombre"]}</a>. {escape(x)}</li>' for b, x in xs)
     unidad = {"dolar": " pesos", "petroleo": " dólares por barril"}.get(k, " en un año" if z["anual"] else "")
-    entra = f"<ul>{li(ca)}</ul>" if ca else f"<p>En este mapa llega de fuera: México {_pron(z)} recibe, no {_pron(z)} decide.</p>"
+    entra = f"<ul>{li(ca)}</ul>" if ca else f"<p>En este mapa llega de fuera, pues México {_pron(z)} recibe pero no {_pron(z)} decide.</p>"
     return (f'<div class="ficha" data-f="{k}"{"" if k == id else " hidden"}><div><h3>Qué mueve {_al(z["texto"])}</h3>{entra}</div>'
             f'<div class="medio"><h3>{z["nombre"]}</h3><p>{z["es"]}</p><p>{D.n()}{unidad}, {D.cuando}.</p><p><a href="/aprender/{k}">Sus cinco preguntas</a></p></div>'
             f'<div><h3>A quién mueve{"n" if _pron(z) == "las" else ""} {z["texto"]}</h3><ul>{li(ef)}</ul></div></div>')
@@ -598,11 +598,11 @@ def _ficha(T, k, id):
 
 def mapa(T, id):
     clave = lambda c, x: f'<span><svg class="flecha {c}" viewBox="0 0 34 12" aria-hidden="true"><path class="tallo" d="M1 6H25"/><path class="punta" d="M24 1L33 6L24 11Z"/></svg>{x}</span>'
-    return (f'<section id="mapa"><h2>Cómo se conecta la economía</h2><p class="ayuda">Ningún dato vive solo. Elige una pieza para ver qué la mueve y a quién mueve. En cada una va el último dato y, en chico, el de un año antes.</p>'
+    return (f'<section id="mapa"><h2>Cómo se conecta la economía</h2><p class="ayuda">Ningún dato se mueve solo. Elige una pieza para ver qué la mueve y a quién mueve; en cada una va el último dato y, en chico, el de un año antes.</p>'
             f'<div class="leyenda">{clave("entra", "llega a la pieza elegida: qué la mueve")}{clave("sale", "sale de ella: a quién mueve")}</div>'
             f'<div class="circuito" data-orden="{" ".join(k for k in ORDEN if k in T.piezas)}">{_trazos(T, id, GRANDE, "mapa-grande")}{_trazos(T, id, CHICO, "mapa-chico")}{"".join(_nodo(T, k, id) for k in ORDEN if k in T.piezas)}</div>'
             f'<div class="fichas" aria-live="polite">{"".join(_ficha(T, k, id) for k in ORDEN if k in T.piezas)}</div>'
-            '<p class="ayuda">Son relaciones típicas y cada una tarda distinto. No siempre mandan: en 2020 y 2021 varias se rompieron a la vez.</p></section>')
+            '<p class="ayuda">Son relaciones típicas y cada una tarda distinto, aunque no siempre se cumplen. En 2020 y 2021, por ejemplo, varias se rompieron a la vez.</p></section>')
 
 
 # ---------------------------------------------------------------- 6. las páginas
@@ -656,8 +656,8 @@ def _termometro(T):
     if not n:
         return ""
     tit = f"{NUMERO[raros]} de estos {NUMERO[n].lower()} indicadores {'está' if raros < 2 else 'están'} en un nivel poco común"
-    return (f'<section id="alto"><h2>{tit}</h2><p class="ayuda">¿Es alto o es bajo? Un número solo no lo dice: hay que ponerlo junto a sus últimos diez años. La franja es donde cayeron ocho de cada diez meses; '
-            f'la raya gruesa, el dato anterior, y el punto, el último. Poco común es quedar fuera de la franja. En los dos de precios, el corchete es el {liga("meta")}.</p><div class="renglones termo">{filas}</div></section>')
+    return (f'<section id="alto"><h2>{tit}</h2><p class="ayuda">¿Es alto o es bajo? Un número solo no lo dice, por lo que hay que ponerlo junto a sus últimos diez años. La franja señala dónde cayeron ocho de cada diez meses; '
+            f'la raya gruesa es el dato anterior y el punto, el último. Un indicador es poco común cuando queda fuera de la franja. En los dos de precios, el corchete es el {liga("meta")}.</p><div class="renglones termo">{filas}</div></section>')
 
 
 def salto(T):
@@ -689,14 +689,14 @@ def _lentes(T):
         return f'<div class="tres{clase}">{r}</div>'
     pandemia = tres("2019-01", "2022-12", [
         (f"El nivel: en mayo de 2021 todavía faltaba {num(abs(falta), 1)}{N}%" if abajo else "El nivel: en mayo de 2021 ya se había recuperado", "Actividad económica, 2018 = 100.",
-         "Dice cuánto se produce. Aquí se ve el tamaño del golpe y cuándo se recuperó lo perdido."),
-        (f"Mes a mes: la peor caída fue de {num(abs(peor[0]), 1)}{N}%", "Cambio en un mes, en %.", f"Fue en {t.periodo(peor[1])}. Es la lectura más rápida y la que más brinca: hacen falta tres o cuatro meses para creerle a un giro."),
+         "Dice cuánto se produce, así que aquí se ve el tamaño del golpe y cuándo se recuperó lo perdido."),
+        (f"Mes a mes: la peor caída fue de {num(abs(peor[0]), 1)}{N}%", "Cambio en un mes, en %.", f"Fue en {t.periodo(peor[1])}. Es la lectura más rápida, aunque también la que más brinca, por lo que hacen falta tres o cuatro meses para creerle a un giro."),
         (f"Contra un año antes: {_cambio(sube)} en mayo de 2021", "Cambio en un año, en %.",
-         f"Es la que usan las noticias, y puede engañar: el salto venía de compararse con un año hundido. Eso es el {liga('efecto-base')}.")],
+         f"Es la que usan las noticias, si bien puede engañar, pues el salto venía de compararse con un año hundido. A eso se le llama {liga('efecto-base')}.")],
         ("2021-05", None, "2021-05"), " pasada")
     hoy = tres(t.corre(u[0], 72), u[0], [
         (f"El nivel: hoy está en {num(u[1], 1)}", "Actividad económica, 2018 = 100.", f"La economía produce {'lo mismo' if not arriba else f'{num(abs(arriba), 1)}{N}% ' + ('más' if arriba > 0 else 'menos')} que en 2018."),
-        (f"Mes a mes: {'no cambió' if not round(men[u[0]], 1) else _cambio(men[u[0]])} en {t.periodo(u[0])}", "Cambio en un mes, en %.", "Un mes no hace tendencia."),
+        (f"Mes a mes: {'no cambió' if not round(men[u[0]], 1) else _cambio(men[u[0]])} en {t.periodo(u[0])}", "Cambio en un mes, en %.", "Un solo mes no basta para hablar de una tendencia."),
         (f"Contra un año antes: {'no cambió' if not round(an[u[0]], 1) else _cambio(an[u[0]])}", "Cambio en un año, en %.", f"En {t.periodo(u[0])}, sin contar el alza de precios.")])
     return h1, (f'<section id="nivel"><h2>La misma serie cuenta tres historias</h2><p class="ayuda">¿Es el nivel o es el cambio? Las tres gráficas salen de los mismos números, el {liga("igae")} de 2019 a 2022.</p>{pandemia}'
                 f'<details><summary>Las mismas tres lecturas en los últimos seis años</summary>{hoy}</details><p class="fuente">Dato {liga("desestacionalizado", "desestacionalizado")}, descontada la inflación. {escape(s["fuente"])}.</p></section>')
@@ -721,14 +721,14 @@ def _reloj(T):
     letras = "".join(f'<text x="{RW - 12 if x else 12}" y="{RH - 12 if y else 24}" text-anchor="{"end" if x else "start"}"{" class=" + chr(34) + "v" + chr(34) if n == u[3] else ""}>{n}</text>' for x, y, n in ((1, 0, "Expansión"), (1, 1, "Desaceleración"), (0, 1, "Caída"), (0, 0, "Recuperación")))
     saltos = [("2009-01", "Crisis de 2009"), ("2020-05", "Pandemia"), (u[5], "Hoy")]
     return f'''<section id="rumbo"><h2>La economía {u[4]}</h2>
-<p class="ayuda">¿Hacia dónde va? La economía da vueltas alrededor de su {liga("tendencia", "tendencia")}. A la derecha está por encima de ella; arriba, mejorando.</p>
+<p class="ayuda">¿Hacia dónde va? La economía da vueltas alrededor de su {liga("tendencia", "tendencia")}. En el dibujo, a la derecha está por encima de ella y arriba está mejorando.</p>
 <div class="reloj"><svg viewBox="0 0 {RW} {RH}" role="img" aria-label="{u[2]}: {u[3].lower()}.">
 <rect class="zona" x="{RW / 2 if P[-1][1] >= 0 else 0}" y="{0 if P[-1][2] >= 0 else RH / 2}" width="{RW / 2}" height="{RH / 2}"/><path class="cruz" d="M{RW / 2} 0V{RH}M0 {RH / 2}H{RW}"/>{letras}
 <path class="cola" d="M{"L".join(f"{x[0]} {x[1]}" for x in cola)}"/><circle class="hoy" cx="{u[0]}" cy="{u[1]}" r="8"/></svg>
 <div><p class="fase"><b>{u[2]}: {u[3].lower()}.</b> La economía {u[4]}.</p>
 <div class="mando" hidden><label for="mes">Mueve la barra para viajar en el tiempo</label><input type="range" id="mes" min="0" max="{len(puntos) - 1}" value="{len(puntos) - 1}" step="1">
 <div class="controles"><button class="boton" data-anda>Reproducir desde 2006</button>{"".join(f'<button class="boton" data-mes="{p}">{n}</button>' for p, n in saltos)}</div></div>
-<p class="fuente">La línea gris son los doce meses anteriores. Usa el {liga("adelantado")} de la OCDE y su cambio en tres meses. La escala está comprimida para que quepan las crisis, y los últimos meses se revisan. «Caída» es frente a la tendencia: no siempre es una {liga("recesion", "recesión")}.</p></div>
+<p class="fuente">La línea gris son los doce meses anteriores. Usa el {liga("adelantado")} de la OCDE y su cambio en tres meses. La escala está comprimida para que quepan las crisis, y los últimos meses se revisan. «Caída» se refiere a la tendencia, por lo que no siempre es una {liga("recesion", "recesión")}.</p></div>
 <script type="application/json">{sitio.json_seguro(puntos)}</script></div></section>'''
 
 
@@ -741,9 +741,9 @@ def _nominal(T):
     texto = _cuenta_salario(T)[0]
     nombres = ["Pago por hora en las fábricas", "Precios"]
     series = [S["mx_salario_nominal"] | dict(dec=1), S["mx_inflacion"] | dict(dec=1)]
-    return (f'<section id="real"><h2>{tit}</h2><p class="ayuda">¿Es {liga("nominal", "nominal o real")}? Un aumento solo cuenta si le gana a los precios. Cuando la línea punteada va por encima, el salario pierde aunque suba.</p>'
+    return (f'<section id="real"><h2>{tit}</h2><p class="ayuda">¿Es {liga("nominal", "nominal o real")}? Un aumento solo cuenta si le gana a los precios, así que cuando la línea punteada va por encima el salario pierde aunque suba.</p>'
             f'<p class="medida">Cambio en un año, en %.</p>{sitio.grafica(series, texto, corto=nombres, alto=300, anios=10, rangos=True)}<p class="pie-de">{texto}</p>'
-            f'<p class="fuente">El salto de 2021 y 2022 coincide con la reforma de subcontratación, que pasó trabajadores a la nómina de las empresas. Parte de esa alza puede ser de registro y no de pago. {escape(series[0]["fuente"])}, e {escape(series[1]["fuente"])}.</p></section>')
+            f'<p class="fuente">El salto de 2021 y 2022 coincide con la reforma de subcontratación, que pasó trabajadores a la nómina de las empresas, por lo que parte de esa alza puede ser de registro y no de pago. {escape(series[0]["fuente"])}, e {escape(series[1]["fuente"])}.</p></section>')
 
 
 def ejemplos(panel, corte=None):
@@ -756,7 +756,7 @@ def ejemplos(panel, corte=None):
         if f is _lentes:
             h1, x = x
         partes.append(x)
-    entrada = "Cuatro casos reales para practicar las preguntas. En cada uno, la misma cifra se puede leer mal."
+    entrada = "Cuatro casos reales para practicar las preguntas, pues en cada uno de ellos es fácil leer mal la cifra."
     return sitio.marco("/aprender/ejemplos", h1, entrada, f'<p class="fecha">Aprender, ejemplos</p>\n<h1>{h1}</h1>\n<p class="entrada">{entrada}</p>\n{"".join(partes)}\n'
                        '<p class="sigue"><a href="/aprender">Las cinco preguntas con el dato de hoy</a></p>', panel, hojas=["aprender"], guion="aprender")
 

@@ -215,8 +215,8 @@ def test_titulo_del_pib_por_sector(X):
 
 def test_relato_del_pib_por_sector(X):
     f_ = lambda q: h.relato(h.cuenta(X, q)).replace(h.N, " ")
-    assert f_("2026-Q3") == "El PIB creció 3.3 % en un año. Crecieron 16 de 20 sectores y cayeron 4. Los servicios sumaron 2.3 puntos, la industria 0.8 y el campo 0.07."
-    assert f_("2020-Q2") == "El PIB cayó 20.3 % en un año. Crecieron 2 de 20 sectores y cayeron 18. Los servicios restaron 10.8 puntos, la industria 7.8 y el campo 0.04."
+    assert f_("2026-Q3") == "El PIB creció 3.3 % en un año. De los 20 sectores, crecieron 16 y cayeron 4. Los servicios sumaron 2.3 puntos, la industria 0.8 y el campo 0.07."
+    assert f_("2020-Q2") == "El PIB cayó 20.3 % en un año. De los 20 sectores, crecieron 2 y cayeron 18. Los servicios restaron 10.8 puntos, la industria 7.8 y el campo 0.04."
     assert "Los servicios sumaron" in f_("2025-Q2") and "La industria restó" in f_("2025-Q2")
     assert "El PIB no cambió en un año." in h.relato(con(h.cuenta(X, "2026-Q3"), .01))
 
@@ -234,7 +234,7 @@ def test_titulo_de_un_sector_y_de_los_tres_grupos(X):
 # ---------------------------------------------------------------- la página, la API y la imagen
 def test_la_pagina_de_sectores(api, X):
     x = api.get("/sectores").text
-    assert "Crecieron 16 de 20 sectores" in llano(x) and x.count("data-elige aria-current") == 1 and x.count('class="riel"') == 21
+    assert "De los 20 sectores, crecieron 16" in llano(x) and x.count("data-elige aria-current") == 1 and x.count('class="riel"') == 21
     assert re.search(r"<h1>(.*?)</h1>", x)[1].replace(h.N, " ") == "El comercio al por mayor pone 1.2 de los 3.3 puntos que creció el PIB"
     x = llano(api.get("/sectores?sector=hoteles&periodo=2020-Q2").text)
     assert "Los hoteles y restaurantes producen 65.9 % menos que un año antes" in x and "Un año antes pesaba 2.5 % del PIB." in x and "Segundo trimestre de 2020, contra el mismo trimestre de 2019" in x
