@@ -240,7 +240,7 @@ def test_todas_las_paginas_tienen_direccion_y_se_revisan_en_pantalla(monkeypatch
     for ruta in ["/", "/boletin", *paginas.RUTAS]:
         r = api.get(ruta)
         assert r.status_code == 200 and r.text.count("<h1") == 1 and r.text.count("<title>") == 1 and "José Bustamante" in r.text and f"'{ruta}'" in revisadas, ruta
-        assert r.text.count('aria-current="page"') == (1 if ruta == "/acerca" or ruta not in dict(sitio.TEMAS) else 2) - (ruta == "/acerca"), ruta
+        assert r.text.count('aria-current="page"') == (1 if ruta == "/acerca" or ruta not in dict(sitio.TEMAS + sitio.PRONOSTICOS) else 2) - (ruta == "/acerca"), ruta
 
 
 def test_una_direccion_que_no_existe():

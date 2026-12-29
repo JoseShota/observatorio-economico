@@ -7,6 +7,7 @@ import pytest
 from app import fuentes as f, revisiones, transforma as t
 from lab import califica, metricas, rivales, sello, versiones
 from lab.inflacion import datos as inpc
+from lab.variables import motor
 
 DATOS = versiones.series()
 pytestmark = pytest.mark.usefixtures("ligeros")
@@ -262,6 +263,7 @@ def test_solo_github_actions_guarda(monkeypatch, tmp_path, capsys):
     diciembre = panel_de_diciembre()
     monkeypatch.setattr(versiones, "panel", lambda: diciembre)
     monkeypatch.setattr(sello, "ventanas", lambda p, hoy: [("2026-12", "encuesta", "2027-01-07")])
+    monkeypatch.setattr(motor, "arma", lambda *a: {})  # los del dólar, Banxico y el PIB se prueban en test_variables.py
     entorno = dict(GITHUB_ACTIONS="true", GITHUB_REF="refs/heads/otra", GITHUB_SERVER_URL="https://github.com", GITHUB_REPOSITORY="JoseShota/observatorio-economico",
                    GITHUB_RUN_ID="1", GITHUB_SHA="abc", GITHUB_OUTPUT=str(tmp_path / "salida"))
     for k, v in entorno.items():
@@ -270,7 +272,7 @@ def test_solo_github_actions_guarda(monkeypatch, tmp_path, capsys):
     assert not (tmp_path / "s").exists() and "Vista previa" in capsys.readouterr().out
     monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
     sello.main()
-    assert len(sello.lee()) == len(COMPETIDORES) and sello.lee()[0]["corrida"] == CORRIDA and (tmp_path / "salida").read_text() == "ronda=2026-12\n"
+    assert len(sello.lee()) == len(COMPETIDORES) and sello.lee()[0]["corrida"] == CORRIDA and (tmp_path / "salida").read_text() == "\n".join(["nuevos<<FIN", *(f"pronosticos/sellados/{r}" for r in dict.fromkeys(f"2026-12/{o}--{r}.json" for o, r in COMPETIDORES)), "FIN", "avisos=", ""])
 
 
 def test_detecta_un_sello_mal_hecho(tmp_path):

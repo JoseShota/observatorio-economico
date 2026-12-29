@@ -23,7 +23,7 @@ def _sella(carpeta, ronda, momento, rival, valor, sellado, objetivo="inflacion_m
 @pytest.fixture
 def carpeta(monkeypatch, tmp_path):
     """Las calificaciones y el historial reales, sin ningún sello."""
-    for a in ("calificaciones.json", "historico.csv"):
+    for a in ("calificaciones.json", "historico.csv", "variables.json", "historico_dolar.csv", "historico_banxico.csv", "historico_pib.csv"):
         shutil.copy(l.CARPETA / a, tmp_path / a)
     monkeypatch.setattr(l, "CARPETA", tmp_path)
     return tmp_path
