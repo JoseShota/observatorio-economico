@@ -1,4 +1,4 @@
-"""El marco de todas las páginas: encabezado con las seis secciones, pie con autor y método, y lo que sale al compartir el enlace.
+"""El marco de todas las páginas: encabezado con las secciones, pie con autor y método, y lo que sale al compartir el enlace.
 
 Cada página tiene su dirección y sale escrita del servidor: título, texto, cifras y reglas se leen sin JavaScript. El navegador solo agrega las gráficas
 que se recorren con el cursor y lo que se elige con un botón. Una página se arma así:
@@ -15,7 +15,7 @@ from app import compartir, dibujo, revisiones
 SITIO, NOMBRE = revisiones.SITIO, "Observatorio económico de México"
 REPO = "https://github.com/JoseShota/observatorio-economico"
 LETRA = "https://fonts.googleapis.com/css2?family=Piazzolla:ital,opsz,wght@0,8..30,400..800;1,8..30,400..700&display=swap"
-MENU = [("/", "Hoy"), ("/temas", "Temas"), ("/pronosticos", "Pronósticos"), ("/boletin", "Boletín"), ("/aprender", "Aprender"), ("/datos", "Datos")]
+MENU = [("/", "Hoy"), ("/temas", "Temas"), ("/pronosticos", "Pronósticos"), ("/boletin", "Boletín"), ("/cuaderno", "Cuaderno"), ("/aprender", "Aprender"), ("/datos", "Datos")]
 TEMAS = [("/precios", "Precios"), ("/productos", "Por producto"), ("/tasas", "Tasas y peso"), ("/produccion", "Producción"), ("/empleo", "Empleo"), ("/estados", "Por estado"),
          ("/exterior", "Sector externo"), ("/bienestar", "Bienestar"), ("/mundo", "México y el mundo")]
 # Las direcciones de antes del rediseño, que vivían después del signo #. Siguen funcionando.
@@ -70,7 +70,7 @@ def _pie(panel):
     cuando = f'<p>Datos revisados el {revisado(panel)}, hora del centro de México.</p>' if panel else ""
     return f'''<footer><div>
 <div><p><b>{NOMBRE}</b></p><p>Lo hace José Bustamante, economista por el CIDE. <a href="https://github.com/JoseShota">Su perfil</a>.</p></div>
-<div><p><a href="/acerca">Quién lo hace y cómo se comprueba</a></p><p><a href="{REPO}">El código en GitHub</a></p></div>
+<div><p><a href="/acerca">Quién lo hace y cómo se comprueba</a></p><p><a href="/cuaderno">El cuaderno: lecturas y apuestas</a></p><p><a href="{REPO}">El código en GitHub</a></p></div>
 <div>{cuando}<p><a href="/boletin.xml">RSS del boletín</a>, <a href="/docs">API</a> y <a href="/datos">fuentes</a>.</p></div>
 </div></footer>'''
 

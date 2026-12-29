@@ -551,6 +551,7 @@ def arma(panel, corte=None):
     partes = [dict(id=k, titulo=n, frases=[x for x in b.partes[k] if sirve(x["texto"])]) for k, n in PARTES]
     puntos, tema, titular = next((x for x in sorted(b.titulares, reverse=True) if sirve(x[2])), (0, "banxico", "Sin cambios grandes en los datos de este mes"))
     pregunta = _pregunta(b, tema, D, e, i)
+    e["pregunta"] = lambda de: _pregunta(b, de, D, e, i)  # la de cualquier parte, para el cuaderno
     novedades = sorted(((x.sale.isoformat(), "la actividad económica" if k == "mx_igae" else fichas.FICHAS[k]["texto"]) for k, x in D.items() if x.ok and k in ("mx_inflacion_q", "mx_inflacion", "mx_igae", "mx_inversion", "mx_consumo", "mx_desempleo")
                         and 0 <= (corte - x.sale).days <= 7), reverse=True)
     return dict(fecha=dia, vivo=vivo, tema=tema, puntos=round(puntos, 1), titular=titular, partes=[p for p in partes if p["frases"]], pregunta=pregunta if not fallas(pregunta["texto"], e) else None,
