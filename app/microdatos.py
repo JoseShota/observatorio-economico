@@ -82,9 +82,35 @@ def enigh(anio):
                 gini_deciles=(1 - sum((sum(dec[:j]) + sum(dec[:j + 1])) / Y / 10 for j in range(10))) * 100)
 
 
+# Los rubros de gasto de la ENIGH que se pueden juntar con productos del INPC; app/tuya.py dice con cuáles. `estim_alqu` es la renta que pagaría quien vive en casa propia.
+RUBROS = ("cereales carnes pescado leche huevo aceites tuberculo verduras frutas azucar cafe especias otros_alim bebidas ali_fuera tabaco vestido calzado alquiler estim_alqu pred_cons agua "
+          "energia cuidados utensilios enseres salud publico foraneo adqui_vehi refaccion combus comunica educacion esparci paq_turist cuida_pers acces_pers otros_gas").split()
+
+
+def gasto(anio):
+    """En qué gasta cada decil de hogares: pesos al mes por hogar en cada rubro. Los deciles son los mismos de `enigh`, por ingreso corriente."""
+    z = _baja(f"{BASE}/enigh/nc/{anio}/microdatos/enigh{anio}_ns_concentradohogar_csv.zip")
+    return gasto_por_decil(_filas(z, "concentradohogar", ["ing_cor", "factor", *RUBROS]))
+
+
+def gasto_por_decil(filas):
+    h = sorted((float(x[0]), int(x[1]), [float(v or 0) for v in x[2:]]) for x in filas)
+    N, d, acum = sum(f for _, f, _ in h), [[0.0] * len(RUBROS) for _ in range(10)], 0
+    for _, f, v in h:
+        while f:  # un hogar en la frontera se reparte entre los dos deciles
+            k = min(9, int(acum * 10 / N))
+            toma = f if k == 9 else min(f, max(1, round(N * (k + 1) / 10) - acum))
+            for i, x in enumerate(v):
+                d[k][i] += x * toma
+            acum += toma
+            f -= toma
+    return {r: [round(d[k][i] / (N / 10) / 3, 2) for k in range(10)] for i, r in enumerate(RUBROS)}  # la encuesta da el trimestre
+
+
 def main():
     r = json.loads(SALIDA.read_text()) if SALIDA.exists() else dict(enoe={}, enigh={})
-    for grupo, claves, calcula in (("enigh", [(a,) for a in ENIGH], enigh), ("enoe", ENOE, enoe)):
+    r.setdefault("gasto", {})
+    for grupo, claves, calcula in (("enigh", [(a,) for a in ENIGH], enigh), ("gasto", [(ENIGH[-1],)], gasto), ("enoe", ENOE, enoe)):
         for c in claves:
             k = str(c[0]) if len(c) == 1 else f"{c[0]}-Q{c[1]}"
             if k in r[grupo]:

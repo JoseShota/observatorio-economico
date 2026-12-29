@@ -1,0 +1,40 @@
+/* Herramientas: lo que se mueve y su resultado. Solo usa las variables de base.css, así que cambia con el estilo del sitio. */
+
+/* ---------- los mandos: van juntos, antes del resultado ---------- */
+.mandos{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;margin-top:22px;padding:14px 16px 16px;background:var(--suave);border:1px solid var(--linea)}
+.mandos label{display:block;font-size:16px;color:var(--gris);line-height:1.3}.mandos label>span:first-child{display:block}.mandos small{display:block;font-size:14.5px;line-height:1.3;margin-top:4px}
+.desliza{flex:1 1 230px;min-width:0;max-width:420px}.desliza output{font-weight:700;color:var(--tinta);white-space:nowrap}
+.desliza input{display:block;width:100%;min-height:32px;margin:2px 0 0;accent-color:var(--tinta);cursor:pointer}
+.campo{min-width:0;max-width:100%}.campo>span:first-child{margin-bottom:4px}.campo select{width:100%;color:var(--tinta)}
+.cifra-libre{display:flex;align-items:center;gap:6px;color:var(--tinta)}.cifra-libre input{width:8.5em;min-height:44px;padding:0 10px;background:var(--fondo);border:1px solid var(--gris);border-radius:4px;font-size:16.5px}.cifra-libre i{font-style:normal;color:var(--gris)}
+.mandos .seg{flex:1 1 100%;gap:0 20px}.mandos .seg a{min-height:40px}
+main[aria-busy=true] .mandos~*{opacity:.55;transition:opacity .15s .25s}
+
+/* ---------- tablas de una cuenta ---------- */
+.cuenta{margin-top:12px}.cuenta tbody th{font-weight:400}.cuenta td{white-space:nowrap}.cuenta small{font-weight:400;font-size:14px;color:var(--gris)}.cuenta tbody th small{display:block}
+.cuenta .fuera td b{font-weight:800}.cuenta tr:not(.fuera) td b{font-weight:500}.cuenta+.ayuda{margin-top:10px}
+
+/* ---------- lo que Banxico esperaba ---------- */
+.dijo,.dijo-hoy{stroke:var(--gris);stroke-width:1.6px;opacity:.8}.dijo-hoy{stroke:var(--tinta);stroke-width:2px;stroke-dasharray:5 4;opacity:1}
+.lamina+.ayuda{margin-top:10px}
+.lienzo .letrero-dijo{transform:translate(4px,-140%);font-size:13.5px;text-shadow:0 0 3px var(--fondo),0 0 3px var(--fondo),0 0 3px var(--fondo)}
+
+.lienzo .letrero-dijo.baja{transform:translate(-104%,45%)}.lienzo .letrero-dijo.sube{transform:translate(-104%,-120%)}
+
+@media(max-width:820px){
+  .lienzo .letrero-dijo:is(.baja,.sube){display:none}
+  .mandos{padding:12px;gap:12px 18px;margin-top:16px}.desliza{max-width:none;flex-basis:100%}
+  .mandos .seg{gap:0 16px}
+  .cuenta{font-size:16px}.cuenta :is(th,td){padding-left:10px}.cuenta tr>:first-child{padding-left:0}
+}
+
+/* ---------- tu inflación ---------- */
+.antes-de-mandos{margin-top:20px}.antes-de-mandos+.seg{gap:0 18px}
+.campos{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px 18px;flex:1 1 100%}.campos .campo{display:flex;flex-direction:column;justify-content:end}.campos .cifra-libre input{width:100%}
+.explica{margin-top:12px;max-width:660px;text-wrap:pretty}
+.de-gastos li{grid-template-columns:minmax(0,12em) minmax(0,1fr) 3.4em 3.9em;padding:5px 0}
+.de-diez li{grid-template-columns:7.6em minmax(0,1fr) 3.9em;padding:3px 0}.de-diez .riel{height:15px}
+@media(max-width:820px){
+  .campos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.mandos .campos label{font-size:15px}
+  .de-gastos li{grid-template-columns:minmax(0,9.6em) minmax(0,1fr) 3em 3.7em;gap:0 8px;font-size:16px}
+}
