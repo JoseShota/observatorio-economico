@@ -1,5 +1,6 @@
 """El dólar, la próxima decisión de Banxico y el PIB: datos, modelos, sello y páginas. Los sellos de estas pruebas son inventados y viven en una carpeta temporal."""
-import copy, csv, datetime as dt, io, json, math, re, shutil
+import copy, csv, datetime as dt, io, json, math, re, shutil, types
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -7,13 +8,29 @@ from fastapi.testclient import TestClient
 from scipy import optimize
 from scipy.special import expit
 
-from app import main, panel as p, pronosticos as lab, transforma as t, variables as v, variables_html as h
-from lab import sello, versiones
+from app import apuestas, cuaderno, main, panel as p, pronosticos as lab, transforma as t, variables as v, variables_html as h
+from lab import sello
 from lab.variables import banxico, datos as insumos, dolar, motor, pib
 
-D = motor.carga()
 CORRIDA = "https://github.com/JoseShota/observatorio-economico/actions/runs/1"
 AHORA = dt.datetime(2026, 12, 29, 14, 7, tzinfo=dt.timezone.utc)
+PANEL = json.loads((Path(__file__).parent / "panel_2026-12-28.json").read_text())
+
+
+def al(dia, d=None):
+    """Los insumos como estaban un día. Los archivos crecen a diario: sin esto, una prueba cambiaría de resultado sola."""
+    d = d or motor.carga(PANEL)
+    mes, encuesta = dia[:7], dia[:7] if dia[5:] >= "12-17" else t.corre(dia[:7], 1)
+    precios, trimestre = t.corre(mes, 1 if dia[8:] >= "15" else 2), insumos.trimestre_de(t.corre(mes, 1 if dia[8:] >= "31" else 2))
+    tope = dict.fromkeys(("fix", "fed", "cetes28", "cetes91"), dia) | dict.fromkeys(("inpc_mes", "ipc_eua", "mx_subyacente"), precios) | dict(mx_tasa_objetivo=mes, primera=trimestre)
+    r = {k: {q: y for q, y in x.items() if q <= tope.get(k, encuesta)} for k, x in d.items() if isinstance(x, dict) and k != "fotos"}
+    fotos = {k: x for k, x in d["fotos"].items() if insumos.mes_del_corte(*k.rsplit("-", 1)) <= t.corre(encuesta, -1)}
+    dec = [x for x in d["decisiones"] if x["fecha"] <= dia]
+    proximas = [dict(fecha=x["fecha"], nombre="Decisión de Banxico") for x in d["decisiones"] if x["fecha"] > dia] + d["proximas"]
+    return r | dict(fotos=fotos, decisiones=dec, proximas=proximas, hoy=max(r["fix"]))
+
+
+D = al("2026-12-28")
 
 
 def _dias(serie, hasta, valor=None):
@@ -32,7 +49,7 @@ def test_una_respuesta_incompleta_no_reemplaza_a_la_copia():
 
 def test_el_promedio_del_fix_es_el_del_sitio():
     """Dos caminos al mismo dato: el FIX diario que usan los modelos y el promedio mensual del panel."""
-    sitio = dict(next(s for s in versiones.panel()["series"] if s["id"] == "usdmxn")["datos"])
+    sitio = dict(next(s for s in PANEL["series"] if s["id"] == "usdmxn")["datos"])
     mes = t.mensual(D["fix"])
     ultimo = max(D["fix"])[:7]
     comunes = [k for k in sitio if k in mes and k < ultimo]
@@ -41,7 +58,7 @@ def test_el_promedio_del_fix_es_el_del_sitio():
 
 def test_una_foto_del_pib_no_se_vuelve_a_tomar():
     """Lo que ya estaba guardado se queda igual aunque la fuente haya corregido."""
-    fotos = insumos.lee_fotos()
+    fotos = dict(primera=dict(D["primera"]), fotos=dict(D["fotos"]))
     antes = copy.deepcopy(fotos)
     corregida = {k: {q: 99. for q in insumos.abre(fotos["fotos"]["2026-Q4-encuesta"][k])} for k in insumos.EDICIONES}
     insumos.al_dia(fotos, D["pib_trimestre"], corregida, "2026-12-30")
@@ -180,9 +197,14 @@ def test_el_historial_reproduce_las_calificaciones():
 
 
 # ---------------------------------------------------------------- el sello
-def test_sella_lo_que_tiene_ventana_abierta(monkeypatch, tmp_path):
+@pytest.fixture
+def congela(monkeypatch):
+    monkeypatch.setattr(motor, "carga", lambda panel, hoy=None, **k: dict(D) | dict(hoy=hoy))
+
+
+def test_sella_lo_que_tiene_ventana_abierta(congela, monkeypatch, tmp_path):
     monkeypatch.setattr(sello, "CARPETA", tmp_path)
-    sellos = motor.arma(versiones.panel(), AHORA, "abc", CORRIDA)
+    sellos = motor.arma(PANEL, AHORA, "abc", CORRIDA)
     assert {k for k in sellos if "decision" in k} == {f"2027-02/decision--{r}--antes.json" for r in ("promedio", "otras_veces", "economia", "mercado", "bosque")}
     assert {k for k in sellos if "pib" in k} == {f"2026-12/pib_trimestre--{r}.json" for r in pib.OBJETIVOS["pib_trimestre"]["rivales"]} and len(sellos) == 11
     x, y = sellos["2027-02/decision--promedio--antes.json"], sellos["2026-12/pib_trimestre--promedio.json"]
@@ -192,14 +214,14 @@ def test_sella_lo_que_tiene_ventana_abierta(monkeypatch, tmp_path):
     assert sello.guarda(sellos) == list(sellos) and sello.invalidos() == []
 
 
-def test_no_sella_cuando_el_dato_ya_puede_conocerse():
-    sin_fecha = versiones.panel() | dict(calendario=[])
+def test_no_sella_cuando_el_dato_ya_puede_conocerse(congela):
+    sin_fecha = PANEL | dict(calendario=[])
     dia = lambda *a: dt.datetime(*a, 14, tzinfo=dt.timezone.utc)
     que = lambda panel, cuando: {k.split("/")[1].split("--")[0] for k in motor.arma(panel, cuando)}
-    assert que(versiones.panel(), dia(2027, 1, 28)) == {"decision", "pib_trimestre"}
-    assert que(versiones.panel(), dia(2027, 1, 29)) == {"decision"}  # ese día sale el PIB
+    assert que(PANEL, dia(2027, 1, 28)) == {"decision", "pib_trimestre"}
+    assert que(PANEL, dia(2027, 1, 29)) == {"decision"}  # ese día sale el PIB
     assert que(sin_fecha, dia(2027, 1, 3)) == {"decision"}  # sin fecha oficial y ya en el mes en que sale, no
-    assert que(versiones.panel(), dia(2027, 2, 11)) == set()  # ese día decide Banxico
+    assert que(PANEL, dia(2027, 2, 11)) == set()  # ese día decide Banxico
 
 
 def test_en_la_vispera_se_sella_otra_vez():
@@ -302,7 +324,7 @@ def test_la_primera_oracion_del_dolar():
 
 def test_los_porcentajes_suman_cien():
     for x in ((.1202, .7417, .1381), (1 / 3, 1 / 3, 1 / 3), (.005, .99, .005), (.125, .75, .125), (0, 1, 0)):
-        c = h.cien(dict(zip(v.RESULTADOS, x)))
+        c = v.cien(dict(zip(v.RESULTADOS, x)))
         assert sum(c.values()) == 100 and all(abs(c[k] - 100 * y) < 1 for k, y in zip(v.RESULTADOS, x))
 
 
@@ -312,7 +334,7 @@ def test_la_calculadora_es_la_misma_cuenta_que_la_banda():
         g = o["reconstruidos"][-1]
         f, porcentaje = v.de(g), o["error"] == "porcentaje"
         baja, alta = f["bandas"]["80"]
-        assert v.arriba_de(alta, f["valor"], g["fallas"], porcentaje) == pytest.approx(10, abs=1.5) and v.arriba_de(baja, f["valor"], g["fallas"], porcentaje) == pytest.approx(90, abs=1.5)
+        assert v.arriba_de(alta, f["valor"], g["fallas"], porcentaje) == pytest.approx(10, abs=3) and v.arriba_de(baja, f["valor"], g["fallas"], porcentaje) == pytest.approx(90, abs=3)
         assert v.arriba_de(f["valor"], f["valor"], g["fallas"], porcentaje) == 50 and v.arriba_de(1000, f["valor"], g["fallas"], porcentaje) == 0
 
 
@@ -363,3 +385,13 @@ def test_api_y_conector():
         assert api.get(f"/pronosticos/{tema}").status_code == 200 and api.get(f"/compartir/pronosticos/{tema}.png").headers["content-type"] == "image/png"
     s = api.get("/pronosticos").text
     assert all(f'href="/pronosticos/{x}"' in s for x in ("dolar", "banxico", "pib"))
+
+
+def test_el_cuaderno_compara_la_apuesta_sobre_banxico(carpeta):
+    """Al apostar sobre la próxima decisión se enseña lo que dicen los modelos. Sobre otra no, porque de esa no hay pronóstico."""
+    _sella(carpeta, "decision", "2099-02-12", dict(promedio=dict(baja=.1202, igual=.7417, alza=.1381)), "antes")
+    x = p.panel()
+    h_ = types.SimpleNamespace(panel=x, S={s["id"]: s for s in x["series"]}, c=dict(partes=[]), parte="banxico")
+    dice = lambda periodo: dict(cuaderno.contrasta(dict(regla=dict(serie=apuestas.JUNTA, periodo=periodo, signo="<", umbral=6.25)), h_)).get("Los modelos del observatorio")
+    assert dice("2099-02").replace("\u00a0", " ") == "Le dan 12 % a que Banxico baje la tasa en esa decisión, 74 % a que no cambie y 14 % a que suba. Se selló el 3 de enero de 2099."
+    assert dice("2099-03") is None

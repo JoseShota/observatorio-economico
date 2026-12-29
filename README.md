@@ -22,6 +22,7 @@ Se ve como las páginas financieras de fines de los noventa y tiene dos aspectos
 | Qué productos empujan la inflación | [Por producto](https://observatorio-economico-nine.vercel.app/productos). Los 292 de la canasta, con lo que aporta cada uno. |
 | Cómo está el empleo en tu estado | [Por estado](https://observatorio-economico-nine.vercel.app/estados). Desocupación e informalidad, por trimestre desde 2023. |
 | Qué se sabía cuando se tomó una decisión | [Qué cambió](https://observatorio-economico-nine.vercel.app/datos#cambios). Cada corrección de una fuente queda anotada con su fecha. |
+| Si tu intuición sobre la economía acierta | [El cuaderno](https://observatorio-economico-nine.vercel.app/cuaderno). Lees un dato, escribes qué concluyes y apuestas a lo que sigue; cuando sale, se califica. |
 | Cómo leer un dato económico | [Aprender](https://observatorio-economico-nine.vercel.app/aprender). Cinco preguntas para entender cualquier dato, con ejemplos y un glosario. |
 
 ## Los pronósticos se guardan antes de que salga el dato
@@ -52,7 +53,7 @@ Las fuentes, las pruebas y los límites están en [el método](docs/metodo.md).
 
 ## Cuatro decisiones de José y por qué las tomó
 
-- **Los textos diarios los escriben reglas y la conclusión la escribe él.** El sitio se consulta a diario, así que la información debe llegar estructurada y seguir siempre el mismo patrón. La conclusión es su manera de ver si interpretó bien los datos.
+- **Los textos diarios los escriben reglas y la conclusión la escribe él.** El sitio se consulta a diario, así que la información debe llegar estructurada y seguir siempre el mismo patrón. La conclusión es su manera de ver si interpretó bien los datos; la escribe en [el cuaderno](docs/cuaderno.md).
 - **Cada pronóstico se guarda antes del dato y se califica en público.** Así se ponen a prueba los modelos y se corrigen sus errores cada vez.
 - **La portada es una carta de dos minutos y no un tablero.** Se lee como un boletín de noticias sobre la economía mexicana.
 - **La inflación se abre en sus 292 productos.** Es una manera de entender qué está moviendo de verdad el alza de los precios.

@@ -1,14 +1,16 @@
 """Servidor: página web, API para programas y conector MCP para modelos de lenguaje."""
-import contextlib, csv, datetime as dt, inspect, io, unicodedata
+import contextlib, csv, datetime as dt, hashlib, hmac, inspect, io, os, time, unicodedata
+from typing import Literal
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, lecturas, paginas, panel as p, revisiones as registro, serie_html, sitio, transforma as t, variables
+from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, cuaderno, cuaderno_html, lecturas, paginas, panel as p, revisiones as registro, serie_html, sitio, transforma as t, variables
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -121,6 +123,12 @@ def panorama() -> dict:
     return dict(ultimos=[dict(id=s["id"], nombre=s["nombre"], unidad=s["unidad"], periodo=s["datos"][-1][0], valor=s["datos"][-1][1],
                               previo=s["datos"][-2][1], fuente=s["fuente"], avisos=s["avisos"]) for s in x["series"] if len(s["datos"]) > 1],
                 diarios=x["diarios"], comparacion=x["comparacion"], calendario=x["calendario"], decisiones=x.get("decisiones"), expectativas=x.get("expectativas"), notas=x["notas"], estado=x["estado"])
+
+
+@mcp.tool()
+def lecturas_del_autor() -> dict:
+    """Lo que José Bustamante, autor del sitio, concluye de los datos: su lectura, su apuesta con probabilidad y si se cumplió. Son opiniones suyas, no datos: dilo si las usas."""
+    return api_cuaderno(Response())
 
 
 @mcp.tool()
@@ -244,6 +252,142 @@ def api_revisiones(serie: str | None = None):
     return registro.lee(serie)
 
 
+# ---------------------------------------------------------------- el cuaderno
+class Respuesta(BaseModel):
+    ojo: str | None = Field(None, max_length=40)
+    texto: str = Field("", max_length=cuaderno.LIMITES["texto"])
+
+
+class Apuesta(BaseModel):
+    serie: str | None = Field(None, max_length=40)
+    periodo: str | None = Field(None, max_length=12)
+    signo: Literal[">", "<", "="] | None = None
+    umbral: float | None = Field(None, allow_inf_nan=False, gt=-1e9, lt=1e9)
+    libre: str | None = Field(None, max_length=cuaderno.LIMITES["libre"])
+    comprueba: str | None = Field(None, max_length=10)
+
+
+class Lectura(BaseModel):
+    dato: str = Field("", max_length=40)
+    fecha: str = Field("", max_length=10)
+    respuestas: dict[str, Respuesta] = Field({}, max_length=len(cuaderno.PREGUNTAS))
+    lectura: str = Field("", max_length=cuaderno.LIMITES["lectura"])
+    cambio: str = Field("", max_length=cuaderno.LIMITES["cambio"])
+    apuesta: Apuesta | None = None
+    probabilidad: int | None = None
+
+
+class Leccion(BaseModel):
+    fecha: dt.date
+    aprendi: str = Field(max_length=cuaderno.LIMITES["texto"])
+    cumplio: bool | None = None
+
+
+class Clave(BaseModel):
+    clave: str = Field(max_length=200)
+
+
+CLAVE_MINIMA, DURA = 16, 180 * 86400
+
+
+def _clave():
+    return os.environ.get("CUADERNO_CLAVE", "").strip()
+
+
+def _con_clave():
+    """¿Está listo para guardar en GitHub desde aquí? Pide las dos variables, y una clave larga: es lo único que separa a cualquiera de escribir en el repositorio."""
+    return bool(os.environ.get("CUADERNO_GITHUB")) and len(_clave()) >= CLAVE_MINIMA
+
+
+def _firma(vence):
+    return hmac.new(_clave().encode(), f"cuaderno {vence}".encode(), hashlib.sha256).hexdigest()
+
+
+def _autor(peticion):
+    """Deja pasar solo a quien ya escribió la clave, y solo desde esta misma página."""
+    if not _con_clave():
+        raise HTTPException(409, "El sitio todavía no tiene las claves para publicar desde aquí.")
+    vence, _, firma = peticion.cookies.get("cuaderno", "").partition(".")
+    if not (vence.isdigit() and int(vence) > time.time() and hmac.compare_digest(firma.encode(), _firma(vence).encode())):
+        raise HTTPException(401, "Escribe tu clave.")
+    if peticion.headers.get("sec-fetch-site", "same-origin") != "same-origin":
+        raise HTTPException(403, "Solo se publica desde la página del cuaderno.")
+
+
+def _termina(x):
+    """(campos, hoja, el archivo) de lo que mandó la página, o 422 con lo que falta."""
+    campos, h, errores = cuaderno.compone(x.model_dump(), p.panel())
+    if errores:
+        raise HTTPException(422, errores)
+    return campos, h, lecturas.arma(h.fecha, campos)
+
+
+@app.get("/api/cuaderno", summary="Las lecturas del autor, sus apuestas y cómo le ha ido")
+def api_cuaderno(respuesta: Response):
+    todas, panel = lecturas.todas(), p.panel()
+    respuesta.headers["Cache-Control"] = "no-store" if p.vencido() else CACHE
+    return dict(nota="Opiniones de José Bustamante, no datos del observatorio. Una apuesta se califica con la primera cifra publicada.", marcador=lecturas.marcador(todas, panel),
+                lecturas=[x | dict(resultado=lecturas.resultado(x, panel)) for x in todas])
+
+
+@app.get("/api/cuaderno/apuesta", summary="Una apuesta sobre un dato: cómo se escribe, cuándo se sabrá, qué tan seguido pasa y, si ya se sabe, si se cumplió")
+def api_apuesta(respuesta: Response, serie: str, periodo: str, signo: Literal[">", "<", "="], umbral: float):
+    panel, a = p.panel(), dict(serie=serie, periodo=periodo, signo=signo, umbral=umbral)
+    respuesta.headers["Cache-Control"] = "no-store" if p.vencido() else CACHE
+    try:
+        r = cuaderno.apuestas.califica(cuaderno.apuestas.lee(cuaderno.apuestas.escribe(a)), panel)
+        return dict(resultado=r) if r["estado"] != "abierta" else cuaderno.una(a, panel) | dict(resultado=None)
+    except (KeyError, ValueError) as e:
+        raise HTTPException(422, str(e.args[0]))
+
+
+@app.post("/api/cuaderno/termina", include_in_schema=False)
+def api_termina(x: Lectura):
+    """Arma el archivo y lo devuelve con qué compararlo. No guarda nada."""
+    campos, h, texto = _termina(x)
+    return JSONResponse(dict(fecha=h.fecha, texto=texto, html=cuaderno_html.final(campos, h, texto), apuesta=campos.get("regla"), oracion=campos.get("apuesta"), comprueba=campos.get("comprueba"), existe=lecturas.existe(h.fecha),
+                             clave=_con_clave(), enlace=lecturas.enlace(h.fecha, texto), nuevo=lecturas.enlace(h.fecha, "")), headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/cuaderno/entra", include_in_schema=False)
+def api_entra(x: Clave, peticion: Request):
+    if not _con_clave():
+        raise HTTPException(409, "El sitio todavía no tiene las claves para publicar desde aquí.")
+    if not hmac.compare_digest(x.clave.strip().encode(), _clave().encode()):
+        time.sleep(1)  # probar muchas claves cuesta tiempo
+        raise HTTPException(401, "Esa no es la clave.")
+    vence = str(int(time.time()) + DURA)
+    r = JSONResponse(dict(listo=True), headers={"Cache-Control": "no-store"})
+    r.set_cookie("cuaderno", f"{vence}.{_firma(vence)}", max_age=DURA, path="/api/cuaderno", httponly=True, samesite="strict", secure=peticion.url.hostname not in ("127.0.0.1", "localhost", "testserver"))
+    return r
+
+
+def _publica(funcion, *x):
+    try:
+        return JSONResponse(dict(enlace=funcion(*x)), headers={"Cache-Control": "no-store"})
+    except lecturas.NoSePudo as e:
+        raise HTTPException(502, str(e))
+    except ValueError as e:
+        raise HTTPException(422, [str(e)])
+
+
+@app.post("/api/cuaderno/publica", include_in_schema=False)
+def api_publica(x: Lectura, peticion: Request):
+    """Guarda la lectura de hoy en el repositorio, a nombre del dueño de la clave de GitHub."""
+    _autor(peticion)
+    _, h, texto = _termina(x)
+    if x.fecha != h.fecha:
+        raise HTTPException(422, ["Cambió el día mientras escribías. Pulsa otra vez «Terminar y comparar»."])
+    return _publica(lecturas.guarda, h.fecha, texto)
+
+
+@app.post("/api/cuaderno/aprende", include_in_schema=False)
+def api_aprende(x: Leccion, peticion: Request):
+    """Agrega lo que se aprendió a una lectura que ya se resolvió."""
+    _autor(peticion)
+    return _publica(lecturas.aprende, x.fecha.isoformat(), x.aprendi, x.cumplio)
+
+
 def _edicion(id):
     """`ultima` es la más reciente."""
     todas = boletin.ediciones()
@@ -301,8 +445,8 @@ def api_carta(respuesta: Response, fecha: str | None = None):
 
 @app.get("/carta/escribir", include_in_schema=False)
 def escribe_lectura():
-    """Abre GitHub con la lectura de hoy ya empezada. Guardarla exige permiso en el repositorio."""
-    return RedirectResponse(lecturas.nueva(cartas.arma(p.panel()), cartas.llano), headers={"Cache-Control": "no-store"})
+    """La dirección de antes. Quien llega por aquí es el autor."""
+    return RedirectResponse("/cuaderno/escribir?autor=1")
 
 
 def _html(h):
@@ -355,6 +499,15 @@ for ruta, funcion in paginas.RUTAS.items():
     app.add_api_route(ruta, _pagina(funcion), response_class=HTMLResponse, include_in_schema=False)
 
 
+# Va después de /cuaderno/escribir, para que no la tome por una fecha.
+@app.get("/cuaderno/{fecha}", response_class=HTMLResponse, include_in_schema=False)
+def pagina_lectura(fecha: str):
+    h = cuaderno_html.una(_dia(fecha).isoformat(), p.panel())
+    if not h:
+        raise HTTPException(404, "No hay una lectura de ese día.")
+    return _html(h)
+
+
 @app.exception_handler(404)
 async def no_existe(peticion: Request, error):
     """Quien se equivoca de dirección ve una página; un programa recibe el error de siempre."""
@@ -369,7 +522,7 @@ def llms():
     return ("# Observatorio económico de México\n\nConector MCP: /mcp\nEsquema OpenAPI: /openapi.json\n"
             "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\n"
             "Inflación por producto: /api/canasta?periodo=2026-11&horizonte=anual&formato=csv y /api/canasta/jitomate\n"
-            "El resumen del día: /api/carta y /api/carta?fecha=2026-10-31\nPronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n"
+            "El resumen del día: /api/carta y /api/carta?fecha=2026-10-31\nLas conclusiones del autor y sus apuestas, que son opiniones: /api/cuaderno\nPronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n"
             "Del dólar, de la próxima decisión de Banxico y del PIB: /api/pronosticos?objetivo=dolar_mes, dolar_12m, decision o pib_trimestre\n\n## Series\n" + filas + "\n")
 
 

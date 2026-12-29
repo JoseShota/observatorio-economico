@@ -71,6 +71,13 @@ def de(g, rival=OFICIAL):
     return next((p for p in g["pronosticos"] if p["rival"] == rival), None)
 
 
+def cien(p):
+    """Las probabilidades en por ciento, redondeadas de modo que sumen cien."""
+    piso = {k: int(100 * x + 1e-9) for k, x in p.items()}
+    faltan = 100 - sum(piso.values())
+    return piso | {k: piso[k] + 1 for k in sorted(p, key=lambda k: piso[k] - 100 * p[k])[:faltan]}
+
+
 def arriba_de(x, punto, fallas, porcentaje):
     """De cada cien casos, en cuántos el dato quedaría arriba de `x`, si nos equivocamos tanto como antes y es igual de fácil fallar para cada lado. Es la misma
     cuenta que la banda: en su orilla de arriba da diez."""

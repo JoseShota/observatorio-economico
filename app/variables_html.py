@@ -48,13 +48,6 @@ def _dia(p):
     return t.periodo(p).removesuffix(f" de {p[:4]}")
 
 
-def cien(p):
-    """Las probabilidades en por ciento, redondeadas de modo que sumen cien."""
-    piso = {k: int(100 * x + 1e-9) for k, x in p.items()}
-    faltan = 100 - sum(piso.values())
-    return piso | {k: piso[k] + 1 for k in sorted(p, key=lambda k: piso[k] - 100 * p[k])[:faltan]}
-
-
 def _aviso(g, que):
     """Un pronóstico reconstruido se dice que lo es."""
     if "sellado" in g:
@@ -358,7 +351,7 @@ def frase_banxico(g):
 
 def salidas(p, observado=None):
     """Las tres salidas con su probabilidad."""
-    c = cien(p)
+    c = v.cien(p)
     return "".join(f'<div class="tira salida{" nuestra" if p[k] == max(p.values()) else ""}"><span>{SALIDA[k]}{" (lo que pasó)" if k == observado else ""}</span><b>{c[k]}{N}%</b><div class="riel" aria-hidden="true"><i class="s-{k}" style="left:0;width:{100 * p[k]:.1f}%"></i></div></div>' for k in v.RESULTADOS)
 
 
@@ -409,13 +402,13 @@ def banxico(panel):
     r = v.consulta(tema="banxico")
     o, = r["objetivos"]
     g = v.actual(o)
-    f, p, h1 = v.de(g), cien(v.de(g)["valor"]), frase_banxico(g)
+    f, p, h1 = v.de(g), v.cien(v.de(g)["valor"]), frase_banxico(g)
     k = max(f["valor"], key=f["valor"].get)
     partes = [f"{p[x]}{N}% a que {y}" for x, y in sorted(dict(igual="no cambie", alza="suba", baja="baje").items(), key=lambda y: -f["valor"][y[0]])]
     texto = [f"Le damos {partes[0]}, {partes[1]} y {partes[2]}."] if g["observado"] is None else [f"Le dábamos {p[g['observado']]}{N}% a lo que pasó."]
     if g["observado"] is None:
         texto.append("Es lo que se sabía al salir de la reunión anterior; cinco días antes de la decisión lo volvemos a calcular con datos nuevos." if g["momento"] == "antes" else "Ya incluye los datos de los días previos.")
-    rivales = "".join(f'<tr><td>{escape(CORTO[x["rival"]])}{"<small>la regla simple</small>" if x["rival"] == o["regla"] else ""}</td>' + "".join(f"<td>{f'<b>{y}</b>' if x['valor'][z] == max(x['valor'].values()) else y}</td>" for z, y in cien(x["valor"]).items()) + "</tr>" for x in g["pronosticos"])
+    rivales = "".join(f'<tr><td>{escape(CORTO[x["rival"]])}{"<small>la regla simple</small>" if x["rival"] == o["regla"] else ""}</td>' + "".join(f"<td>{f'<b>{y}</b>' if x['valor'][z] == max(x['valor'].values()) else y}</td>" for z, y in v.cien(x["valor"]).items()) + "</tr>" for x in g["pronosticos"])
     leyenda = '<div class="leyenda">' + "".join(f'<span><i class="ks s-{x}"></i>{SALIDA[x].lower()}</span>' for x in v.RESULTADOS) + '<span><i class="kfue"></i>lo que pasó</span><span><i class="kfue fuera"></i>lo que pasó, y no era lo más probable</span></div>'
     orden = sorted(f["valor"].values(), reverse=True)
     veces = int(orden[0] / max(orden[1], .01) + .5)
@@ -435,7 +428,7 @@ def banxico(panel):
     donde = {("decision", "antes"): ("todo", "al salir de la reunión anterior"), ("decision", "encuesta"): ("todo", "en la víspera")}
     cuerpo = (f'<h1>{escape(h1)}</h1><p class="entrada">{" ".join(texto)}</p>{_aviso(g, "pronóstico")}<div class="apuesta">{grafica}{quienes}</div>{_sello(g)}'
               f'{insumos(g, "Con qué datos", "Banco de México, INEGI y la Reserva Federal. Los modelos usan las diferencias entre ellos: por ejemplo, cuánto pagan de más los Cetes a 91 días que los de 28.")}{historial}'
-              f'{sellados(r["objetivos"], lambda x: x if isinstance(x, str) else f"{SALIDA[max(x, key=x.get)]}, {max(cien(x).values())}{N}%")}{metodo(r["objetivos"], textos, donde)}')
+              f'{sellados(r["objetivos"], lambda x: x if isinstance(x, str) else f"{SALIDA[max(x, key=x.get)]}, {max(v.cien(x).values())}{N}%")}{metodo(r["objetivos"], textos, donde)}')
     return _pagina("/pronosticos/banxico", h1, f"Probabilidad de que baje, {p['baja']} %; de que no cambie, {p['igual']} %; de que suba, {p['alza']} %. Con su historial de aciertos y la encuesta de Banxico al lado.", "La próxima decisión de Banxico.", cuerpo, panel)
 
 
@@ -524,7 +517,7 @@ def _lineas():
     pr, k = v.de(b)["valor"], max(v.de(b)["valor"], key=v.de(b)["valor"].get)
     banda = lambda g, f, u: f"entre {f(v.de(g)['bandas']['80'][0])} y {f(v.de(g)['bandas']['80'][1])}{u}, ocho de cada diez veces"
     return [("/pronosticos/dolar", f"El dólar en {t.periodo(d['periodo'])}", f"{_pesos(v.de(d)['valor'])} pesos", banda(d, _pesos, " pesos"), frase_dolar(d, _avance(o["dolar_mes"], d)), d),
-            ("/pronosticos/banxico", f"La decisión de Banxico del {t.periodo(b['periodo'])}", f"{cien(pr)[k]}{N}%", f"de probabilidad de que la tasa {dict(baja='baje', igual='no cambie', alza='suba')[k]}", frase_banxico(b), b),
+            ("/pronosticos/banxico", f"La decisión de Banxico del {t.periodo(b['periodo'])}", f"{v.cien(pr)[k]}{N}%", f"de probabilidad de que la tasa {dict(baja='baje', igual='no cambie', alza='suba')[k]}", frase_banxico(b), b),
             ("/pronosticos/pib", f"El PIB del {t.periodo(p['periodo'])}", _pct(v.de(p)["valor"]), banda(p, lambda x: num(x, 1), f"{N}%"), frase_pib(p), p)]
 
 
