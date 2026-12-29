@@ -97,7 +97,7 @@ class Dibujos:
         marca = dict(p=q[-1][0], v=q[-1][1]) if q and dibujo.pos(q[-1][0]) > dibujo.pos(m[-1][0]) else None
         x, p = (marca["v"], marca["p"]) if marca else (m[-1][1], m[-1][0])
         ventana = self.ventana(m)
-        return (dibujo.lamina([dict(datos=m)], banda=[2, 4], nombre="Rango de Banxico, de 2 a 4 %", notas=dibujo.extremos(ventana), marca=marca, alto=330,
+        return (dibujo.lamina([dict(datos=m)], banda=[2, 4], nombre="Rango de Banxico", notas=dibujo.extremos(ventana), marca=marca, alto=330,
                               dice=f"Inflación anual de diez años. Lo más alto fue {num(max(v for _, v in ventana))} %. El último dato es {num(x)} %, en {t.periodo(p)}."),
                 f"Inflación anual en %, cada mes{' y la última quincena' if marca else ''}. Dato original. {self.fuente('mx_inflacion')}.")
 
