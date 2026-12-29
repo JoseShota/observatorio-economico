@@ -115,7 +115,7 @@ def _dice(O):
 
 
 def _nota(panel):
-    """Lo que hay que saber antes de usar el pronóstico de inflación: si después del sello ya salió una quincena que no conocía."""
+    """Lo que hay que saber antes de usar el pronóstico de inflación: si ya salió una quincena que no conocía."""
     o = next(x for x in lab.consulta(panel)["objetivos"] if x["id"] == "inflacion_mes")
     return ph._quincena(o, o["sellados"][0], panel).split(" No cambiamos")[0]
 

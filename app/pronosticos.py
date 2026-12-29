@@ -22,7 +22,8 @@ def _orden(momentos):
 
 
 def rondas(objetivo, observado, orden):
-    """Los sellos de un objetivo, juntos por mes y momento, del más nuevo al más viejo. `observado` es {periodo: valor}."""
+    """Los sellos de un objetivo, juntos por mes y momento, del más nuevo al más viejo. `observado` es {periodo: valor}.
+    `promedia` son los modelos que entraron en el pronóstico oficial: uno que se selló después no lo cambia. La fecha del grupo es la del oficial."""
     grupos = {}
     for a in sorted((CARPETA / "sellados").glob("*/*.json")):
         x = dict(momento="encuesta") | json.loads(a.read_text())  # los primeros sellos no traían el momento
@@ -30,13 +31,15 @@ def rondas(objetivo, observado, orden):
             continue
         g = grupos.setdefault((x["ronda"], x["momento"]), dict(ronda=x["ronda"], momento=x["momento"], periodo=x["periodo"], sellado=x["sellado"], dato_desde=x["dato_desde"],
                                                                observado=observado.get(x["periodo"]), datos_hasta=None, pronosticos=[]))
-        g["sellado"] = max(g["sellado"], x["sellado"])  # un competidor pudo sellarse un día después
         if x["rival"] == OFICIAL:
             g["datos_hasta"] = x["insumos"].get("q_inpc", {}).get("ultimo")  # la última quincena que conocía
         g["pronosticos"].append(dict(rival=x["rival"], nombre=objetivo["rivales"].get(x["rival"], x["rival"]), valor=x["valor"], bandas=x["bandas"], sellado=x["sellado"], insumos=x["insumos"],
                                      archivo=f"{REPOSITORIO}/blob/main/pronosticos/sellados/{a.parent.name}/{a.name}", corrida=x["corrida"]))
     lista = list(objetivo["rivales"])
     for g in grupos.values():
+        oficial = next((x["sellado"] for x in g["pronosticos"] if x["rival"] == OFICIAL), None)
+        g["sellado"] = oficial or max(x["sellado"] for x in g["pronosticos"])
+        g["promedia"] = [r for r in lista if r not in (OFICIAL, "encuesta", objetivo["regla"]) and any(x["rival"] == r and x["sellado"] <= (oficial or "") for x in g["pronosticos"])]
         g["pronosticos"].sort(key=lambda x: (x["rival"] != OFICIAL, lista.index(x["rival"]) if x["rival"] in lista else len(lista)))
     return sorted(grupos.values(), key=orden, reverse=True)
 

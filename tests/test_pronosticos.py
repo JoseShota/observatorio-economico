@@ -5,7 +5,7 @@ import shutil
 import pytest
 from fastapi.testclient import TestClient
 
-from app import main, panel as p, pronosticos as l
+from app import main, panel as p, pronosticos as l, variables
 
 RIVALES = ["encuesta", "mismo_mes", "estacional", "componentes", "factores", "promedio"]
 
@@ -52,6 +52,33 @@ def test_agrupa_por_mes_y_momento_con_el_mas_nuevo_primero(carpeta):
     assert [y["rival"] for y in g[2]["pronosticos"]] == ["promedio"] + RIVALES[:-1]  # el oficial va primero
     assert g[0]["sellado"].startswith("2099-01-22") and g[0]["datos_hasta"] == "2026-11-q2"
     assert g[1]["pronosticos"][0]["archivo"].endswith("/pronosticos/sellados/2099-01/inflacion_mes--promedio--antes.json")
+
+
+def test_un_modelo_que_llega_despues_no_entra_en_el_promedio(carpeta):
+    """Pasó en diciembre de 2026: el promedio se guardó con dos modelos y los otros se sellaron después."""
+    for r, v in (("promedio", .5), ("encuesta", .4), ("mismo_mes", .45), ("estacional", .52), ("componentes", .48)):
+        _sella(carpeta, "2099-01", "encuesta", r, v, "2099-01-21T00:00:00+00:00", dato_desde="2099-02-07")
+    _sella(carpeta, "2099-01", "encuesta", "factores", .9, "2099-01-23T00:00:00+00:00", dato_desde="2099-02-07")
+    g = _mes()["sellados"][0]
+    assert g["promedia"] == ["estacional", "componentes"] and g["sellado"].startswith("2099-01-21")
+    s = _pagina()
+    dentro, luego = s.split("Los dos modelos que promediamos")[1].split("Un modelo que guardamos después")
+    assert "Estacional" in dentro and "Por componentes" in dentro and "Factores" not in dentro and "Factores" in luego.split("</details>")[0]
+    assert "Se selló el 23 de enero de 2099 y no entra en nuestro pronóstico" in luego and "Sellado el 21 de enero de 2099" in s
+
+
+def test_el_promedio_sellado_sale_de_los_modelos_que_dice():
+    """Con los sellos de verdad: el pronóstico oficial es el promedio simple de los modelos que la página enseña como suyos."""
+    vistos = 0
+    for o in l.consulta(p.panel())["objetivos"] + variables.consulta()["objetivos"]:
+        for g in o["sellados"]:
+            v = {f["rival"]: f["valor"] for f in g["pronosticos"]}
+            if l.OFICIAL in v:
+                partes = [v[l.OFICIAL], *(v[r] for r in g["promedia"])]
+                for oficial, *modelos in zip(*(x.values() if isinstance(x, dict) else [x] for x in partes)):
+                    assert sum(modelos) / len(modelos) == pytest.approx(oficial, abs=2e-4), (o["id"], g["ronda"])
+                vistos += 1
+    assert vistos >= 2
 
 
 def test_el_dato_aparece_cuando_ya_salio(carpeta):
@@ -158,9 +185,9 @@ def quincena(monkeypatch):
     return pon
 
 
-def test_avisa_si_ya_salio_una_quincena_despues_del_sello(quincena):
+def test_avisa_si_ya_salio_una_quincena_que_no_uso(quincena):
     g = _g(_f("promedio", .4, [.3, .5], [.2, .6]))
-    assert _limpio(h._quincena(MES, g, quincena(.31))) == "La primera quincena de enero salió después del sello y no está incluida: los precios subieron 0.31 %."
+    assert _limpio(h._quincena(MES, g, quincena(.31))) == "El pronóstico no usa la primera quincena de enero, que salió después de su fecha de corte: los precios subieron 0.31 %."
     s = _limpio(h._quincena(MES, g, quincena(1.02, 5, 5)))
     assert "más de lo que nuestra banda daba a todo el mes" in s and "quede arriba de la banda" in s and "las cinco veces que pasó algo parecido desde 2020" in s
     assert "nueve de las diez veces" in h._quincena(MES, g, quincena(1.02, 10, 9))
@@ -176,7 +203,7 @@ def test_no_avisa_de_una_quincena_que_no_hace_falta(quincena):
     assert h._quincena(MES, _g(_f("promedio", .4, *bandas), observado=.8), panel) == ""  # ya salió el dato
     assert h._quincena(MES, _g(_f("promedio", .4, *bandas), periodo="2099-03"), panel) == ""  # todavía no sale
     s = h._quincena(ANUAL, _g(_f("promedio", 4., *bandas), periodo="2100-01"), panel)
-    assert s == "La primera quincena de enero salió después del sello y no está incluida."  # a 12 meses no se compara con la banda
+    assert s == "El pronóstico no usa la primera quincena de enero, que salió después de su fecha de corte."  # a 12 meses no se compara con la banda
 
 
 def test_dice_si_fallamos_casi_siempre_del_mismo_lado():
