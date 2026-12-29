@@ -1,7 +1,8 @@
 """La Carta: el resumen de dos minutos que se escribe solo con los datos del día.
 
-Entran series y salen un titular y seis partes: precios, Banxico, el dólar, actividad, empleo y qué vigilar. Siempre en ese orden. No la
-redacta un modelo: cada oración es una regla de este archivo, con su condición. Hay tres tipos de oración:
+Entran series y salen un titular, un resumen y siete partes: crecimiento, empleo, precios, el precio del dinero, el tipo de cambio, finanzas públicas
+y qué vigilar. Siempre en ese orden, y cada parte con su encabezado. No la redacta un modelo: cada oración es una regla de este archivo, con su condición.
+Hay tres tipos de oración:
 
     dato         lo que dice la fuente
     lectura      lo que interpretamos nosotros, con un umbral fijo
@@ -16,18 +17,20 @@ errores que evitan están explicados en docs/carta.md.
 """
 import datetime as dt, functools, json, re, sys
 
-from app import boletin, canasta, decisiones, fichas, pronosticos as lab, revisiones, transforma as t
+from app import boletin, canasta, decisiones, dibujo, fichas, pronosticos as lab, revisiones, transforma as t
 
 N = "\u00a0"  # espacio que no se corta entre la cifra y el signo
 PRIMERA = dt.date(2010, 1, 1)
 MEXICO = dt.timezone(dt.timedelta(hours=-6))
 USA = ("mx_inflacion", "mx_subyacente", "mx_inflacion_mes", "mx_esperada_mes", "mx_inflacion_q", "mx_subyacente_q", "mx_esperada_12m", "mx_tasa_objetivo",
-       "us_tasa_fed", "dif_tasas", "usdmxn", "mx_igae", "mx_igae_indice", "mx_inversion", "mx_consumo", "mx_desempleo", "mx_informalidad")
-DEC = dict(mx_igae=1, mx_igae_indice=1, mx_inversion=1, mx_consumo=1, mx_desempleo=1, mx_informalidad=1)  # con los que publica INEGI
-IMPORTA = dict(precios=3, banxico=3, dolar=2, actividad=2, empleo=1.5)  # peso de cada tema en el titular
-PARTES = [("precios", "Precios"), ("banxico", "Banxico"), ("dolar", "El dólar"), ("actividad", "Actividad"), ("empleo", "Empleo"), ("vigilar", "Qué vigilar")]
+       "us_tasa_fed", "dif_tasas", "usdmxn", "mx_igae", "mx_igae_indice", "mx_inversion", "mx_consumo", "mx_desempleo", "mx_informalidad",
+       "mx_pib", "mx_imss", "mx_imss_puestos", "mx_balance", "mx_balance_primario", "mx_intereses", "mx_deuda", "mx_ingresos", "mx_gasto")
+DEC = dict(mx_igae=1, mx_igae_indice=1, mx_inversion=1, mx_consumo=1, mx_desempleo=1, mx_informalidad=1, mx_pib=1, mx_imss=1, mx_balance=1, mx_balance_primario=1, mx_intereses=1, mx_deuda=1)  # con los que publica cada fuente
+IMPORTA = dict(precios=3, banxico=3, dolar=2, actividad=2, empleo=1.5)  # peso de cada tema en el titular; finanzas públicas no propone porque cambia despacio
+PARTES = [("actividad", "Crecimiento"), ("empleo", "Empleo"), ("precios", "Precios"), ("banxico", "El precio del dinero"), ("dolar", "El tipo de cambio"), ("finanzas", "Finanzas públicas"), ("vigilar", "Qué vigilar")]
 QUINCENALES = dict(mx_inflacion_q="inpc", mx_subyacente_q="subyacente")
 SORPRESA, RARA = .13, .17  # de 120 sorpresas mensuales, de diciembre de 2016 a noviembre de 2026, solo la quinta y la décima parte las alcanzan
+PLANA = .5  # si el PIB cambió menos que esto en un año, «casi no crece»
 VOTOS = {1: "Un integrante votó", 2: "Dos integrantes votaron"}
 
 
@@ -164,6 +167,18 @@ def valor(ancla, e):
             return next(x[campo] for x in canasta.consulta(p, "periodo")["productos"] if x["clave"] == clave)
         case ["precios", p]:
             return canasta.consulta(p, "periodo")["inflacion"]
+        case ["no_subyacente", p]:  # producto por producto; quien la escribe usa los componentes
+            L = [x for x in canasta.consulta(p)["productos"] if x["componente"] in canasta.NO_SUBYACENTE]
+            return 100 * sum(x["incidencia"] for x in L) / sum(x["peso"] for x in L)
+        case ["millones", x]:
+            return valor(x, e) / 1000
+        case ["sectores", q, que, *id]:  # con lo que produjo cada uno, sin pasar por la cuenta que lo escribió
+            X, L = e["sectores"], [f for f in e["sectores"]["filas"] if f["grupo"]]
+            hoy_, antes = X["periodos"].index(q), X["periodos"].index(t.corre(q, 4))
+            if que == "puntos":
+                d = next(f["datos"] for f in L if f["id"] == id[0])
+                return (d[hoy_] - d[antes]) / X["total"][antes] * 100
+            return len(L) if que == "todos" else sum(round((f["datos"][hoy_] / f["datos"][antes] - 1) * 100, 1) * (1 if que == "crecen" else -1) > 0 for f in L)
         case ["pronostico", p, *banda]:
             x = e["pronostico"]
             if x["periodo"] != p:
@@ -198,6 +213,13 @@ def describe(ancla, e):
             return f"{canasta.catalogo()[clave]['producto']}, {que}, {t.periodo(p)} (cálculo propio con índices y ponderadores del INPC, INEGI)"
         case ["precios", p]:
             return f"Cambio de los precios en el periodo, {t.periodo(p)} (INEGI)"
+        case ["no_subyacente", p]:
+            return f"Inflación no subyacente anual, {t.periodo(p)} (cálculo propio con índices y ponderadores del INPC, INEGI)"
+        case ["millones", x]:
+            return f"{describe(x, e)}, en millones"
+        case ["sectores", q, que, *id]:
+            texto = {"crecen": "Cuántos sectores crecieron en un año", "caen": "Cuántos sectores cayeron en un año", "todos": "Sectores del PIB"}.get(que) or f"Puntos del PIB, {next(f['nombre'] for f in e['sectores']['filas'] if f['id'] == id[0])}"
+            return f"{texto}, {t.periodo(q)} (cálculo propio con cifras originales de INEGI)"
         case ["pronostico", p, *_]:
             return f"Pronóstico sellado del Laboratorio para {t.periodo(p)}, guardado el {t.periodo(e['pronostico']['sellado'][:10])}"
     return boletin.describe(ancla, e)
@@ -241,10 +263,14 @@ class Borrador:
     """Junta las oraciones de cada parte y los titulares posibles."""
 
     def __init__(self, corte):
-        self.corte, self.partes, self.titulares = corte, {k: [] for k, _ in PARTES}, []
+        self.corte, self.partes, self.titulares, self.encabezados, self.ya, self.resumen = corte, {k: [] for k, _ in PARTES}, [], {}, {}, []
 
     def pon(self, parte, tipo, texto):
         self.partes[parte].append(dict(tipo=tipo, texto=texto))
+
+    def encabeza(self, parte, tipo, texto, ya=()):
+        """Lo que encabeza una parte. `ya` es cómo empiezan las oraciones que la portada no repite, porque lo dicen esta o la figura de al lado."""
+        self.encabezados[parte], self.ya[parte] = dict(tipo=tipo, texto=texto), (texto, *ya)
 
     def titula(self, parte, puntos, texto, sale):
         """Una noticia pierde fuerza cada día y a los treinta ya no encabeza."""
@@ -257,6 +283,16 @@ class Borrador:
         p = p if isinstance(p, str) else p.isoformat()
         dia = dt.date.fromisoformat(p) if len(p) == 10 and "q" not in p else fin(p)
         return re.sub(r" de \d{4}$", "", t.periodo(p)) if abs((self.corte - dia).days) < 210 else t.periodo(p)
+
+
+def no_subyacente(p):
+    """La inflación anual no subyacente, con los componentes de la canasta. None si ese periodo no tiene cuentas (docs/carta.md)."""
+    try:
+        r = canasta.consulta(p)
+    except KeyError:
+        return None
+    L = [x for x in r["componentes"] if not x["subyacente"]]
+    return None if r["nota"] else 100 * sum(x["incidencia"] for x in L) / sum(x["peso"] for x in L)
 
 
 def _precios(b, D, e):
@@ -318,10 +354,17 @@ def _precios(b, D, e):
 
     # ¿es general?
     b.pon("precios", "dato", f"La subyacente, que quita los productos más volátiles, {f'pasó de {s.n(s.a, '')} a {s.n()}' if s.cambio else f'siguió en {s.n()}'}.")
-    if i.tam in ("normal", "mucho") and i.cambio * s.cambio > 0 and abs(s.cambio) >= .5 * abs(i.cambio):
-        b.pon("precios", "lectura", f"{'El alza' if i.cambio > 0 else 'El alivio'} es general, no de unos cuantos productos.")
-    elif i.tam in ("normal", "mucho"):
-        b.pon("precios", "lectura", f"El cambio viene sobre todo de productos volátiles: todavía no es {'un alza' if i.cambio > 0 else 'un alivio'} general.")
+    if (hoy_ := no_subyacente(i.p)) is not None:
+        ayer, cifra = no_subyacente(i.a), lambda v, p, u=f"{N}%": f"[{v:.2f}{u}](no_subyacente {p})".replace("[-", "[−")
+        igual = ayer is not None and round(ayer, 2) == round(hoy_, 2)
+        b.pon("precios", "dato", f"La no subyacente, que son frutas, verduras, carnes, energía y tarifas, {f'está en {cifra(hoy_, i.p)}' if ayer is None else f'siguió en {cifra(hoy_, i.p)}' if igual else f'pasó de {cifra(ayer, i.a, '')} a {cifra(hoy_, i.p)}'}.")
+    que = "El alza" if i.cambio > 0 else "El alivio"
+    if i.tam in ("normal", "mucho"):
+        dice = f"{que} es general, no de unos cuantos productos" if i.cambio * s.cambio > 0 and abs(s.cambio) >= .5 * abs(i.cambio) else f"{que} viene sobre todo de productos volátiles: todavía no es general"
+        b.pon("precios", "lectura", dice + ".")
+        b.encabeza("precios", "lectura", dice, ("Con eso ", "Lleva "))
+    else:
+        b.encabeza("precios", "dato", {"dentro": "La inflación está dentro del rango de Banxico", "arriba": f"La inflación {'sigue' if ra == rv else 'está'} arriba del rango de Banxico", "abajo": "La inflación está abajo del rango de Banxico"}[rv], ("Con eso ",))
     if s.v - i.v > .5:
         b.pon("precios", "lectura", "La subyacente es más alta que la general, así que la presión es mayor de lo que parece.")
 
@@ -372,8 +415,11 @@ def _banxico(b, D, e, i):
         b.pon("banxico", "dato", f"Descontada la inflación que se espera a un año, la tasa real es de [{real:.2f}{N}%](resta decision {d['fecha']} tasa | {x.id}@{x.p}).".replace("[-", "[−"))
         if neutral:
             donde = "por encima" if real > neutral["a"] else "por debajo" if real < neutral["de"] else "dentro"
-            b.pon("banxico", "lectura", f"Queda {donde} del rango que Banxico considera neutral, de [{neutral['de']}](neutral de) a [{neutral['a']}{N}%](neutral a): "
-                  + {"por encima": "frena a la economía.", "por debajo": "empuja a la economía.", "dentro": "ni frena ni empuja a la economía con claridad."}[donde])
+            hace = {"por encima": "frena a la economía", "por debajo": "empuja a la economía", "dentro": "ni frena ni empuja a la economía con claridad"}[donde]
+            b.pon("banxico", "lectura", f"Queda {donde} del rango que Banxico considera neutral, de [{neutral['de']}](neutral de) a [{neutral['a']}{N}%](neutral a): {hace}.")
+            b.encabeza("banxico", "lectura", f"La tasa {hace}", ("Queda ", "Descontada "))
+    if "banxico" not in b.encabezados:
+        b.encabeza("banxico", "dato", f"Banxico {'dejó igual' if not d['cambio'] else 'subió' if d['cambio'] > 0 else 'bajó'} su tasa en su última decisión")
     if d["cambio"]:
         b.titula("banxico", 55 + abs(d["cambio"]), f"Banxico {'sube' if d['cambio'] > 0 else 'baja'} su tasa a {tasa}", cuando)
     else:
@@ -397,8 +443,11 @@ def _dolar(b, D, e):
         b.pon("dolar", "dato", f"Costó [{v:.2f} pesos]({k}) {donde}, casi lo mismo que el promedio de {b.en(ref)}.")
     if abs(ch) >= 3:
         b.pon("dolar", "dato", f"Comprar cien dólares pasó de costar [{f.d[ref] * 100:,.0f}](cien usdmxn@{ref}) a [{v * 100:,.0f} pesos](cien {k}).")
-        b.pon("dolar", "lectura", "Un dólar más caro encarece lo importado, con meses de retraso." if ch > 0 else
-              "Un dólar más barato alivia el precio de lo importado, pero rinde menos a quien recibe remesas.")
+        dice = "Un dólar más caro encarece lo importado, con meses de retraso" if ch > 0 else "Un dólar más barato alivia el precio de lo importado, pero rinde menos a quien recibe remesas"
+        b.pon("dolar", "lectura", dice + ".")
+        b.encabeza("dolar", "lectura", dice)
+    else:
+        b.encabeza("dolar", "lectura", "El dólar se ha movido poco en tres meses")
     P = list(f.d)
     mes, meses = (f.v / f.antes - 1) * 100, _saltos(P[-121:], lambda x, y: (f.d[y] / f.d[x] - 1) * 100)
     raro = _raro(abs(mes), meses)
@@ -407,17 +456,18 @@ def _dolar(b, D, e):
 
 
 def _actividad(b, D, e):
-    y, z, k = D["mx_igae"], D["mx_igae_indice"], D["mx_inversion"]
+    y, z, k = D["mx_igae"], D["mx_igae_indice"], D.get("mx_inversion")
     abs_ = lambda s, v, p: s.cifra(f"{abs(v):.1f}{N}%", p) if v >= 0 else f"[{abs(v):.1f}{N}%](menos {s.id}@{p})"
-    if round(y.v, 1):
-        b.pon("actividad", "dato", f"La economía produjo en {b.en(y.p)} {abs_(y, y.v, y.p)} {'más' if y.v > 0 else 'menos'} que un año antes.")
-    else:
-        b.pon("actividad", "dato", f"La economía produjo en {b.en(y.p)} lo mismo que un año antes.")
+    paso = lambda v, cifra: f"{'creció' if v > 0 else 'cayó'} {cifra}" if round(v, 1) else "no cambió"
+    pib = D.get("mx_pib")
+    pib = pib if pib and pib.ok else None
+    if pib:
+        b.pon("actividad", "dato", f"En el {b.en(pib.p)}, el PIB {paso(pib.v, abs_(pib, pib.v, pib.p))} en un año.")
+        if e["sectores"]:
+            _sectores(b, e["sectores"], pib)
     ch = (z.v / z.antes - 1) * 100
-    if round(ch, 1):
-        b.pon("actividad", "dato", f"Frente al mes anterior {'subió' if ch > 0 else 'bajó'} [{abs(ch):.1f}{N}%]({'' if ch > 0 else 'menos '}{z.id}@{z.p}/variacion).")
-    else:
-        b.pon("actividad", "dato", "Frente al mes anterior no cambió.")
+    mes = f"[{abs(ch):.1f}{N}%]({'' if ch > 0 else 'menos '}{z.id}@{z.p}/variacion)"
+    b.pon("actividad", "dato", f"En {b.en(y.p)}, la actividad económica {paso(y.v, abs_(y, y.v, y.p))} en un año y " + (f"{mes} en el mes." if round(ch, 1) and round(y.v, 1) and (ch > 0) == (y.v > 0) else f"{paso(ch, mes)} en el mes."))
     top = max(z.d, key=z.d.get)
     if top == z.p:
         b.pon("actividad", "dato", "Es su nivel más alto hasta ahora.")
@@ -428,8 +478,19 @@ def _actividad(b, D, e):
     base = t.corre(y.p, 12)
     if y.d.get(base, 0) < -.5 and y.v > 2:
         b.pon("actividad", "lectura", f"Se compara con un mes débil, que un año antes había caído {abs_(y, y.d[base], base)}, así que el avance se ve mayor de lo que es.")
-    if k.ok and abs(k.v) >= 5:
+    if k and k.ok and abs(k.v) >= 5:
         b.pon("actividad", "dato", f"La inversión {'creció' if k.v > 0 else 'cayó'} {abs_(k, k.v, k.p)} anual en {b.en(k.p)}.")
+    lejos = round((1 - z.v / z.d[top]) * 100, 1)
+    va = lambda v: "cae" if v <= -PLANA else "crece" if v >= PLANA else "casi no crece"
+    ahora = va(pib.v if pib else y.v)
+    if pib and {ahora, va(y.v)} == {"crece", "cae"}:  # el mes dice lo contrario que el trimestre: se dicen los dos
+        b.encabeza("actividad", "dato", f"El PIB {'creció' if ahora == 'crece' else 'cayó'} en el {b.en(pib.p)}, pero la actividad {'cayó' if ahora == 'crece' else 'creció'} en {b.en(y.p)}")
+    elif ahora == "cae":
+        b.encabeza("actividad", "dato", "La economía produce menos que hace un año")
+    elif not lejos:
+        b.encabeza("actividad", "dato", f"La economía {ahora} y está {'en su nivel más alto' if top == z.p else 'casi en su nivel más alto'}")
+    else:
+        b.encabeza("actividad", "dato", f"La economía {ahora} y está [{lejos:.1f}{N}%](menos {z.id}@{z.p} contra {z.id}@{top}) debajo de su nivel más alto", ("Está ",))
     if (y.v < 0) != (y.antes < 0) and abs(y.v) >= .3:
         b.titula("actividad", max(100, y.fuerza), f"La economía {'vuelve a crecer' if y.v > 0 else 'deja de crecer'}: {'cae' if y.v < 0 else 'avanza'} {abs_(y, y.v, y.p)} anual en {b.en(y.p)}", y.sale)
     elif y.d.get(base, 0) < -5 and y.v > 5:  # el salto anual es del año pasado: manda el mes, y solo si fue grande
@@ -443,6 +504,21 @@ def _actividad(b, D, e):
         b.titula("actividad", y.fuerza + 20, f"La economía {'crece' if y.v > 0 else 'cae'} {abs_(y, y.v, y.p)} anual en {b.en(y.p)}", y.sale)
 
 
+def _sectores(b, X, pib):
+    """Cuántos sectores empujan y cuál pesa más. Las cuentas son las de /sectores."""
+    from app import sectores_html  # usa las páginas, y las páginas usan este módulo
+    try:
+        R = sectores_html.cuenta(X, pib.p)
+    except (KeyError, ValueError):  # ese trimestre todavía no tiene sectores
+        return
+    sube, L = pib.v >= 0, [f for f in R["sectores"] if f["grupo"]]
+    n, f = sum(round(x["cambio"], 1) * (1 if sube else -1) > 0 for x in L), L[0 if sube else -1]
+    if n < 2 or f["puntos"] * (1 if sube else -1) <= 0:
+        return
+    b.pon("actividad", "dato", f"{'Crecieron' if sube else 'Cayeron'} [{n}](sectores {pib.p} {'crecen' if sube else 'caen'}) de [{len(L)}](sectores {pib.p} todos) sectores. {dibujo.mayus(f['texto'])} "
+          f"{sectores_html._verbo(f, 'sumó' if sube else 'restó', 'sumaron' if sube else 'restaron')} [{sectores_html.puntos(f['puntos'])}]({'' if sube else 'menos '}sectores {pib.p} puntos {f['id']}) puntos al PIB, más que ningún otro.")
+
+
 def _empleo(b, D, e):
     w, inf = D["mx_desempleo"], D.get("mx_informalidad")
     b.pon("empleo", "dato", f"La desocupación {w.paso(f'en {b.en(w.p)}')}.")
@@ -452,11 +528,63 @@ def _empleo(b, D, e):
     if inf and inf.d:
         p = list(inf.d)[-1]
         b.pon("empleo", "dato", f"En el {b.en(p)}, [{inf.d[p]:.0f}](mx_informalidad@{p}) de cada cien personas ocupadas eran informales.")
+    imss, puestos = D.get("mx_imss"), D.get("mx_imss_puestos")
+    if imss and imss.d and puestos and (p := list(imss.d)[-1]) in puestos.d:
+        v = round(imss.d[p], 1)
+        b.pon("empleo", "dato", f"En {b.en(p)} había [{puestos.d[p] / 1000:.1f} millones](millones mx_imss_puestos@{p}) de puestos en el IMSS, "
+              + (f"[{abs(v):.1f}{N}%]({'' if v > 0 else 'menos '}mx_imss@{p}) {'más' if v > 0 else 'menos'} que un año antes." if v else "los mismos que un año antes."))
+    if len(ultimos) >= 60:
+        como = {"bajo": "es baja", "inusualmente bajo": "es muy baja", "alto": "es alta", "inusualmente alto": "es muy alta", "normal": "está en lo normal"}[dibujo.lugar(ultimos, w.v)]
+        parte = inf and inf.d and list(inf.d.values())[-1]
+        b.encabeza("empleo", "lectura", f"La desocupación {como}" + (f" y {fraccion(parte / 100)} de los ocupados son informales" if parte and parte >= 42 else ""))
     V = list(w.d.values())  # una encuesta brinca de un mes a otro: se juzga el promedio de tres meses contra el de los tres anteriores
     tres = [sum(V[j - 3:j]) / 3 for j in range(3, len(V) + 1)][-124:]
     saltos = [abs(x - y) for x, y in zip(tres[3:], tres)]
     if len(saltos) > 24 and (raro := 100 * sum(x < saltos[-1] for x in saltos) / len(saltos)) >= 95:
         b.titula("empleo", raro + 20, f"La desocupación {'sube' if tres[-1] > tres[-4] else 'baja'}: {w.n()} en {b.en(w.p)}", w.sale)
+
+
+def _finanzas(b, D, e):
+    """Cambian despacio: no proponen titular."""
+    s = D.get("mx_balance")
+    if not s or not s.ok:
+        return
+    fijo = lambda k, p, u=f"{N}%": f"[{abs(D[k].d[p]):.1f}{u}]({'' if D[k].d[p] >= 0 else 'menos '}{k}@{p})"
+    v, hace = round(s.v, 1) + 0.0, s.d.get(t.corre(s.p, 12))
+    hace = None if hace is None else round(hace, 1) + 0.0
+    nombre = "déficit" if v < 0 else "superávit"
+    if not v:
+        b.pon("finanzas", "dato", f"En los doce meses que terminaron en {b.en(s.p)}, el sector público gastó lo mismo que recibió.")
+        b.encabeza("finanzas", "dato", "El sector público gasta lo mismo que recibe")
+    else:
+        b.pon("finanzas", "dato", f"En los doce meses que terminaron en {b.en(s.p)}, el {nombre} del sector público fue de {fijo('mx_balance', s.p)} del PIB.")
+        b.encabeza("finanzas", "dato", f"El {nombre} del sector público " + ("cambió de signo en un año" if hace is not None and hace * v < 0 else f"es {'igual' if hace == v else 'mayor' if abs(v) > abs(hace) else 'menor'} que hace un año" if hace is not None else "se mide como parte del PIB"))
+    primario, interes, deuda = (D.get(k) for k in ("mx_balance_primario", "mx_intereses", "mx_deuda"))
+    if v and primario and s.p in primario.d:
+        x = round(primario.d[s.p], 1)
+        b.pon("finanzas", "dato", "Sin contar los intereses de la deuda, " + (f"habría un {'déficit' if x < 0 else 'superávit'} de {fijo('mx_balance_primario', s.p)}." if x else "gastó lo mismo que recibió."))
+    if interes and s.p in interes.d:
+        b.pon("finanzas", "dato", f"Los intereses costaron {fijo('mx_intereses', s.p)}.")
+    if deuda and s.p in deuda.d:
+        b.pon("finanzas", "dato", f"La deuda neta equivale a {fijo('mx_deuda', s.p)} del PIB.")
+
+
+def _resumen(b, D, e):
+    """La economía completa en tres oraciones, para quien llega por primera vez."""
+    pib, w, d, f = D.get("mx_pib"), D.get("mx_desempleo"), e["decisiones"][-1], D.get("usdmxn")
+    i = max((D[k] for k in ("mx_inflacion_q", "mx_inflacion") if k in D and D[k].ok), key=lambda x: x.sale)
+    pon = lambda texto: b.resumen.append(dict(tipo="dato", texto=texto))
+    crece = pib and pib.ok and f"El PIB del {b.en(pib.p)} " + (f"{'creció' if pib.v > 0 else 'cayó'} [{abs(pib.v):.1f}{N}%]({'' if pib.v > 0 else 'menos '}mx_pib@{pib.p}) en un año" if round(pib.v, 1) else "fue igual al de un año antes")
+    if crece and w and w.ok:
+        pon(f"{crece} y la desocupación es de {w.n()}.")
+    elif crece:
+        pon(crece + ".")
+    pon(f"La inflación está {_dentro(i.v).replace('arriba', 'arriba del').replace('abajo', 'abajo del').replace('dentro', 'dentro del')} rango de Banxico, que {'dejó su tasa en' if not d['cambio'] else 'subió su tasa a' if d['cambio'] > 0 else 'bajó su tasa a'} [{d['tasa']:.2f}{N}%](decision {d['fecha']} tasa).")
+    dia = f and e["datos"]["diarios"].get("usdmxn")
+    if dia:
+        pon(f"El dólar cuesta [{dia['valor']:.2f} pesos](usdmxn@{dia['fecha']}).")
+    elif f and f.ok:
+        pon(f"El dólar costó en promedio [{f.v:.2f} pesos](usdmxn@{f.p}) en {b.en(f.p)}.")
 
 
 def _vigilar(b, D, e, i, s):
@@ -473,12 +601,17 @@ def _vigilar(b, D, e, i, s):
     if p:
         b.pon("vigilar", "pronostico", f"Para {b.en(p['periodo'])}, nuestro pronóstico es que los precios suban [{p['valor']:.2f}{N}%](pronostico {p['periodo']}) en el mes; con una probabilidad de ocho en diez, "
               f"entre [{p['bandas']['80'][0]:.2f}](pronostico {p['periodo']} 0) y [{p['bandas']['80'][1]:.2f}{N}%](pronostico {p['periodo']} 1).")
-    if not i:
-        return
-    if i.cambio > 0 and i.tam in ("normal", "mucho") and s.cambio < .5 * i.cambio:
-        b.pon("vigilar", "lectura", f"Si la subyacente {'sigue subiendo' if s.cambio > 0 else 'también sube'}, el alza será más general.")
-    elif i.cambio < 0 and _dentro(i.v) == "arriba":
-        b.pon("vigilar", "lectura", f"Falta ver si la inflación baja del [4{N}%](rango a).")
+    dice = None
+    if i and i.cambio > 0 and i.tam in ("normal", "mucho") and s.cambio < .5 * i.cambio:
+        dice = f"Si la subyacente {'sigue subiendo' if s.cambio > 0 else 'también sube'}, el alza será más general"
+    elif i and i.cambio < 0 and _dentro(i.v) == "arriba":
+        dice = f"Falta ver si la inflación baja del [4{N}%](rango a)"
+    if dice:
+        b.pon("vigilar", "lectura", dice + ".")
+        b.encabeza("vigilar", "lectura", dice)
+    elif e["calendario"]:
+        x = e["calendario"][0]
+        b.encabeza("vigilar", "dato", f"El siguiente dato es {_nombre('Inflación del mes' if 'Inflación del mes' in x['nombres'] else x['nombres'][0])}, el {b.en(x['fecha'])}")
 
 
 def _nombre(n):
@@ -523,7 +656,7 @@ def arma(panel, corte=None):
         raise KeyError(f"Hay Cartas del {t.periodo(PRIMERA.isoformat())} al día de hoy.")
     dia, (series, dudosa) = corte.isoformat(), conocidas(panel, corte, vivo)
     quincenas = {p: v for p, v in _quincenas("inpc", 1).items() if fin(p) + dt.timedelta(8) <= corte}
-    e = dict(corte=dia, fed_dudosa=dudosa, documentos={}, consenso=panel["notas"]["consenso"], quincenas=quincenas,
+    e = dict(corte=dia, fed_dudosa=dudosa, sectores=panel.get("sectores"), documentos={}, consenso=panel["notas"]["consenso"], quincenas=quincenas,
              datos=dict(diarios=panel["diarios"] if vivo else {}, series=series | dict(inpc_quincena=dict(id="inpc_quincena", nombre="Cambio de los precios en la quincena", fuente="INEGI", url=canasta.URL, datos=[list(x) for x in quincenas.items()]))),
              decisiones=[x for x in decisiones.historia(panel.get("decisiones")) if x["fecha"] <= dia],
              calendario=[x for x in panel["calendario"] or [] if x["fecha"] > dia and not all(n.startswith("Minuta") or n.startswith("Decisión") for n in x["nombres"])] if vivo else [],
@@ -540,7 +673,7 @@ def arma(panel, corte=None):
             omitidas.append(f"{regla.__name__}: {type(error).__name__}: {error}")
     i, s = intenta(_precios) or (None, None)
     intenta(_banxico, i)
-    for regla in (_dolar, _actividad, _empleo):
+    for regla in (_dolar, _actividad, _empleo, _finanzas, _resumen):
         intenta(regla)
     intenta(_vigilar, i, s)
 
@@ -548,13 +681,17 @@ def arma(panel, corte=None):
         mal = fallas(texto, e)
         omitidas.extend(mal)
         return not mal
-    partes = [dict(id=k, titulo=n, frases=[x for x in b.partes[k] if sirve(x["texto"])]) for k, n in PARTES]
+    partes = []
+    for k, n in PARTES:
+        c = b.encabezados.get(k)
+        c = c if c and sirve(c["texto"]) else None
+        partes.append(dict(id=k, titulo=n, encabezado=c, frases=[x | dict(ya=True) if c and x["texto"].startswith(b.ya[k]) else x for x in b.partes[k] if sirve(x["texto"])]))
     puntos, tema, titular = next((x for x in sorted(b.titulares, reverse=True) if sirve(x[2])), (0, "banxico", "Sin cambios grandes en los datos de este mes"))
     pregunta = _pregunta(b, tema, D, e, i)
     e["pregunta"] = lambda de: _pregunta(b, de, D, e, i)  # la de cualquier parte, para el cuaderno
-    novedades = sorted(((x.sale.isoformat(), "la actividad económica" if k == "mx_igae" else fichas.FICHAS[k]["texto"]) for k, x in D.items() if x.ok and k in ("mx_inflacion_q", "mx_inflacion", "mx_igae", "mx_inversion", "mx_consumo", "mx_desempleo")
+    novedades = sorted(((x.sale.isoformat(), "la actividad económica" if k == "mx_igae" else fichas.FICHAS[k]["texto"]) for k, x in D.items() if x.ok and k in ("mx_inflacion_q", "mx_inflacion", "mx_pib", "mx_igae", "mx_inversion", "mx_consumo", "mx_desempleo")
                         and 0 <= (corte - x.sale).days <= 7), reverse=True)
-    return dict(fecha=dia, vivo=vivo, tema=tema, puntos=round(puntos, 1), titular=titular, partes=[p for p in partes if p["frases"]], pregunta=pregunta if not fallas(pregunta["texto"], e) else None,
+    return dict(fecha=dia, vivo=vivo, tema=tema, puntos=round(puntos, 1), titular=titular, resumen=[x for x in b.resumen if sirve(x["texto"])], partes=[p for p in partes if p["frases"]], pregunta=pregunta if not fallas(pregunta["texto"], e) else None,
                 novedades=[dict(fecha=f, que=q) for f, q in novedades], quincena=bool(i) and i.id == "mx_inflacion_q", omitidas=omitidas, _e=e)
 
 
@@ -566,9 +703,10 @@ def consulta(panel, corte=None):
     """La Carta para programas: el texto, y cada cifra con su valor y su origen."""
     c = arma(panel, corte)
     e = c.pop("_e")
-    textos = [c["titular"]] + [f["texto"] for p in c["partes"] for f in p["frases"]]
+    textos = [c["titular"]] + [f["texto"] for f in c["resumen"]] + [f["texto"] for p in c["partes"] for f in [p["encabezado"]] * bool(p["encabezado"]) + p["frases"]]
+    limpia = lambda f: f and {k: llano(v) if k == "texto" else v for k, v in f.items() if k != "ya"}
     return c | dict(titular=llano(c["titular"]), pregunta=c["pregunta"] and c["pregunta"] | dict(texto=llano(c["pregunta"]["texto"])),
-                    partes=[p | dict(frases=[f | dict(texto=llano(f["texto"])) for f in p["frases"]]) for p in c["partes"]],
+                    resumen=[limpia(f) for f in c["resumen"]], partes=[p | dict(encabezado=limpia(p["encabezado"]), frases=[limpia(f) for f in p["frases"]]) for p in c["partes"]],
                     cifras=[dict(escrito=a.replace(N, " "), valor=v if isinstance(v := valor(k, e), str) else round(v, 4), origen=describe(k, e)) for x in textos for a, k in boletin.ANCLA.findall(x)],
                     nota="La escriben reglas, no un modelo de lenguaje. Las frases de tipo dato vienen de la fuente; las de tipo lectura son nuestra interpretación."
                          + ("" if c["vivo"] else " Reconstruida: los plazos de publicación son aproximados y las cifras pueden traer correcciones posteriores."))
@@ -576,9 +714,9 @@ def consulta(panel, corte=None):
 
 def main():
     c = arma(json.loads(revisiones.SEMILLA.read_text()), dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else None)
-    print(f"{t.periodo(c['fecha'])}\n\n{llano(c['titular'])}\n")
+    print(f"{t.periodo(c['fecha'])}\n\n{llano(c['titular'])}\n\n{' '.join(llano(f['texto']) for f in c['resumen'])}\n")
     for p in c["partes"]:
-        print(f"{p['titulo']}. " + " ".join(llano(f["texto"]) for f in p["frases"]) + "\n")
+        print(f"{p['titulo'].upper()}: {llano(p['encabezado']['texto']) if p['encabezado'] else ''}\n" + " ".join(llano(f["texto"]) for f in p["frases"]) + "\n")
     if c["pregunta"]:
         print("Pregunta:", llano(c["pregunta"]["texto"]), c["pregunta"]["fecha"] or "")
     if c["omitidas"]:

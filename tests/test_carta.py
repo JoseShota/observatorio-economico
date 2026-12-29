@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app import boletin, canasta, carta, carta_html, catalogo as c, decisiones as d, fichas, lecturas, main, panel as p, revisiones, transforma as t
+from app import agenda, boletin, canasta, carta, carta_html, catalogo as c, decisiones as d, fichas, lecturas, main, panel as p, portada, pronosticos as lab, revisiones, transforma as t, variables
 
 DIA = dt.date(2026, 12, 28)
 
@@ -107,10 +107,11 @@ def test_no_dice_la_diferencia_con_la_fed_si_no_sabe_que_dia_se_movio(copia):
 # ---------------------------------------------------------------- las reglas
 def test_la_carta_del_28_de_diciembre(copia):
     x = carta.arma(copia, DIA)
-    assert carta.llano(x["titular"]) == "El jitomate saca a la inflación del rango de Banxico" and [q["id"] for q in x["partes"]][:5] == ["precios", "banxico", "dolar", "actividad", "empleo"]
+    assert carta.llano(x["titular"]) == "El jitomate saca a la inflación del rango de Banxico" and [q["id"] for q in x["partes"]][:6] == ["actividad", "empleo", "precios", "banxico", "dolar", "finanzas"]
     texto = " ".join(frases(x))
     for y in ("saltó de 3.80 a 4.68 % en la primera quincena de diciembre", "Se esperaba 3.97 %. Es una sorpresa grande, al alza.", "subieron 1.02 %, lo más desde la primera quincena de enero de 2017",
-              "El jitomate, que se encareció 58 %, explica la mitad del alza.", "pasó de 3.62 a 3.77 %", "mantuvo la tasa en 6.25 % el 17 de diciembre. Un integrante votó por subirla a 6.50 %."):
+              "El jitomate, que se encareció 58 %, explica la mitad del alza.", "pasó de 3.62 a 3.77 %", "tarifas, pasó de 4.40 a 7.76 %", "En el tercer trimestre, el PIB creció 3.3 % en un año. Crecieron 16 de 20 sectores. El comercio al por mayor sumó 1.2 puntos al PIB",
+              "En octubre, la actividad económica creció 3.1 % en un año y 0.5 % en el mes.", "En noviembre había 23.2 millones de puestos en el IMSS, 1.8 % más que un año antes.", "el déficit del sector público fue de 4.1 % del PIB", "La deuda neta equivale a 51.0 % del PIB.", "mantuvo la tasa en 6.25 % el 17 de diciembre. Un integrante votó por subirla a 6.50 %."):
         assert y in texto
     assert not x["omitidas"] and x["pregunta"]
 
@@ -124,8 +125,11 @@ def test_dieciseis_anios_sin_una_cifra_equivocada(copia):
         dia -= dt.timedelta(dia.day)
     assert len(cartas) == 203 and not [o for x in cartas for o in x["omitidas"]]
     for x in cartas:
+        dicen = [carta.llano(q["encabezado"]["texto"]) for q in x["partes"] if q["encabezado"]]
         titulo, texto = carta.llano(x["titular"]), " ".join(frases(x))
-        assert 110 < len(texto.split()) < 330 and len(titulo) < 95, (x["fecha"], titulo)
+        assert len(dicen) >= 6 and max(map(len, dicen)) < 105 and len(x["resumen"]) == 3, x["fecha"]
+        texto += " " + ". ".join(dicen) + ". " + " ".join(carta.llano(f["texto"]) for f in x["resumen"])
+        assert 240 < len(texto.split()) < 510 and len(titulo) < 95, (x["fecha"], titulo)
         assert not re.search(r"\bnan\b|None|  | ,|\.\.|\bde el\b|\ba el\b|[-−]0\.00", texto + titulo), x["fecha"]
     titulares = {x["fecha"]: carta.llano(x["titular"]).replace(carta.N, " ") for x in cartas}
     assert titulares["2020-06-30"] == "La economía cae 22.1 % anual en abril" and titulares["2017-01-31"] == "La inflación sale del rango de Banxico"
@@ -133,7 +137,7 @@ def test_dieciseis_anios_sin_una_cifra_equivocada(copia):
 
 def test_una_cifra_equivocada_no_sale(copia, monkeypatch):
     x = carta.arma(copia, DIA)
-    e, frase = x["_e"], x["partes"][0]["frases"][0]["texto"]
+    e, frase = x["_e"], next(q for q in x["partes"] if q["id"] == "precios")["frases"][0]["texto"]
     assert not carta.fallas(frase, e)
     assert "da 4.68" in carta.fallas(frase.replace("4.68", "4.86"), e)[0]
     assert "sin ancla" in carta.fallas("Subió 3 veces.", e)[0] and "KeyError" in carta.fallas("[1 %](mx_inflacion@1950-01)", e)[0]
@@ -143,7 +147,7 @@ def test_una_cifra_equivocada_no_sale(copia, monkeypatch):
     assert not any("4.68" in f for f in frases(y)) and y["omitidas"]
 
 
-@pytest.mark.parametrize("falta", ["mx_inflacion", "mx_inflacion_q", "us_tasa_fed", "usdmxn", "mx_igae", "mx_desempleo"])
+@pytest.mark.parametrize("falta", ["mx_inflacion", "mx_inflacion_q", "us_tasa_fed", "usdmxn", "mx_igae", "mx_desempleo", "mx_pib", "mx_inversion", "mx_informalidad", "mx_balance"])
 def test_si_falta_una_serie_sale_lo_demas(copia, falta):
     x = copia | dict(series=[s for s in copia["series"] if s["id"] != falta])
     assert len(carta.arma(x, DIA)["partes"]) >= 4 and carta_html.pagina(x, DIA).count('class="parte"') >= 4 and carta_html.pagina(x)
@@ -176,7 +180,7 @@ def api(monkeypatch, copia, tmp_path):
 
 def test_la_pagina_se_lee_sin_javascript(api):
     h = api.get("/carta/2026-12-28").text
-    assert re.findall(r'<script[^>]* src="([^"]+)"', h) == ["/js/marco.js"] and h.count("<script") == 1 and h.count("<h1") == 1 and h.count('class="linea') == 4 and h.count('class="lienzo"') == 1 and h.count('class="regla"') == 5 and "Carta reconstruida" in h and 'name="robots" content="noindex"' in h
+    assert re.findall(r'<script[^>]* src="([^"]+)"', h) == ["/js/marco.js"] and h.count("<script") == 1 and h.count("<h1") == 1 and h.count('class="linea') == 4 and h.count('class="lienzo"') == 1 and h.count('class="regla"') == 6 and "Carta reconstruida" in h and 'name="robots" content="noindex"' in h
     n = [int(x) for x in re.findall(r'href="#c(\d+)"', h)]
     assert n == list(range(1, len(n) + 1)) and all(f'id="c{x}"' in h for x in n)
     assert "Lectura de José" not in h  # sin lectura no hay hueco
@@ -196,15 +200,106 @@ def test_los_dias_sin_noticia_y_las_fuentes_caidas_se_dicen(copia, monkeypatch):
     assert "Sin cambios grandes" in viejo and 'class="lienzo"' not in viejo and "consultar las fuentes fue el 28 de diciembre de 2026" in viejo
 
 
-def test_cada_parte_lleva_su_cifra_en_la_regla(copia, monkeypatch):
+def seccion(h, cual):
+    """El texto de una sección de la portada, sin marcas."""
+    x = h.split(f'<section class="{cual}"')[1].split("</section>")[0]
+    return " ".join(re.sub(r"<[^>]+>", " ", x[x.index(">") + 1:]).replace(carta.N, " ").split())
+
+
+def test_las_cinco_cifras(copia, monkeypatch):
+    """De la economía real a lo financiero: cada una con su periodo, su palabra y contra qué se compara. El orden lo pidió José y está en docs/carta.md."""
     monkeypatch.setattr(carta, "hoy", lambda: DIA)
     h = carta_html.pagina(copia).replace(carta.N, " ")
-    for nombre, cifra, palabra in [("Inflación", "4.68 %", "Arriba del rango de Banxico"), ("Tasa de Banxico", "6.25 %", "Bajo"), ("Pesos por dólar", "19.92", "Normal"), ("Actividad", "3.1 %", "Alto"), ("Desocupación", "2.8 %", "Normal")]:
-        dato = h.split(f'<div class="dato"><h3>{nombre}</h3>')[1].split("</p>")[0]
-        assert dato.startswith(f"<b>{cifra}</b>") and f"<strong>{palabra}.</strong>" in dato and "2026" in dato, nombre
+    cinco = re.findall(r"<li>(.+?)</li>", h.split('<section class="recuadro cinco">')[1].split("</section>")[0])
+    espera = [("Crecimiento (PIB)", "actividad", "3.er trimestre", "3.3 %", "Alto", "Se espera 2.0 % en 2027."), ("Desocupación", "empleo", "nov", "2.8 %", "Normal", "55 de cada cien ocupados son informales."),
+              ("Inflación", "precios", "1.ª quincena de dic", "4.68 %", "Arriba del rango de Banxico", "Se esperaba 3.97 %."), ("Tasa de Banxico", "banxico", "dic", "6.25 %", "Bajo", "Se espera 6.25 % al cierre de 2027."),
+              ("Dólar", "dolar", "28 dic", "19.92", "Normal", "Se espera 19.50 al cierre de 2027.")]
+    assert len(cinco) == 5
+    for dato, (nombre, parte, cuando, cifra, palabra, contra) in zip(cinco, espera):
+        assert f'<a href="#{parte}">{nombre}</a> <small>{cuando}</small>' in dato and f'id="{parte}"' in h and f"<b>{cifra}</b>" in dato and f"<strong>{palabra}.</strong> {contra}</p>" in dato and 'class="regla"' in dato, nombre
+    tablero = h.split('<div class="solari"')[1].split("<main")[0]
+    assert "Subyacente" in tablero and not any(f'/serie/{i}"' in tablero for i in ("mx_inflacion", "mx_inflacion_q", "mx_pib", "mx_desempleo", "mx_tasa_objetivo", "usdmxn"))  # lo de la tabla no se repite arriba
     c = copy.deepcopy(copia)
     c["series"] = [s for s in c["series"] if not s["id"].startswith(("mx_desempleo", "usdmxn"))]
-    assert "<h3>Desocupación</h3>" not in carta_html.pagina(c) and "<h3>Actividad</h3>" in carta_html.pagina(c)
+    h = carta_html.pagina(c)
+    assert h.split('class="recuadro cinco"')[1].split("</section>")[0].count("<li>") == 3
+    vieja = seccion(carta_html.pagina(copia, dt.date(2020, 6, 30)), "recuadro cinco")
+    assert "-" not in vieja and "Se espera" not in vieja and "−2.2 %" in vieja  # la encuesta guardada es la de hoy: en una fecha pasada no se usa
+
+
+def test_la_portada_dice_que_es_y_en_que_orden(api):
+    h = api.get("/").text
+    orden = ["Los indicadores clave para leer la economía mexicana, en vivo.", "<h1", 'class="entrada"', "La economía en cinco cifras", 'id="actividad"', 'id="empleo"', 'id="precios"', 'id="banxico"', 'id="dolar"', 'id="finanzas"', 'id="esperamos"', 'id="vigilar"', "Para pensar", "Qué más puedes hacer aquí"]
+    assert [h.index(x) for x in orden] == sorted(h.index(x) for x in orden) and h.count('class="dice"') == 8
+    assert "en vivo" not in api.get("/carta/2026-11-30").text and "Qué esperamos" not in api.get("/carta/2026-11-30").text
+
+
+# ---------------------------------------------------------------- la no subyacente, los sectores y las finanzas públicas
+# INEGI, boletín del 23 de diciembre de 2026, cuadro 1: variación e incidencia anual de la primera quincena de diciembre.
+@pytest.mark.parametrize("subyacente, variacion, incidencia", [(True, 3.77, 2.907), (False, 7.76, 1.775)])
+def test_la_no_subyacente_es_la_del_boletin(subyacente, variacion, incidencia):
+    g = canasta.resume([x for x in canasta.consulta("2026-12-q1")["componentes"] if x["subyacente"] == subyacente])
+    assert round(g["variacion"], 2) == variacion and g["incidencia"] == pytest.approx(incidencia, abs=.0006)
+
+
+def test_la_no_subyacente_cuadra_con_la_subyacente_de_inegi():
+    """Por otro camino: lo que le falta a la subyacente publicada para dar la general. Antes de agosto de 2025 no hay cuentas y no se dice nada."""
+    general, sub, p = carta._quincenas("inpc", 24), carta._quincenas("subyacente", 24), "2026-12-q1"
+    while (x := carta.no_subyacente(p)) is not None:
+        w = sum(f["peso"] for f in canasta.consulta(p)["componentes"] if f["subyacente"]) / 100
+        assert x == pytest.approx((general[p] - w * sub[p]) / (1 - w), abs=.02), p
+        p = t.corre(p, 1)
+    assert p == "2025-07-q1" or p < "2025-08-q2"
+
+
+def test_de_donde_salen_los_puntos(copia, monkeypatch):
+    monkeypatch.setattr(carta, "hoy", lambda: DIA)
+    x = seccion(carta_html.pagina(copia), 'parte" id="precios')
+    assert "De dónde salen los 4.68 puntos de la inflación Subyacente 3.77 % en un año 2.91 No subyacente 7.76 % en un año 1.77" in x and "pesa 23 % del gasto y pone 38 % de la inflación" in x
+    assert "De dónde salen" not in carta_html.pagina(copia, dt.date(2024, 6, 30)) and "La no subyacente" not in " ".join(frases(carta.arma(copia, dt.date(2024, 6, 30))))
+
+
+def test_el_trimestre_y_el_mes_que_se_contradicen_se_dicen_los_dos(copia):
+    dice = lambda *f: carta.llano(next(q for q in carta.arma(copia, dt.date(*f))["partes"] if q["id"] == "actividad")["encabezado"]["texto"]).replace(carta.N, " ")
+    assert dice(2026, 12, 28) == "La economía crece y está casi en su nivel más alto" and dice(2020, 6, 30) == "La economía produce menos que hace un año"
+    assert dice(2021, 5, 31) == "El PIB cayó en el primer trimestre, pero la actividad creció en marzo"
+
+
+def test_la_tasa_real_de_al_lado_es_la_del_texto(copia):
+    """El 25 de junio de 2020 Banxico bajó la tasa a 5.00 % y la encuesta más reciente era la de mayo."""
+    for dia in (dt.date(2020, 6, 30), dt.date(2022, 9, 30), dt.date(2024, 8, 31)):
+        c = carta.arma(copia, dia)
+        dice = next(f for f in frases(c, "banxico") if f.startswith("Descontada"))
+        cifra, regla = re.search(r"es de ([−\d.]+ %)", dice)[1], carta_html.Dibujos(c, c["_e"]).explica_banxico().replace(carta.N, " ")
+        donde = {"frena a la economía": "Arriba", "empuja a la economía": "Abajo", "ni frena ni empuja a la economía con claridad": "Dentro"}[next(q for q in c["partes"] if q["id"] == "banxico")["encabezado"]["texto"].removeprefix("La tasa ")]
+        assert f"<b>{cifra}</b>" in regla and f"<strong>{donde} del rango neutral" in regla, dia
+
+
+# ---------------------------------------------------------------- qué esperamos y qué vigilar
+def test_la_tabla_de_pronosticos(copia):
+    """Las mismas cifras que en /pronosticos, con el error de la encuesta al lado aunque nos gane."""
+    h = portada.esperamos(copia).replace(carta.N, " ")
+    assert re.findall(r'<tr><td><a href="([^"]+)"', h) == ["/pronosticos/pib", "/pronosticos", "/pronosticos/banxico", "/pronosticos/dolar"]
+    O = {o["id"]: o for o in variables.consulta()["objetivos"]}
+    for id in ("pib_trimestre", "dolar_mes"):
+        x = variables.de(variables.actual(O[id]))["valor"]
+        assert f"<b>{x:.{1 if id[0] == 'p' else 2}f}" in h.replace("−", "-"), id
+    a = next(m for m in O["pib_trimestre"]["historial"] if (m["momento"], m["muestra"]) == ("encuesta", "todo"))["rivales"]
+    assert f"Fallamos {a['promedio']['eam']:.1f} puntos; la encuesta, {a['encuesta']['eam']:.1f}" in h
+
+
+def test_un_pronostico_que_falta_no_tira_la_portada(copia, monkeypatch):
+    monkeypatch.setattr(lab, "consulta", lambda *a: dict(objetivos=[]))
+    h = portada.esperamos(copia)
+    assert h.count("<tr><td>") == 3 and 'href="/pronosticos">Inflación' not in h
+
+
+def test_que_vigilar(copia, monkeypatch):
+    """Lo que mueve decisiones, una vez cada dato: de la segunda inflación no se sabe qué esperar hasta que sale la primera."""
+    monkeypatch.setattr(carta, "hoy", lambda: DIA)
+    h = portada.vigilar(copia, "")
+    nombres = re.findall(r'<td><a href="[^"]+">([^<]+)</a>', h)
+    assert nombres[0] == "Inflación del mes" and "Decisión de Banxico" in nombres and len(nombres) == len(set(nombres)) <= 6 and set(nombres) <= set(portada.VIGILA) <= set(agenda.DATO) and "Antes sale" not in h
 
 
 def test_rutas_de_la_carta(api):
@@ -246,4 +341,4 @@ def test_las_alzas_y_las_bajas_de_la_portada(api):
     x = [p for p in canasta.consulta("2026-12-q1", "periodo")["productos"]]
     suben, bajan = [[p["producto"].split(",")[0] for p in l] for l in (x[:4], x[:-5:-1])]
     assert re.findall(r'horizonte=periodo#producto">([^<]+)</a>', h) == suben + bajan and suben[0] == "Jitomate"
-    assert "Los datos de hoy" in h and "Los datos de ese día" in api.get("/carta/2020-06-30").text and "Empujaron" not in api.get("/carta/2020-06-30").text
+    assert "ese día</span>" not in h and "ese día</span>" in (vieja := api.get("/carta/2020-06-30").text) and vieja.count("Empujaron") == 1  # la de los sectores; la de los productos no

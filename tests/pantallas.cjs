@@ -94,7 +94,7 @@ async function alDia(contexto) {
   }
 }
 
-/** El tablero de salidas: caben los renglones que caben, cambia solo, se detiene con su botón y sigue en beige aunque el equipo esté en oscuro. */
+/** El tablero de salidas, en la portada, sin lo que ya está en las cinco cifras: caben los renglones que caben, cambia solo, se detiene con su botón y sigue en beige aunque el equipo esté en oscuro. */
 async function tablero(navegador, {ancho}) {
   const p = await navegador.newPage({viewport: {width: ancho, height: 900}, colorScheme: 'dark'}), errores = [];
   p.on('pageerror', e => errores.push(e.message));
@@ -103,7 +103,7 @@ async function tablero(navegador, {ancho}) {
   const renglones = p.locator('.pantalla a'), lee = async () => (await renglones.allTextContents()).map(x => x.trim()), quiero = ancho < 500 ? 1 : 3;
   await renglones.first().waitFor();
   const antes = await lee();
-  if (antes.length !== quiero || !antes[0].startsWith('INFLACIÓN ')) throw Error(`el tablero enseña a ${ancho} px ${antes.length} renglones: ${antes}`);
+  if (antes.length !== quiero || !antes[0].startsWith('SUBYACENTE ')) throw Error(`el tablero enseña a ${ancho} px ${antes.length} renglones: ${antes}`);
   if (await p.evaluate(() => getComputedStyle(document.body).backgroundColor) !== 'rgb(240, 230, 210)') throw Error('en un equipo en oscuro la página no sale en beige');
   await p.waitForFunction(() => document.querySelector('.pantalla :is(.x, .y)'));
   await p.waitForTimeout(2500); // lo que tarda en acomodarse la última ficha

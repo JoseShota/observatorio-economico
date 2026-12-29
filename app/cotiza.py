@@ -21,12 +21,14 @@ def clave(id):
     return fichas.CLAVES.get(id, id.upper())
 
 
-def salidas(panel):
+def salidas(panel, sin=()):
     """El tablero de salidas: los últimos datos con su cambio frente al anterior. El de un día no se compara con el promedio de un mes: lleva su fecha. La inflación
-    es la de la quincena solo si es más nueva que la del mes, igual que en el cuadro de la Carta."""
+    es la de la quincena solo si es más nueva que la del mes, igual que en la Carta. `sin` son las series que la página ya enseña arriba, para no repetirlas."""
     from app import renglones as r
     S, partes = r.series(panel), []
     for id, nombre in SALIDAS:
+        if id in sin:
+            continue
         q = S.get(id + "_q")
         if q and id in S and dibujo.pos(q["datos"][-1][0]) > dibujo.pos(S[id]["datos"][-1][0]):
             id += "_q"

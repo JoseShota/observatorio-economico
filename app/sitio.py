@@ -87,14 +87,14 @@ def _pie(panel):
 </div></footer>'''
 
 
-def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, imagen=None, tipo="website", indexa=True, cabeza="", clase="", datos="", consulta=""):
+def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, imagen=None, tipo="website", indexa=True, cabeza="", clase="", datos="", consulta="", sin=()):
     """Una página completa. `titulo`, `descripcion` y `ruta` son texto; `cuerpo` y `cabeza`, HTML ya escapado. `datos` son atributos para <main>.
     `imagen` es la que sale al compartir; sin ella, la de su dirección, con la cifra del día (ver app/compartir.py). `consulta` es lo elegido que cambia el título, como
-    ?producto=huevo: así, al compartirla, la dirección lleva a lo mismo."""
+    ?producto=huevo: así, al compartirla, la dirección lleva a lo mismo. `sin` son las series que el tablero de arriba no repite."""
     menu, submenu = _menu(ruta)
     t, d, enlace = escape(titulo), escape(descripcion), SITIO + ruta.rstrip("/") + escape(consulta)
     viejas = f"<script>(m=>{{const r=m[location.hash.slice(1)];if(r&&r!==location.pathname)location.replace(r)}})({json_seguro(ANTES)})</script>\n" if ruta == "/" else ""
-    contenido = f'{submenu}{cotiza.salidas(panel) if panel else ""}<main id="main"{" " + datos if datos else ""}>\n{cuerpo}\n</main>'
+    contenido = f'{submenu}{cotiza.salidas(panel, sin) if panel else ""}<main id="main"{" " + datos if datos else ""}>\n{cuerpo}\n</main>'
     # Con esto la página sabe de cuándo es y si la nueva dice algo distinto, sin contar la hora de la consulta (ver web/js/marco.js).
     huella = hashlib.md5(re.sub(r"<(\w+) data-al[^>]*>.*?</\1>", "", contenido).encode()).hexdigest()[:12]
     de_cuando = f' data-hecha="{panel["estado"]["actualizado"]}" data-huella="{huella}"' if panel else ""

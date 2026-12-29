@@ -20,8 +20,10 @@ Observatorio económico de México: página, API y conector MCP con series ofici
 
 ## La Carta
 
-Es la portada: el resumen de dos minutos, en `/`. La de otra fecha está en `/carta/AAAA-MM-DD`. `app/carta.py` la escribe con reglas, `app/carta_html.py` la dibuja y `docs/carta.md` explica cada umbral. No la redacta un modelo de lenguaje.
+Es la portada: el resumen de dos minutos, en `/`. La de otra fecha está en `/carta/AAAA-MM-DD`. `app/carta.py` la escribe con reglas, `app/carta_html.py` la dibuja, `app/portada.py` pone las cinco cifras, los pronósticos y la agenda, y `docs/carta.md` explica cada umbral. No la redacta un modelo de lenguaje.
 
+- El orden no cambia: crecimiento, empleo, precios, precio del dinero, tipo de cambio y finanzas públicas (`PARTES` y `CINCO`). El titular sí puede ser de cualquier tema.
+- Cada parte tiene un encabezado (`b.encabeza`), que también lleva anclas. La portada no repite la oración que ya es encabezado.
 - Una regla nueva o un umbral distinto se explica primero en `docs/carta.md`.
 - Toda cifra lleva su ancla, igual que en el boletín, y `valor` la vuelve a leer. Una oración que no coincide no sale y el trabajo diario avisa.
 - Cada oración es `dato`, `lectura` o `pronostico`. Una lectura necesita un umbral escrito.
@@ -31,7 +33,7 @@ Es la portada: el resumen de dos minutos, en `/`. La de otra fecha está en `/ca
 
 ## El cuaderno
 
-Donde el autor escribe sus conclusiones: `/cuaderno`, `/cuaderno/escribir` y `/cuaderno/AAAA-MM-DD`. `app/cuaderno.py` prepara el dato y las preguntas, `app/apuestas.py` califica, `app/lecturas.py` lee y guarda los archivos, y `docs/cuaderno.md` explica las cuentas.
+Donde el autor escribe sus encabezados: `/cuaderno`, `/cuaderno/escribir` y `/cuaderno/AAAA-MM-DD`. `app/cuaderno.py` prepara el dato y las preguntas, `app/apuestas.py` califica, `app/lecturas.py` lee y guarda los archivos, y `docs/cuaderno.md` explica las cuentas.
 
 - Es un ejercicio de intuición: antes de escribir solo se enseñan hechos. Lo que interpretan las reglas sale al terminar, en `contrasta`, y una prueba lo vigila.
 - Una apuesta guardada no se edita ni se borra. `python -m app.lecturas` lo comprueba con la historia de git.

@@ -10,11 +10,11 @@ Se miraron las copias de 1999 y 2000 que guarda la Wayback Machine de [WSJ.com](
 
 | De entonces | Aquí |
 |---|---|
-| La tabla de cotizaciones junto a la noticia | «Los datos de hoy», en la portada |
+| La tabla de cotizaciones junto a la noticia | «La economía en cinco cifras», en la portada |
 | La clave de cada acción | La clave de cada serie: `INFLQ`, `USDMXN`, `BANX`. Están en `CLAVES`, en `app/fichas.py` |
 | El buscador de cotizaciones | «Clave, producto, estado o palabra», en todas las páginas |
 | La cinta de precios | Un tablero de fichas que giran, como el de salidas de un aeropuerto. Se detiene al pasar encima o con su botón |
-| Las listas de alzas y bajas | «Empujaron» y «Frenaron», los productos que movieron la inflación |
+| Las listas de alzas y bajas | «Empujaron» y «Frenaron», los sectores que movieron el PIB y los productos que movieron la inflación |
 | La ficha de una acción | La ficha de cada serie: último dato, cambio, hace un año, máximo y mínimo |
 | Los botones con relieve de Windows | `.boton` y `.seg` |
 
@@ -93,7 +93,7 @@ Las piezas que ya tienen estilo son `.rotulo` (el nombre de una sección, con su
 6. **El título de una gráfica dice lo que se ve** y se escribe con una condición, para que siga siendo cierto cuando cambie el dato. Qué se mide, en qué unidad y de cuándo es va en `.medida`.
 7. **Nada esencial detrás de un clic.** Un botón o un `details` sirve para el detalle, el método y la descarga.
 8. **Un enlace se ve como enlace**: azul y subrayado. Una cifra que lleva a su origen o una palabra del glosario van en la tinta del texto con un subrayado de puntos, para que el párrafo no parezca una lista de enlaces.
-9. **Primero el celular**, a 380 píxeles. Una página de tema no pasa de cinco pantallas de 844. En la portada, los datos de hoy se ven sin bajar.
+9. **Primero el celular**, a 380 píxeles. Una página de tema no pasa de cinco pantallas de 844. En la portada, las cinco cifras se ven sin bajar, y cada tema lleva una sola figura en el celular (Precios, dos).
 10. **Lo que interpretamos va en cursiva** (`<em>`) y se dice en la página. Un pronóstico lleva su banda y el círculo abierto.
 11. **Lo que se mueve se puede detener.** El tablero tiene su botón y no se mueve si el equipo pide menos movimiento.
 

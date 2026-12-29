@@ -13,7 +13,7 @@ La API es pública y no pide clave. Las direcciones van después de `https://obs
 | `/api/canasta/jitomate` | Historia mensual de un producto desde 2015, por nombre o clave de INEGI |
 | `/api/pronosticos?objetivo=inflacion_mes` | Pronósticos sellados antes del dato, con sus bandas, y las calificaciones de cada competidor. `objetivo`: `inflacion_mes`, `inflacion_mes_siguiente`, `inflacion_12m`, `dolar_mes`, `dolar_12m`, `decision` (la próxima de Banxico, con tres probabilidades) o `pib_trimestre`. Sin él, los tres de inflación; `otros` dice cuáles más hay |
 | `/api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv` | Historial reconstruido de cada competidor frente al dato. `momento`: `antes` o `encuesta`. El dólar solo tiene `encuesta`; en `decision`, `antes` es al terminar la reunión anterior y `encuesta`, la víspera |
-| `/api/carta?fecha=2026-11-30` | El resumen de una fecha, con cada cifra atada a su dato; sin `fecha`, el de hoy |
+| `/api/carta?fecha=2026-11-30` | El resumen de una fecha, con cada cifra atada a su dato; sin `fecha`, el de hoy. `resumen` son tres oraciones sobre la economía completa y cada parte trae su `encabezado` |
 | `/api/cuaderno` | Las lecturas del autor, que son opiniones, con el resultado de sus apuestas y su puntaje |
 | `/api/cuaderno/apuesta?serie=mx_inflacion&periodo=2027-01&signo=>&umbral=4.5` | Una apuesta sobre un dato: cuándo se sabrá, qué tan seguido pasa algo así y, si ya salió, si se cumplió |
 | `/api/boletin` y `/api/boletin/2026-12` | Las ediciones del boletín, y una con sus datos como estaban al cierre |
