@@ -1,6 +1,8 @@
-Copyright 2026 The Arimo Project Authors (https://github.com/googlefonts/arimo)
-Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos)
+Copyright 2011 The Old Standard Project Authors (amkryukov@gmail.com)
+Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin)
 Copyright 2026 The Cousine Project Authors (https://github.com/googlefonts/cousine)
+
+Cambios: cada archivo trae solo los signos que usa el sitio. En Libre Franklin las diez cifras miden lo mismo, para que las columnas queden derechas.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

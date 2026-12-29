@@ -22,8 +22,8 @@ async function sirve(puerto, env = {}) {
   throw Error('el servidor no respondió en treinta segundos');
 }
 
-async function abre(navegador, sitio, {ancho = 1440, tema = 'light'} = {}) {
-  const c = await navegador.newContext({viewport: {width: ancho, height: 900}, colorScheme: tema, reducedMotion: 'reduce', baseURL: sitio, deviceScaleFactor: 2});
+async function abre(navegador, sitio, {ancho = 1440} = {}) {
+  const c = await navegador.newContext({viewport: {width: ancho, height: 900}, reducedMotion: 'reduce', baseURL: sitio, deviceScaleFactor: 2});
   await c.route('**/api/**', r => r.continue()); // sin memoria del navegador, como en tests/pantallas.cjs
   c.setDefaultTimeout(10000);
   const p = await c.newPage();
@@ -121,18 +121,16 @@ async function sinClave(navegador, sitio) {
   debe(await p.locator('#mias').isHidden(), 'y entonces sí borra');
   await p.context().close();
 
-  for (const tema of ['light', 'dark']) { // en el celular, el recorrido completo también se lee
-    const c = await abre(navegador, sitio, {ancho: 380, tema});
-    await c.goto('/cuaderno/escribir', {waitUntil: 'networkidle'});
-    await escribe(c);
-    await c.limpia(`celular, ${tema}, con la apuesta puesta`);
-    await c.foto(`celular-escribir-${tema}`);
-    await c.locator('.fin .principal').click();
-    await c.locator('#final:not([hidden])').waitFor();
-    await c.limpia(`celular, ${tema}, al terminar`);
-    await c.foto(`celular-comparar-${tema}`, '#final');
-    await c.context().close();
-  }
+  const c = await abre(navegador, sitio, {ancho: 380}); // en el celular, el recorrido completo también se lee
+  await c.goto('/cuaderno/escribir', {waitUntil: 'networkidle'});
+  await escribe(c);
+  await c.limpia('celular, con la apuesta puesta');
+  await c.foto('celular-escribir');
+  await c.locator('.fin .principal').click();
+  await c.locator('#final:not([hidden])').waitFor();
+  await c.limpia('celular, al terminar');
+  await c.foto('celular-comparar', '#final');
+  await c.context().close();
 }
 
 async function conClave(navegador, sitio) {

@@ -40,7 +40,7 @@ Las pruebas y la revisión de pantallas corren en GitHub con cada cambio:
 pip install -r requirements.txt -r requirements-lab.txt pytest
 python -m pytest            # sin red
 python -m pytest -m red     # contra INEGI
-npm install --no-save playwright-core && node tests/pantallas.cjs   # abre cada página en celular y computadora, en claro y oscuro
+npm install --no-save playwright-core && node tests/pantallas.cjs   # abre cada página en celular y computadora
 node tests/cuaderno.cjs     # escribe, apuesta y publica una lectura de prueba, con un GitHub de mentira
 ```
 
@@ -78,7 +78,7 @@ app/decisiones.py   decisiones de Banxico con su votación, y las fechas de Banx
 app/boletin.py      revisa y cierra cada edición de boletin/
 app/pronosticos.py  lee lo sellado y sus calificaciones; no calcula nada. app/variables.py, lo del dólar, Banxico y el PIB
 app/sitio.py        el marco de todas las páginas; app/dibujo.py, sus gráficas y la regla
-app/cotiza.py       la cinta de cotizaciones, las claves cortas y el buscador
+app/cotiza.py       el tablero de salidas, las claves cortas y el buscador
 app/temas.py        Temas y sus seis páginas; app/renglones.py, una serie en un renglón
 app/serie_html.py   la página de cada serie; productos_html.py, estados_html.py y mundo_html.py, las suyas
 app/pronosticos_html.py  la página de Pronósticos; variables_html.py, las del dólar, Banxico y el PIB

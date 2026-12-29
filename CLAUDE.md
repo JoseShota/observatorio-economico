@@ -60,7 +60,7 @@ Si INEGI cambia la canasta, `python -m app.canasta` conserva la última copia y 
 pip install -r requirements.txt -r requirements-lab.txt pytest   # lo de lab/ va aparte: la página no lo usa
 python -m pytest            # pruebas sin red
 python -m pytest -m red     # contra INEGI
-node tests/pantallas.cjs    # abre todas las páginas a 380 y 1440 px, en claro y oscuro; antes, npm install --no-save playwright-core
+node tests/pantallas.cjs    # abre todas las páginas a 380 y 1440 px; antes, npm install --no-save playwright-core
 python -m app.panel         # arma el panel y actualiza la copia inicial
 python -m app.canasta       # guarda los índices nuevos de los 292 productos del INPC
 python -m app.claves        # comprueba las claves sin mostrarlas
@@ -76,7 +76,7 @@ python -m lab.califica      # recalcula las calificaciones de pronosticos/ (dos 
 python -m lab.inflacion.datos   # guarda las quincenas nuevas de los subcomponentes y las clases del INPC
 python -m lab.variables.datos   # guarda lo nuevo del FIX, los Cetes, las encuestas y las ediciones del PIB
 python -m lab.variables.motor   # recalcula los resultados del dólar, Banxico y el PIB (un minuto)
-node docs/captura.cjs       # vuelve a tomar las fotos de la portada que enseña el README
+node docs/captura.cjs       # vuelve a tomar la foto de la portada que enseña el README
 uvicorn app.main:app --reload
 ```
 
@@ -96,16 +96,17 @@ Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y 
 
 ## Interfaz
 
-El sitio se ve como una página financiera de 1999, con dos aspectos: Página (claro) y Terminal (oscuro, ámbar sobre negro). La guía es `docs/diseno.md`: léela antes de tocar una página. Lo indispensable:
+El sitio se ve como un diario financiero de los noventa, con un solo diseño en beige. La guía es `docs/diseno.md`: léela antes de tocar una página. Lo indispensable:
 
 - Cada página tiene su dirección, sale escrita de Python y se lee sin JavaScript. `app/sitio.py` da el marco, `app/dibujo.py` las gráficas y la regla, y `app/paginas.py` junta cada dirección con su función.
-- `web/css/base.css` es de todas; cada página agrega su hoja. Los colores y las letras se piden por su variable (`--titulo`, `--cifras`, `--trazo`), nunca por su nombre: en Terminal cambian. Solo pesos 400 y 700, sin esquinas redondeadas.
-- `app/cotiza.py` tiene la cinta de arriba y el buscador (`/consulta`), que encuentra series, claves, productos, estados, palabras y páginas.
+- `web/css/base.css` es de todas; cada página agrega su hoja. Los colores y las letras se piden por su variable (`--titulo`, `--cifras`, `--trazo`), nunca por su nombre. Solo pesos 400 y 700, sin esquinas redondeadas.
+- `app/cotiza.py` tiene el tablero de fichas de arriba (`salidas`, que `web/js/marco.js` hace girar) y el buscador (`/consulta`), que encuentra series, claves, productos, estados, palabras y páginas.
 - Un tema es una lista de series y sus reglas en `app/temas.py`, y cada serie tiene su página, `/serie/{id}` (`app/serie_html.py`). Una serie nueva se agrega a un grupo de su tema. Los umbrales de los títulos están en `docs/temas.md`.
 - Una página nunca espera a las fuentes: `_html`, en `app/main.py`, la escribe con `panel.copia()` y `web/js/marco.js` pide `/api/estado` si esa copia tiene más de diez minutos. Con la misma `data-huella` solo se corrige la hora; con otra, se avisa. Una hora de consulta escrita en la página lleva `data-al`, para que no cuente como cambio.
 - Lo que se elige (estado, producto, periodo) va en la dirección y lo escribe el servidor; `web/js/elige.js` lo cambia sin recargar.
 - `app/aprender.py` escribe las cinco preguntas y el mapa. Una palabra técnica se define en `app/glosario.py`, con su ejemplo, y se enlaza con `glosario.liga("subyacente")`; en las tres frases de una serie, que son texto, se explica ahí mismo.
-- El verde (`--hoy`) es siempre el último dato y nada más: ▲ y ▼ no llevan color. Un solo eje, a la derecha. Todo debe leerse a 380 px y en los dos aspectos.
+- El verde (`--hoy`) es siempre el último dato y nada más: ▲ y ▼ no llevan color. Un solo eje, a la derecha. Todo debe leerse a 380 px.
+- El logotipo es el ojo de `app/marca.py`, cuadro por cuadro. Si cambia, `python -m app.marca` y `python -m app.compartir` vuelven a escribir el ícono y la imagen general.
 - Los textos que vienen de datos pasan por `escape()` en Python o por `esc()` en el navegador.
 - `tests/pantallas.cjs` falla si algo se desborda, tiene un contraste menor a 4.5, mide menos de 13 px o muestra un hueco. Una página nueva se agrega a su lista.
 

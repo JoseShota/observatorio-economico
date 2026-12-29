@@ -9,7 +9,7 @@ article p{text-wrap:pretty}
 .indice{margin-top:22px}.indice .renglon{grid-template-columns:minmax(0,1fr) 104px 76px 176px 132px;padding-block:9px}.indice h3{font:700 19px/1.2 var(--titulo)}.indice small{margin-top:3px;font-family:var(--rotulo)}
 
 /* ---------- un tema: qué pasó, su gráfica, qué implica y las cinco preguntas ---------- */
-.tema{display:grid;grid-template-columns:minmax(0,1fr);border-top:3px solid light-dark(#8c8c8c,#5e4a2b);padding-top:14px;margin-top:46px;scroll-margin-top:12px}
+.tema{display:grid;grid-template-columns:minmax(0,1fr);border-top:3px solid var(--filete);padding-top:14px;margin-top:46px;scroll-margin-top:12px}
 .tema h2{font-size:30px;line-height:1.1;max-width:800px}.tema>.lamina{margin-top:18px}
 .relato{font-size:20px;line-height:1.42;margin-top:10px;max-width:760px}
 .implica{display:grid;gap:11px 36px;margin-top:18px}.implica p+p{margin:0}

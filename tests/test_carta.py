@@ -176,7 +176,7 @@ def api(monkeypatch, copia, tmp_path):
 
 def test_la_pagina_se_lee_sin_javascript(api):
     h = api.get("/carta/2026-12-28").text
-    assert re.findall(r'<script[^>]* src="([^"]+)"', h) == ["/js/marco.js"] and h.count("<script") == 2 and h.count("<h1") == 1 and h.count('class="linea') == 4 and h.count('class="lienzo"') == 1 and h.count('class="regla"') == 5 and "Carta reconstruida" in h and 'name="robots" content="noindex"' in h
+    assert re.findall(r'<script[^>]* src="([^"]+)"', h) == ["/js/marco.js"] and h.count("<script") == 1 and h.count("<h1") == 1 and h.count('class="linea') == 4 and h.count('class="lienzo"') == 1 and h.count('class="regla"') == 5 and "Carta reconstruida" in h and 'name="robots" content="noindex"' in h
     n = [int(x) for x in re.findall(r'href="#c(\d+)"', h)]
     assert n == list(range(1, len(n) + 1)) and all(f'id="c{x}"' in h for x in n)
     assert "Lectura de José" not in h  # sin lectura no hay hueco

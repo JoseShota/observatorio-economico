@@ -15,12 +15,13 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from app import canasta, dibujo, fichas, pronosticos, transforma as t
+from app import canasta, dibujo, fichas, marca, pronosticos, transforma as t
 from app.dibujo import mayus, num
 
 ANCHO, ALTO, MARGEN, DOBLE = 1200, 630, 72, 2  # se dibuja al doble y se reduce: así las orillas salen lisas
-FONDO, TINTA, GRIS, LINEA, BANDA, HOY = "#ffffff", "#000000", "#4a4a4a", "#8c8c8c", "#cfdbe5", "#00702f"  # los de web/css/base.css, en el aspecto Página
-MARINO, NEGRO, AMBAR = "#00305f", "#000000", "#ffb84d"  # la barra de arriba y la cinta de abajo
+FONDO, SUAVE, TINTA, GRIS, LINEA, BANDA, HOY = "#f0e6d2", "#e6d9bf", "#1e1912", "#5a4f3f", "#8b7a56", "#d6c49d", "#006b33"  # los de web/css/base.css
+MARINO, CLARO = "#1f3557", "#faf5ea"  # la barra de arriba
+CAJA, HOJA, LETRA, CIFRA = "#3b3225", "#15110a", "#f0e2bf", "#ffd46b"  # el tablero de fichas de abajo
 NOMBRE = "Observatorio económico de México"
 USUAL = {"inusualmente alto": "muy arriba de lo usual en diez años", "alto": "arriba de lo usual en diez años", "normal": "en su nivel usual de diez años",
          "bajo": "abajo de lo usual en diez años", "inusualmente bajo": "muy abajo de lo usual en diez años"}
@@ -230,11 +231,11 @@ PAGINAS = dict(hoy=_inicio, carta=_inicio, temas=_temas, precios=_precios, tasas
 
 
 def _cinta(panel):
-    """La cinta de abajo: de cuándo son los datos y los tres que más se buscan. La imagen se queda guardada donde alguien la compartió, así que lleva su fecha."""
+    """El tablero de abajo: de cuándo son los datos y los tres que más se buscan. La imagen se queda guardada donde alguien la compartió, así que lleva su fecha."""
     from app import renglones as r
     S = r.series(panel)
     return [(f"Datos al {dibujo.corto(panel['estado']['actualizado'][:10])}", "")] + [
-        (nombre, num(r.ahora(S[id], panel)["v"], r.dec(S[id])) + (" %" if S[id]["unidad"].startswith("%") else "")) for id, nombre in (("mx_inflacion_q", "Inflación"), ("mx_tasa_objetivo", "Tasa de Banxico"), ("usdmxn", "Dólar")) if id in S]
+        (nombre, num(r.ahora(S[id], panel)["v"], r.dec(S[id])) + (" %" if S[id]["unidad"].startswith("%") else "")) for id, nombre in (("mx_inflacion_q", "Inflación"), ("mx_tasa_objetivo", "Banxico"), ("usdmxn", "Dólar")) if id in S]
 
 
 def tarjeta(pagina, panel):
@@ -245,7 +246,7 @@ def tarjeta(pagina, panel):
 
 # ---------------------------------------------------------------- el dibujo
 @functools.cache
-def _letra(tam, gruesa=False, familia="Arimo"):
+def _letra(tam, gruesa=False, familia="LibreFranklin"):
     return ImageFont.truetype(Path(__file__).parent / "letra" / f"{familia}-{'Bold' if gruesa else 'Regular'}.ttf", tam * DOBLE)
 
 
@@ -263,10 +264,10 @@ class Lienzo:
         for radio, c in ((r + orla, borde), (r, color)):
             self.d.ellipse([round(v * DOBLE) for v in (x - radio, y - radio, x + radio, y + radio)], fill=c)
 
-    def ancho(self, texto, tam, gruesa=False, familia="Arimo"):
+    def ancho(self, texto, tam, gruesa=False, familia="LibreFranklin"):
         return _letra(tam, gruesa, familia).getlength(texto) / DOBLE
 
-    def texto(self, x, y, texto, tam, color=TINTA, gruesa=False, ancla="ls", familia="Arimo"):
+    def texto(self, x, y, texto, tam, color=TINTA, gruesa=False, ancla="ls", familia="LibreFranklin"):
         """`y` es el renglón donde se apoyan las letras."""
         self.d.text((round(x * DOBLE), round(y * DOBLE)), texto, font=_letra(tam, gruesa, familia), fill=color, anchor=ancla)
 
@@ -286,36 +287,41 @@ def _parte(z, texto, ancho, tam):
         filas = [""]
         for palabra in texto.split(" "):
             junto = f"{filas[-1]} {palabra}".strip()
-            filas = filas[:-1] + [junto] if z.ancho(junto, tam, True, "Tinos") <= limite or not filas[-1] else filas + [palabra]
+            filas = filas[:-1] + [junto] if z.ancho(junto, tam, True, "OldStandard") <= limite or not filas[-1] else filas + [palabra]
         return filas
     filas = en(ancho)
     for limite in range(int(ancho), 0, -24):
-        if len(en(limite)) > len(filas) or max(z.ancho(f, tam, True, "Tinos") for f in en(limite)) > limite:
+        if len(en(limite)) > len(filas) or max(z.ancho(f, tam, True, "OldStandard") for f in en(limite)) > limite:
             break
         parejas = en(limite)
     return parejas
 
 
-def _marca(z, x, y, k=1.0, tinta=TINTA, fondo=FONDO, hoy=HOY):
-    z.caja(x, y - 1, 47 * k, 2.5, tinta)
-    z.caja(x + 9 * k, y - 6.5 * k, 21 * k, 13 * k, tinta)
-    z.punto(x + 33 * k, y, 7 * k, hoy, fondo, orla=2.5 * k)
+def _ojo(z, x, y, lado):
+    """El logotipo, cuadro por cuadro. `lado` es lo que mide cada uno; `x`, `y`, la esquina de arriba."""
+    for a, b, c in marca.cuadros(marca.OJO):
+        z.caja(x + a * lado, y + b * lado, lado, lado, marca.COLOR[c])
 
 
 def _marco(z, d):
-    """La barra de arriba, con el nombre, y la cinta de abajo."""
-    z.caja(0, 0, ANCHO, 70, MARINO)
-    _marca(z, MARGEN, 35, 1.05, FONDO, MARINO, "#35e06f")
-    z.texto(MARGEN + 62, 46, NOMBRE, 32, FONDO, True, familia="Tinos")
-    z.texto(ANCHO - MARGEN, 44, d.get("arriba", ""), 24, FONDO, ancla="rs")
-    z.caja(0, ALTO - 46, ANCHO, 46, NEGRO)
-    x = MARGEN
+    """La barra de arriba, con el nombre, y el tablero de fichas de abajo."""
+    z.caja(0, 0, ANCHO, 76, SUAVE)
+    z.caja(0, 76, ANCHO, 5, MARINO)
+    _ojo(z, MARGEN, 17, 3)
+    z.texto(MARGEN + 76, 51, NOMBRE, 35, TINTA, True, familia="OldStandard")
+    z.texto(ANCHO - MARGEN, 49, d.get("arriba", ""), 24, GRIS, ancla="rs")
+    z.caja(0, ALTO - 54, ANCHO, 54, CAJA)
+    x, ficha = MARGEN, 15.5
     for nombre, cifra in d["cinta"]:
-        for texto, color, gruesa in ((nombre, AMBAR, False), (cifra, FONDO, True)):
-            if texto:
-                z.texto(x, ALTO - 16, texto, 21, color, gruesa, familia="Cousine")
-                x += z.ancho(texto, 21, gruesa, "Cousine") + 12
-        x += 26
+        letras = [(c, LETRA) for c in nombre.upper()] + ([(" ", LETRA)] + [(c, CIFRA) for c in cifra] if cifra else [])
+        if x + len(letras) * ficha > ANCHO - MARGEN + 2:  # un dato que no cabe entero no se escribe
+            break
+        for letra, color in letras:
+            z.caja(x, ALTO - 43, ficha - 1.5, 32, HOJA)
+            z.texto(x + (ficha - 1.5) / 2, ALTO - 20, letra, 21, color, True, "ms", "Cousine")
+            x += ficha
+        x += ficha * 2
+    z.caja(0, ALTO - 28, ANCHO, 1, HOJA)
 
 
 def _regla(z, html, x, y, w, k=1.0):
@@ -362,20 +368,20 @@ def dibuja(d):
     _marco(z, d)
     tam = next((x for x in (66, 60, 54, 48) if len(_parte(z, d["titulo"], w, x)) <= (1 if "filas" in d else 2)), 43)
     for i, fila in enumerate(_parte(z, d["titulo"], w, tam)):
-        z.texto(MARGEN - 2, 98 + tam * (.86 + i * 1.06), fila, tam, gruesa=True, familia="Tinos")
+        z.texto(MARGEN - 2, 98 + tam * (.86 + i * 1.06), fila, tam, gruesa=True, familia="OldStandard")
     if "filas" in d:
         z.caja(MARGEN, 196, w, 3, LINEA)
         for i, f in enumerate(d["filas"]):
             y = 244 + i * 84
             if i % 2:
-                z.caja(MARGEN, y - 41, w, 82, "#eef2f6")
-            z.caja(MARGEN, y + 41, w, 1.5, "#b9b9b9")
+                z.caja(MARGEN, y - 41, w, 82, SUAVE)
+            z.caja(MARGEN, y + 41, w, 1.5, BANDA)
             z.texto(MARGEN + 12, y + 10, f["nombre"], 28)
             z.texto(690, y + 14, f["cifra"], 41, HOY, True, "rs")
             _regla(z, f["regla"], 740, y, ANCHO - MARGEN - 752, .62)
         return z.png()
     if "firma" in d:
-        _marca(z, MARGEN, 318 if len(_parte(z, d["titulo"], w, tam)) == 1 else 344, 6.6)
+        _ojo(z, MARGEN, 236 if len(_parte(z, d["titulo"], w, tam)) == 1 else 262, 11)
         z.texto(MARGEN, 480, d["firma"][0], 33, gruesa=True)
         z.texto(MARGEN, 526, d["firma"][1], z.cabe(d["firma"][1], w, (28, 26, 24)), GRIS)
         return z.png()

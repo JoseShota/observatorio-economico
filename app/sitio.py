@@ -1,4 +1,4 @@
-"""El marco de todas las páginas: la franja de arriba, el nombre con el buscador, las secciones, el teletipo, el pie con autor y método, y lo que sale al compartir el enlace.
+"""El marco de todas las páginas: la franja de arriba, el nombre con el buscador, las secciones, el tablero de salidas, el pie con autor y método, y lo que sale al compartir el enlace.
 
 Cada página tiene su dirección y sale escrita del servidor: título, texto, cifras y reglas se leen sin JavaScript. El navegador solo agrega las gráficas
 que se recorren con el cursor y lo que se elige con un botón. Una página se arma así:
@@ -10,7 +10,7 @@ que se recorren con el cursor y lo que se elige con un botón. Una página se ar
 import datetime as dt, hashlib, json, re
 from html import escape
 
-from app import compartir, cotiza, dibujo, revisiones
+from app import compartir, cotiza, dibujo, marca, revisiones
 
 SITIO, NOMBRE = revisiones.SITIO, "Observatorio económico de México"
 REPO = "https://github.com/JoseShota/observatorio-economico"
@@ -24,7 +24,6 @@ SUBMENUS = {"/temas": TEMAS, "/pronosticos": PRONOSTICOS, "/herramientas": HERRA
 # Las direcciones de antes del rediseño, que vivían después del signo #. Siguen funcionando.
 ANTES = dict(hoy="/", leer="/aprender", laboratorio="/pronosticos", monetaria="/tasas", externo="/exterior", boletin="/boletin", datos="/datos",
              **{r[1:]: r for r, _ in TEMAS if r not in ("/tasas", "/exterior")})
-MARCA = '<svg class="marca" viewBox="0 0 48 20" aria-hidden="true"><path d="M0 10H47" stroke="currentColor" stroke-width="2"/><path d="M9 3.5H30V16.5H9Z" fill="currentColor"/><circle cx="33" cy="10" r="9.5" fill="var(--fondo)"/><circle cx="33" cy="10" r="7" fill="var(--hoy)"/></svg>'
 MEXICO = dt.timezone(dt.timedelta(hours=-6))
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 
@@ -70,17 +69,13 @@ def _menu(ruta):
     return (f'<nav class="menu" aria-label="Secciones">{pon(MENU, actual)}</nav>', f'<nav class="submenu" aria-label="{dict(MENU).get(de, "")}"><div>{pon(SUBMENUS[de], ruta)}</div></nav>' if de and SUBMENUS[de] else "")
 
 
-ASPECTO = '<div class="aspecto" role="group" aria-label="Aspecto"><button type="button" data-aspecto="pagina" aria-pressed="false">Página</button><button type="button" data-aspecto="terminal" aria-pressed="false">Terminal</button></div>'
-
-
 def _alta(panel):
-    """La franja de arriba: cuándo se revisaron los datos, cuál sigue y los dos aspectos."""
-    texto = ""
-    if panel:
-        d = dt.datetime.fromisoformat(panel["estado"]["actualizado"]).astimezone(MEXICO)
-        sigue = cotiza.sigue(panel)
-        texto = f'Datos al {dibujo.corto(d.date().isoformat())}, {d:%H:%M}{f"<span class={chr(34)}mas-ancho{chr(34)}>, hora del centro de México. Siguiente dato: {escape(sigue)}</span>" if sigue else ""}'
-    return f'<div class="franja-alta"><div><span data-al>{texto}</span>{ASPECTO}</div></div>'
+    """La franja de arriba: cuándo se revisaron los datos y cuál sigue."""
+    if not panel:
+        return '<div class="franja-alta"><div></div></div>'
+    d, sigue = dt.datetime.fromisoformat(panel["estado"]["actualizado"]).astimezone(MEXICO), cotiza.sigue(panel)
+    return (f'<div class="franja-alta"><div><span data-al>Datos al {dibujo.corto(d.date().isoformat())}, {d:%H:%M}<span class="mas-ancho">, hora del centro de México</span></span>'
+            + (f'<span class="mas-ancho">Siguiente dato: <a href="/agenda">{escape(sigue)}</a></span>' if sigue else "") + "</div></div>")
 
 
 def _pie(panel):
@@ -99,7 +94,7 @@ def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, i
     menu, submenu = _menu(ruta)
     t, d, enlace = escape(titulo), escape(descripcion), SITIO + ruta.rstrip("/") + escape(consulta)
     viejas = f"<script>(m=>{{const r=m[location.hash.slice(1)];if(r&&r!==location.pathname)location.replace(r)}})({json_seguro(ANTES)})</script>\n" if ruta == "/" else ""
-    contenido = f'{submenu}{cotiza.teletipo(panel) if panel else ""}<main id="main"{" " + datos if datos else ""}>\n{cuerpo}\n</main>'
+    contenido = f'{submenu}{cotiza.salidas(panel) if panel else ""}<main id="main"{" " + datos if datos else ""}>\n{cuerpo}\n</main>'
     # Con esto la página sabe de cuándo es y si la nueva dice algo distinto, sin contar la hora de la consulta (ver web/js/marco.js).
     huella = hashlib.md5(re.sub(r"<(\w+) data-al[^>]*>.*?</\1>", "", contenido).encode()).hexdigest()[:12]
     de_cuando = f' data-hecha="{panel["estado"]["actualizado"]}" data-huella="{huella}"' if panel else ""
@@ -115,13 +110,12 @@ def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, i
 <meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{enlace}"><meta property="og:image" content="{SITIO}{escape(imagen or compartir.enlace(ruta, panel))}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/marca.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="Boletín del {NOMBRE}" href="/boletin.xml">
-<meta name="theme-color" content="#00305f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
-<script>try{{const a=localStorage.aspecto;if(a)document.documentElement.dataset.aspecto=a}}catch{{}}</script>
-<link rel="preload" href="/letra/Tinos-Bold.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letra/Arimo-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#1f3557">
+<link rel="preload" href="/letra/OldStandard-Bold.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letra/Gelasio-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letra/LibreFranklin-Regular.woff2" as="font" type="font/woff2" crossorigin>
 {"".join(f'<link rel="stylesheet" href="/css/{h}.css">' + chr(10) for h in ("base", *hojas))}{cabeza}</head>
 <body{f' class="{clase}"' if clase else ""}>
 <a class="salta" href="#main">Ir al contenido</a>
-<header>{_alta(panel)}<div class="cabeza"><a class="nombre" href="/">{MARCA}<span>{NOMBRE}</span></a>{cotiza.formulario("consulta", panel)}</div>{menu}</header>
+<header>{_alta(panel)}<div class="cabeza"><a class="nombre" href="/">{marca.svg()}<span>{NOMBRE}</span></a>{cotiza.formulario("consulta", panel)}</div>{menu}</header>
 {contenido}
 {_pie(panel)}
 <script type="module" src="/js/marco.js"></script>

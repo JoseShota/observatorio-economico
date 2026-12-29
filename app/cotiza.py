@@ -1,4 +1,4 @@
-"""Lo que tomamos de las pantallas de cotizaciones: el teletipo de arriba, la clave corta de cada serie y el buscador.
+"""Lo que tomamos de las pantallas de cotizaciones: el tablero de salidas, la clave corta de cada serie y el buscador.
 
 En el buscador se escribe una clave (USDMXN), una palabra (salario), un producto (huevo), un estado (Oaxaca) o el número de una sección, como en una terminal.
 Si solo hay una respuesta, /consulta lleva directo a ella; si hay varias, las enseña, y sin nada escrito salen todas las claves.
@@ -6,33 +6,37 @@ Si solo hay una respuesta, /consulta lleva directo a ella; si hay varias, las en
 import functools
 from html import escape
 
-from app import canasta, fichas, glosario
+from app import canasta, dibujo, fichas, glosario
 from app.dibujo import corto, flecha, num
 
 N = "\u00a0"
-# Lo que pasa por el teletipo, con el nombre que entiende quien no conoce la clave.
-CINTA = [("mx_inflacion_q", "Inflación, quincena"), ("mx_inflacion", "Inflación, mes"), ("mx_subyacente", "Subyacente"), ("mx_tasa_objetivo", "Tasa de Banxico"), ("usdmxn", "Dólar"), ("mx_cetes28", "Cetes 28 días"),
-         ("mx_bono10", "Bono 10 años"), ("us_tasa_fed", "Tasa de la Fed"), ("petroleo_wti", "Petróleo WTI"), ("mx_igae", "Actividad"), ("mx_industria", "Industria"), ("mx_consumo", "Consumo"), ("mx_inversion", "Inversión"),
-         ("mx_desempleo", "Desocupación"), ("mx_informalidad", "Informalidad"), ("mx_salario_real", "Salario real"), ("mx_confianza", "Confianza"), ("us_inflacion", "Inflación EUA"), ("us_industria", "Industria EUA")]
+# Lo que pasa por el tablero de salidas, con el nombre que entiende quien no conoce la clave. Cada renglón mide 27 fichas: el nombre tiene 13 como mucho.
+SALIDAS = [("mx_inflacion", "Inflación"), ("mx_subyacente", "Subyacente"), ("mx_tasa_objetivo", "Tasa Banxico"), ("usdmxn", "Dólar"), ("mx_cetes28", "Cetes 28 días"), ("mx_bono10", "Bono 10 años"),
+           ("petroleo_wti", "Petróleo WTI"), ("mx_igae", "Actividad"), ("mx_industria", "Industria"), ("mx_consumo", "Consumo"), ("mx_inversion", "Inversión"), ("mx_desempleo", "Desocupación"),
+           ("mx_informalidad", "Informalidad"), ("mx_salario_real", "Salario real"), ("mx_confianza", "Confianza"), ("us_tasa_fed", "Tasa Fed"), ("us_inflacion", "Inflación EUA"), ("us_industria", "Industria EUA")]
+FICHAS = 27
 
 
 def clave(id):
     return fichas.CLAVES.get(id, id.upper())
 
 
-def teletipo(panel):
-    """Los últimos datos, uno tras otro, con su cambio frente al anterior. El de un día no se compara con el promedio de un mes: lleva su fecha."""
+def salidas(panel):
+    """El tablero de salidas: los últimos datos con su cambio frente al anterior. El de un día no se compara con el promedio de un mes: lleva su fecha. La inflación
+    es la de la quincena solo si es más nueva que la del mes, igual que en el cuadro de la Carta."""
     from app import renglones as r
     S, partes = r.series(panel), []
-    for id, nombre in CINTA:
+    for id, nombre in SALIDAS:
+        q = S.get(id + "_q")
+        if q and id in S and dibujo.pos(q["datos"][-1][0]) > dibujo.pos(S[id]["datos"][-1][0]):
+            id += "_q"
         if id not in S:
             continue
         s, a = S[id], r.ahora(S[id], panel)
-        cola = corto(a["p"])[:-5] if a["hoy"] is not None else flecha(a["v"], a["antes"][1], r.dec(s))
-        partes.append(f'<li><a href="/serie/{id}">{escape(nombre)} <b>{r.cifra(a["v"], s)}</b> {cola}</a></li>')
-    lista = "".join(partes)
-    otra = lista.replace("<a ", '<a tabindex="-1" ')  # la copia que hace que la cinta no se corte
-    return f'<div class="teletipo" role="region" aria-label="Últimos datos"><div><ul>{lista}</ul><ul aria-hidden="true">{otra}</ul></div><button type="button" aria-label="Detener la cinta" title="Detener la cinta">■</button></div>' if partes else ""
+        valor, cola = r.cifra(a["v"], s), corto(a["p"])[:-5] if a["hoy"] is not None else flecha(a["v"], a["antes"][1], r.dec(s))
+        hueco = " " * max(1, FICHAS - len(nombre) - len(valor) - 1 - max(6, len(cola)))
+        partes.append(f'<li><a href="/serie/{id}" title="{r.mayus(r.periodo(a["p"]))}">{escape(nombre)}{hueco}<b>{valor}</b> {cola:>6}</a></li>')
+    return (f'<div class="solari" role="region" aria-label="Últimos datos"><div><ul>{"".join(partes)}</ul><button type="button" aria-label="Detener el tablero" title="Detener el tablero">■</button></div></div>') if partes else ""
 
 
 def formulario(id, panel=None):
