@@ -139,6 +139,10 @@ class Dibujos:
         return [o for o in d if dibujo.pos(o[0]) >= dibujo.pos(d[-1][0]) - 10]
 
 
+# La herramienta que sigue a cada parte: con el mismo dato, lo que se puede mover.
+SIGUE = dict(precios=("/camino", "¿Cuándo regresa a la meta? Mueve el ritmo de los precios"), banxico=("/junta", "¿Qué tasa pediría una regla? Mueve los supuestos"))
+
+
 # Lo principal de cada tema, para la tabla de arriba. La inflación es la de la quincena solo si es más nueva que la del mes.
 CUADRO = [("mx_inflacion", "Inflación"), ("mx_subyacente", "Subyacente"), ("mx_tasa_objetivo", "Tasa de Banxico"), ("mx_cetes28", "Cetes a 28 días"), ("mx_bono10", "Bono a 10 años"), ("usdmxn", "Dólar"), ("petroleo_wti", "Petróleo WTI"),
           ("mx_igae", "Actividad"), ("mx_industria", "Industria"), ("mx_consumo", "Consumo"), ("mx_desempleo", "Desocupación"), ("mx_salario_real", "Salario real")]
@@ -233,8 +237,10 @@ def pagina(panel, corte=None):
         lado, chica = g.intenta("cifra", p["id"]), None if grande and p["id"] == c["tema"] else g.intenta("chica", p["id"])
         junto = f'<div class="lado">{lado or ""}' + (f'<figure>{chica[0]}<figcaption>{escape(chica[1])}</figcaption></figure>' if chica else "") + (g.intenta("mueven", p["id"]) or "") + "</div>" if lado or chica else ""
         if p["id"] == "vigilar":
-            junto = f'<div class="lado calendario"><div class="recuadro"><h3>Calendario</h3>{fechas}</div></div>' if fechas else ""
-        return f'<section class="parte" id="{p["id"]}"><h2 class="rotulo">{p["titulo"]}</h2><div class="texto"><p>{" ".join(frase(f) for f in p["frases"])}</p></div>{junto}</section>'
+            junto = f'<div class="lado calendario"><div class="recuadro"><h3>Calendario</h3>{fechas}<p class="ayuda"><a href="/agenda">Qué se espera de cada uno</a></p></div></div>' if fechas else ""
+        ruta, nombre = SIGUE.get(p["id"], ("", "")) if c["vivo"] else ("", "")
+        sigue = f'<p class="ayuda"><a href="{ruta}">{nombre}</a></p>' if ruta else ""
+        return f'<section class="parte" id="{p["id"]}"><h2 class="rotulo">{p["titulo"]}</h2><div class="texto"><p>{" ".join(frase(f) for f in p["frases"])}</p>{sigue}</div>{junto}</section>'
     cuerpo = "".join(map(parte, c["partes"]))
     palabras = len(" ".join(carta.llano(f["texto"]) for p in c["partes"] for f in p["frases"]).split())
     cuanto = "Lectura de un minuto" if palabras < 170 else "Lectura de dos minutos"

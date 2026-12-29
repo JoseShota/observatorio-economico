@@ -21,6 +21,7 @@ Se ve como las páginas financieras de fines de los noventa y tiene dos aspectos
 | Si 4.68 % de inflación es mucho | [Precios](https://observatorio-economico-nine.vercel.app/precios). Cada cifra va sobre una regla con sus últimos diez años. |
 | Qué productos empujan la inflación | [Por producto](https://observatorio-economico-nine.vercel.app/productos). Los 292 de la canasta, con lo que aporta cada uno. |
 | Cómo está el empleo en tu estado | [Por estado](https://observatorio-economico-nine.vercel.app/estados). Desocupación e informalidad, por trimestre desde 2023. |
+| Cuándo regresa la inflación a la meta, qué tasa pediría una regla o si te alcanzó el aumento | [Herramientas](https://observatorio-economico-nine.vercel.app/herramientas). Nueve preguntas con sus supuestos a la vista, para que los muevas. |
 | Qué se sabía cuando se tomó una decisión | [Qué cambió](https://observatorio-economico-nine.vercel.app/datos#cambios). Cada corrección de una fuente queda anotada con su fecha. |
 | Si tu intuición sobre la economía acierta | [El cuaderno](https://observatorio-economico-nine.vercel.app/cuaderno). Lees un dato, escribes qué concluyes y apuestas a lo que sigue; cuando sale, se califica. |
 | Cómo leer un dato económico | [Aprender](https://observatorio-economico-nine.vercel.app/aprender). Cinco preguntas para entender cualquier dato, con ejemplos y un glosario. |
@@ -41,6 +42,7 @@ También hay un historial reconstruido desde 2005, que no es lo mismo que haberl
 
 - Lo que se calcula aquí lleva una prueba contra lo publicado. La informalidad y la desocupación por estado se comparan con 15 boletines de INEGI; la inflación por producto, con seis boletines y con la incidencia oficial de cada componente.
 - La Carta la escriben [reglas públicas](docs/carta.md). Cada cifra se vuelve a leer de su fuente, y la oración que no coincide no sale.
+- Las [herramientas](docs/herramientas.md) dicen su método y sus umbrales. La inflación por nivel de ingreso, por ejemplo, suma la que publica INEGI y usa el gasto de la ENIGH tal como sale en su boletín.
 - Si una fuente no responde, el hueco se queda o se usa otro organismo, y la página lo dice.
 
 Las fuentes, las pruebas y los límites están en [el método](docs/metodo.md).

@@ -194,12 +194,12 @@ TEMAS = [
         ("Cuánto suben en un año", ["mx_inflacion_q", "mx_subyacente_q", "mx_inflacion", "mx_subyacente", "mx_inflacion_alimentos"]),
         ("El último mes", ["mx_inflacion_mes", "mx_sorpresa"]),
         ("Lo que esperan los especialistas", ["mx_esperada_mes", "mx_esperada_mes_siguiente", "mx_esperada_12m"]),
-        ("Estados Unidos", ["us_inflacion"])], partes=["precios"], principal="mx_inflacion", omite="Con eso |Lleva ", sigue='<a href="/productos">Qué productos mueven la inflación</a>'),
+        ("Estados Unidos", ["us_inflacion"])], partes=["precios"], principal="mx_inflacion", omite="Con eso |Lleva ", sigue='<a href="/productos">Qué productos mueven la inflación</a> <a href="/camino">Cuándo regresa a la meta</a> <a href="/tu-inflacion">Tu propia inflación</a>'),
     Tema("/tasas", "monetaria", "Tasas y peso", "Cuánto cuesta el dinero en México: la tasa de Banxico, los bonos y el tipo de cambio.", titulo_tasas, figura_tasas, [
         ("Lo que deciden los bancos centrales", ["mx_tasa_objetivo", "us_tasa_fed", "dif_tasas"]),
         ("La tasa, descontada la inflación", ["mx_tasa_real_ex", "mx_tasa_real"]),
         ("Lo que se paga por prestarle al gobierno", ["mx_cetes28", "mx_bono10", "us_bono10"]),
-        ("El peso", ["usdmxn", "mx_reservas"])], partes=["banxico", "dolar"], principal="mx_tasa_objetivo", omite="La diferencia |La decisión fue antes |Comprar cien ", extra=expectativas),
+        ("El peso", ["usdmxn", "mx_reservas"])], partes=["banxico", "dolar"], principal="mx_tasa_objetivo", omite="La diferencia |La decisión fue antes |Comprar cien ", extra=expectativas, sigue='<a href="/junta">Qué tasa pediría una regla</a>'),
     Tema("/produccion", "produccion", "Producción", "Cuánto produce México: PIB, actividad mensual, industria, consumo e inversión.", titulo_produccion, figura_produccion, [
         ("Toda la economía", ["mx_igae", "mx_igae_indice", "mx_pib", "mx_adelantado"]),
         ("La industria", ["mx_industria", "mx_manufactura"]),

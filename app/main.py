@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, cuaderno, cuaderno_html, lecturas, paginas, panel as p, pronosticos as lab, revisiones as registro, serie_html, sitio, transforma as t
+from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, cuaderno, cuaderno_html, herramientas, lecturas, paginas, panel as p, pronosticos as lab, revisiones as registro, serie_html, sitio, transforma as t
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -134,6 +134,9 @@ def revisiones(id: str | None = None) -> list[dict]:
     """Historial de cambios desde diciembre de 2026: datos nuevos (`antes` vacío) y cifras corregidas por su fuente, con la fecha en que se detectaron.
     Sirve para saber qué se conocía en una fecha dada."""
     return registro.lee(id)[-500:]
+
+
+herramientas.registra(mcp)
 
 
 # Datos públicos y de solo lectura: se admite cualquier host.
@@ -493,6 +496,8 @@ def _pagina(funcion):
     return elegida if "elige" in inspect.signature(funcion).parameters else lambda: _html(funcion(p.panel()))
 
 
+app.include_router(herramientas.api)
+app.include_router(herramientas.otras)
 for ruta, funcion in paginas.RUTAS.items():
     app.add_api_route(ruta, _pagina(funcion), response_class=HTMLResponse, include_in_schema=False)
 
@@ -520,7 +525,8 @@ def llms():
     return ("# Observatorio económico de México\n\nConector MCP: /mcp\nEsquema OpenAPI: /openapi.json\n"
             "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\n"
             "Inflación por producto: /api/canasta?periodo=2026-11&horizonte=anual&formato=csv y /api/canasta/jitomate\n"
-            "El resumen del día: /api/carta y /api/carta?fecha=2026-10-31\nLas conclusiones del autor y sus apuestas, que son opiniones: /api/cuaderno\nPronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n\n## Series\n" + filas + "\n")
+            "El resumen del día: /api/carta y /api/carta?fecha=2026-10-31\nLas conclusiones del autor y sus apuestas, que son opiniones: /api/cuaderno\nPronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n"
+            "Cuentas: /api/camino?ritmo=3, /api/tu-inflacion, /api/junta?inflacion=subyacente, /api/cruza?a=us_industria&b=mx_manufactura, /api/parecidos, /api/calor, /api/pesos?monto=1000&desde=2016-11 y /api/agenda\n\n## Series\n" + filas + "\n")
 
 
 app.router.routes.extend(mcp_app.routes)  # atiende /mcp sin redirecciones

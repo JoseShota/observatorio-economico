@@ -14,10 +14,11 @@ from app import compartir, cotiza, dibujo, revisiones
 
 SITIO, NOMBRE = revisiones.SITIO, "Observatorio económico de México"
 REPO = "https://github.com/JoseShota/observatorio-economico"
-MENU = [("/", "Hoy"), ("/temas", "Temas"), ("/pronosticos", "Pronósticos"), ("/boletin", "Boletín"), ("/cuaderno", "Cuaderno"), ("/aprender", "Aprender"), ("/datos", "Datos")]
+MENU = [("/", "Hoy"), ("/temas", "Temas"), ("/pronosticos", "Pronósticos"), ("/boletin", "Boletín"), ("/herramientas", "Herramientas"), ("/cuaderno", "Cuaderno"), ("/aprender", "Aprender"), ("/datos", "Datos")]
 TEMAS = [("/precios", "Precios"), ("/productos", "Por producto"), ("/tasas", "Tasas y peso"), ("/produccion", "Producción"), ("/empleo", "Empleo"), ("/estados", "Por estado"),
          ("/exterior", "Sector externo"), ("/bienestar", "Bienestar"), ("/mundo", "México y el mundo")]
-HERRAMIENTAS = []
+HERRAMIENTAS = [("/camino", "Camino de la inflación"), ("/tu-inflacion", "Tu inflación"), ("/junta", "La Junta"), ("/cruza", "Cruzar series"), ("/parecidos", "Meses parecidos"), ("/calor", "Mapa de calor"),
+                ("/bolsillo", "Calculadoras"), ("/agenda", "Agenda"), ("/tablero", "Mi tablero")]
 SUBMENUS = {"/temas": TEMAS, "/herramientas": HERRAMIENTAS}  # la sección que se enciende y sus páginas
 # Las direcciones de antes del rediseño, que vivían después del signo #. Siguen funcionando.
 ANTES = dict(hoy="/", leer="/aprender", laboratorio="/pronosticos", monetaria="/tasas", externo="/exterior", boletin="/boletin", datos="/datos",

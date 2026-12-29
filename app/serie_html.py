@@ -5,7 +5,7 @@ Sirve igual para las 57 del catálogo. Lo que dice el título de la gráfica y l
 import re
 from html import escape
 
-from app import carta, catalogo, decisiones, dibujo, fichas, renglones as r, revisiones, sitio, temas, transforma as t
+from app import carta, catalogo, cruza, decisiones, dibujo, fichas, renglones as r, revisiones, sitio, temas, transforma as t
 from app.dibujo import mayus, num
 
 N = r.N
@@ -120,6 +120,13 @@ def correcciones(s, anotadas):
             f"<div class='ancha'><table><thead><tr><th>Periodo</th><th>Antes</th><th>Ahora</th><th>Lo vimos el</th></tr></thead><tbody>{filas}</tbody></table></div>")
 
 
+# La herramienta que contesta lo que uno se pregunta al ver cada serie.
+_META, _TASA = ("/camino", "Cuándo regresa la inflación a la meta"), ("/junta", "Qué tasa pediría una regla")
+SIGUE = {i: (_META, ("/tu-inflacion", "Tu propia inflación")) for i in ("mx_inflacion", "mx_inflacion_q", "mx_inflacion_mes")} | {i: (_TASA,) for i in ("mx_tasa_objetivo", "mx_tasa_real", "mx_tasa_real_ex")} | {
+    "mx_subyacente": (_META,), "mx_subyacente_q": (_META,), "mx_inflacion_alimentos": (("/tu-inflacion", "Tu propia inflación"),), "mx_cetes28": (("/bolsillo?cuenta=ahorro", "Si tu ahorro le gana a la inflación"),),
+    "mx_salario_nominal": (("/bolsillo?cuenta=sueldo", "Si te alcanzó el aumento"),), "mx_salario_real": (("/bolsillo?cuenta=sueldo", "Si te alcanzó el aumento"),), "usdmxn": (("/cruza?a=usdmxn&amp;b=mx_subyacente", "Si el dólar llega a los precios"),)}
+
+
 def _formula(clave, S):
     """La clave de la fuente. En las calculadas, cada serie que se usa lleva a su página."""
     return re.sub(r"\b[a-z]+_?[a-z_0-9]+\b", lambda m: f'<a href="/serie/{m[0]}">{escape(r.corto(S[m[0]]))}</a>' if m[0] in S else m[0], escape(clave)).replace(" - ", " menos ")
@@ -136,6 +143,8 @@ def pagina(id, panel):
     sale = siguiente(id, panel)
     junto = [i for i in f["junto"] if i in S]
     vecinas = [i for _, ids in x.grupos if id in ids for i in ids if i != id and i in S and i not in junto]
+    meses = cruza.mensuales(S)
+    otra = id in meses and next((i for i in [*junto, *vecinas, *meses] if i in meses and i != id), None)
     origen = "Se calcula aquí" if s["directa"] is None else "Directo de su fuente" if s["directa"] else "Por medio de un respaldo"
     liga = lambda texto: f'<a href="{escape(s["url"])}">{escape(texto)}</a>' if s["url"].startswith("https://") else escape(texto)
     publicado = f"El último salió el {t.periodo(s['publicado'])}." if s.get("publicado") else ""
@@ -143,10 +152,11 @@ def pagina(id, panel):
     return sitio.marco(f"/serie/{id}", s["nombre"], s["mide"], panel=panel, hojas=["temas"], guion="graficas", cuerpo=f'''<p class="fecha"><a href="{x.ruta}">{escape(x.nombre)}</a></p>
 <h1 class="de-serie">{escape(s["nombre"])}</h1>
 <p class="cambio">{f"<strong>{mayus(donde)}{'' if 'rango' in donde else ' frente a sus últimos diez años'}.</strong> " if donde else ""}{escape(cambio(s, a))}</p>
+{f'<p class="sigue">{" ".join(f"<a href={chr(34)}{ruta}{chr(34)}>{nombre}</a>" for ruta, nombre in SIGUE[id])}</p>' if id in SIGUE else ""}
 <div class="ficha"><div class="ultimo-dato">{r.cotizacion(s, panel, "Último dato", sale, enlace=False)}{"" if sin else r.clave(bool(f["rango"]))}</div>
 <dl class="lectura">{fila("Qué mide", escape(s["mide"]))}{fila("Cómo se lee", escape(s["lee"]))}{fila("Con qué tener cuidado", escape(s["ojo"]))}</dl></div>
 {f'<p class="aviso">Aviso de datos: {escape("; ".join(s["avisos"]))}.</p>' if s["avisos"] else ""}{historia(s, a, S)}
-<div class="descarga"><a class="boton" href="/api/series/{id}?formato=csv" download="{id}.csv">Descargar CSV</a> <a href="/api/series/{id}">Para programas, en JSON</a></div>
+<div class="descarga"><a class="boton" href="/api/series/{id}?formato=csv" download="{id}.csv">Descargar CSV</a> <a class="boton" href="/tablero?agrega={id}">Vigilarla</a> {f'<a class="boton" href="/cruza?a={id}&amp;b={otra}">Cruzarla con otra</a> ' if otra else ""}<a href="/api/series/{id}">Para programas, en JSON</a></div>
 <div class="todas">{f'<section class="grupo"><h2>Conviene leerla con</h2>{r.renglones(junto, panel)}</section>' if junto else ""}{f'<section class="grupo"><h2>Otras de {escape(x.nombre)}</h2>{r.renglones(vecinas, panel)}</section>' if vecinas else ""}
 </div>
 <section class="origen"><h2>De dónde sale</h2><dl class="lectura">{fila("Fuente", f"{origen}: {liga(s['fuente'])}." if s["directa"] is not None else liga(s["fuente"]) + ".")}{fila("Clave", _formula(s["clave"], S))}{fila("Qué tipo de dato es", escape(fichas.clase(id)))}
