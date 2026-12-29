@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, lecturas, paginas, panel as p, pronosticos as lab, revisiones as registro, serie_html, sitio, transforma as t
+from app import agenda, boletin, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, lecturas, paginas, panel as p, pronosticos as lab, revisiones as registro, serie_html, sitio, tablero, transforma as t
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -268,6 +268,16 @@ def api_boletin(edicion: str, respuesta: Response):
 @app.get("/boletin.xml", include_in_schema=False)
 def rss():
     return Response(boletin.rss(), media_type="application/rss+xml", headers={"Cache-Control": CACHE})
+
+
+@app.get("/agenda.ics", include_in_schema=False)
+def calendario_que_se_suscribe():
+    return Response(agenda.ics(p.panel()), media_type="text/calendar; charset=utf-8", headers={"Cache-Control": CACHE})
+
+
+@app.get("/avisos.xml", include_in_schema=False)
+def avisos_del_tablero(peticion: Request):
+    return Response(tablero.rss(p.panel(), dict(peticion.query_params)), media_type="application/rss+xml", headers={"Cache-Control": CACHE})
 
 
 @app.get("/boletin", response_class=HTMLResponse, include_in_schema=False)
