@@ -4,7 +4,7 @@ Los números son los de app/pronosticos.py; aquí no se calcula ningún pronóst
 
 - Dos pronósticos «no se distinguen» si la prueba de Diebold y Mariano lo dice (`distinguible`); solo cuando sí, uno le gana al otro.
 - Un pronóstico «se parece» a un mes promedio si la regla simple cae dentro de su banda de 50 %.
-- Si después del sello salió la primera quincena y ella sola se sale de la banda del mes, la página lo advierte. Dice cómo terminó otras veces solo si
+- Si ya salió la primera quincena, el pronóstico no la usó y ella sola se sale de la banda del mes, la página lo advierte. Dice cómo terminó otras veces solo si
   pasó al menos tres y en ocho de cada diez el mes quedó del mismo lado (`_quincena`).
 - Fallamos «casi siempre del mismo lado» si en tres de cada cuatro de los últimos 24 meses esperábamos más, o menos, de lo que fue (`_cargado`).
 
@@ -114,17 +114,18 @@ def _cargado(filas):
 
 
 def _quincena(o, g, panel):
-    """La primera quincena que salió después del sello. Un pronóstico guardado no se cambia, pero quien lo lee debe saber que ya hay algo más nuevo."""
+    """La primera quincena que ya salió y el pronóstico no usó, porque es posterior a su corte. Un pronóstico guardado no se cambia, pero quien lo lee debe saber que ya hay algo más nuevo.
+    No dice que saliera después del sello: en diciembre de 2026 se selló cinco días después de publicada."""
     p, ultima = t.corre(g["periodo"], o["meses_adelante"]) + "-q1", next((s["datos"][-1][0] for s in panel["series"] if s["id"] == "mx_inflacion_q"), "")
     if g["observado"] is not None or not g["datos_hasta"] or not g["datos_hasta"] < p <= ultima:
         return ""
     nombre, x = t.periodo(p).removesuffix(f" de {p[:4]}"), carta._quincenas("inpc", 1).get(p)
     if o["meses_adelante"] or x is None:
-        return f"La {nombre} salió después del sello, por lo que no está incluida."
+        return f"El pronóstico no usa la {nombre}, que salió después de su fecha de corte."
     banda = _de(g, lab.OFICIAL)["bandas"]["80"]
     paso = f"los precios {'subieron' if x >= 0 else 'bajaron'} {_pct(abs(x))}"
     if banda[0] <= round(x, 2) <= banda[1]:
-        return f"La {nombre} salió después del sello, por lo que no está incluida; en ella, {paso}."
+        return f"El pronóstico no usa la {nombre}, que salió después de su fecha de corte. En ella, {paso}."
     arriba = x > banda[1]
     s = f"<strong>Ya hay un dato más nuevo.</strong> En la {nombre} {paso}, {'más' if arriba else 'menos'} de lo que nuestra banda daba a todo el mes. "
     n, igual, desde = _otras_veces(arriba)
@@ -262,12 +263,20 @@ def _tiras(lista, g, escala):
 
 
 def _quienes(g, regla):
-    """Los tres que se comparan, a la vista; los modelos que forman el nuestro, detrás de un botón."""
+    """Los tres que se comparan, a la vista; los modelos que forman el nuestro, detrás de un botón. Los que se sellaron después van aparte: no entraron en el promedio."""
     todos = [v for f in g["pronosticos"] for v in [f["valor"], *(f["bandas"] or {}).get("80", [])]] + ([] if g["observado"] is None else [g["observado"]])
     escala, principales = _escala(todos, .05), (lab.OFICIAL, "encuesta", regla)
     modelos = [f for f in g["pronosticos"] if f["rival"] not in principales]
     s = f'<div class="tiras">{_tiras([f for f in g["pronosticos"] if f["rival"] in principales], g, escala)}</div>'
-    return s + (f'<details class="tiras"><summary>Los {LETRA.get(len(modelos), len(modelos))} modelos que promediamos</summary>{_tiras(modelos, g, escala)}</details>' if len(modelos) > 1 else "")
+    dentro = [f for f in modelos if f["rival"] in g.get("promedia", [f["rival"]])]
+    luego = [f for f in modelos if f not in dentro]
+    if len(dentro) > 1:
+        s += f'<details class="tiras"><summary>Los {LETRA.get(len(dentro), len(dentro))} modelos que promediamos</summary>{_tiras(dentro, g, escala)}</details>'
+    if luego and _de(g, lab.OFICIAL):
+        uno = len(luego) == 1
+        s += (f'<details class="tiras"><summary>{"Un modelo" if uno else f"Los {LETRA.get(len(luego), len(luego))} modelos"} que guardamos después</summary>{_tiras(luego, g, escala)}'
+              f'<p class="ayuda">{"Se selló" if uno else "Se sellaron"} el {t.periodo(max(f["sellado"] for f in luego)[:10])} y no {"entra" if uno else "entran"} en nuestro pronóstico, que ya estaba guardado y no se cambia.</p></details>')
+    return s
 
 
 def meses(filas, u=" %"):
@@ -437,7 +446,7 @@ def _metodo(r):
     fichas = "".join(f'<details><summary>{CORTO[k]}. <span>{escape(que)}</span></summary><dl><div><dt>Datos</dt><dd>{escape(datos)}</dd></div><div><dt>Cómo le va</dt><dd>{escape((papel + " " if papel else "") + _le_va(k, r["objetivos"]))}</dd></div><div><dt>Cuándo no</dt><dd>{escape(no)}</dd></div></dl></details>'
                      for k, (que, datos, papel, no) in FICHAS.items() if any(k in o["rivales"] for o in r["objetivos"]))
     return f'''<section class="metodo"><h2>Cómo se hace</h2><div class="dos-columnas">
-<p><b>Qué mide.</b> Nuestro pronóstico es el promedio simple de los modelos, que son tres para un mes y cinco a 12 meses, aunque los primeros, del 28 de diciembre de 2026, se guardaron con dos. Se compara con la encuesta, es decir, la mediana de los especialistas que consulta Banxico, y con una regla simple, que es lo mínimo que hay que superar.</p>
+<p><b>Qué mide.</b> Nuestro pronóstico es el promedio simple de los modelos, que son tres para un mes y cinco a 12 meses, aunque los primeros, del 28 de diciembre de 2026, se guardaron con dos. Ese día ya se conocía la primera quincena de diciembre, que INEGI publicó el 23, pero no la usan porque su corte es la encuesta. El pronóstico se compara con la encuesta, es decir, la mediana de los especialistas que consulta Banxico, y con una regla simple, que es lo mínimo que hay que superar.</p>
 <p><b>Cómo se lee.</b> Conviene mirar primero la banda y luego el punto, pues si dos bandas se enciman casi por completo los pronósticos dicen lo mismo.</p>
 <p><b>Con qué tener cuidado.</b> A 12 meses casi todos regresan a lo normal de los últimos diez años. Además, ninguno conoce la meta de 3{N}% de Banxico ni vio venir el alza de 2022.</p>
 <p><b>Las reglas.</b> Se escribieron antes de ver resultados y son públicas, tanto <a href="{r["reglas"]}">cómo se califica</a> como <a href="{r["modelos"]}">cómo es cada modelo</a>. Los sellos los guarda un programa en GitHub, sin que nadie intervenga.</p></div>

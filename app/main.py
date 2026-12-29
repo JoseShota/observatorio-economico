@@ -116,7 +116,7 @@ def pronosticos(objetivo: str | None = None) -> dict:
     """Pronósticos del observatorio y de sus rivales, guardados antes de que saliera el dato, con sus bandas de 50 y 80 % y sus errores.
     objetivo: inflacion_mes (mes en curso), inflacion_mes_siguiente, inflacion_12m (anual, a 12 meses), dolar_mes (promedio del mes siguiente), dolar_12m,
     decision (probabilidad de que Banxico baje, deje igual o suba su tasa) o pib_trimestre (cambio trimestral, primera cifra); sin él, los tres de inflación.
-    En `sellados` el primero es el vigente; `promedio` es el pronóstico oficial. `historial` trae el error de cada competidor (recm, o rps en decision) y sus comparaciones.
+    En `sellados` el primero es el vigente; `promedio` es el pronóstico oficial y `promedia`, los modelos que entraron en él. `historial` trae el error de cada competidor (recm, o rps en decision) y sus comparaciones.
     En el dólar, Banxico y el PIB, `reconstruidos` son los últimos rehechos con lo que se sabía: si usas uno, di que no está sellado.
     Da siempre la banda o las tres probabilidades junto con el pronóstico, y no llames mejor a uno si su comparación dice distinguible=false."""
     return variables.responde(p.panel(), objetivo)
