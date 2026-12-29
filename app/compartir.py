@@ -56,9 +56,15 @@ def _inflacion(series, **k):
     return _dato(series, "mx_inflacion", "Inflación, cambio en un año", nuevo=nuevo, **k)
 
 
+def _al_dia(series, panel, id, nombre, dec=None):
+    """Una serie con su dato del día si lo hay, igual que en su página: entonces el promedio del mes en curso no cuenta como el anterior."""
+    from app import renglones  # usa la Carta, y la Carta usa el marco
+    a = renglones.ahora(series[id], panel)
+    return _dato(series | {id: series[id] | dict(datos=a["datos"])}, id, nombre, dec, a["hoy"] is not None and (a["p"], a["v"]) or None)
+
+
 def _dolar(series, panel):
-    d = panel["diarios"].get("usdmxn")
-    return _dato(series, "usdmxn", "Pesos por dólar" + ("" if d else ", promedio del mes"), 2, (d["fecha"], d["valor"]) if d else None)
+    return _al_dia(series, panel, "usdmxn", "Pesos por dólar" + ("" if panel["diarios"].get("usdmxn") else ", promedio del mes"), 2)
 
 
 def _banxico(series):
@@ -180,7 +186,7 @@ def _acerca(p, panel, series):
 def _serie(p, panel, series):
     s = series[p.split("/")[1]]
     u = s["unidad"]
-    return _dato(series, s["id"], UNIDAD.get(u) or (u[2:] if u.startswith("% ") else mayus(u))) | dict(titulo=s["nombre"])
+    return _al_dia(series, panel, s["id"], UNIDAD.get(u) or (u[2:] if u.startswith("% ") else mayus(u))) | dict(titulo=s["nombre"])
 
 
 PAGINAS = dict(hoy=_inicio, carta=_inicio, temas=_temas, precios=_precios, tasas=_tasas, produccion=_produccion, empleo=_empleo, exterior=_exterior, bienestar=_bienestar, mundo=_mundo,
