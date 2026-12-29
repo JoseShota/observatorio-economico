@@ -7,7 +7,7 @@ que se recorren con el cursor y lo que se elige con un botón. Una página se ar
 
 `guion` es un módulo de web/js/. "graficas" dibuja los <div data-grafica> que traiga el cuerpo; ver `grafica`.
 """
-import datetime as dt, json
+import datetime as dt, hashlib, json, re
 from html import escape
 
 from app import compartir, cotiza, dibujo, revisiones
@@ -80,11 +80,11 @@ def _alta(panel):
         d = dt.datetime.fromisoformat(panel["estado"]["actualizado"]).astimezone(MEXICO)
         sigue = cotiza.sigue(panel)
         texto = f'Datos al {dibujo.corto(d.date().isoformat())}, {d:%H:%M}{f"<span class={chr(34)}mas-ancho{chr(34)}>, hora del centro de México. Siguiente dato: {escape(sigue)}</span>" if sigue else ""}'
-    return f'<div class="franja-alta"><div><span>{texto}</span>{ASPECTO}</div></div>'
+    return f'<div class="franja-alta"><div><span data-al>{texto}</span>{ASPECTO}</div></div>'
 
 
 def _pie(panel):
-    cuando = f'<p>Datos revisados el {revisado(panel)}, hora del centro de México.</p>' if panel else ""
+    cuando = f'<p data-al>Datos revisados el {revisado(panel)}, hora del centro de México.</p>' if panel else ""
     return f'''<footer><div>{cotiza.formulario("consulta-pie")}
 <div><p><b>{NOMBRE}</b></p><p>Lo hace José Bustamante, economista por el CIDE. <a href="https://github.com/JoseShota">Su perfil</a>.</p></div>
 <div><p><a href="/acerca">Quién lo hace y cómo se comprueba</a></p><p><a href="/cuaderno">El cuaderno: lecturas y apuestas</a></p><p><a href="{REPO}">El código en GitHub</a></p><p><a href="/consulta">Todas las claves</a></p></div>
@@ -99,8 +99,12 @@ def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, i
     menu, submenu = _menu(ruta)
     t, d, enlace = escape(titulo), escape(descripcion), SITIO + ruta.rstrip("/") + escape(consulta)
     viejas = f"<script>(m=>{{const r=m[location.hash.slice(1)];if(r&&r!==location.pathname)location.replace(r)}})({json_seguro(ANTES)})</script>\n" if ruta == "/" else ""
+    contenido = f'{submenu}{cotiza.teletipo(panel) if panel else ""}<main id="main"{" " + datos if datos else ""}>\n{cuerpo}\n</main>'
+    # Con esto la página sabe de cuándo es y si la nueva dice algo distinto, sin contar la hora de la consulta (ver web/js/marco.js).
+    huella = hashlib.md5(re.sub(r"<(\w+) data-al[^>]*>.*?</\1>", "", contenido).encode()).hexdigest()[:12]
+    de_cuando = f' data-hecha="{panel["estado"]["actualizado"]}" data-huella="{huella}"' if panel else ""
     return f'''<!DOCTYPE html>
-<html lang="es-MX">
+<html lang="es-MX"{de_cuando}>
 <head>
 <meta charset="utf-8">
 {viejas}<title>{t if ruta == "/" and titulo == NOMBRE else f"{t} | {NOMBRE}"}</title>
@@ -118,9 +122,7 @@ def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, i
 <body{f' class="{clase}"' if clase else ""}>
 <a class="salta" href="#main">Ir al contenido</a>
 <header>{_alta(panel)}<div class="cabeza"><a class="nombre" href="/">{MARCA}<span>{NOMBRE}</span></a>{cotiza.formulario("consulta", panel)}</div>{menu}</header>
-{submenu}{cotiza.teletipo(panel) if panel else ""}<main id="main"{" " + datos if datos else ""}>
-{cuerpo}
-</main>
+{contenido}
 {_pie(panel)}
 <script type="module" src="/js/marco.js"></script>
 {f'<script type="module" src="/js/{guion}.js"></script>' + chr(10) if guion else ""}</body>

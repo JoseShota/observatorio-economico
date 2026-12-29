@@ -76,7 +76,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Abre http://localhost:8000. Enseña al instante la última copia guardada y la cambia por datos en vivo en menos de un minuto. Está hecho con Python y FastAPI; las páginas salen escritas del servidor y se leen sin JavaScript. [El método](docs/metodo.md#cómo-está-hecho) explica las claves opcionales, el mapa del código y cómo desplegarlo.
+Abre http://localhost:8000. Enseña al instante la última copia guardada, consulta las fuentes por detrás y avisa si salió algo nuevo. Está hecho con Python y FastAPI; las páginas salen escritas del servidor y se leen sin JavaScript. [El método](docs/metodo.md#cómo-está-hecho) explica las claves opcionales, el mapa del código y cómo desplegarlo.
 
 ## In English
 

@@ -112,4 +112,4 @@ python -m app.claves
 
 ### Desplegarlo en Vercel
 
-Importa el repositorio en [vercel.com/new](https://vercel.com/new), agrega las claves en *Environment Variables* y despliega. No necesita configuración. La red de Vercel guarda la respuesta diez minutos y la renueva en segundo plano, así que nadie espera a las fuentes.
+Importa el repositorio en [vercel.com/new](https://vercel.com/new), agrega las claves en *Environment Variables* y despliega. No necesita configuración. La red de Vercel guarda cada página diez minutos. Si los datos tienen más que eso, la página sale de todos modos al instante con la última copia, le pide al servidor que consulte las fuentes y, si algo cambió, ofrece la versión nueva en la franja de arriba. La API y el conector sí esperan los datos nuevos, unos segundos.

@@ -68,6 +68,32 @@ async function control(contexto) {
   for (const debe of ['se desborda', 'contraste de 2.3', 'letra de 7 px', 'hueco', 'no tiene título']) if (!fallas.includes(debe)) throw Error(`la revisión no detecta «${debe}»: ${fallas}`);
 }
 
+/** Una copia vieja sale al instante y luego se pone al día: si nada cambió corrige la hora, y si algo cambió avisa y espera a que la persona lo pida. */
+async function alDia(contexto) {
+  for (const cambio of [false, true]) {
+    const p = await contexto.newPage(), ahora = new Date().toISOString();
+    let al = 0;
+    await p.route('**/api/estado', r => { al++; return r.fulfill({json: {actualizado: ahora}}); });
+    await p.route(SITIO + '/precios', async r => {
+      if (r.request().resourceType() === 'document' && !al) return r.continue();
+      const h = await (await r.fetch()).text();
+      return r.fulfill({contentType: 'text/html', body: h.replace(/data-hecha="[^"]+"/, `data-hecha="${ahora}"`).replace(/data-huella="[^"]+"/, m => cambio ? 'data-huella="otra"' : m).replace(/<span data-al>Datos al [^<]+/, '<span data-al>Datos al día de hoy')});
+    });
+    await p.goto(SITIO + '/precios');
+    const franja = p.locator('.franja-alta [data-al]');
+    if (cambio) {
+      await franja.getByRole('link', {name: 'Verla'}).waitFor();
+      const fallas = await p.evaluate(revisa, {CONTRASTE, GRANDE, MINIMO});
+      if (fallas.length) throw Error(`el aviso de una versión nueva no se lee: ${fallas.join('; ')}`);
+      if (carpeta) await p.screenshot({path: `${carpeta}/aviso.png`});
+      await franja.getByRole('link').click();
+    }
+    await p.locator('.franja-alta', {hasText: 'Datos al día de hoy'}).waitFor();
+    if (al !== 1) throw Error(`la página consultó las fuentes ${al} veces y debía ser una`);
+    await p.close();
+  }
+}
+
 async function espera(servidor) {
   for (let i = 0; i < 100; i++) {
     if (servidor.exitCode !== null) throw Error('el servidor no arrancó');
@@ -106,6 +132,7 @@ async function recorre() {
       return [c, x];
     })));
     await control(contextos.get(CASOS[0]));
+    await alDia(contextos.get(CASOS[1]));
     await Promise.all([1, 2, 3, 4].map(async () => { // cuatro a la vez
       for (let x; x = pendientes.shift();) {
         const fallas = await abre(contextos.get(x.caso), x.ruta, x.caso);

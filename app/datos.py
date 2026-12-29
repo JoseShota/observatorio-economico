@@ -109,7 +109,7 @@ def _estado(clave, f):
         return "bien", "Calculado con los archivos de cada encuesta"
     if f["ok"]:
         hora = dt.datetime.fromtimestamp(f["consultado"], sitio.MEXICO)
-        return "bien", f"Respondió el {hora.day} de {sitio.MESES[hora.month - 1]}, {hora:%H:%M}"
+        return "bien", f"<span data-al>Respondió el {hora.day} de {sitio.MESES[hora.month - 1]}, {hora:%H:%M}</span>"
     error = f["error"] or ""
     return ("espera", "Le falta su clave") if error.startswith("falta") else ("espera", "Llegó a su límite de consultas del día; se usa el respaldo") if "límite" in error else ("mal", "No respondió; se usa el respaldo o la última copia")
 
@@ -153,7 +153,7 @@ def pagina(panel):
     otras = len(series) - directas - calculadas
     letra = lambda n: LETRA[n] if n < len(LETRA) else str(n)
     detalle = [f"{letra(calculadas)} se calculan aquí con ellas"] * bool(calculadas) + [f"{letra(otras)} son el mismo dato oficial leído por medio de otro organismo"] * bool(otras)
-    return sitio.marco("/datos", "Datos y fuentes", f"Las {len(series)} series del observatorio: búscalas, descárgalas, mira qué cambió y cómo está cada fuente.", f'''<p class="fecha">Datos revisados el {sitio.revisado(panel)}, hora del centro de México</p>
+    return sitio.marco("/datos", "Datos y fuentes", f"Las {len(series)} series del observatorio: búscalas, descárgalas, mira qué cambió y cómo está cada fuente.", f'''<p data-al class="fecha">Datos revisados el {sitio.revisado(panel)}, hora del centro de México</p>
 <h1>{directas} de {len(series)} series llegan directo de quien produce el dato</h1>
 <p class="entrada">{mayus(lista(detalle))}{"." if detalle else ""} Aquí puedes buscarlas, descargarlas y ver qué ha cambiado.</p>
 {_series(series)}
