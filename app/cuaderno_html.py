@@ -204,7 +204,7 @@ def pagina(panel):
 {_marcador(m, lecturas.a_ojo(todas))}</div>{lista}
 <section class="prosa"><h2 class="rotulo">Cómo funciona</h2><p>Primero va el dato y siete preguntas para leerlo. Después, la conclusión en {lecturas.PALABRAS} palabras. Al terminar aparece lo que interpretan las reglas de la Carta, para comparar.</p>
 <p>Una apuesta dice qué pasará con un dato que todavía no sale. Cuando sale, el sitio la califica con la primera cifra publicada. Cada lectura queda en <a href="{sitio.REPO}/tree/main/lecturas">un archivo público</a> con su fecha: una apuesta no se cambia ni se borra sin que se note.</p>
-<p>Cualquiera puede hacer el ejercicio. Lo que escribas se queda en tu navegador y no se le manda a nadie más. <a href="{sitio.REPO}/blob/main/docs/cuaderno.md">El método y sus límites</a></p></section>''', panel, hojas=["cuaderno"])
+<p>Cualquiera puede hacer el ejercicio. Lo que escribas se guarda solo en tu navegador: el sitio lo usa para armar el texto y no se queda con nada. <a href="{sitio.REPO}/blob/main/docs/cuaderno.md">El método y sus límites</a></p></section>''', panel, hojas=["cuaderno"])
 
 
 def una(fecha, panel):
