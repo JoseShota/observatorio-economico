@@ -4,7 +4,7 @@ No calcula nada nuevo: lee el panel y su ficha, y escribe siempre igual la misma
 """
 from html import escape
 
-from app import carta, dibujo, fichas, transforma as t
+from app import carta, cotiza, dibujo, fichas, transforma as t
 from app.dibujo import mayus, num, pos
 
 N = "\u00a0"  # espacio que no se corta entre la cifra y el signo
@@ -113,8 +113,34 @@ def tendencia(datos, d):
 def renglon(s, panel, nombre=None):
     """La serie en un renglón que lleva a su página. Con pocos datos, o si casi siempre crece, la línea de diez años ocupa el lugar de la regla."""
     a = ahora(s, panel)
-    h = dibujo.renglon(nombre or corto(s), cuando(s, a, panel), cifra(a["v"], s), a["datos"], a["hoy"], fichas.FICHAS[s["id"]]["rango"], dec(s), f"/serie/{s['id']}", nivel=sin_regla(s, a["datos"]))
+    h = dibujo.renglon(nombre or corto(s), cuando(s, a, panel), cifra(a["v"], s), a["datos"], a["hoy"], fichas.FICHAS[s["id"]]["rango"], dec(s), f"/serie/{s['id']}", nivel=sin_regla(s, a["datos"]),
+                       clave=cotiza.clave(s["id"]), contra=f"frente a {dibujo.corto(a['antes'][0])[:3]}" if a["hoy"] is not None else "")
     return h.replace('<div class="regla vacia"></div>', tendencia(a["datos"], dec(s)))
+
+
+def anio_antes(s, a):
+    """El dato de un año antes, o None. En una serie anual, el anterior ya lo es."""
+    ref = t.corre(a["p"][:7] if a["hoy"] is not None else a["p"], dict(Q=24, M=12, T=4)[s["frec"]]) if s["frec"] != "A" else None
+    return dict(map(tuple, a["datos"])).get(ref) if ref else None
+
+
+def cotizacion(s, panel, nombre=None, sale=None, enlace=True):
+    """La ficha de una serie, como la de una acción: último, cambio, anterior, hace un año, sus extremos de diez años y cuándo sale el siguiente."""
+    a, d = ahora(s, panel), dec(s)
+    v = [x for _, x in ventana(a["datos"])] + ([a["v"]] if a["hoy"] is not None else [])
+    fila = lambda k, x: f"<div><dt>{k}</dt><dd>{x}</dd></div>" if x else ""
+    hace = anio_antes(s, a)
+    regla = tendencia(a["datos"] + ([[a["p"], a["v"]]] if a["hoy"] is not None else []), d) if sin_regla(s, a["datos"]) else dibujo.regla(a["datos"], a["hoy"], fichas.FICHAS[s["id"]]["rango"], d)[0]
+    lo, hi = cifra(min(v), s).removesuffix(N + "%"), cifra(max(v), s)
+    titulo = escape(nombre or corto(s))
+    anios = min(10, round(pos(a["p"]) - pos(s["datos"][0][0])))
+    return (f'<aside class="recuadro cotiza"><h2>{f"<a href={chr(34)}/serie/{s['id']}{chr(34)}>{titulo}</a>" if enlace else titulo}<span class="clave-de">{cotiza.clave(s["id"])}</span></h2>'
+            f'<p class="precio"><b>{cifra(a["v"], s)}</b> <span class="cambia">{dibujo.flecha(a["v"], a["antes"][1], d)}</span></p><p class="medida">{escape(cuando(s, a, panel))}</p>{regla}<dl>'
+            + fila(f"Promedio de {dibujo.corto(a['antes'][0])}" if a["hoy"] is not None else "Anterior", cifra(a["antes"][1], s)) + fila("Hace un año", hace is not None and cifra(hace, s))
+            + fila(f"En {anios} años" if anios > 1 else "", anios > 1 and f"{lo} a {hi}") + fila("Siguiente dato", sale and dibujo.corto(sale)) + fila("Fuente", escape(s["fuente"].split(";")[0])) + "</dl></aside>")
+
+
+TITULOS = '<div class="renglon titulos" aria-hidden="true"><span>Serie</span><span>Último</span><span>Cambio</span><span>Diez años</span><span>Lugar</span></div>'
 
 
 def renglones(ids, panel, nombres={}):

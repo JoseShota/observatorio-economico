@@ -174,7 +174,7 @@ class Hoja:
         if hoy is not None:
             op["marca"] = dict(p=self.p, v=hoy)
         medida = f"{serie_html.MEDIDA.get(self.s['unidad'], mayus(self.s['unidad']))}{', promedio de cada mes y último día' if hoy is not None else ''}."
-        return sitio.figura(self.s["nombre"], medida, sitio.grafica([self.s | dict(datos=d, dec=self.dec)], f"{self.s['nombre']}: {self.n(self.v)} en {t.periodo(self.p)}.", **op), f"{fichas.clase(self.id)} {self.s['fuente']}.")
+        return sitio.figura(self.s["nombre"], medida, sitio.grafica([self.s | dict(datos=d, dec=self.dec)], f"{self.s['nombre']}: {self.n(self.v)} en {t.periodo(self.p)}.", **op), f"{fichas.clase(self.id)} {self.s['fuente']}.", 3)
 
 
 # ---------------------------------------------------------------- de lo que manda la página al archivo

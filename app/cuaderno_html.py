@@ -25,9 +25,14 @@ def primera(texto):
     return re.split(r"(?<=[.?!])\s", texto.strip(), maxsplit=1)[0]
 
 
+def _pega(texto):
+    """Escapado y con el signo pegado a su cifra: en el archivo va un espacio común."""
+    return escape(re.sub(r"(?<=\d) %", N + "%", texto))
+
+
 def estado(x, y):
     """Cómo va la apuesta, en una oración. `y` es lo que da `lecturas.resultado`."""
-    dijo, dia = f"{x['probabilidad']} %" if "probabilidad" in x else "", x.get("comprueba")
+    dijo, dia = f"{x['probabilidad']}{N}%" if "probabilidad" in x else "", x.get("comprueba")
     if y["estado"] == "tarde":
         return "No cuenta: cuando se guardó, el dato ya se conocía."
     if y["estado"] == "abierta":
@@ -39,11 +44,11 @@ def estado(x, y):
 
 def tarjeta(x, panel):
     """La lectura y su apuesta, sin encabezado."""
-    parrafos = "".join(f"<p>{escape(p)}</p>" for p in x["lectura"].split("\n\n"))
-    cambio = f'<p class="cambiaria"><b>Qué me haría cambiar de opinión.</b> {escape(x["cambio"])}</p>' if x.get("cambio") else ""
+    parrafos = "".join(f"<p>{_pega(p)}</p>" for p in x["lectura"].split("\n\n"))
+    cambio = f'<p class="cambiaria"><b>Qué me haría cambiar de opinión.</b> {_pega(x["cambio"])}</p>' if x.get("cambio") else ""
     y = lecturas.resultado(x, panel)
-    apuesta = f'<p class="apuesta"><b>Apuesta.</b> {escape(x["apuesta"])} {escape(estado(x, y))}</p>' if y else ""
-    aprendi = f'<p class="aprendi"><b>Qué aprendí.</b> {escape(x["aprendi"])}</p>' if x.get("aprendi") else ""
+    apuesta = f'<p class="apuesta"><b>Apuesta.</b> {_pega(x["apuesta"])} {escape(estado(x, y))}</p>' if y else ""
+    aprendi = f'<p class="aprendi"><b>Qué aprendí.</b> {_pega(x["aprendi"])}</p>' if x.get("aprendi") else ""
     return parrafos + cambio + apuesta + aprendi
 
 
@@ -52,7 +57,7 @@ def _pregunta(h, k, titulo, ayuda, opciones):
     era, texto, dibujo = h.comprueba(k)
     ojo = (f'<div class="seg ojo" role="group" aria-label="{escape(titulo)} A ojo">' + "".join(f'<button type="button" data-ojo="{escape(o)}" aria-pressed="false">{mayus(o)}</button>' for o in opciones) + '</div><p class="veredicto" aria-live="polite"></p>') if era else ""
     return (f'<li class="guia" data-id="{k}"{f' data-era="{escape(era)}"' if era else ""}><h3 id="p-{k}">{escape(titulo)}</h3><p class="ayuda">{escape(ayuda)}</p>{ojo}'
-            f'<textarea aria-labelledby="p-{k}" rows="2" maxlength="{c.LIMITES["texto"]}"></textarea>'
+            f'<textarea class="papel" aria-labelledby="p-{k}" rows="2" maxlength="{c.LIMITES["texto"]}"></textarea>'
             f'<details><summary>Comprobar con el dato</summary><p>{escape(texto)}</p>{dibujo}</details></li>')
 
 
@@ -77,7 +82,7 @@ def _series_para_apostar(h):
 def _apuesta(h):
     datos = _series_para_apostar(h)
     grupos = "".join(f'<optgroup label="{escape(g)}">' + "".join(f'<option value="{i}">{escape(datos[i]["nombre"])}</option>' for i in ids if i in datos) + "</optgroup>" for g, ids in apuestas.GRUPOS if any(i in datos for i in ids))
-    return f'''<section class="paso" id="apuesta"><h2>Tu apuesta</h2>
+    return f'''<section class="paso recuadro" id="apuesta"><h2>Tu apuesta</h2>
 <p class="ayuda">Es opcional. Di algo que un dato pueda desmentir: cuando salga, se califica solo.</p>
 <label class="campo">Sobre qué <select name="serie"><option value="">Sin apuesta</option>{grupos}<option value="libre">Otra cosa, con mis palabras</option></select></label>
 <div class="con-serie" hidden><label class="campo">Cuándo <select name="periodo"></select></label>
@@ -85,7 +90,7 @@ def _apuesta(h):
 <label class="campo">Cifra <span class="con-unidad"><input name="umbral" type="number" inputmode="decimal" step="any"> <span class="unidad"></span></span></label></div>
 <div class="con-libre" hidden><label class="campo">Qué va a pasar <input name="libre" type="text" maxlength="{c.LIMITES["libre"]}"></label><label class="campo">Se comprueba el <input name="comprueba" type="date" min="{(dt.date.fromisoformat(h.fecha) + dt.timedelta(1)).isoformat()}"></label></div>
 <div class="con-apuesta" hidden><p class="oracion" aria-live="polite"></p>
-<label class="campo prob">Qué tan probable lo ves <span><input name="probabilidad" type="range" min="1" max="99" value="50"><output>50 %</output></span></label>
+<label class="campo prob">Qué tan probable lo ves <span><input name="probabilidad" type="range" min="1" max="99" value="50"><output>50 %</output></span><span class="cabos"><small>Casi imposible</small><small>Volado</small><small>Casi seguro</small></span></label>
 <details class="habitual"><summary>Qué tan seguido pasa algo así</summary><p></p></details></div>
 <script type="application/json" id="apostables">{sitio.json_seguro(datos)}</script></section>'''
 
@@ -98,9 +103,9 @@ def _por_cerrar(panel):
         libre = y and "regla" not in x and y["estado"] == "abierta" and x.get("comprueba", "9999") <= carta.hoy().isoformat()
         if y and "aprendi" not in x and (y["estado"] in ("cumplida", "fallida") or libre):
             pregunta = '<div class="seg" role="group" aria-label="¿Se cumplió?"><button type="button" data-cumplio="1" aria-pressed="false">Se cumplió</button><button type="button" data-cumplio="0" aria-pressed="false">No se cumplió</button></div>' if libre else ""
-            filas.append(f'<form class="cierre" data-fecha="{x["fecha"]}"><h3><a href="/cuaderno/{x["fecha"]}">{t.periodo(x["fecha"])}</a></h3><p>{escape(x["apuesta"])} {escape(estado(x, y))}</p>{pregunta}'
-                         f'<label class="campo">Qué aprendiste <textarea rows="2" maxlength="{c.LIMITES["texto"]}" required></textarea></label><button class="boton">Guardar lo que aprendí</button><p class="aviso" role="status" hidden></p></form>')
-    return f'<section class="por-cerrar solo-autor" hidden><h2>Ya se saben</h2>{"".join(filas)}</section>' if filas else ""
+            filas.append(f'<form class="cierre" data-fecha="{x["fecha"]}"><h3><a href="/cuaderno/{x["fecha"]}">{t.periodo(x["fecha"])}</a></h3><p>{_pega(x["apuesta"])} {escape(estado(x, y))}</p>{pregunta}'
+                         f'<label class="campo">Qué aprendiste <textarea class="papel" rows="2" maxlength="{c.LIMITES["texto"]}" required></textarea></label><button class="boton">Guardar lo que aprendí</button><p class="aviso" role="status" hidden></p></form>')
+    return f'<section class="recuadro por-cerrar solo-autor" hidden><h2>Ya se saben</h2>{"".join(filas)}</section>' if filas else ""
 
 
 def escribir(panel, elige=None):
@@ -114,20 +119,20 @@ def escribir(panel, elige=None):
 <p class="entrada">Mira el dato, contesta y escribe tu conclusión. Lo que interpretan las reglas de la Carta sale hasta el final, para que no te gane la idea.</p>
 {_elige_dato(h)}{_por_cerrar(panel)}
 <noscript><p class="aviso">Para escribir aquí hace falta JavaScript. El dato, las preguntas y sus respuestas se leen sin él.</p></noscript>
-<div class="mesa"><aside class="vista" aria-label="El dato">{h.lamina()}
-<table class="cuadro"><tbody>{cuadro}</tbody></table>
-{f'<div class="hechos"><h2>Lo que pasó</h2><p>{escape(" ".join(hechos))}</p></div>' if hechos else ""}</aside>
+<div class="mesa"><aside class="vista recuadro" aria-label="El dato"><h2>El dato</h2>{h.lamina()}
+<table class="ficha"><tbody>{cuadro}</tbody></table>
+{f'<div class="hechos"><h3>Lo que pasó</h3><p>{escape(" ".join(hechos))}</p></div>' if hechos else ""}</aside>
 <form class="hoja" id="hoja" data-fecha="{h.fecha}" data-dato="{h.id}" data-nombre="{escape(r.corto(h.s))}" data-cifra="{escape(h.n(h.v))}" autocomplete="off">
 <p class="cinta-dato"><b>{escape(h.n(h.v))}</b> {escape(r.corto(h.s))}. Antes, {escape(h.n(h.a["antes"][1]))}.</p>
-<section class="paso"><h2>Siete preguntas para leerlo</h2><p class="ayuda">Contesta las que te sirvan. Donde hay opciones, elige a ojo con la gráfica: cuenta la primera respuesta.</p><ol class="guias">{guias}</ol></section>
-<section class="paso"><h2 id="t-lectura">Tu lectura</h2><p class="incita">{escape(q["texto"])}{f" Se sabrá el {t.periodo(q['fecha'])}." if q["fecha"] else ""}</p>
-<textarea name="lectura" aria-labelledby="t-lectura" rows="6" maxlength="{c.LIMITES["lectura"]}"></textarea><p class="ayuda cuenta-palabras"><output>0</output> de {lecturas.PALABRAS} palabras</p>
-<label class="campo ancho">Qué te haría cambiar de opinión <textarea name="cambio" rows="2" maxlength="{c.LIMITES["cambio"]}"></textarea></label></section>
+<section class="paso"><h2 class="rotulo">Siete preguntas para leerlo</h2><p class="ayuda">Contesta las que te sirvan. Donde hay opciones, elige a ojo con la gráfica: cuenta la primera respuesta.</p><ol class="guias">{guias}</ol></section>
+<section class="paso"><h2 class="rotulo" id="t-lectura">Tu lectura</h2><p class="incita">{escape(q["texto"])}{f" Se sabrá el {t.periodo(q['fecha'])}." if q["fecha"] else ""}</p>
+<textarea class="papel" name="lectura" aria-labelledby="t-lectura" rows="6" maxlength="{c.LIMITES["lectura"]}"></textarea><p class="ayuda cuenta-palabras"><output>0</output> de {lecturas.PALABRAS} palabras</p>
+<label class="campo ancho">Qué te haría cambiar de opinión <textarea class="papel" name="cambio" rows="2" maxlength="{c.LIMITES["cambio"]}"></textarea></label></section>
 {_apuesta(h)}
 <section class="paso fin"><button class="boton principal">Terminar y comparar</button><p class="ayuda guardado" role="status"></p><div class="errores aviso" role="alert" hidden></div></section>
 </form></div>
 <section id="final" tabindex="-1" hidden></section>
-<section id="mias" hidden><h2>En este dispositivo</h2><p class="ayuda">Solo tú las ves. Se borran si limpias los datos del navegador.</p><div class="lista"></div></section>'''
+<section id="mias" hidden><h2 class="rotulo">En este dispositivo</h2><p class="ayuda">Solo tú las ves. Se borran si limpias los datos del navegador.</p><div class="lista"></div></section>'''
     if len(h.preguntas()) != 7:
         cuerpo = cuerpo.replace("Siete preguntas para leerlo", "Seis preguntas para leerlo")
     return sitio.marco("/cuaderno/escribir", h.titulo(), "Un dato de la economía mexicana, siete preguntas para leerlo y un lugar para escribir tu conclusión antes de ver la de otros.", cuerpo, panel, hojas=["cuaderno"],
@@ -139,7 +144,7 @@ def final(campos, h, texto):
     contra = "".join(f"<div><dt>{escape(a)}</dt><dd>{escape(b)}</dd></div>" for a, b in c.contrasta(campos, h))
     x = lecturas.lee(texto, h.fecha)
     return (f'<h2>Así queda</h2><div class="propia">{tarjeta(x, h.panel)}</div>'
-            + (f'<h2>Ahora compara</h2><p class="ayuda">No es la respuesta correcta: es otra lectura del mismo dato.</p><dl class="contraste">{contra}</dl>' if contra else ""))
+            + (f'<section class="recuadro contra"><h2>Ahora compara</h2><p class="ayuda">No es la respuesta correcta: es otra lectura del mismo dato.</p><dl class="contraste">{contra}</dl></section>' if contra else ""))
 
 
 # ---------------------------------------------------------------- lo publicado
@@ -158,35 +163,35 @@ def _marcador(m, ojo):
     if not m:
         return ""
     k = m["contra"]
-    texto = [f"Su puntaje es de {num(m['puntaje'])}. Es el error al cuadrado de cada probabilidad: 0 es perfecto y 0.25 es lo que saca quien siempre dice 50{N}%."]
+    texto = [f"Puntaje: {num(m['puntaje'])}. Es el error al cuadrado de cada probabilidad: 0 es perfecto y 0.25 es lo que saca quien siempre dice 50{N}%."]
     if k:
         mejor = round(k["puntaje"], 2) - round(k["rival"], 2)
         texto.append(f"Decir siempre lo que suele pasar habría dado {num(k['rival'])}{f' en las {k['total']} donde hay historia para saberlo' if k['total'] != m['total'] else ''}: "
                      + (f"{'le gana' if mejor < 0 else 'pierde contra esa regla'}{f', con {num(k['puntaje'])}' if k['total'] != m['total'] else ''}." if mejor else "empata."))
     if m["total"] < POCAS:
         texto.append(f"Con menos de {POCAS} apuestas calificadas, esto dice más de la suerte que del juicio.")
-    grupos = "".join(f"<tr><th scope='row'>De {g['de']} a {g['a'] - 1 if g['a'] < 100 else 100}{N}%</th><td>{g['total']}</td><td>{g['cumplidas']}</td><td>{num(100 * g['cumplidas'] / g['total'], 0)}{N}%</td></tr>" for g in m["grupos"])
-    aciertos = "".join(f"<tr><th scope='row'>{escape(q)}</th><td>{a} de {n}</td></tr>" for q, (a, n) in ojo.items())
-    return (f'<section><h2>Qué tan bien calibra</h2><p>{" ".join(texto)}</p><div class="tablas"><div class="ancha"><table><thead><tr><th>Cuando dijo</th><th>Apuestas</th><th>Se cumplieron</th><th>De cada cien</th></tr></thead><tbody>{grupos}</tbody></table></div>'
-            + (f'<div class="ancha"><table><thead><tr><th>A ojo, antes de ver el dato</th><th>Acertó</th></tr></thead><tbody>{aciertos}</tbody></table></div>' if aciertos else "") + "</div></section>")
+    grupos = "".join(f"<tr><td>De {g['de']} a {g['a'] - 1 if g['a'] < 100 else 100}{N}%</td><td>{g['cumplidas']} de {g['total']}</td></tr>" for g in m["grupos"])
+    aciertos = "".join(f"<tr><td>{escape(q)}</td><td>{a} de {n}</td></tr>" for q, (a, n) in ojo.items())
+    return (f'<section class="recuadro marcador"><h2>Qué tan bien calibra</h2><table><thead><tr><th>Cuando dijo</th><th>Se cumplió</th></tr></thead><tbody>{grupos}</tbody></table>'
+            + (f'<table><thead><tr><th>A ojo, antes de ver el dato</th><th>Acertó</th></tr></thead><tbody>{aciertos}</tbody></table>' if aciertos else "") + f'<p class="ayuda">{" ".join(texto)}</p></section>')
 
 
 def _fila(x, y):
     return (f'<li><h3><a href="/cuaderno/{x["fecha"]}">{escape(primera(x["lectura"]))}</a></h3><p class="ayuda">{mayus(t.periodo(x["fecha"]))}{f". {escape(x["dato"].split(": ")[0])}" if x.get("dato") else ""}.</p>'
-            + (f'<p>{escape(x["apuesta"])} <strong>{escape(estado(x, y))}</strong></p>' if y else "") + "</li>")
+            + (f'<p>{_pega(x["apuesta"])} <strong>{escape(estado(x, y))}</strong></p>' if y else "") + "</li>")
 
 
 def pagina(panel):
     todas = lecturas.todas()
     resultados, m = [lecturas.resultado(x, panel) for x in todas], lecturas.marcador(todas, panel)
-    lista = f'<section><h2>Las lecturas</h2><ol class="lecturas">{"".join(_fila(x, y) for x, y in zip(todas, resultados))}</ol></section>' if todas else ""
+    lista = f'<section><h2 class="rotulo">Las lecturas</h2><ol class="lecturas">{"".join(_fila(x, y) for x, y in zip(todas, resultados))}</ol></section>' if todas else ""
     titulo = _titular(todas, resultados, m)
-    return sitio.marco("/cuaderno", titulo, "Lecturas de la economía mexicana escritas a mano, con apuestas que se califican solas cuando sale el dato.", f'''<p class="fecha">El cuaderno de José Bustamante</p>
+    return sitio.marco("/cuaderno", titulo, "Lecturas de la economía mexicana escritas a mano, con apuestas que se califican solas cuando sale el dato.", f'''<div{' class="portadilla"' if m else ""}><div><p class="fecha">El cuaderno de José Bustamante</p>
 <h1>{titulo}</h1>
 <p class="entrada">La Carta la escriben reglas. Aquí escribe una persona: qué concluye de un dato, qué la haría cambiar de opinión y qué cree que sigue, con una probabilidad.{"" if todas else " Todavía no hay lecturas publicadas."}</p>
-<p class="acciones"><a class="boton principal" href="/cuaderno/escribir">Escribir la de hoy</a></p>
-{_marcador(m, lecturas.a_ojo(todas))}{lista}
-<section class="prosa"><h2>Cómo funciona</h2><p>Primero va el dato y siete preguntas para leerlo. Después, la conclusión en {lecturas.PALABRAS} palabras. Al terminar aparece lo que interpretan las reglas de la Carta, para comparar.</p>
+<p class="acciones"><a class="boton principal" href="/cuaderno/escribir">Escribir la de hoy</a></p></div>
+{_marcador(m, lecturas.a_ojo(todas))}</div>{lista}
+<section class="prosa"><h2 class="rotulo">Cómo funciona</h2><p>Primero va el dato y siete preguntas para leerlo. Después, la conclusión en {lecturas.PALABRAS} palabras. Al terminar aparece lo que interpretan las reglas de la Carta, para comparar.</p>
 <p>Una apuesta dice qué pasará con un dato que todavía no sale. Cuando sale, el sitio la califica con la primera cifra publicada. Cada lectura queda en <a href="{sitio.REPO}/tree/main/lecturas">un archivo público</a> con su fecha: una apuesta no se cambia ni se borra sin que se note.</p>
 <p>Cualquiera puede hacer el ejercicio. Lo que escribas se queda en tu navegador y no se le manda a nadie más. <a href="{sitio.REPO}/blob/main/docs/cuaderno.md">El método y sus límites</a></p></section>''', panel, hojas=["cuaderno"])
 
@@ -200,7 +205,7 @@ def una(fecha, panel):
     respuestas = "".join(f'<div><dt>{escape(q["pregunta"])}</dt><dd>{f"<span class={chr(34)}ayuda{chr(34)}>A ojo: {escape(q["ojo"])}. Con el dato: {escape(q["era"])}.</span> " if q["ojo"] else ""}{escape(q["texto"])}</dd></div>' for q in x.get("respuestas", []))
     return sitio.marco(f"/cuaderno/{fecha}", titulo, x["lectura"][:200], f'''<p class="fecha">{mayus(t.periodo(fecha))}. <a href="/cuaderno">El cuaderno de José Bustamante</a></p>
 <h1>{escape(titulo)}</h1>
-<p class="aviso">Es la opinión de una persona, no un dato del observatorio.{f" Leyó: {escape(x['dato'])}" if x.get("dato") else ""}</p>
-{f'<p class="incita">{escape(x["pregunta"])}</p>' if x.get("pregunta") else ""}<div class="propia">{tarjeta(x, panel)}</div>
-{f'<section><h2>Cómo llegó ahí</h2><dl class="contraste">{respuestas}</dl></section>' if respuestas else ""}
+<p class="aviso">Es la opinión de una persona, no un dato del observatorio.{f" Leyó: {_pega(x['dato'])}" if x.get("dato") else ""}</p>
+{f'<p class="incita">{_pega(x["pregunta"])}</p>' if x.get("pregunta") else ""}<div class="propia">{tarjeta(x, panel)}</div>
+{f'<section><h2 class="rotulo">Cómo llegó ahí</h2><dl class="contraste">{respuestas}</dl></section>' if respuestas else ""}
 <p class="acciones"><a href="/carta/{fecha}">La Carta de ese día</a> <a href="{sitio.REPO}/commits/main/{lecturas.archivo(fecha)}">El archivo y su historial</a></p>''', panel, hojas=["cuaderno"], tipo="article")

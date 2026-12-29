@@ -133,7 +133,6 @@ def pagina(id, panel):
     s, a = S[id], r.ahora(S[id], panel)
     x, f, d = temas.DE[s["tema"]], fichas.FICHAS[id], r.dec(s)
     sin, donde = r.sin_regla(s, a["datos"]), r.lugar(s, a)
-    dibujada = r.tendencia(a["datos"] + ([[a["p"], a["v"]]] if a["hoy"] is not None else []), d) if sin else dibujo.regla(a["datos"], a["hoy"], f["rango"], d)[0]
     sale = siguiente(id, panel)
     junto = [i for i in f["junto"] if i in S]
     vecinas = [i for _, ids in x.grupos if id in ids for i in ids if i != id and i in S and i not in junto]
@@ -143,8 +142,8 @@ def pagina(id, panel):
     fila = lambda a_, b: f"<div><dt>{a_}</dt><dd>{b}</dd></div>" if b else ""
     return sitio.marco(f"/serie/{id}", s["nombre"], s["mide"], panel=panel, hojas=["temas"], guion="graficas", cuerpo=f'''<p class="fecha"><a href="{x.ruta}">{escape(x.nombre)}</a></p>
 <h1 class="de-serie">{escape(s["nombre"])}</h1>
-<div class="ficha"><div class="ultimo-dato"><p class="valor">{r.cifra(a["v"], s)}</p><p class="medida">{escape(r.cuando(s, a, panel))}</p>{dibujada}{"" if sin else r.clave(bool(f["rango"]))}
-<p class="cambio">{f"<strong>{mayus(donde)}{'' if 'rango' in donde else ' frente a sus últimos diez años'}.</strong> " if donde else ""}{escape(cambio(s, a))}</p></div>
+<p class="cambio">{f"<strong>{mayus(donde)}{'' if 'rango' in donde else ' frente a sus últimos diez años'}.</strong> " if donde else ""}{escape(cambio(s, a))}</p>
+<div class="ficha"><div class="ultimo-dato">{r.cotizacion(s, panel, "Último dato", sale, enlace=False)}{"" if sin else r.clave(bool(f["rango"]))}</div>
 <dl class="lectura">{fila("Qué mide", escape(s["mide"]))}{fila("Cómo se lee", escape(s["lee"]))}{fila("Con qué tener cuidado", escape(s["ojo"]))}</dl></div>
 {f'<p class="aviso">Aviso de datos: {escape("; ".join(s["avisos"]))}.</p>' if s["avisos"] else ""}{historia(s, a, S)}
 <div class="descarga"><a class="boton" href="/api/series/{id}?formato=csv" download="{id}.csv">Descargar CSV</a> <a href="/api/series/{id}">Para programas, en JSON</a></div>
