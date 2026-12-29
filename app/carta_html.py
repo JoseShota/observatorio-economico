@@ -6,7 +6,7 @@ ese tema. Las oraciones y sus umbrales están en app/carta.py; los dibujos, en a
 import calendar, datetime as dt
 from html import escape
 
-from app import boletin, carta, dibujo, fichas, lecturas, renglones as r, sitio, transforma as t
+from app import boletin, canasta, carta, dibujo, fichas, lecturas, renglones as r, sitio, transforma as t
 from app.dibujo import num
 
 DIAS = "Lunes Martes Miércoles Jueves Viernes Sábado Domingo".split()
@@ -91,6 +91,19 @@ class Dibujos:
         w = self.d("mx_desempleo", 2)
         return dibujo.linea(w, dec=1, dice=f"Desocupación: {num(w[-1][1], 1)} %."), "Desocupación, dato desestacionalizado."
 
+    def mueven_precios(self):
+        """Los productos que más empujaron y más frenaron la inflación del último periodo, como las listas de alzas y bajas de las páginas financieras."""
+        from app import productos_html as pr
+        p = self.S[f"mx_inflacion{self.q}"]["datos"][-1][0]
+        x = canasta.consulta(p, "periodo")
+        if x["nota"]:
+            return None
+        filas, cual = x["productos"], "quincena" if self.q else "mes"
+        lista = lambda titulo, l: (f'<table><thead><tr><th>{titulo}</th><th>Precio</th></tr></thead><tbody>' + "".join(
+            f'<tr><td><a href="/productos?producto={pr.llave(f["producto"])}&amp;periodo={p}&amp;horizonte=periodo#producto">{escape(pr.corto(f))}</a></td><td>{"+" if f["variacion"] > 0 else ""}{num(f["variacion"], 1)}{N}%</td></tr>' for f in l) + "</tbody></table>")
+        return (f'<figure class="mueven"><div>{lista("Empujaron", [f for f in filas if f["incidencia"] > 0][:4])}{lista("Frenaron", [f for f in filas[::-1] if f["incidencia"] < 0][:4])}</div>'
+                f'<figcaption>Los que más movieron la inflación de {"la" if self.q else "ese"} {cual}, y cuánto cambió su precio. Cálculo propio con datos de INEGI. <a href="/productos?periodo={p}&amp;horizonte=periodo">Los 292 productos</a></figcaption></figure>')
+
     # ---- la gráfica grande, cuando el titular es de ese tema
     def grande_precios(self):
         m, q = self.d("mx_inflacion"), self.d("mx_inflacion_q") if self.q else []
@@ -145,7 +158,7 @@ def _cuadro(c, e, panel):
         mes = dibujo.corto(a["p"][:7])[:3]
         fecha = f"{'1-15' if a['p'].endswith('q1') else '16-' + str(calendar.monthrange(int(a['p'][:4]), int(a['p'][5:7]))[1])} {mes}" if "q" in a["p"] else dibujo.corto(a["p"])[:-5]
         filas += f'<tr><td><a href="/serie/{s["id"]}">{nombre}</a></td><td><b>{r.cifra(a["v"], s)}</b></td><td>{cambio}</td><td>{fecha}</td></tr>'
-    return (f'<section class="recuadro cuadro"><h2>Los datos de hoy</h2><table><thead><tr><th>Indicador</th><th>Último</th><th>Cambio</th><th>Fecha</th></tr></thead><tbody>{filas}</tbody></table>'
+    return (f'<section class="recuadro cuadro"><h2>{"Los datos de hoy" if c["vivo"] else "Los datos de ese día"}</h2><table><thead><tr><th>Indicador</th><th>Último</th><th>Cambio</th><th>Fecha</th></tr></thead><tbody>{filas}</tbody></table>'
             f'<p class="ayuda">Cambio frente al dato anterior. <a href="/temas">Todos, en su regla</a></p></section>') if filas else ""
 
 
@@ -222,7 +235,7 @@ def pagina(panel, corte=None):
 
     def parte(p):
         lado, chica = g.intenta("cifra", p["id"]), None if grande and p["id"] == c["tema"] else g.intenta("chica", p["id"])
-        junto = f'<div class="lado">{lado or ""}' + (f'<figure>{chica[0]}<figcaption>{escape(chica[1])}</figcaption></figure>' if chica else "") + "</div>" if lado or chica else ""
+        junto = f'<div class="lado">{lado or ""}' + (f'<figure>{chica[0]}<figcaption>{escape(chica[1])}</figcaption></figure>' if chica else "") + (g.intenta("mueven", p["id"]) or "") + "</div>" if lado or chica else ""
         if p["id"] == "vigilar":
             junto = f'<div class="lado calendario"><div class="recuadro"><h3>Calendario</h3>{fechas}</div></div>' if fechas else ""
         return f'<section class="parte" id="{p["id"]}"><h2 class="rotulo">{p["titulo"]}</h2><div class="texto"><p>{" ".join(frase(f) for f in p["frases"])}</p></div>{junto}</section>'
@@ -245,7 +258,7 @@ def pagina(panel, corte=None):
 {aviso}{_novedades(c, panel)}{lamina}</div>{_cuadro(c, e, panel)}</div>
 <div class="partes">{cuerpo}</div>
 {pregunta}{_lectura(propia) if propia else ""}
-<section class="pie">{f'<details class="en-celular"><summary>Calendario de los próximos datos</summary>{fechas}</details>' if fechas else ""}<details><summary>Cómo se lee la regla</summary><p>La línea junta los últimos diez años. La franja verde es donde cayeron ocho de cada diez datos; la marca negra, el dato anterior, y el punto, el último. El corchete es el rango de Banxico, de 2 a 4 %. <a href="/temas">Todos los indicadores en su regla</a></p></details>
+<section class="pie">{f'<details class="en-celular"><summary>Calendario de los próximos datos</summary>{fechas}</details>' if fechas else ""}<details><summary>Cómo se lee la regla</summary><p>La línea junta los últimos diez años. La franja es donde cayeron ocho de cada diez datos; la marca negra, el dato anterior, y el punto, el último. El corchete es el rango de Banxico, de 2 a 4 %. <a href="/temas">Todos los indicadores en su regla</a></p></details>
 <details><summary>De dónde sale cada una de las {len(cifras)} cifras</summary><div class="ancha"><table class="texto-tabla"><tbody>{tabla}</tbody></table></div></details>
 <details><summary>Cómo se escribe esta Carta</summary><p>La escriben reglas, no un modelo de lenguaje. Cada oración tiene una condición fija y cada cifra se vuelve a leer de su fuente antes de publicarse; si no coincide, la oración no sale. <a href="{sitio.REPO}/blob/main/docs/carta.md">Las reglas y sus umbrales</a> son públicos.</p></details>
 <details><summary>Cartas de otros meses</summary><p class="otras">{" ".join(anteriores)}</p></details></section>''')

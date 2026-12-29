@@ -147,6 +147,7 @@ details{border-top:1px solid var(--linea)}details:last-of-type{border-bottom:1px
   .lienzo{height:calc(var(--alto)*.68)}
   .boton,.seg button,.seg a,select,input:is([type=search],[type=text],[type=number],[type=date]){min-height:42px}
   .sobra,.regla.vacia{display:none!important}
-  .renglon{grid-template-columns:minmax(0,1fr) auto;gap:1px 14px;padding:7px 6px}.regla{grid-column:1/-1;order:3}.renglon .lugar{grid-column:1/-1;order:4;font-size:14px}
+  .renglon{grid-template-columns:minmax(0,1fr) 122px;grid-template-rows:auto 1fr auto;gap:0 10px;padding:7px 6px}.renglon>h3{grid-column:1;grid-row:1/3}.renglon>b{grid-column:2;grid-row:1}.renglon .cambia{grid-column:2;grid-row:2}
+  .renglon>:is(.regla,.tendencia){grid-column:1;grid-row:3}.renglon .lugar{grid-column:2;grid-row:3;font-size:13.5px;line-height:1.2;text-align:right;align-self:center}
 }
 @media print{.menu,.submenu,.controles,footer,.teletipo,.franja-alta,.consulta{display:none}section,.renglon{break-inside:avoid}}

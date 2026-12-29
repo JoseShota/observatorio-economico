@@ -93,25 +93,25 @@ def tiras(o, g, escribe):
     return f'<div class="tiras">{"".join(arriba)}</div><details class="tiras"><summary>Los {h.LETRA[len(modelos)]} modelos que promediamos</summary>{"".join(modelos)}</details>' if modelos else f'<div class="tiras">{"".join(arriba)}</div>'
 
 
-def futuro(datos, apuestas, anios, alto, escribe, dice, dec=2):
-    """Lo que ha pasado y, después, cada apuesta con sus bandas. `datos` son [(periodo, valor)] y `apuestas`, [(periodo, valor, bandas)] en orden."""
-    fin = pos(apuestas[-1][0])
-    d = [(pos(p), x) for p, x in datos if pos(p) >= pos(datos[-1][0]) - anios]
+def futuro(datos, apuestas, anios, alto, escribe, dice):
+    """Lo que ha pasado y, después, cada apuesta con sus bandas. `datos` son [(periodo, valor)] y `apuestas`, [(periodo, valor, bandas)] en orden: los números de
+    la última van en el eje y los de las demás, junto a su círculo."""
+    fin, primero = pos(apuestas[-1][0]), pos(datos[-1][0]) - anios
+    d = [(pos(p), x) for p, x in datos if pos(p) >= primero]
     lo, hi = h._escala([x for _, x in d] + [y for _, x, b in apuestas for y in [x, *(b or {}).get("80", [])]])
-    a, b_ = d[0][0], fin + (fin - d[0][0]) * .16  # a la derecha caben los números de la última apuesta
+    a, b_ = d[0][0], fin + (fin - d[0][0]) * .03
     X, Y = lambda x: round((x - a) / (b_ - a) * 100, 2), lambda y: round((hi - y) / (hi - lo) * 100, 2)
-    marcas, dt = dibujo.marcas(lo, hi)
-    s = [f'<i class="raya{" fuerte" if not y and lo < 0 else ""}" style="top:{Y(y)}%"></i><span class="y" style="top:{Y(y)}%">{num(y, dt)}</span>' for y in marcas]
-    s += [f'<i class="reja" style="left:{X(y)}%"></i><span class="x" style="left:{X(y)}%">{y}</span>' for y in range(int(a) + 1, int(b_) + 1) if 3 < X(y) < 96]
-    (u, w), linea = d[-1], "L".join(f"{X(x)} {Y(y)}" for x, y in d)
-    puente = "L".join([f"{X(u)} {Y(w)}", *(f"{X(pos(p))} {Y(x)}" for p, x, _ in apuestas)])
-    s.append(f'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="t0" d="M{linea}"/><path class="puente" d="M{puente}"/></svg>')
+    (u, w), (_, ultima, orillas) = d[-1], apuestas[-1]
+    s = [h._ejes(lo, hi, a, b_, X, Y, [(Y(ultima), 2700 / alto)] + [(Y(y), 2100 / alto) for y in (orillas or {}).get("80", [])])]
+    camino, puente = "L".join(f"{X(x)} {Y(y)}" for x, y in d), "L".join([f"{X(u)} {Y(w)}", *(f"{X(pos(p))} {Y(x)}" for p, x, _ in apuestas)])
+    s.append(f'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="t0" d="M{camino}"/><path class="puente" d="M{puente}"/></svg>')
     for p, x, b in apuestas:
         i = X(pos(p))
-        s.append(h._bandas(dict(bandas=b), i, Y))
-        if b:
-            s += [f'<span class="orilla {c}" style="left:{i}%;top:{Y(y)}%">{escribe(y)}</span>' for c, y in zip(("baja", "alta"), b["80"])]
-        s.append(f'<i class="hueco" style="left:{i}%;top:{Y(x)}%"></i><b class="valor" style="left:{i}%;top:{Y(x)}%">{escribe(x)}</b>')
+        s.append(h._bandas(dict(bandas=b), i, Y) + f'<i class="hueco" style="left:{i}%;top:{Y(x)}%"></i>')
+        if x is not ultima:
+            s.append(f'<span class="letrero proximo" style="left:{i}%;top:{Y(b["80"][1])}%">{escribe(x)} en {dibujo.corto(p)[:3]}</span>')
+    s += [f'<span class="orilla {c}" style="left:100%;top:{Y(y)}%">{escribe(y)}</span>' for c, y in zip(("baja", "alta"), (orillas or {}).get("80", []))]
+    s.append(f'<b class="valor" style="left:100%;top:{Y(ultima)}%">{escribe(ultima)}</b>')
     s.append(f'<i class="p0" style="left:{X(u)}%;top:{Y(w)}%"></i><span class="letrero previo2{" abajo" if apuestas[0][1] > w else ""}" style="left:{X(u)}%;top:{Y(w)}%">{escribe(w)}</span>')
     return f'<div class="lienzo camino" role="img" aria-label="{escape(dice)}" style="--alto:{alto}px"><div>{"".join(s)}</div></div>'
 
@@ -283,7 +283,7 @@ def dolar(panel, elige={}):
     grafica = sitio.figura(f"La banda de un año es {h.LETRA.get(veces, veces)} veces más ancha que la de un mes", f"Pesos por dólar, promedio de cada mes, hasta {t.periodo(serie[-1][0])}, y nuestros dos pronósticos.",
                            futuro(serie, apuestas, 2.5, 330, _pesos, f"El dólar promedió {_pesos(serie[-1][1])} en {t.periodo(serie[-1][0])}. {h1}, y {_pesos(v.de(ga)['valor'])} en {t.periodo(ga['periodo'])}."),
                            "El punto verde es el último mes completo; los círculos abiertos, los pronósticos, con sus bandas de 50 y de 80 %. " + (f"Parten del dólar del {t.periodo(fijo['ultimo'])}, {num(fijo['valor'])}, y no del promedio de ese mes. " if fijo else "") + "Datos de Banco de México; pronóstico, cálculo propio.")
-    quienes = "".join(f'<h3>Qué dice cada quien, {t.periodo(g["periodo"])}</h3>{tiras(o, g, _pesos)}' for o, g in ((mes, gm), (anio, ga)))
+    quienes = '<div class="quienes">' + "".join(f'<div class="recuadro"><h3>Qué dice cada quien, {t.periodo(g["periodo"])}</h3>{tiras(o, g, _pesos)}</div>' for o, g in ((mes, gm), (anio, ga))) + "</div>"
     casos = [(g, fallas[o["id"]]) for o, g in ((mes, gm), (anio, ga)) if g["observado"] is None and fallas[o["id"]]]
     calcula, x, mal = _calculadora(casos, elige) if casos else ("", None, True)
     filas = [y for y in v.historia("dolar_mes") if y["competidor"] == v.OFICIAL and y["observado"] is not None][-h.MESES_VISTOS:]
@@ -296,11 +296,11 @@ def dolar(panel, elige={}):
 <p class="ayuda">Pronósticos reconstruidos: cada uno usa solo lo que se sabía en su fecha. Cálculo propio con datos de Banco de México, INEGI, la Reserva Federal y la OCDE.</p>
 {calificaciones(mes, "meses", dict(encuesta="todo"))}{calificaciones(anio, "meses", dict(encuesta="todo"))}
 <p class="ayuda">El error es la raíz del error cuadrático medio, en por ciento del precio. Va en negritas la diferencia que es difícil atribuir al azar, según la prueba de Diebold y Mariano.</p></section>'''
-    textos = [("Qué mide.", "El promedio del tipo de cambio FIX en un mes completo, que es el que usan las empresas para presupuestar, y no el precio de un día. Nuestro pronóstico es el promedio simple de dos modelos."),
-              ("Cómo se lee.", "Mira primero la banda. El punto casi siempre queda junto al último dólar, porque nadie ha encontrado cómo mejorarlo a un mes de distancia; la banda es lo que ayuda a decidir."),
-              ("Con qué tener cuidado.", cuidado_dolar(m12) + " El dólar suele subir a saltos y bajar despacio, y la banda supone lo mismo para los dos lados.")]
+    textos = [("Qué mide.", "El promedio del tipo de cambio FIX en un mes completo, que sirve para un presupuesto, y no el precio de un día. Nuestro pronóstico es el promedio simple de dos modelos."),
+              ("Cómo se lee.", "Mira primero la banda. El punto casi siempre queda junto al último dólar, porque a un mes casi nada le gana a ese valor; la banda es lo que ayuda a decidir."),
+              ("Con qué tener cuidado.", cuidado_dolar(m12) + _de_que_lado(v.historia("dolar_12m")))]
     donde = {("dolar_mes", "encuesta"): ("todo", "a un mes"), ("dolar_12m", "encuesta"): ("todo", "a 12 meses")}
-    cuerpo = (f'<h1>{escape(h1)}</h1><p class="entrada">{" ".join(texto)}</p>{_aviso(gm, "pronóstico")}<div class="apuesta">{grafica}<div class="quienes">{quienes}</div></div>{_sello(gm)}'
+    cuerpo = (f'<h1>{escape(h1)}</h1><p class="entrada">{" ".join(texto)}</p>{_aviso(gm, "pronóstico")}<div class="apuesta">{grafica}{quienes}</div>{_sello(gm)}'
               f'{calcula}{historial}{sellados(r["objetivos"], _pesos)}{metodo(r["objetivos"], textos, donde)}')
     elegido = f"?precio={x:.2f}" if elige.get("precio") and not mal else ""
     return _pagina("/pronosticos/dolar", h1, f"Entre {_pesos(banda[0])} y {_pesos(banda[1])} pesos en ocho de cada diez casos. Pronóstico del dólar a un mes y a un año, con su historial de errores.", "El dólar, promedio del mes.", cuerpo, panel, "elige", elegido)
@@ -328,6 +328,15 @@ def explica_dolar(m1, m12, dia20):
 def cuidado_dolar(m12):
     c = m12["rivales"][v.OFICIAL]["cobertura80"]
     return f"La banda a 12 meses acertó {c:.0f} de cada 100 veces y no 80: " + ("se ha quedado corta." if c < 77 else "ha sido más ancha de lo necesario." if c > 83 else "cerca de lo que promete.")
+
+
+def _de_que_lado(filas):
+    """Hacia dónde se ha salido el dólar de la banda, si casi siempre fue hacia el mismo."""
+    con = [y for y in filas if y["competidor"] == v.OFICIAL and y["observado"] is not None and y["banda80_alta"] is not None]
+    arriba, abajo = sum(y["observado"] > y["banda80_alta"] for y in con), sum(y["observado"] < y["banda80_baja"] for y in con)
+    if max(arriba, abajo) < 2 * min(arriba, abajo):
+        return ""
+    return f" De las {arriba + abajo} veces que el dólar se salió, {max(arriba, abajo)} fue hacia {'arriba: sube a saltos, y la banda supone lo mismo para los dos lados' if arriba > abajo else 'abajo'}."
 
 
 # ---------------------------------------------------------------- Banxico
@@ -401,8 +410,11 @@ def banxico(panel):
         texto.append("Es lo que se sabía al salir de la reunión anterior; cinco días antes de la decisión lo volvemos a calcular con datos nuevos." if g["momento"] == "antes" else "Ya incluye los datos de los días previos.")
     rivales = "".join(f'<tr><td>{escape(CORTO[x["rival"]])}{"<small>la regla simple</small>" if x["rival"] == o["regla"] else ""}</td>' + "".join(f"<td>{f'<b>{y}</b>' if x['valor'][z] == max(x['valor'].values()) else y}</td>" for z, y in cien(x["valor"]).items()) + "</tr>" for x in g["pronosticos"])
     leyenda = '<div class="leyenda">' + "".join(f'<span><i class="ks s-{x}"></i>{SALIDA[x].lower()}</span>' for x in v.RESULTADOS) + '<span><i class="kfue"></i>lo que pasó</span><span><i class="kfue fuera"></i>lo que pasó, y no era lo más probable</span></div>'
-    grafica = sitio.figura("Qué puede pasar", f"Probabilidad de cada salida en la decisión del {t.periodo(g['periodo'])}, en %.", f'<div class="tiras salidas">{salidas(f["valor"], g["observado"])}</div>', "Promedio de tres modelos. Cálculo propio con datos de Banco de México, INEGI y la Reserva Federal.")
-    quienes = f'<h3>Qué dice cada quien</h3><div class="ancha"><table class="insumos quien"><thead><tr><th>En %</th><th>Baja</th><th>Igual</th><th>Sube</th></tr></thead><tbody>{rivales}</tbody></table></div>' + ('<p class="ayuda">La encuesta de Banxico todavía no pregunta por esta decisión.</p>' if not v.de(g, "encuesta") else "")
+    orden = sorted(f["valor"].values(), reverse=True)
+    veces = int(orden[0] / max(orden[1], .01) + .5)
+    claro = f"Que {dict(igual='no cambie', alza='suba', baja='baje')[k]} es {h.LETRA.get(veces, veces)} veces más probable que lo que sigue" if veces >= 2 else "Dos salidas son casi igual de probables" if orden[0] < 1.25 * orden[1] else "Una salida es más probable, pero no por mucho"
+    grafica = sitio.figura(claro, f"Probabilidad de cada salida en la decisión del {t.periodo(g['periodo'])}, en %.", f'<div class="tiras salidas">{salidas(f["valor"], g["observado"])}</div>', "Promedio de tres modelos. Cálculo propio con datos de Banco de México, INEGI y la Reserva Federal.")
+    quienes = f'<div class="quienes recuadro"><h3>Qué dice cada quien</h3><div class="ancha"><table class="insumos quien"><thead><tr><th>En %</th><th>Baja</th><th>Igual</th><th>Sube</th></tr></thead><tbody>{rivales}</tbody></table></div>' + ('<p class="ayuda">La encuesta de Banxico todavía no pregunta por esta decisión.</p>' if not v.de(g, "encuesta") else "") + "</div>"
     filas = [y for y in v.historia("decision", g["momento"]) if y["competidor"] == v.OFICIAL and y["observado"]][-24:]
     antes, vispera = _muestra(o, "antes"), _muestra(o, "encuesta")
     con = next((m for m in o["historial"] if m["muestra"] == "con_encuesta"), None)
@@ -414,7 +426,7 @@ def banxico(panel):
               ("Cómo se lee.", f"Una probabilidad de 70{N}% quiere decir que en tres de cada diez casos así pasa otra cosa. Fallar uno de esos no es un error del modelo; fallar la mitad sí lo sería."),
               ("Con qué tener cuidado.", "Hay pocas decisiones para aprender, y casi todas las sorpresas vienen de cambios de rumbo. Los modelos no leen comunicados, minutas ni discursos. La encuesta pregunta por el cierre del trimestre, donde a veces caben dos reuniones.")]
     donde = {("decision", "antes"): ("todo", "al salir de la reunión anterior"), ("decision", "encuesta"): ("todo", "en la víspera")}
-    cuerpo = (f'<h1>{escape(h1)}</h1><p class="entrada">{" ".join(texto)}</p>{_aviso(g, "pronóstico")}<div class="apuesta">{grafica}<div class="quienes">{quienes}</div></div>{_sello(g)}'
+    cuerpo = (f'<h1>{escape(h1)}</h1><p class="entrada">{" ".join(texto)}</p>{_aviso(g, "pronóstico")}<div class="apuesta">{grafica}{quienes}</div>{_sello(g)}'
               f'{insumos(g, "Con qué datos", "Banco de México, INEGI y la Reserva Federal. Los modelos usan las diferencias entre ellos: por ejemplo, cuánto pagan de más los Cetes a 91 días que los de 28.")}{historial}'
               f'{sellados(r["objetivos"], lambda x: x if isinstance(x, str) else f"{SALIDA[max(x, key=x.get)]}, {max(cien(x).values())}{N}%")}{metodo(r["objetivos"], textos, donde)}')
     return _pagina("/pronosticos/banxico", h1, f"Probabilidad de que baje, {p['baja']} %; de que no cambie, {p['igual']} %; de que suba, {p['alza']} %. Con su historial de aciertos y la encuesta de Banxico al lado.", "La próxima decisión de Banxico.", cuerpo, panel)
@@ -474,7 +486,7 @@ def pib(panel):
     grafica = sitio.figura(f"{contra} que en el {_trimestre(serie[-1][0])}, y {como} lo normal", f"PIB, cambio frente al trimestre anterior, en %, hasta el {t.periodo(serie[-1][0])}. Primera cifra publicada, con ajuste estacional.",
                            futuro(serie, [(g["periodo"], f["valor"], f["bandas"])], 4.6, 330, uno, f"El PIB cambió {uno(serie[-1][1])} % en el {t.periodo(serie[-1][0])}. {h1}."),
                            "El punto verde es el último dato; el círculo abierto, el pronóstico, con sus bandas de 50 y de 80 %. INEGI y ediciones de la OCDE; pronóstico, cálculo propio.")
-    quienes = f'<h3>Qué dice cada quien</h3>{tiras(o, g, lambda x: _pct(x))}<p class="ayuda">Lo normal es {REGLA["normal"]}.</p>'
+    quienes = f'<div class="quienes recuadro"><h3>Qué dice cada quien</h3>{tiras(o, g, _pct)}<p class="ayuda">Lo normal es {REGLA["normal"]}.</p></div>'
     filas = [y for y in v.historia("pib_trimestre", "encuesta") if y["competidor"] == v.OFICIAL and y["observado"] is not None and y["periodo"] >= "2022"]
     antes, cierre = _muestra(o, "antes", "sin_pandemia"), _muestra(o, "encuesta", "sin_pandemia")
     todo = _muestra(o, "encuesta")
@@ -492,13 +504,13 @@ def pib(panel):
               ("Cómo se lee.", f"Es un cambio trimestral: 0.5{N}% en un trimestre equivale a cerca de 2{N}% en un año. No se compara con el cambio anual que suele salir en las noticias."),
               ("Con qué tener cuidado.", "Un trimestre de caída no es una recesión. El IGAE, que casi determina el PIB, no se usa porque no hay copias públicas de cómo se veía en cada fecha, y usarlo con sus cifras de hoy sería hacer trampa.")]
     donde = {("pib_trimestre", "antes"): ("sin_pandemia", "al empezar el trimestre"), ("pib_trimestre", "encuesta"): ("sin_pandemia", "al cerrarlo")}
-    cuerpo = (f'<h1>{escape(h1)}</h1><p class="entrada">{" ".join(texto)}</p>{_aviso(g, "pronóstico")}<div class="apuesta">{grafica}<div class="quienes">{quienes}</div></div>{_sello(g)}'
+    cuerpo = (f'<h1>{escape(h1)}</h1><p class="entrada">{" ".join(texto)}</p>{_aviso(g, "pronóstico")}<div class="apuesta">{grafica}{quienes}</div>{_sello(g)}'
               f'{insumos(g, "Con qué datos", "INEGI y la Reserva Federal, con ajuste estacional, tal como se veían en esa fecha. Los meses que faltan se completan con la inercia de cada serie.")}{historial}{sellados(r["objetivos"], lambda x: _pct(x))}{metodo(r["objetivos"], textos, donde)}')
     return _pagina("/pronosticos/pib", h1, f"Entre {num(banda[0], 1)} y {num(banda[1], 1)} % en ocho de cada diez casos. Pronóstico del PIB trimestral de México con los datos como se veían en cada fecha.", "El PIB del trimestre en curso.", cuerpo, panel)
 
 
 # ---------------------------------------------------------------- para la página de inflación y las imágenes
-def _lineas(panel):
+def _lineas():
     """Lo principal de cada tema: [(dirección, nombre, cifra, detalle, título)]."""
     o = {x["id"]: x for x in v.consulta()["objetivos"]}
     d, b, p = (v.actual(o[k]) for k in ("dolar_mes", "decision", "pib_trimestre"))
@@ -509,13 +521,13 @@ def _lineas(panel):
             ("/pronosticos/pib", f"El PIB del {t.periodo(p['periodo'])}", _pct(v.de(p)["valor"]), banda(p, lambda x: num(x, 1), f"{N}%"), frase_pib(p), p)]
 
 
-def resumen(panel):
+def resumen():
     """Los otros tres, para enlazarlos desde la página de inflación."""
-    filas = "".join(f'<div class="tira"><span><a href="{r}">{escape(n)}</a></span><b>{x}</b><small>{escape(mayus(y))}{"" if "sellado" in g else ". Sin sellar"}</small></div>' for r, n, x, y, _, g in _lineas(panel))
+    filas = "".join(f'<div class="tira"><span><a href="{r}">{escape(n)}</a></span><b>{x}</b><small>{escape(mayus(y))}{"" if "sellado" in g else ". Sin sellar"}</small></div>' for r, n, x, y, _, g in _lineas())
     return f'<section><h2>También pronosticamos el dólar, a Banxico y el PIB</h2><p class="explica">Con las mismas reglas: se guardan antes del dato, compiten contra la encuesta y contra una regla simple, y se califican en público.</p><div class="tiras otros">{filas}</div></section>'
 
 
-def tarjeta(ruta, panel):
+def tarjeta(ruta):
     """Lo que dice la imagen al compartir."""
-    _, n, x, y, titulo, g = next(z for z in _lineas(panel) if z[0] == ruta)
+    _, n, x, y, titulo, g = next(z for z in _lineas() if z[0] == ruta)
     return dict(titulo=titulo, cifra=x.replace(" pesos", "").replace(N, " "), nombre=mayus(y).replace(N, " "), cuando=mayus(n), fuente="", abierta=g["observado"] is None, regla=None, lugar=None)
