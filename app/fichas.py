@@ -18,6 +18,8 @@ ORIGINAL, AJUSTADO, REAL, NOMINAL = "original", "desestacionalizado", "real", "n
 PROMEDIO, CIERRE = "promedio del mes", "cierre del mes"
 ANUAL, AQUI, ENCUESTA = "la variación anual se calcula aquí", "se calcula aquí", "se calcula aquí con los microdatos"
 BANXICO = dict(rango=[2, 4], rango_texto="el rango de Banxico")
+# Niveles que casi siempre crecen: su último dato saldría siempre «inusualmente alto», así que van sin regla y se miden por su cambio en un año.
+CRECEN = {"mx_igae_indice", "mx_reservas", "mx_exportaciones", "mx_importaciones", "mx_remesas_mes", "mx_pib_pc", "mx_esperanza"}
 
 
 def F(texto, ajuste=None, real=None, calculo=None, resume=None, rango=None, rango_texto=None, meses=1, junto=(), tarda=None):

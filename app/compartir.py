@@ -20,8 +20,6 @@ from app.dibujo import mayus, num
 ANCHO, ALTO, MARGEN, DOBLE = 1200, 630, 72, 2  # se dibuja al doble y se reduce: así las orillas salen lisas
 FONDO, TINTA, GRIS, LINEA, BANDA, HOY = "#ffffff", "#15201a", "#52605a", "#c8d1cc", "#d5e3db", "#00754a"  # los de web/css/base.css en claro
 NOMBRE = "Observatorio económico de México"
-# Series que casi siempre crecen: su último dato saldría siempre «inusualmente alto», así que van sin regla.
-CRECEN = {"mx_igae_indice", "mx_reservas", "mx_exportaciones", "mx_importaciones", "mx_remesas_mes", "mx_pib_pc", "mx_esperanza"}
 USUAL = {"inusualmente alto": "muy arriba de lo usual en diez años", "alto": "arriba de lo usual en diez años", "normal": "en su nivel usual de diez años",
          "bajo": "abajo de lo usual en diez años", "inusualmente bajo": "muy abajo de lo usual en diez años"}
 UNIDAD = {"% anual": "Cambio en un año", "% mensual": "Cambio en el mes", "%": "Tasa de interés anual"}
@@ -45,7 +43,7 @@ def _dato(series, id, nombre, dec=None, nuevo=None, pronostico=None):
     a, antes = datos[-1] if nuevo else datos[-2]
     escribe = lambda v: num(v, dec) + (" %" if s["unidad"].startswith("%") else "")
     r = dict(nombre=nombre, cifra=escribe(x), cuando=mayus(t.periodo(p)), fuente=s["fuente"], antes=f"{escribe(antes)} en {t.periodo(a)}", igual=num(x, dec) == num(antes, dec))
-    if id in CRECEN or s["frec"] == "A" or int(datos[-1][0][:4]) - int(datos[0][0][:4]) < 5:
+    if id in fichas.CRECEN or s["frec"] == "A" or int(datos[-1][0][:4]) - int(datos[0][0][:4]) < 5:
         return r | dict(regla=None, lugar=None)
     regla, lugar = dibujo.regla(datos, nuevo and x, rango, dec, pronostico)
     return r | dict(regla=regla, lugar=lugar if rango else USUAL[lugar])

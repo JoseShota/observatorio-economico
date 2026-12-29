@@ -5,7 +5,7 @@ import {rango} from './comunes.js';
 
 const main = $('#main'), {modulo, argumento} = main.dataset;
 const PAGINAS = {temas: async () => (await import('./temas.js')).tema(argumento), productos: async () => (await import('./productos.js')).productos, estados: async () => (await import('./estados.js')).estados,
-  mundo: async () => (await import('./mundo.js')).mundo, laboratorio: async () => (await import('./laboratorio.js')).laboratorio, aprender: async () => (await import('./aprender.js')).aprender};
+  mundo: async () => (await import('./mundo.js')).mundo, aprender: async () => (await import('./aprender.js')).aprender};
 const baja = async u => { const r = await fetch(u); if (!r.ok) throw Error(r.status); return r.json(); };
 
 const [pagina, P] = await Promise.all([PAGINAS[modulo](), baja('/api/panel').catch(() => baja('/datos/panel.json'))]);

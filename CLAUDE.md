@@ -63,7 +63,7 @@ Las reglas están en `lab/README.md` y se fijan antes de ver resultados; un camb
 
 Los modelos propios están en `lab/inflacion/`. Su especificación se escribe y se guarda en un commit antes de calcular sus errores. Si INEGI cambia la canasta, `lab.inflacion.datos` avisa y hay que agregar los pesos nuevos en `PESOS`. Ese archivo corre a diario sin `requirements-lab.txt`: no debe importar numpy ni lo demás.
 
-La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/` nunca importa `lab/`. Un modelo nuevo necesita su nombre corto en `CORTO` y su ficha en `FICHAS`, los dos en `web/js/laboratorio.js`, además de la larga en `lab/inflacion/README.md`.
+La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/` nunca importa `lab/`. La página la escribe `app/pronosticos_html.py`; sus títulos y avisos salen de reglas, explicadas al principio del archivo, y cada una tiene su prueba. Un modelo nuevo necesita su nombre corto en `CORTO` y su ficha en `FICHAS`, los dos en ese archivo, además de la larga en `lab/inflacion/README.md`.
 
 ## Despliegue
 
@@ -82,7 +82,7 @@ La guía es `docs/diseno.md`: léela antes de tocar una página. Lo indispensabl
 ## Datos, autoría e imágenes al compartir
 
 - `app/datos.py` es `/datos` y `app/acerca.py`, `/acerca`. Una fuente nueva necesita su nombre en `FUENTES`. Si un cambio del registro no es una corrección de la fuente, se comprueba en la historia de git y se escribe en `MOTIVOS`.
-- `app/compartir.py` dibuja la imagen de cada página cuando alguien la pide; `marco` pone su dirección. Una página nueva agrega su función a `PAGINAS`; sin ella sale `web/img/compartir.png`, que no lleva cifra. Una serie que casi siempre crece va en `CRECEN`.
+- `app/compartir.py` dibuja la imagen de cada página cuando alguien la pide; `marco` pone su dirección. Una página nueva agrega su función a `PAGINAS`; sin ella sale `web/img/compartir.png`, que no lleva cifra. Una serie que casi siempre crece va en `CRECEN`, en `app/fichas.py`.
 - El README dice qué contesta el sitio y cómo se comprueba. Lo técnico va en `docs/metodo.md` y `docs/api.md`.
 
 ## Lo que sigue

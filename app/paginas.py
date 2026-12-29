@@ -5,7 +5,7 @@ en `RUTAS` con su función, en un archivo propio: app/temas.py, app/aprender.py,
 """
 from html import escape
 
-from app import acerca, datos, sitio
+from app import acerca, datos, pronosticos_html, sitio
 
 # ruta: (módulo de web/js/, su argumento, título, descripción)
 ANTES = {
@@ -18,7 +18,6 @@ ANTES = {
     "/exterior": ("temas", "externo", "Sector externo", "Qué vende México, a quién y con qué lo compara Estados Unidos."),
     "/bienestar": ("temas", "bienestar", "Bienestar", "Pobreza, desigualdad e ingreso de los hogares en México."),
     "/mundo": ("mundo", None, "México y el mundo", "México frente a otras siete economías: inflación, tasas, desempleo e industria."),
-    "/pronosticos": ("laboratorio", None, "Pronósticos de inflación", "Pronósticos guardados antes del dato y calificados en público, junto a la encuesta de Banxico."),
     "/aprender": ("aprender", None, "Cómo leer la economía", "Cinco preguntas para entender cualquier dato económico, con las cifras de hoy.")}
 
 
@@ -33,4 +32,4 @@ def temas(panel):
     return sitio.marco("/temas", "Temas", "La economía de México por tema.", f'<h1>Temas</h1><div class="prosa"><ul>{filas}</ul></div>', panel)
 
 
-RUTAS = {r: _antes(r) for r in ANTES} | {"/temas": temas, "/datos": datos.pagina, "/acerca": acerca.pagina}
+RUTAS = {r: _antes(r) for r in ANTES} | {"/temas": temas, "/pronosticos": pronosticos_html.pagina, "/datos": datos.pagina, "/acerca": acerca.pagina}

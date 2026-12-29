@@ -5,16 +5,17 @@ import './graficas.js';
 const m = $('#main');
 let origen;
 m.addEventListener('click', ev => {
+  if (ev.target.closest('.vuelve')) { origen.scrollIntoView({block: 'center'}); origen.focus({preventScroll: true}); }
   const c = ev.target.closest('.cifra');
-  if (ev.target.closest('.lig')) origen.scrollIntoView({block: 'center'});
   if (!c) return;
   ev.preventDefault();
   const fila = $(c.hash, m);
   $('.vista', m)?.classList.remove('vista');
-  $('.lig', m)?.remove();
+  $('.vuelve', m)?.remove();
   $('#cifras', m).open = true;
   fila.classList.add('vista');
-  fila.lastElementChild.insertAdjacentHTML('beforeend', '<button class="lig">Volver al texto</button>');
+  fila.lastElementChild.insertAdjacentHTML('beforeend', '<button class="vuelve">Volver al texto</button>');
   origen = c;
   fila.scrollIntoView({block: 'center'});
+  $('.vuelve', m).focus({preventScroll: true});
 });
