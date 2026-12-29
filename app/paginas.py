@@ -5,7 +5,7 @@ en `RUTAS` con su función, en un archivo propio: app/temas.py, app/aprender.py,
 """
 from html import escape
 
-from app import sitio
+from app import acerca, datos, sitio
 
 # ruta: (módulo de web/js/, su argumento, título, descripción)
 ANTES = {
@@ -19,8 +19,7 @@ ANTES = {
     "/bienestar": ("temas", "bienestar", "Bienestar", "Pobreza, desigualdad e ingreso de los hogares en México."),
     "/mundo": ("mundo", None, "México y el mundo", "México frente a otras siete economías: inflación, tasas, desempleo e industria."),
     "/pronosticos": ("laboratorio", None, "Pronósticos de inflación", "Pronósticos guardados antes del dato y calificados en público, junto a la encuesta de Banxico."),
-    "/aprender": ("aprender", None, "Cómo leer la economía", "Cinco preguntas para entender cualquier dato económico, con las cifras de hoy."),
-    "/datos": ("datos", None, "Datos y fuentes", "De dónde sale cada serie, qué cambió y cómo descargarla.")}
+    "/aprender": ("aprender", None, "Cómo leer la economía", "Cinco preguntas para entender cualquier dato económico, con las cifras de hoy.")}
 
 
 def _antes(ruta):
@@ -34,13 +33,4 @@ def temas(panel):
     return sitio.marco("/temas", "Temas", "La economía de México por tema.", f'<h1>Temas</h1><div class="prosa"><ul>{filas}</ul></div>', panel)
 
 
-def acerca(panel):
-    return sitio.marco("/acerca", "Quién lo hace y cómo se comprueba", "Autor, método y código del Observatorio económico de México.", f'''<h1>Quién lo hace y cómo se comprueba</h1>
-<div class="prosa"><p class="entrada">Este observatorio lo hace José Bustamante, economista por el CIDE. Reúne series oficiales de la economía mexicana, las explica y pone a prueba sus propios pronósticos.</p>
-<h2>De dónde salen los datos</h2><p>Primero del organismo que los produce: INEGI, Banxico y la oficina de estadística de cada país. Si se usa un respaldo, la página lo dice. Un hueco se queda como hueco. <a href="/datos">Todas las fuentes</a></p>
-<h2>Quién escribe los textos</h2><p>La Carta de cada día la escriben reglas públicas, no un modelo de lenguaje, y cada cifra se vuelve a leer de su fuente antes de salir. <a href="{sitio.REPO}/blob/main/docs/carta.md">Las reglas de la Carta</a></p>
-<h2>Cómo se califican los pronósticos</h2><p>Se guardan antes de que salga el dato y ya no se cambian. Después se comparan en público con la encuesta de Banxico y con una regla simple. <a href="/pronosticos">Los aciertos y los errores</a></p>
-<h2>El código</h2><p>Todo está en <a href="{sitio.REPO}">GitHub</a>, con sus pruebas.</p></div>''', panel)
-
-
-RUTAS = {r: _antes(r) for r in ANTES} | {"/temas": temas, "/acerca": acerca}
+RUTAS = {r: _antes(r) for r in ANTES} | {"/temas": temas, "/datos": datos.pagina, "/acerca": acerca.pagina}

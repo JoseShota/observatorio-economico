@@ -10,7 +10,7 @@ que se recorren con el cursor y lo que se elige con un botón. Una página se ar
 import datetime as dt, json
 from html import escape
 
-from app import dibujo, revisiones
+from app import compartir, dibujo, revisiones
 
 SITIO, NOMBRE = revisiones.SITIO, "Observatorio económico de México"
 REPO = "https://github.com/JoseShota/observatorio-economico"
@@ -71,8 +71,9 @@ def _pie(panel):
 </div></footer>'''
 
 
-def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, imagen="/img/compartir.png", tipo="website", indexa=True, cabeza="", clase="", datos=""):
-    """Una página completa. `titulo`, `descripcion` y `ruta` son texto; `cuerpo` y `cabeza`, HTML ya escapado. `datos` son atributos para <main>."""
+def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, imagen=None, tipo="website", indexa=True, cabeza="", clase="", datos=""):
+    """Una página completa. `titulo`, `descripcion` y `ruta` son texto; `cuerpo` y `cabeza`, HTML ya escapado. `datos` son atributos para <main>.
+    `imagen` es la que sale al compartir; sin ella, la de su dirección, con la cifra del día (ver app/compartir.py)."""
     menu, submenu = _menu(ruta)
     t, d, enlace = escape(titulo), escape(descripcion), SITIO + ruta.rstrip("/")
     viejas = f"<script>(m=>{{const r=m[location.hash.slice(1)];if(r&&r!==location.pathname)location.replace(r)}})({json_seguro(ANTES)})</script>\n" if ruta == "/" else ""
@@ -85,7 +86,7 @@ def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, i
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {"" if indexa else '<meta name="robots" content="noindex">' + chr(10)}<link rel="canonical" href="{enlace or SITIO}">
 <meta property="og:type" content="{tipo}"><meta property="og:locale" content="es_MX"><meta property="og:site_name" content="{NOMBRE}">
-<meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{enlace}"><meta property="og:image" content="{SITIO}{escape(imagen)}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{enlace}"><meta property="og:image" content="{SITIO}{escape(imagen or compartir.enlace(ruta, panel))}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/marca.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="Boletín del {NOMBRE}" href="/boletin.xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

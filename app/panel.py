@@ -145,6 +145,11 @@ def panel():
     return _panel
 
 
+def copia():
+    """El panel como está, sin esperar a las fuentes. Para lo que no puede tardar, como la imagen que pide una red social."""
+    return _panel
+
+
 def guarda():
     """Arma el panel aquí mismo y lo deja como copia inicial de la página."""
     p = construye()

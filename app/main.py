@@ -3,12 +3,12 @@ import contextlib, csv, datetime as dt, io, unicodedata
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, canasta as inpc, carta as cartas, carta_html, lecturas, paginas, panel as p, pronosticos as lab, revisiones as registro, sitio, transforma as t
+from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, lecturas, paginas, panel as p, pronosticos as lab, revisiones as registro, sitio, transforma as t
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -316,6 +316,15 @@ def carta_de_hoy():
 @app.get("/carta/{fecha}", response_class=HTMLResponse, include_in_schema=False)
 def pagina_carta(fecha: str | None = None):
     return _html(_carta(carta_html.pagina, fecha))
+
+
+@app.get("/compartir/{pagina:path}.png", include_in_schema=False)
+def imagen_al_compartir(pagina: str):
+    """La cifra del día de una página. No espera a las fuentes, porque una red social se cansa en segundos, y si algo falta sale la imagen general."""
+    try:
+        return Response(compartir.imagen(pagina, p.copia()), media_type="image/png", headers={"Cache-Control": CACHE})
+    except (AttributeError, IndexError, KeyError, OSError, StopIteration, TypeError, ValueError, ZeroDivisionError):
+        return FileResponse(WEB / compartir.GENERAL[1:], headers={"Cache-Control": "public, max-age=0, s-maxage=60"})
 
 
 def _pagina(funcion):

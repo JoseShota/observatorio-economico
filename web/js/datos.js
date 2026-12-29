@@ -1,24 +1,33 @@
-// Fuentes, revisiones y catálogo.
-import {$, esc, num, per, fin} from './util.js';
+// El buscador de series y el botón que copia la dirección del conector. La lista ya viene escrita del servidor.
+import {$} from './util.js';
 
-const FUENTES = {
-  inegi: ['INEGI, series abiertas', 'Precios, inflación por producto, IGAE, PIB, industria, inversión, consumo, empleo, balanza y calendario'], inegi_microdatos: ['INEGI, microdatos', 'ENOE y ENIGH: informalidad, subocupación, participación, datos por estado, Gini y deciles'],
-  banxico: ['Banco de México, SIE', 'Tasa objetivo, tipo de cambio FIX, Cetes, reservas, remesas y encuesta de expectativas'], banxico_anuncios: ['Banco de México, anuncios', 'Decisiones de política monetaria y su votación'], bls: ['EUA, Oficina de Estadísticas Laborales', 'Inflación, desempleo y nómina'], bea: ['EUA, Oficina de Análisis Económico', 'PIB'],
-  ny_fed: ['Reserva Federal de Nueva York', 'Tasa de la Fed'], tesoro: ['EUA, Departamento del Tesoro', 'Rendimiento diario del bono a 10 años'], census: ['EUA, Oficina del Censo', 'Importaciones por país de origen'], eia: ['EUA, Administración de Información Energética', 'Petróleo'],
-  bce: ['Banco Central Europeo', 'Tasa e inflación de la zona euro; tipo de cambio de respaldo'], eurostat: ['Eurostat', 'Desempleo de la zona euro'], banco_canada: ['Banco de Canadá', 'Tasa de política'], statcan: ['Statistics Canada', 'Inflación y desempleo'], banco_brasil: ['Banco Central de Brasil', 'Tasa, inflación y desempleo'],
-  ocde: ['OCDE', 'Comparación entre países y respaldo'], bis: ['Banco de Pagos Internacionales', 'Tasas de bancos centrales y respaldo de Banxico'], banco_mundial: ['Banco Mundial', 'Pobreza, ingreso por habitante, remesas y esperanza de vida']};
+const caja = $('.buscador'), campo = $('input', caja), temas = [...document.querySelectorAll('[data-tema]')], cuantas = $('#cuantas'), deInicio = cuantas.textContent;
+const llano = t => t.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim();
 
-export function datos(m, P, S, vivo) {
-  const F = P.estado.fuentes || {}, est = k => {
-    const f = F[k];
-    if (!f) return 'Sin consultar';
-    if (f.ok) return `Conectada<small>${new Date(f.consultado * 1000).toLocaleString('es-MX', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</small>`;
-    return /^falta/.test(f.error || '') ? 'Lista, falta la clave' : /límite/.test(f.error || '') ? 'Límite diario agotado, usa respaldo' : `Con falla<small>${esc(f.error)}</small>`;
-  };
-  const dir = P.series.filter(s => s.directa === true).length, calc = P.series.filter(s => s.directa == null).length;
-  m.innerHTML = `<h1>Datos y conexiones</h1><section class="junta"><h2>Fuentes</h2><p class="sub">${dir} de ${P.series.length} series llegan directo del organismo que las produce y ${calc} se calculan aquí. Las demás son el mismo dato oficial leído por medio de otro organismo.</p><div class="scroll"><table class="izq"><thead><tr><th class="name">Fuente</th><th>Qué aporta</th><th>Estado</th></tr></thead><tbody>${Object.entries(FUENTES).map(([k, [n, q]]) => `<tr><td class="name">${n}</td><td>${q}</td><td>${est(k)}</td></tr>`).join('')}</tbody></table></div>
-    ${P.pendientes?.length ? `<p class="nota">Esperan una clave o que se renueve el límite de consultas: ${P.pendientes.map(p => `${esc(p.nombre)} (${esc(p.fuente)})`).join(', ')}.</p>` : ''}</section>
-    <section><h2>Qué cambió</h2><p class="sub">Las estadísticas se revisan. Aquí queda anotado qué cifra es nueva y cuál corrigió su fuente, desde el 26 de diciembre de 2026.</p>${P.revisiones?.length ? `<div class="scroll tabla alta"><table><thead><tr><th class="name">Serie</th><th>Periodo</th><th>Antes</th><th>Ahora</th><th>Detectado</th></tr></thead><tbody>${P.revisiones.map(r => `<tr><td class="name">${esc(S[r.serie]?.nombre || r.serie)}</td><td>${per(r.periodo)}</td><td>${r.antes == null ? 'nuevo' : num(r.antes, S[r.serie]?.dec)}</td><td class="obs">${num(r.ahora, S[r.serie]?.dec)}</td><td>${per(r.capturado)}</td></tr>`).join('')}</tbody></table></div>` : '<p>Todavía no hay cambios anotados. El registro se actualiza cada día.</p>'}</section>
-    <section><h2>Para modelos de lenguaje y programas</h2><p class="sub">${vivo ? 'Todo lo que ves aquí también se puede consultar sin la página.' : 'Direcciones del servidor. Esta vista es una copia y no las atiende.'}</p><div class="dos"><p><b>Conector MCP:</b> <code>/mcp</code><br>Herramientas: <code>carta</code> <code>panorama</code> <code>catalogo</code> <code>serie</code> <code>estados</code> <code>productos</code> <code>pronosticos</code> <code>revisiones</code></p><p><b>API:</b> <code>/api/series/mx_inflacion?desde=2020-01&amp;formato=csv</code> <code>/api/canasta/jitomate</code> <code>/api/pronosticos</code><br>Documentación en <code>/docs</code> y resumen en <code>/llms.txt</code></p></div></section>
-    <section><h2>Catálogo</h2><p class="sub">${P.series.length} series.</p><div class="scroll"><table><thead><tr><th class="name">Serie</th><th>Origen</th><th>Desde</th><th>Hasta</th><th></th></tr></thead><tbody>${P.series.map(s => `<tr><td class="name">${esc(s.nombre)}<small>${s.id}</small></td><td><small>${esc(s.fuente)}<br>${esc(s.clave)}</small></td><td>${per(s.datos[0][0])}</td><td>${per(fin(s)[0])}</td><td><button class="btn" data-csv="${s.id}">Copiar CSV</button></td></tr>`).join('')}</tbody></table></div></section>`;
+function filtra() {
+  const palabras = llano(campo.value).split(/\s+/).filter(Boolean);
+  let n = 0;
+  for (const tema of temas) {
+    let aqui = 0;
+    for (const fila of tema.querySelectorAll('[data-busca]')) {
+      fila.hidden = !palabras.every(p => fila.dataset.busca.includes(p));
+      aqui += !fila.hidden;
+    }
+    tema.hidden = !aqui;
+    tema.open = !!palabras.length && !!aqui;
+    n += aqui;
+  }
+  cuantas.textContent = !palabras.length ? deInicio : n ? `${n === 1 ? 'Una serie' : `${n} series`} con «${campo.value.trim()}».` : `Ninguna serie dice «${campo.value.trim()}». Prueba con otra palabra.`;
+  history.replaceState(null, '', palabras.length ? `?q=${encodeURIComponent(campo.value.trim())}` : location.pathname);
 }
+caja.hidden = false;
+campo.value = new URLSearchParams(location.search).get('q') || '';
+if (campo.value) filtra();
+campo.addEventListener('input', filtra);
+
+const copia = $('[data-copia]');
+copia.hidden = !navigator.clipboard;
+copia.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(copia.dataset.copia); copia.textContent = 'Copiada'; } catch { copia.textContent = 'No se pudo copiar'; }
+  setTimeout(() => { copia.textContent = 'Copiar'; }, 1800);
+});
