@@ -17,6 +17,13 @@ const pide = async (ruta, cuerpo) => {
   if (!r.ok) throw Object.assign(Error([].concat(x.detail ?? 'No hubo respuesta. Tu texto sigue guardado aquí.').map(e => e.msg ?? e).join(' ')), {estado: r.status});
   return x;
 };
+// El servidor vuelve a pedir los datos si los suyos tienen más de diez minutos, y eso tarda. Se le avisa al abrir y al volver a escribir después de una pausa, para que al terminar ya los tenga.
+let avisado = 0;
+function prepara() {
+  if (Date.now() - avisado < 300000) return;
+  avisado = Date.now();
+  fetch('/api/estado').catch(() => {});
+}
 const pulsa = (grupo, b) => grupo.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
 const pulsado = grupo => $('[aria-pressed=true]', grupo);
 
@@ -45,7 +52,7 @@ function guarda(mas = {}) {
   $('.guardado').textContent = pudo ? 'Borrador guardado en este dispositivo.' : 'Este navegador no deja guardar borradores: copia tu texto antes de cerrar.';
 }
 let espera;
-hoja.addEventListener('input', () => { tocado = true; $('#final').hidden = true; clearTimeout(espera); espera = setTimeout(guarda, 400); });
+hoja.addEventListener('input', () => { prepara(); tocado = true; $('#final').hidden = true; clearTimeout(espera); espera = setTimeout(guarda, 400); });
 addEventListener('pagehide', () => tocado && guarda()); // lo último que se escribió, aunque se cierre la página
 
 // ---------- las preguntas: a ojo primero, y luego el dato
@@ -97,6 +104,7 @@ function oracion() {
   if (!b || b.libre !== undefined) { sitio.textContent = ''; return; }
   if (b.umbral === null) { sitio.textContent = 'Falta la cifra.'; return; }
   reloj = setTimeout(async () => {
+    const tarda = setTimeout(() => { if (yo === turno) sitio.textContent = 'Un momento: se están revisando los datos.'; }, 1500);
     let dice, veces = '';
     try {
       const r = await pide(`/api/cuaderno/apuesta?${new URLSearchParams(b)}`);
@@ -104,6 +112,7 @@ function oracion() {
       dice = r.resultado ? 'Ese dato ya se conoce.' : `${r.texto}${b.serie === 'mx_tasa_objetivo' ? '' : ` Se sabrá el ${dia}.`}`;
       veces = r.habitual ? `Con cambios como los de los últimos diez años, en cerca de ${r.habitual.de_cien} de cada cien casos.` : 'Hay poca historia para decirlo.';
     } catch (e) { dice = e.message; }
+    clearTimeout(tarda);
     if (yo === turno) { sitio.textContent = dice; seguido.textContent = veces; }
   }, 250);
 }
@@ -147,15 +156,15 @@ const errores = $('.errores');
 function avisa(texto) { errores.textContent = texto; errores.hidden = !texto; }
 hoja.addEventListener('submit', async ev => {
   ev.preventDefault();
-  const boton = $('.principal', hoja);
-  avisa(''); boton.disabled = true;
+  const boton = $('.principal', hoja), decia = boton.textContent;
+  avisa(''); boton.disabled = true; boton.textContent = 'Comparando…';
   try {
     const r = await pide('/api/cuaderno/termina', manda(junta()));
     guarda({texto: r.texto, terminada: true, regla: r.apuesta, oracion: r.oracion, comprueba: r.comprueba});
     muestra(r);
     mias();
   } catch (e) { avisa(e.message); }
-  boton.disabled = false;
+  boton.disabled = false; boton.textContent = decia;
 });
 
 function muestra(r) {
@@ -263,4 +272,4 @@ $('#mias').addEventListener('click', ev => {
 $('.otro-dato select').addEventListener('change', ev => { clearTimeout(espera); if (tocado) guarda(); ev.target.form.submit(); });
 if (new URLSearchParams(location.search).has('autor')) soyAutor(true);
 if (soyAutor()) todos('.solo-autor').forEach(e => { e.hidden = false; });
-apuesta(false); regresa(lee()[clave]); cuenta(); seguro(); mias();
+prepara(); apuesta(false); regresa(lee()[clave]); cuenta(); seguro(); mias();

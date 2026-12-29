@@ -70,7 +70,8 @@ async function sigue(p) {
 
 async function sinClave(navegador, sitio) {
   const p = await abre(navegador, sitio);
-  await p.goto('/cuaderno/escribir', {waitUntil: 'networkidle'});
+  const [prepara] = await Promise.all([p.waitForRequest('**/api/estado'), p.goto('/cuaderno/escribir', {waitUntil: 'networkidle'})]);
+  debe(prepara, 'al abrir le pide al servidor que tenga los datos listos');
   await p.locator('.fin .principal').click();
   await p.locator('.errores:not([hidden])').waitFor();
   debe((await p.locator('.errores').textContent()).includes('lectura'), 'sin lectura avisa qué falta');
@@ -80,8 +81,11 @@ async function sinClave(navegador, sitio) {
   await p.reload({waitUntil: 'networkidle'});
   await sigue(p);
 
+  await p.route('**/api/cuaderno/termina', async r => { await new Promise(x => setTimeout(x, 700)); await r.continue(); }); // un servidor lento
   await p.locator('.fin .principal').click();
+  await p.locator('.fin .principal', {hasText: 'Comparando…'}).waitFor();
   await p.locator('#final:not([hidden])').waitFor();
+  debe(await p.locator('.fin .principal').textContent() === 'Terminar y comparar', 'mientras espera lo dice, y luego el botón vuelve');
   const final = await p.locator('#final').textContent();
   debe(final.includes(LECTURA) && final.includes('Ahora compara') && final.includes('65'), 'al terminar se ve lo escrito y con qué compararlo');
   debe(!await p.evaluate(() => window.colado) && await p.locator('#final img').count() === 0, 'lo que parece código se queda en texto');
