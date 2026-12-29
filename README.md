@@ -13,6 +13,7 @@ Hecho por [José Bustamante](https://github.com/JoseShota), economista (CIDE).
 ## Qué tiene
 
 - **Hoy:** la última lectura de inflación en contexto, lo más nuevo de INEGI y su calendario de publicaciones.
+- **La Carta (en prueba):** un resumen de dos minutos en [`/carta`](https://observatorio-economico-nine.vercel.app/carta), que se escribe solo con los datos del día. Lo redactan [reglas públicas](docs/carta.md), no un modelo de lenguaje, y cada cifra se vuelve a leer de su fuente antes de salir. También reconstruye la de cualquier fecha desde 2010.
 - **Cómo leerla:** cinco preguntas para entender cualquier dato, con un mapa de cómo se conectan los indicadores, un termómetro histórico, un reloj del ciclo económico y ejercicios sobre efecto base y valores reales.
 - **Seis temas:** precios, tasas y peso, producción, empleo, sector externo y bienestar. Cada serie dice qué mide, cómo se lee y con qué hay que tener cuidado.
 - **Por producto:** los 292 productos y servicios del INPC, con su peso en el gasto, su cambio de precio y los puntos que aporta cada uno a la inflación, por mes y por quincena. También para la canasta de consumo mínimo y la canasta básica.
@@ -35,6 +36,7 @@ Primero se consulta al organismo que produce el dato. Si no responde o falta su 
 | INEGI, índices de precios | Los 292 productos del INPC: índices, ponderadores y canastas | No |
 | INEGI, series abiertas | Precios, IGAE, PIB, industria, inversión, consumo, empleo, balanza, calendario | No |
 | INEGI, microdatos | ENOE y ENIGH: informalidad, subocupación, datos por estado, Gini, deciles | No |
+| Banco de México, comunicados | Decisiones de política monetaria, votación y calendario | No |
 | Banco de México, SIE | Tasa objetivo, FIX, Cetes, reservas, remesas y encuesta de expectativas | `BANXICO_TOKEN` |
 | BLS | Inflación, desempleo y nómina de EUA | `BLS_KEY`, opcional |
 | BEA | PIB de EUA | `BEA_KEY` |
@@ -80,9 +82,10 @@ Importa el repositorio en [vercel.com/new](https://vercel.com/new), agrega las c
 | `/api/canasta/jitomate` | Historia mensual de un producto desde 2015, por nombre o clave de INEGI |
 | `/api/pronosticos?objetivo=inflacion_mes` | Pronósticos sellados antes del dato, con sus bandas, y las calificaciones de cada competidor. `objetivo`: `inflacion_mes`, `inflacion_mes_siguiente` o `inflacion_12m` |
 | `/api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv` | Historial reconstruido de cada competidor frente al dato. `momento`: `antes` o `encuesta` |
+| `/api/carta?fecha=2026-11-30` | El resumen de una fecha, con cada cifra atada a su dato; sin `fecha`, el de hoy |
 | `/api/revisiones?serie=mx_igae` | Datos nuevos y cifras corregidas, con su fecha |
 | `/docs` | Documentación interactiva |
-| `/mcp` | Conector MCP con las herramientas `panorama`, `catalogo`, `serie`, `estados`, `productos`, `pronosticos` y `revisiones` |
+| `/mcp` | Conector MCP con las herramientas `carta`, `panorama`, `catalogo`, `serie`, `estados`, `productos`, `pronosticos` y `revisiones` |
 | `/llms.txt` | Resumen para modelos de lenguaje |
 
 ## Cómo está hecho
@@ -95,11 +98,15 @@ app/microdatos.py   indicadores calculados con ENOE y ENIGH, nacionales y por es
 app/canasta.py      peso, variación e incidencia de los 292 productos del INPC
 app/pronosticos.py  lee lo sellado y sus calificaciones; no calcula nada
 app/panel.py        arma, valida y renueva el panel
+app/fichas.py       cómo se nombra cada serie en una oración, su ajuste y cuánto tarda en salir
+app/carta.py        las reglas que escriben la Carta; app/carta_html.py la dibuja
+app/decisiones.py   decisiones de Banxico con su votación, y las fechas de Banxico y la Fed
 app/revisiones.py   historial de datos nuevos y corregidos
 app/main.py         página, API y MCP
 web/                página sin dependencias: módulos de JavaScript y SVG
 datos/notas.json    consenso y análisis con fecha; se escriben a mano
 app/boletin.py      revisa y cierra cada edición de boletin/
+lecturas/           la conclusión del autor sobre una Carta; se escribe a mano
 lab/                banco de pruebas: qué se sabía en cada fecha, sello, métricas y calificación
 lab/inflacion/      modelos propios de inflación, sus insumos y sus fichas
 pronosticos/        pronósticos sellados y sus resultados; los escribe GitHub Actions
@@ -125,6 +132,7 @@ La inflación por producto se compara con 120 productos de seis boletines (`test
 - El componente de cada producto del INPC se dedujo de los documentos de INEGI y se comprobó contra sus índices oficiales. En la canasta de consumo mínimo, dos de los 170 productos se dedujeron igual (claves 130 y 143).
 - Qué parte de la inflación explica cada producto solo se da en el cambio anual. En un mes o una quincena las alzas y las bajas se cancelan en buena parte, y unos cuantos productos pasan de 100 %: ahí se muestran puntos.
 - Los pronósticos propios usan la historia de los precios; a 12 meses, dos de los cinco modelos miran también el tipo de cambio y la tasa de Banxico. Casi todos regresan a lo normal de los últimos diez años, ninguno conoce la meta de 3 % y ninguno vio venir el alza de 2022.
+- Una Carta de otra fecha usa los plazos habituales de publicación y los datos de hoy, que pueden traer correcciones que entonces no se conocían.
 - El historial de revisiones empieza el 26 de diciembre de 2026.
 - Las relaciones del mapa son las típicas de los libros de texto, no estimaciones de este proyecto.
 

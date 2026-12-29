@@ -1,0 +1,97 @@
+"""Lo que hay que saber de cada serie para escribir sobre ella sin equivocarse. Es lo fijo: no cambia cuando llega un dato.
+
+El catálogo (app/catalogo.py) dice de dónde sale una serie y cómo se lee. Aquí va lo que necesita una regla para redactar:
+
+    texto       cómo se llama dentro de una oración, con su artículo
+    ajuste      "original", "desestacionalizado" (sin los efectos de cada temporada) o None si no aplica, como en una tasa
+    real        "real" (sin inflación), "nominal" o None si no aplica
+    calculo     qué se calculó aquí sobre el dato de la fuente, o None
+    resume      cómo se pasa de días a meses: "promedio del mes" o "cierre del mes"
+    rango       [de, a] contra el que se compara, y rango_texto con su nombre
+    meses       cuántos meses hay que promediar para juzgarla: 3 si brinca de un mes a otro
+    junto       las series con las que conviene leerla
+    tarda       días entre el fin del periodo y su publicación; negativo si se conoce antes de que termine
+
+El ajuste se comprobó en el nemónico de INEGI (terminan en _D las desestacionalizadas y en _O las originales) y en el campo ADJUSTMENT de la OCDE.
+"""
+ORIGINAL, AJUSTADO, REAL, NOMINAL = "original", "desestacionalizado", "real", "nominal"
+PROMEDIO, CIERRE = "promedio del mes", "cierre del mes"
+ANUAL, AQUI, ENCUESTA = "la variación anual se calcula aquí", "se calcula aquí", "se calcula aquí con los microdatos"
+BANXICO = dict(rango=[2, 4], rango_texto="el rango de Banxico")
+
+
+def F(texto, ajuste=None, real=None, calculo=None, resume=None, rango=None, rango_texto=None, meses=1, junto=(), tarda=None):
+    return dict(texto=texto, ajuste=ajuste, real=real, calculo=calculo, resume=resume, rango=rango, rango_texto=rango_texto, meses=meses, junto=list(junto), tarda=tarda)
+
+
+FICHAS = dict(
+    # precios
+    mx_inflacion=F("la inflación", ORIGINAL, junto=["mx_subyacente"], tarda=9, **BANXICO),
+    mx_subyacente=F("la inflación subyacente", ORIGINAL, junto=["mx_inflacion"], tarda=9, **BANXICO),
+    mx_inflacion_q=F("la inflación de la quincena", ORIGINAL, junto=["mx_subyacente_q"], tarda=8, **BANXICO),
+    mx_subyacente_q=F("la inflación subyacente de la quincena", ORIGINAL, junto=["mx_inflacion_q"], tarda=8, **BANXICO),
+    mx_inflacion_mes=F("la inflación del mes", ORIGINAL, junto=["mx_esperada_mes"], tarda=9),
+    mx_esperada_mes=F("la inflación del mes que esperan los especialistas", junto=["mx_inflacion_mes"], tarda=1),
+    mx_esperada_mes_siguiente=F("la inflación que esperan los especialistas para el mes siguiente", tarda=1),
+    mx_sorpresa=F("la sorpresa de inflación", ORIGINAL, calculo=AQUI, junto=["mx_inflacion_mes", "mx_esperada_mes"], tarda=9),
+    mx_esperada_12m=F("la inflación esperada a doce meses", junto=["mx_inflacion"], tarda=1, **BANXICO),
+    mx_inflacion_alimentos=F("la inflación de alimentos", ORIGINAL, junto=["mx_inflacion"]),
+    us_inflacion=F("la inflación de Estados Unidos", ORIGINAL, calculo=ANUAL, junto=["mx_inflacion"]),
+    # tasas y peso
+    mx_tasa_objetivo=F("la tasa de Banxico", real=NOMINAL, resume=CIERRE, junto=["us_tasa_fed", "mx_tasa_real_ex"], tarda=-31),
+    us_tasa_fed=F("la tasa de la Reserva Federal", real=NOMINAL, resume=CIERRE, junto=["mx_tasa_objetivo"], tarda=-31),
+    mx_tasa_real=F("la tasa real observada", real=REAL, calculo=AQUI, resume=CIERRE, tarda=9),
+    mx_tasa_real_ex=F("la tasa real", real=REAL, calculo=AQUI, resume=CIERRE, junto=["mx_tasa_objetivo", "mx_esperada_12m"], tarda=1),
+    dif_tasas=F("la diferencia de tasas con Estados Unidos", real=NOMINAL, calculo=AQUI, resume=CIERRE, junto=["usdmxn"], tarda=-31),
+    mx_cetes28=F("la tasa de Cetes a 28 días", real=NOMINAL, resume=PROMEDIO, junto=["mx_tasa_objetivo"], tarda=0),
+    mx_bono10=F("la tasa del bono mexicano a diez años", real=NOMINAL, resume=PROMEDIO, junto=["us_bono10"]),
+    us_bono10=F("la tasa del bono del Tesoro a diez años", real=NOMINAL, resume=PROMEDIO),
+    usdmxn=F("el dólar", real=NOMINAL, resume=PROMEDIO, junto=["dif_tasas"], tarda=0),
+    mx_reservas=F("las reservas internacionales", ORIGINAL, NOMINAL, resume=CIERRE),
+    # producción
+    mx_pib=F("la economía", AJUSTADO, REAL, calculo=ANUAL, junto=["mx_igae"], tarda=54),
+    mx_igae=F("la economía", AJUSTADO, REAL, calculo=ANUAL, junto=["mx_igae_indice"], tarda=54),
+    mx_igae_indice=F("el nivel de la economía", AJUSTADO, REAL, junto=["mx_igae"], tarda=54),
+    mx_industria=F("la industria", AJUSTADO, REAL, calculo=ANUAL, junto=["mx_manufactura", "us_industria"], tarda=41),
+    mx_manufactura=F("la producción de las fábricas", ORIGINAL, REAL, meses=3, junto=["us_industria"], tarda=41),
+    mx_inversion=F("la inversión", AJUSTADO, REAL, calculo=ANUAL, meses=3, junto=["mx_consumo"], tarda=65),
+    mx_consumo=F("el consumo de los hogares", ORIGINAL, REAL, meses=3, junto=["mx_salario_real", "mx_remesas_mes"], tarda=65),
+    mx_menudeo=F("las ventas al menudeo", AJUSTADO, REAL, calculo=ANUAL, meses=3, junto=["mx_consumo"], tarda=50),
+    mx_confianza=F("la confianza del consumidor", AJUSTADO, junto=["mx_consumo"], tarda=7),
+    mx_adelantado=F("el indicador adelantado", AJUSTADO, junto=["mx_igae"]),
+    us_pib=F("la economía de Estados Unidos", AJUSTADO, REAL, calculo=ANUAL, junto=["us_industria"]),
+    us_industria=F("la industria de Estados Unidos", AJUSTADO, REAL, calculo=ANUAL, junto=["mx_manufactura"]),
+    # empleo
+    mx_desempleo=F("la desocupación", AJUSTADO, meses=3, junto=["mx_informalidad", "mx_subocupacion"], tarda=25),
+    mx_informalidad=F("la informalidad", ORIGINAL, calculo=ENCUESTA, junto=["mx_desempleo"], tarda=55),
+    mx_subocupacion=F("la subocupación", ORIGINAL, calculo=ENCUESTA, junto=["mx_desempleo"], tarda=55),
+    mx_participacion=F("la participación laboral", ORIGINAL, calculo=ENCUESTA, junto=["mx_desempleo"], tarda=55),
+    mx_immex=F("el empleo en la industria exportadora", ORIGINAL, calculo=ANUAL, junto=["mx_manufactura"], tarda=54),
+    mx_salario_nominal=F("el salario en las fábricas, sin descontar la inflación", AJUSTADO, NOMINAL, meses=3, junto=["mx_salario_real"]),
+    mx_salario_real=F("el salario en las fábricas, descontada la inflación", AJUSTADO, REAL, calculo=AQUI, meses=3, junto=["mx_consumo"]),
+    us_desempleo=F("el desempleo de Estados Unidos", AJUSTADO, junto=["us_nomina"]),
+    us_nomina=F("el empleo de Estados Unidos", AJUSTADO, calculo="el cambio en el mes se calcula aquí", meses=3, junto=["us_desempleo"]),
+    # sector externo
+    mx_balanza=F("la balanza comercial", AJUSTADO, NOMINAL, meses=3, junto=["mx_exportaciones", "mx_importaciones"], tarda=24),
+    mx_exportaciones=F("las exportaciones", AJUSTADO, NOMINAL, meses=3, junto=["us_industria"]),
+    mx_importaciones=F("las importaciones", AJUSTADO, NOMINAL, meses=3, junto=["mx_exportaciones"]),
+    mx_remesas_mes=F("las remesas", ORIGINAL, NOMINAL, junto=["us_desempleo", "usdmxn"], tarda=32),
+    us_imp_mexico=F("el peso de México en lo que importa Estados Unidos", ORIGINAL, NOMINAL, calculo="la suma de doce meses se calcula aquí", junto=["us_imp_china", "us_imp_canada"]),
+    us_imp_china=F("el peso de China en lo que importa Estados Unidos", ORIGINAL, NOMINAL, calculo="la suma de doce meses se calcula aquí", junto=["us_imp_mexico"]),
+    us_imp_canada=F("el peso de Canadá en lo que importa Estados Unidos", ORIGINAL, NOMINAL, calculo="la suma de doce meses se calcula aquí", junto=["us_imp_mexico"]),
+    petroleo_wti=F("el petróleo", real=NOMINAL, resume=PROMEDIO, tarda=0),
+    # bienestar
+    mx_gini=F("la desigualdad", ORIGINAL, calculo=ENCUESTA, junto=["mx_razon_deciles"]),
+    mx_razon_deciles=F("la distancia entre los hogares más ricos y los más pobres", ORIGINAL, calculo=ENCUESTA, junto=["mx_gini"]),
+    mx_pobreza=F("la pobreza", ORIGINAL, junto=["mx_gini"]),
+    mx_pobreza_intl=F("la pobreza con la línea internacional", ORIGINAL, junto=["mx_pobreza"]),
+    mx_pib_pc=F("el producto por habitante", ORIGINAL, REAL, junto=["mx_pobreza"]),
+    mx_remesas=F("las remesas como parte de la economía", ORIGINAL, junto=["mx_remesas_mes"]),
+    mx_esperanza=F("la esperanza de vida", ORIGINAL, junto=["mx_pobreza"]))
+
+
+def clase(id):
+    """Qué tipo de dato es, en una línea: original o desestacionalizado, con o sin inflación, y si algo se calculó aquí."""
+    f = FICHAS[id]
+    partes = [f"dato {f['ajuste']}" if f["ajuste"] else None, {REAL: "descontada la inflación", NOMINAL: "sin descontar la inflación"}.get(f["real"]), f["resume"]]
+    return " ".join(x[0].upper() + x[1:] + "." for x in (", ".join(p for p in partes if p), f["calculo"]) if x)

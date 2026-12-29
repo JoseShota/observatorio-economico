@@ -1,14 +1,14 @@
 """Servidor: página web, API para programas y conector MCP para modelos de lenguaje."""
-import contextlib, csv, io, unicodedata
+import contextlib, csv, datetime as dt, io, unicodedata
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Response
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, canasta as inpc, panel as p, pronosticos as lab, revisiones as registro, transforma as t
+from app import boletin, canasta as inpc, carta as cartas, carta_html, lecturas, panel as p, pronosticos as lab, revisiones as registro, transforma as t
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -105,12 +105,20 @@ def pronosticos(objetivo: str | None = None) -> dict:
 
 
 @mcp.tool()
+def carta(fecha: str | None = None) -> dict:
+    """El resumen del día en seis partes: precios, Banxico, el dólar, actividad, empleo y qué vigilar. Lo escriben reglas, no un modelo.
+    Cada frase trae su tipo (dato, lectura o pronostico) y `cifras` dice de dónde sale cada número. Las de tipo lectura son interpretación del observatorio: dilo si las usas.
+    `fecha` (2026-10-31) reconstruye la de un día anterior, desde 2010; sin ella, la de hoy."""
+    return cartas.consulta(p.panel(), dt.date.fromisoformat(fecha) if fecha else None)
+
+
+@mcp.tool()
 def panorama() -> dict:
-    """Último dato de cada serie, comparación entre países, calendario de INEGI, consenso y análisis recientes, y estado de las fuentes."""
+    """Último dato de cada serie, comparación entre países, calendario de INEGI, Banxico y la Fed, decisiones de Banxico con su votación, consenso y análisis recientes, y estado de las fuentes."""
     x = p.panel()
     return dict(ultimos=[dict(id=s["id"], nombre=s["nombre"], unidad=s["unidad"], periodo=s["datos"][-1][0], valor=s["datos"][-1][1],
                               previo=s["datos"][-2][1], fuente=s["fuente"], avisos=s["avisos"]) for s in x["series"] if len(s["datos"]) > 1],
-                diarios=x["diarios"], comparacion=x["comparacion"], calendario=x["calendario"], expectativas=x.get("expectativas"), notas=x["notas"], estado=x["estado"])
+                diarios=x["diarios"], comparacion=x["comparacion"], calendario=x["calendario"], decisiones=x.get("decisiones"), expectativas=x.get("expectativas"), notas=x["notas"], estado=x["estado"])
 
 
 @mcp.tool()
@@ -268,13 +276,46 @@ def pagina_boletin(edicion: str = "ultima"):
     return HTMLResponse(boletin.pagina(_edicion(edicion)), headers={"Cache-Control": CACHE})
 
 
+def _dia(fecha):
+    try:
+        return fecha and dt.date.fromisoformat(fecha)
+    except ValueError:
+        raise HTTPException(422, "Escribe la fecha como 2026-10-31.")
+
+
+def _carta(funcion, fecha):
+    try:
+        return funcion(p.panel(), _dia(fecha))
+    except KeyError as e:
+        raise HTTPException(404, e.args[0])
+
+
+@app.get("/api/carta", summary="La Carta del día, o la de una fecha, con el origen de cada cifra")
+def api_carta(respuesta: Response, fecha: str | None = None):
+    r = _carta(cartas.consulta, fecha)
+    respuesta.headers["Cache-Control"] = "no-store" if p.vencido() else CACHE
+    return r
+
+
+@app.get("/carta/escribir", include_in_schema=False)
+def escribe_lectura():
+    """Abre GitHub con la lectura de hoy ya empezada. Guardarla exige permiso en el repositorio."""
+    return RedirectResponse(lecturas.nueva(cartas.arma(p.panel()), cartas.llano), headers={"Cache-Control": "no-store"})
+
+
+@app.get("/carta", response_class=HTMLResponse, include_in_schema=False)
+@app.get("/carta/{fecha}", response_class=HTMLResponse, include_in_schema=False)
+def pagina_carta(fecha: str | None = None):
+    return HTMLResponse(_carta(carta_html.pagina, fecha), headers={"Cache-Control": "no-store" if p.vencido() else CACHE})
+
+
 @app.get("/llms.txt", response_class=PlainTextResponse, include_in_schema=False)
 def llms():
     filas = "\n".join(f"- {s['id']}: {s['nombre']} ({s['unidad']}), hasta {s['datos'][-1][0]}" for s in p.panel()["series"] if s["datos"])
     return ("# Observatorio económico de México\n\nConector MCP: /mcp\nEsquema OpenAPI: /openapi.json\n"
             "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\n"
             "Inflación por producto: /api/canasta?periodo=2026-11&horizonte=anual&formato=csv y /api/canasta/jitomate\n"
-            "Pronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n\n## Series\n" + filas + "\n")
+            "El resumen del día: /api/carta y /api/carta?fecha=2026-10-31\nPronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n\n## Series\n" + filas + "\n")
 
 
 app.router.routes.extend(mcp_app.routes)  # atiende /mcp sin redirecciones

@@ -15,23 +15,12 @@ from app import revisiones, transforma as t
 
 CARPETA, PORTADA = revisiones.RAIZ / "boletin", revisiones.RAIZ / "web" / "index.html"
 SITIO = revisiones.SITIO
-MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+MESES, periodo = t.MESES, t.periodo
 PREGUNTAS = [("encaja", "¿Dónde encaja?"), ("alto", "¿Es alto o es bajo?"), ("cambio", "¿Es el nivel o es el cambio?"), ("rumbo", "¿Hacia dónde va?"), ("real", "¿Es nominal o es real?")]
 ANCLA = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 NUMERO = re.compile(r"[-−]?\d[\d,]*(?:\.\d+)?")
 # Lo único que puede llevar dígitos sin ancla: días, rangos de días y años.
 FECHA = re.compile(rf"\b\d{{1,2}}(?: (?:al|y) \d{{1,2}})? de (?:{'|'.join(MESES)})\b|\b(?:19|20)\d\d\b")
-
-
-def periodo(p):
-    """2026-12-q1, 2026-Q3, 2026-11, 2026-12-24 o 2026, en palabras."""
-    anio = p[:4]
-    if len(p) == 4:
-        return anio
-    if "Q" in p:
-        return f"{('primer', 'segundo', 'tercer', 'cuarto')[int(p[-1]) - 1]} trimestre de {anio}"
-    mes = f"{MESES[int(p[5:7]) - 1]} de {anio}"
-    return mes if len(p) == 7 else f"{'primera' if p[-1] == '1' else 'segunda'} quincena de {mes}" if "q" in p else f"{int(p[8:])} de {mes}"
 
 
 # ---------------------------------------------------------------- anclas
@@ -270,6 +259,7 @@ def pagina(id):
     titulo, entrada, enlace = (escape(r[k]) for k in ("titulo", "entrada", "enlace"))
     h = PORTADA.read_text()
     h = re.sub(r"<title>.*?</title>", lambda _: f"<title>{titulo} | Observatorio económico de México</title>", h)
+    h = re.sub(r'<meta property="og:(?:type|title|description|url)"[^>]*>\n', "", h)  # las de la portada
     h = re.sub(r'<meta name="description"[^>]*>', lambda _: f'<meta name="description" content="{entrada}">\n<link rel="canonical" href="{enlace}">\n<meta property="og:type" content="article">\n'
                f'<meta property="og:title" content="{titulo}">\n<meta property="og:description" content="{entrada}">\n<meta property="og:url" content="{enlace}">', h)
     return re.sub(r'(<main[^>]*>).*?(</main>)', lambda m: f'{m[1]}<article data-edicion="{id}">{articulo(id)}</article>{m[2]}', h.replace("<head>", '<head>\n<base href="/">'), flags=re.S)

@@ -1,4 +1,16 @@
 """Transformaciones de series {periodo: valor}. Si falta una observación, el resultado se omite: nunca se rellena."""
+MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+
+
+def periodo(p):
+    """2026-12-q1, 2026-Q3, 2026-11, 2026-12-24 o 2026, en palabras."""
+    anio = p[:4]
+    if len(p) == 4:
+        return anio
+    if "Q" in p:
+        return f"{('primer', 'segundo', 'tercer', 'cuarto')[int(p[-1]) - 1]} trimestre de {anio}"
+    mes = f"{MESES[int(p[5:7]) - 1]} de {anio}"
+    return mes if len(p) == 7 else f"{'primera' if p[-1] == '1' else 'segunda'} quincena de {mes}" if "q" in p else f"{int(p[8:])} de {mes}"
 
 
 def corre(p, n):

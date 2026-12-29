@@ -14,15 +14,26 @@ Observatorio económico de México: página, API y conector MCP con series ofici
 ## Cómo agregar una serie
 
 1. Confirma la clave y el título en el catálogo del organismo. No la tomes de memoria.
-2. Agrégala a `SERIES` en `app/catalogo.py` con sus orígenes y sus tres frases. Si se calcula con otras, va también en `DERIVADAS`.
+2. Agrégala a `SERIES` en `app/catalogo.py` con sus orígenes y sus tres frases, y a `FICHAS` en `app/fichas.py` con lo que hace falta para redactar sobre ella: nombre dentro de una oración, ajuste, si es real o nominal y cuánto tarda. Si se calcula con otras, va también en `DERIVADAS`.
 3. Corre `python -m app.panel` y revisa el último dato contra la fuente.
 4. Si es un cálculo nuevo, agrega su prueba.
+
+## La Carta
+
+Es el resumen de dos minutos, en `/carta`. Todavía no está enlazada desde la portada. `app/carta.py` la escribe con reglas, `app/carta_html.py` la dibuja y `docs/carta.md` explica cada umbral. No la redacta un modelo de lenguaje.
+
+- Una regla nueva o un umbral distinto se explica primero en `docs/carta.md`.
+- Toda cifra lleva su ancla, igual que en el boletín, y `valor` la vuelve a leer. Una oración que no coincide no sale y el trabajo diario avisa.
+- Cada oración es `dato`, `lectura` o `pronostico`. Una lectura necesita un umbral escrito.
+- La conclusión no la escriben las reglas ni un modelo: es del autor y vive en `lecturas/AAAA-MM-DD.md`. No la redactes por él.
+- El consenso de `datos/notas.json` se agrega y no se borra: una Carta de otra fecha lo necesita.
+- `datos/decisiones.json` tiene las decisiones de Banxico con su votación y las fechas de Banxico y la Fed. Lo escribe `python -m app.decisiones`; `neutral` se cambia a mano cuando Banxico publica otro rango.
 
 ## Inflación por producto
 
 `app/canasta.py` calcula peso, variación e incidencia con el método de INEGI. `datos/inpc_canasta_2024.csv` tiene los ponderadores, los componentes y las canastas; `datos/inpc_canasta.json`, los índices. No van en el panel: la página los pide a `/api/canasta`.
 
-Si INEGI cambia la canasta, `python -m app.canasta` conserva la última copia y avisa. Hay que hacer un CSV nuevo con los ponderadores del documento metodológico, mover `EMPALME` y volver a comparar con los boletines. Nunca se suman incidencias de dos canastas distintas.
+Si INEGI cambia la canasta, `python -m app.canasta` conserva la última copia y avisa. Hay que hacer un CSV nuevo con los ponderadores del documento metodológico y el nombre de cada producto dentro de una oración (`texto`), mover `EMPALME` y volver a comparar con los boletines. Nunca se suman incidencias de dos canastas distintas.
 
 ## Órdenes
 
@@ -35,6 +46,8 @@ python -m app.canasta       # guarda los índices nuevos de los 292 productos de
 python -m app.claves        # comprueba las claves sin mostrarlas
 python -m app.microdatos    # busca trimestres nuevos de la ENOE y años nuevos de la ENIGH
 python -m app.revisiones    # compara el sitio con la última copia y anota los cambios
+python -m app.decisiones    # guarda las decisiones nuevas de Banxico y las próximas fechas; necesita pypdf
+python -m app.carta 2026-11-30   # escribe la Carta de una fecha; sin fecha, la de hoy
 python -m app.boletin 2027-01   # revisa una edición del boletín y guarda sus datos
 python -m lab.sello         # vista previa de los pronósticos que toca sellar; --revisa comprueba los ya sellados
 python -m lab.califica      # recalcula las calificaciones de pronosticos/ (dos o tres minutos)
@@ -61,4 +74,4 @@ Módulos de JavaScript sin dependencias. Colores y tipografía en `web/css/estil
 ## Lo que sigue
 
 1. Más datos por estado. Ya están desocupación e informalidad, con los microdatos de la ENOE (`estados()` en `app/catalogo.py`); falta su error de muestreo y otros temas con la API de INEGI.
-2. Fechas de las decisiones de Banxico y de la Fed en el calendario.
+2. Llevar la Carta a la portada, cuando el autor lo apruebe.

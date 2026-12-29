@@ -65,6 +65,15 @@ def problemas(panel, ahora):
     return lista
 
 
+def de_la_carta(panel):
+    """Oraciones de la Carta de hoy que no salieron porque una cifra no coincidió o faltó una serie."""
+    from app import carta  # la Carta usa este módulo
+    try:
+        return [f"Carta: {x}" for x in carta.arma(panel)["omitidas"]]
+    except Exception as e:
+        return [f"Carta: no se pudo armar, {type(e).__name__}: {e}"]
+
+
 def main():
     ahora = dt.datetime.now(dt.timezone.utc)
     r = httpx.get(f"{SITIO}/api/panel", params=dict(revision=int(ahora.timestamp())), timeout=290)
@@ -84,7 +93,7 @@ def main():
     print(f"{sum(f[3] == '' for f in filas)} datos nuevos y {sum(f[3] != '' for f in filas)} corregidos")
     for f in filas[:40]:
         print("  ", *f[1:3], f[3] if f[3] != "" else "nuevo", "->", f[4])
-    avisos = problemas(nuevo, ahora)
+    avisos = problemas(nuevo, ahora) + de_la_carta(nuevo)
     if avisos:
         print("Revisar:", *avisos, sep="\n  ")
     if "GITHUB_OUTPUT" in os.environ:

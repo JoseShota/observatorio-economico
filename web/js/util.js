@@ -7,6 +7,9 @@ const MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octu
 export const num = (v, d = 2) => v == null ? 's. d.' : v.toLocaleString('es-MX', {minimumFractionDigits: d, maximumFractionDigits: d}).replace('-', '−');
 export const mayus = t => t[0].toUpperCase() + t.slice(1);
 export const signo = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v), d);
+// la resta de dos cifras como se ven en pantalla: 3.05 menos 3.23 es −0.18, aunque con todos los decimales sea −0.17
+const visto = (v, d) => +v.toLocaleString('en-US', {maximumFractionDigits: d, useGrouping: false});
+export const resta = (a, b, d = 2) => visto(a, d) - visto(b, d);
 
 /** Periodo legible: 2026-12-q1, 2026-Q3, 2026-11, 2026-12-24 o 2026. */
 export function per(p, largo = false) {

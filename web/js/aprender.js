@@ -29,8 +29,8 @@ let nodo = 'mx_inflacion';
 function hacia(s) {
   const f = fin(s), a = s.datos[s.datos.length - 1 - (s.frec === 'T' ? 4 : 12)];
   if (!a) return '';
-  const d = f[1] - a[1], u = Math.max(.1, Math.abs(a[1]) * .03);
-  return `${Math.abs(d) < u ? 'igual que' : d > 0 ? 'más que' : 'menos que'} hace un año (${num(a[1], s.dec)})`;
+  const d = f[1] - a[1], u = Math.max(.1, Math.abs(a[1]) * .03), mes = s.resume ? `${s.resume.split(' ')[0]} de ${per(f[0]).split(' ')[0]}, ` : '';
+  return `${mes}${num(f[1], s.dec) === num(a[1], s.dec) ? 'igual que' : Math.abs(d) < u ? 'casi igual que' : d > 0 ? 'más que' : 'menos que'} hace un año (${num(a[1], s.dec)})`;
 }
 
 function circuito(m, S, dibuja) {

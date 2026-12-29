@@ -70,6 +70,13 @@ def catalogo():
                                  canasta_basica=r["canasta_basica"] == "1", consumo_minimo=r["consumo_minimo"] == "1") for r in csv.DictReader(fh)}
 
 
+@functools.cache
+def textos():
+    """{clave: el producto con su artículo}, para nombrarlo dentro de una oración: el jitomate, los vuelos."""
+    with CATALOGO.open() as fh:
+        return {r["clave"]: r["texto"] for r in csv.DictReader(fh)}
+
+
 def ultimos(n):
     """{periodo: valor} de los tres últimos datos que trae cada serie de la estructura."""
     return {f"{x['periodoAño']}-{int(x['periodoMes']):02d}" + (f"-q{x['otroPeriodo']}" if x["otroPeriodo"] != "0" else ""): x["valorNumerico"]
