@@ -248,6 +248,17 @@ def test_una_pagina_sale_al_instante_aunque_su_copia_sea_vieja(monkeypatch):
     assert de(api.get("/serie/mx_inflacion").text)[1] != de(antes[1].text)[1]
 
 
+def test_los_datos_de_hoy_se_guardan_una_sola_vez():
+    """GitHub lanza el trabajo diario varias veces y con retraso: trabaja la primera que llega después de que publica INEGI."""
+    import datetime as dt, subprocess, sys
+    a = dt.datetime.fromisoformat
+    ayer, hoy = "2026-12-28T23:27:09+00:00", "2026-12-29T12:40:00+00:00"
+    assert not revisiones.toca(ayer, a("2026-12-29T11:59:00+00:00")) and revisiones.toca(ayer, a("2026-12-29T12:23:00+00:00")) and not revisiones.toca(hoy, a("2026-12-29T18:00:00+00:00"))
+    assert not revisiones.toca(hoy, a("2026-12-30T05:00:00+00:00")) and revisiones.toca(hoy, a("2026-12-30T14:00:00+00:00"))
+    r = subprocess.run([sys.executable, "-S", "-m", "app.revisiones", "--toca"], capture_output=True, text=True, cwd=revisiones.RAIZ)  # -S: sin paquetes instalados
+    assert r.stdout.strip() in ("si", "no"), r.stderr
+
+
 @pytest.mark.red
 def test_boletin_de_inegi_coincide_con_la_serie():
     """INPC, boletín 807/26: primera quincena de diciembre de 2026."""

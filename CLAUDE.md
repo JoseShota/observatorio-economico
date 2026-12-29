@@ -92,7 +92,7 @@ La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/
 
 ## Despliegue
 
-Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y guarda datos nuevos y revisiones; `pronosticos.yml` revisa a diario si toca sellar o calificar y también guarda en `main`; `pruebas.yml` corre con cada cambio, con las pruebas y la revisión de pantallas.
+Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y guarda datos nuevos y revisiones: tiene varios horarios porque GitHub los lanza con horas de retraso, y trabaja solo el primero que llega después de las 6:00 de México. Al terminar lanza `pronosticos.yml`, que revisa si toca sellar o calificar y también guarda en `main`; `pruebas.yml` corre con cada cambio, con las pruebas y la revisión de pantallas.
 
 ## Interfaz
 

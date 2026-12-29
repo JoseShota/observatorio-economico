@@ -4,17 +4,34 @@
 # 3. guarda las decisiones nuevas de Banxico con su votación y las próximas fechas de Banxico y la Fed;
 # 4. guarda lo que usan los pronósticos del dólar, de Banxico y del PIB, y una foto de cómo se ven hoy las series que se corrigen;
 # 5. compara el sitio en línea con la última copia, anota los datos nuevos o corregidos y revisa la Carta de hoy;
-# 6. falla, y GitHub avisa por correo, si una fuente dejó de responder, cambió la canasta del INPC o una cifra de la Carta no coincidió.
+# 6. lanza «Pronósticos», que sella y califica con lo recién guardado;
+# 7. falla, y GitHub avisa por correo, si una fuente dejó de responder, cambió la canasta del INPC o una cifra de la Carta no coincidió.
+#
+# GitHub lanza los trabajos con horario cuando puede: en diciembre de 2026 este llegó con cinco y hasta diez horas de retraso. Por eso tiene
+# varios horarios. Trabaja el primero que llega después de las 6:00 y los demás ven que ya está hecho y terminan.
 name: Datos diarios
 on:
   schedule:
-    - cron: "23 13 * * *"
+    - cron: "23 4,7,9,11,12,13,14,16,18,20 * * *"
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency: datos
 jobs:
+  toca:
+    runs-on: ubuntu-latest
+    outputs:
+      hoy: ${{ steps.mira.outputs.hoy }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: mira
+        run: echo "hoy=$(python3 -m app.revisiones --toca)" | tee -a "$GITHUB_OUTPUT"
   datos:
+    needs: toca
+    if: needs.toca.outputs.hoy == 'si' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+      actions: write  # para lanzar «Pronósticos»
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -43,6 +60,10 @@ jobs:
           git diff --cached --quiet || git commit -m "Datos del $(date -u +%F)"
           git pull --rebase origin main
           git push origin HEAD:main
+      - name: Lanzar los pronósticos con lo recién guardado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pronosticos.yml --ref main
       - name: Avisar si algo falló
         if: steps.datos.outputs.avisos != '' || steps.canasta.outputs.avisos != '' || steps.componentes.outputs.avisos != '' || steps.decisiones.outputs.avisos != '' || steps.variables.outputs.avisos != ''
         env:
