@@ -2,7 +2,7 @@
 
 tests/sie_2026-12-29.json es una copia textual de lo que daban ese día el SIE de Banxico y los archivos abiertos de INEGI. Con ella las cuentas se repiten sin red.
 """
-import copy, json, re
+import copy, datetime as dt, json, re
 from html import unescape
 from pathlib import Path
 
@@ -190,6 +190,23 @@ def test_un_informe_que_no_abre_no_borra_lo_guardado(monkeypatch, tmp_path):
     monkeypatch.setattr(imss.httpx, "get", falla)
     imss.main()
     assert ruta.read_text() == (Path(__file__).parent.parent / "datos" / "imss.json").read_text() and "avisos=IMSS: ConnectError: sin red" in salida.read_text()
+
+
+@pytest.mark.parametrize("pagina, dia, avisa", [
+    ('<html><title></title><script src="/_Incapsula_Resource?SWJIYLWA=1"></script></html>', dt.date(2026, 12, 29), None),  # ya está el informe de noviembre y el de diciembre todavía no toca
+    ('<html><title></title><script src="/_Incapsula_Resource?SWJIYLWA=1"></script></html>', dt.date(2027, 1, 20), "el sitio no dejó leer: contestó 200 con"),
+    ("<html><title>Informes</title><p>Nueva sección</p></html>", dt.date(2026, 12, 29), "la lista de informes cambió: contestó 200 con 56 letras y el título «Informes»")])
+def test_si_el_imss_no_ensena_su_lista_solo_se_avisa_cuando_ya_falta_un_dato(monkeypatch, tmp_path, pagina, dia, avisa):
+    ruta, salida = tmp_path / "imss.json", tmp_path / "salida"
+    ruta.write_text(json.dumps(dict(informe="x", puestos={"2026-11": 23246917})))
+    monkeypatch.setattr(imss, "RUTA", ruta)
+    monkeypatch.setattr(imss, "hoy", lambda: dia)
+    monkeypatch.setenv("GITHUB_OUTPUT", str(salida))
+    monkeypatch.setattr("sys.argv", ["imss"])
+    monkeypatch.setattr(imss.httpx, "get", lambda url, **y: imss.httpx.Response(200, text=pagina, request=imss.httpx.Request("GET", url)))
+    imss.main()
+    dice = salida.read_text().strip().removeprefix("avisos=")
+    assert (avisa in dice if avisa else not dice) and "2026-11" in ruta.read_text()
 
 
 # ---------------------------------------------------------------- los títulos cambian con los datos

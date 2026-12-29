@@ -43,6 +43,9 @@ def test_varias_respuestas_se_ensenan(copia):
 
 
 def test_el_tablero_de_salidas(copia):
+    corte = dict(mx_inflacion_q="2026-12-q1", mx_inflacion="2026-11")  # la copia del sitio cambia a diario: la inflación y el dólar se fijan en un día conocido
+    copia["series"] = [s | dict(datos=[o for o in s["datos"] if o[0] <= corte[s["id"]]]) if s["id"] in corte else s for s in copia["series"]]
+    copia["diarios"]["usdmxn"] = dict(fecha="2026-12-28", valor=19.9152)
     h = cotiza.salidas(copia)
     renglones = dict(re.findall(r'<li><a href="/serie/(\w+)" title="[^"]+">(.*?)</a></li>', h))
     assert len(renglones) == h.count("<li>") == len(cotiza.SALIDAS)

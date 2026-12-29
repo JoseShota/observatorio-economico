@@ -6,7 +6,7 @@ Aquí se lee ese cuadro y se guarda en datos/imss.json; cada informe corrige lo 
     python -m app.imss              busca un informe nuevo
     python -m app.imss --desde 2010 vuelve a leer la historia con los informes que hagan falta. Necesita pypdf
 """
-import datetime as dt, io, json, os, re, sys
+import calendar, datetime as dt, io, json, os, re, sys
 from pathlib import Path
 
 import httpx
@@ -20,6 +20,26 @@ MESES = {m[:3]: i for i, m in enumerate(t.MESES, 1)}
 CUADRO = re.compile(r"Cuadro\s+A\.\d+\.?:?\s*Puestos de Trabajo Asegurado por Tipo de Empleo")
 RENGLON = re.compile(r"^([A-Z][a-z]{2})-(\d\d)(?:\s+-\2)?((?:\s+[\d,]+){8})\s*$", re.M)  # el de julio de 2021 repite el año en otra línea
 TARDA = 45  # días después de los cuales falta un informe
+SALE = 15  # días después del cierre del mes en los que ya suele estar
+
+
+class Cerrado(ValueError):
+    """El sitio del IMSS contestó con su filtro contra robots y no con lo que se pidió. Le pasa a las computadoras de GitHub; no se intenta rodearlo."""
+
+
+def hoy():
+    return dt.date.today()
+
+
+def cierre(p):
+    return dt.date(int(p[:4]), int(p[5:]), calendar.monthrange(int(p[:4]), int(p[5:]))[1])
+
+
+def _raro(r, que):
+    """El error de una respuesta que no trae lo que se pidió, con lo que sí trajo: sirve para saber si cambió la página o si no la enseñaron."""
+    titulo = re.search(r"<title>\s*([^<]*?)\s*</title>", r.text, re.I)
+    trajo = f"contestó {r.status_code} con {len(r.text)} letras" + (f" y el título «{titulo[1][:60]}»" if titulo and titulo[1] else "")
+    return Cerrado(f"el sitio no dejó leer: {trajo}") if "incapsula" in r.text.lower() else ValueError(f"{que}: {trajo}")
 
 
 def informes(html):
@@ -47,7 +67,7 @@ def _informe(url):
     r = httpx.get(url, timeout=90, follow_redirects=True)
     r.raise_for_status()
     if not r.content.startswith(b"%PDF"):
-        raise ValueError("el informe del IMSS no es un PDF")
+        raise _raro(r, "el informe del IMSS no es un PDF")
     for hoja in reversed(PdfReader(io.BytesIO(r.content)).pages):  # el cuadro va al final; el índice, al principio, repite su nombre
         texto = hoja.extract_text()
         if CUADRO.search(texto):
@@ -84,24 +104,27 @@ def escribe(informe, puestos):
 
 
 def main():
-    avisos, d = [], guardado()
+    avisos, notas, d = [], [], guardado()
     try:
         r = httpx.get(LISTA, timeout=60, follow_redirects=True)
         r.raise_for_status()
         lista = informes(r.text)
         if not lista:
-            raise ValueError("la lista de informes cambió")
+            raise _raro(r, "la lista de informes cambió")
         ultimo = max(lista)
         if "--desde" in sys.argv:
             escribe(lista[ultimo], historia(lista, sys.argv[sys.argv.index("--desde") + 1] + "-01"))
         elif lista[ultimo] != d["informe"]:
             escribe(lista[ultimo], d["puestos"] | _informe(lista[ultimo]))
+    except Cerrado as e:  # el dato es de cada mes: solo se avisa si ya debería haber uno más nuevo que el guardado
+        p = max(d["puestos"], default=None)
+        (avisos if not p or (hoy() - cierre(t.corre(p, -1))).days > SALE else notas).append(f"IMSS: {e}")
     except Exception as e:  # un informe que no abre no detiene lo demás: se conserva la última copia
         avisos.append(f"IMSS: {type(e).__name__}: {e}")
     p = max(guardado()["puestos"], default=None)
-    if not p or (dt.date.today() - dt.date(int(p[:4]), int(p[5:]), 28)).days > 30 + TARDA:
+    if not p or (hoy() - dt.date(int(p[:4]), int(p[5:]), 28)).days > 30 + TARDA:
         avisos.append(f"IMSS: el último dato es {p}")
-    print("IMSS hasta", p, *avisos, sep="\n  ")
+    print("IMSS hasta", p, *notas, *avisos, sep="\n  ")
     if "GITHUB_OUTPUT" in os.environ:
         with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
             fh.write("avisos=" + " | ".join(" ".join(a.split()) for a in avisos) + "\n")
