@@ -5,11 +5,10 @@ qué se conocía en cada fecha. Este módulo compara el sitio en línea con la �
 cambio en datos/revisiones.csv. Lo corre cada día .github/workflows/datos.yml.
 
     python -m app.revisiones
+    python -m app.revisiones --toca   # ¿falta guardar los datos de hoy? Lo pregunta datos.yml antes de trabajar; no necesita instalar nada
 """
 import csv, datetime as dt, json, os, sys
 from pathlib import Path
-
-import httpx
 
 RAIZ = Path(__file__).parent.parent
 SEMILLA, REGISTRO = RAIZ / "web" / "datos" / "panel.json", RAIZ / "datos" / "revisiones.csv"
@@ -74,7 +73,14 @@ def de_la_carta(panel):
         return [f"Carta: no se pudo armar, {type(e).__name__}: {e}"]
 
 
+def toca(actualizado, ahora):
+    """¿Falta guardar los datos de hoy? INEGI publica a las 6:00 del centro de México, 12:00 UTC: antes no hay nada nuevo, y después basta con una vez."""
+    sale = ahora.replace(hour=12, minute=5, second=0, microsecond=0)
+    return ahora >= sale > dt.datetime.fromisoformat(actualizado)
+
+
 def main():
+    import httpx  # aquí, para que --toca corra sin instalar nada
     ahora = dt.datetime.now(dt.timezone.utc)
     r = httpx.get(f"{SITIO}/api/panel", params=dict(revision=int(ahora.timestamp())), timeout=290)
     r.raise_for_status()
@@ -102,4 +108,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--toca" in sys.argv:
+        print("si" if toca(json.loads(SEMILLA.read_text())["estado"]["actualizado"], dt.datetime.now(dt.timezone.utc)) else "no")
+    else:
+        main()

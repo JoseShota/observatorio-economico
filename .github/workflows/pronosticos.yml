@@ -1,12 +1,13 @@
 # El sello de los pronósticos.
 # - En cada cambio: falla si alguien modificó o borró un pronóstico ya sellado, o una apuesta del cuaderno.
-# - Cada día, después de «Datos diarios»: si hay una ronda abierta la sella antes de que salga el dato, y califica lo que ya se conoce.
+# - Cada día, cuando «Datos diarios» termina de guardar y lo lanza: si hay una ronda abierta la sella antes de que salga el dato, y califica
+#   lo que ya se conoce. El horario de abajo es por si aquel falla.
 #   Son los pronósticos de inflación, del dólar, de la próxima decisión de Banxico y del PIB. Si uno falla, los demás se guardan y GitHub avisa por correo.
 #   La atestación es una firma con fecha en un registro público ajeno al repositorio; no caduca, a diferencia de la bitácora de la corrida.
 name: Pronósticos
 on:
   schedule:
-    - cron: "7 14 * * *"
+    - cron: "7 19 * * *"
   workflow_dispatch:
   push:
     branches: [main]
