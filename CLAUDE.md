@@ -25,9 +25,18 @@ Es la portada: el resumen de dos minutos, en `/`. La de otra fecha está en `/ca
 - Una regla nueva o un umbral distinto se explica primero en `docs/carta.md`.
 - Toda cifra lleva su ancla, igual que en el boletín, y `valor` la vuelve a leer. Una oración que no coincide no sale y el trabajo diario avisa.
 - Cada oración es `dato`, `lectura` o `pronostico`. Una lectura necesita un umbral escrito.
-- La conclusión no la escriben las reglas ni un modelo: es del autor y vive en `lecturas/AAAA-MM-DD.md`. No la redactes por él.
+- La conclusión no la escriben las reglas ni un modelo: es del autor, la escribe en `/cuaderno/escribir` y vive en `lecturas/AAAA-MM-DD.md`. No la redactes por él.
 - El consenso de `datos/notas.json` se agrega y no se borra: una Carta de otra fecha lo necesita.
 - `datos/decisiones.json` tiene las decisiones de Banxico con su votación y las fechas de Banxico y la Fed. Lo escribe `python -m app.decisiones`; `neutral` se cambia a mano cuando Banxico publica otro rango.
+
+## El cuaderno
+
+Donde el autor escribe sus conclusiones: `/cuaderno`, `/cuaderno/escribir` y `/cuaderno/AAAA-MM-DD`. `app/cuaderno.py` prepara el dato y las preguntas, `app/apuestas.py` califica, `app/lecturas.py` lee y guarda los archivos, y `docs/cuaderno.md` explica las cuentas.
+
+- Es un ejercicio de intuición: antes de escribir solo se enseñan hechos. Lo que interpretan las reglas sale al terminar, en `contrasta`, y una prueba lo vigila.
+- Una apuesta guardada no se edita ni se borra. `python -m app.lecturas` lo comprueba con la historia de git.
+- Lo que escribe un visitante no se guarda en el servidor. Publicar pide `CUADERNO_CLAVE` y `CUADERNO_GITHUB`; sin ellas se abre GitHub con el archivo ya escrito.
+- Los archivos de `tests/lecturas/` son textos de prueba. Ninguno va en `lecturas/`.
 
 ## Inflación por producto
 
@@ -48,6 +57,8 @@ python -m app.claves        # comprueba las claves sin mostrarlas
 python -m app.microdatos    # busca trimestres nuevos de la ENOE y años nuevos de la ENIGH
 python -m app.revisiones    # compara el sitio con la última copia y anota los cambios
 python -m app.decisiones    # guarda las decisiones nuevas de Banxico y las próximas fechas; necesita pypdf
+python -m app.lecturas      # comprueba que ninguna apuesta del cuaderno cambió desde que se guardó
+node tests/cuaderno.cjs     # recorre el cuaderno como una persona: escribe, apuesta y publica en un GitHub de mentira
 python -m app.carta 2026-11-30   # escribe la Carta de una fecha; sin fecha, la de hoy
 python -m app.boletin 2027-01   # revisa una edición del boletín y guarda sus datos
 python -m lab.sello         # vista previa de los pronósticos que toca sellar; --revisa comprueba los ya sellados

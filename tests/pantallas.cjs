@@ -11,7 +11,7 @@ const {chromium} = (() => { try { return require('playwright-core'); } catch { r
 
 const PUERTO = 8123, SITIO = `http://127.0.0.1:${PUERTO}`, CONTRASTE = 4.5, GRANDE = 3, MINIMO = 13;
 // tests/test_app.py comprueba que aquí estén todas las de app/paginas.py
-const TODAS = ['/', '/temas', '/precios', '/productos', '/tasas', '/produccion', '/empleo', '/estados', '/exterior', '/bienestar', '/mundo', '/serie/mx_inflacion', '/serie/usdmxn', '/serie/mx_pobreza', '/estados?estado=ciudad-de-mexico&indicador=desocupacion', '/productos?producto=huevo&periodo=2026-11&horizonte=periodo', '/pronosticos', '/boletin', '/aprender', '/datos', '/acerca', '/carta/2020-06-30', '/no-existe'];
+const TODAS = ['/', '/temas', '/precios', '/productos', '/tasas', '/produccion', '/empleo', '/estados', '/exterior', '/bienestar', '/mundo', '/serie/mx_inflacion', '/serie/usdmxn', '/serie/mx_pobreza', '/estados?estado=ciudad-de-mexico&indicador=desocupacion', '/productos?producto=huevo&periodo=2026-11&horizonte=periodo', '/pronosticos', '/boletin', '/aprender', '/cuaderno', '/cuaderno/escribir', '/cuaderno/escribir?dato=mx_exportaciones', '/cuaderno/2026-11-30', '/datos', '/acerca', '/carta/2020-06-30', '/no-existe'];
 TODAS.push('/consulta', '/consulta?q=salario', '/aprender/ejemplos', '/aprender/inflacion', '/aprender/tasa-de-banxico', '/aprender/dolar', '/aprender/actividad', '/aprender/desocupacion', '/aprender/consumo', '/aprender/inversion',
   '/aprender/fabricas', '/aprender/salario', '/aprender/petroleo', '/aprender/tasa-de-la-fed', '/aprender/industria-de-eua');
 const PAGINAS = process.argv.includes('--solo') ? process.argv[process.argv.indexOf('--solo') + 1].split(',') : TODAS;
@@ -88,7 +88,7 @@ async function abre(contexto, ruta, {ancho, tema}) {
   } finally { await p.close(); }
 }
 
-(async () => {
+async function recorre() {
   if (carpeta) fs.mkdirSync(carpeta, {recursive: true});
   const servidor = spawn(process.env.PYTHON || 'python', ['-m', 'uvicorn', 'tests.pantallas:app', '--port', PUERTO, '--log-level', 'warning'], {stdio: ['ignore', 'inherit', 'inherit']});
   let mal = 0;
@@ -114,4 +114,7 @@ async function abre(contexto, ruta, {ancho, tema}) {
     console.log(mal ? `${mal} fallas` : `${PAGINAS.length} páginas en ${CASOS.length} pantallas, sin fallas`);
   } finally { servidor.kill(); }
   process.exitCode = mal ? 1 : 0;
-})().catch(e => { console.error(e.message); process.exit(1); });
+}
+
+if (require.main === module) recorre().catch(e => { console.error(e.message); process.exit(1); });
+else module.exports = {chromium, revisa: p => p.evaluate(revisa, {CONTRASTE, GRANDE, MINIMO})}; // también la usa tests/cuaderno.cjs
