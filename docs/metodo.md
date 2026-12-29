@@ -50,6 +50,7 @@ npm install --no-save playwright-core && node tests/pantallas.cjs   # abre cada 
 - El componente de cada producto del INPC se dedujo de los documentos de INEGI y se comprobó contra sus índices oficiales. En la canasta de consumo mínimo, dos de los 170 productos se dedujeron igual (claves 130 y 143).
 - Qué parte de la inflación explica cada producto solo se da en el cambio anual. En un mes o una quincena las alzas y las bajas se cancelan en buena parte, y unos cuantos productos pasan de 100 %: ahí se muestran puntos.
 - Los pronósticos propios usan la historia de los precios; a 12 meses, dos de los cinco modelos miran también el tipo de cambio y la tasa de Banxico. Casi todos regresan a lo normal de los últimos diez años, ninguno conoce la meta de 3 % y ninguno vio venir el alza de 2022.
+- Del dólar nadie ha sabido más que suponer que no cambia: lo que sirve es la banda. De Banxico se sabe poco semanas antes y bastante en la víspera. Del PIB, solo al cerrar el trimestre; y en 2020 la encuesta supo mucho más que los modelos.
 - Una Carta de otra fecha usa los plazos habituales de publicación y los datos de hoy, que pueden traer correcciones que entonces no se conocían.
 - El historial de revisiones empieza el 26 de diciembre de 2026.
 - Las relaciones del mapa de «Aprender» son las típicas de los libros de texto, no estimaciones de este proyecto.
@@ -70,12 +71,12 @@ app/revisiones.py   historial de datos nuevos y corregidos
 app/carta.py        las reglas que escriben la Carta; app/carta_html.py la dibuja
 app/decisiones.py   decisiones de Banxico con su votación, y las fechas de Banxico y la Fed
 app/boletin.py      revisa y cierra cada edición de boletin/
-app/pronosticos.py  lee lo sellado y sus calificaciones; no calcula nada
+app/pronosticos.py  lee lo sellado y sus calificaciones; no calcula nada. app/variables.py, lo del dólar, Banxico y el PIB
 app/sitio.py        el marco de todas las páginas; app/dibujo.py, sus gráficas y la regla
 app/cotiza.py       la cinta de cotizaciones, las claves cortas y el buscador
 app/temas.py        Temas y sus seis páginas; app/renglones.py, una serie en un renglón
 app/serie_html.py   la página de cada serie; productos_html.py, estados_html.py y mundo_html.py, las suyas
-app/pronosticos_html.py  la página de Pronósticos
+app/pronosticos_html.py  la página de Pronósticos; variables_html.py, las del dólar, Banxico y el PIB
 app/aprender.py     las cinco preguntas, el mapa y los ejemplos; app/glosario.py, las palabras
 app/datos.py        la página de datos; app/acerca.py, la de quién lo hace
 app/compartir.py    la imagen que sale al compartir cada página
@@ -85,6 +86,7 @@ datos/notas.json    consenso y análisis con fecha; se escriben a mano
 lecturas/           la conclusión del autor sobre una Carta; se escribe a mano
 lab/                banco de pruebas: qué se sabía en cada fecha, sello, métricas y calificación
 lab/inflacion/      modelos propios de inflación, sus insumos y sus fichas
+lab/variables/      lo mismo para el dólar, las decisiones de Banxico y el PIB
 pronosticos/        pronósticos sellados y sus resultados; los escribe GitHub Actions
 ```
 

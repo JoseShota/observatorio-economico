@@ -24,7 +24,7 @@ La portada del 28 de diciembre de 2026, con datos de INEGI. Lo hace [José Busta
 
 ## Los pronósticos se guardan antes de que salga el dato
 
-GitHub Actions guarda y firma cada pronóstico de inflación, y una revisión falla si alguien cambia el archivo después. Cuando INEGI publica, el pronóstico se califica junto a la encuesta de Banxico y a una regla simple, el promedio del mismo mes en los cinco años previos.
+GitHub Actions guarda y firma cada pronóstico, y una revisión falla si alguien cambia el archivo después. Cuando INEGI publica, el pronóstico se califica junto a la encuesta de Banxico y a una regla simple, el promedio del mismo mes en los cinco años previos.
 
 El primero fue el de diciembre de 2026. Se guardó el 28 de diciembre, diez días antes de la fecha del dato, y dice 0.46 % en el mes; la encuesta esperaba 0.41 %. [Así le fue](https://observatorio-economico-nine.vercel.app/pronosticos). Cualquiera puede comprobar la firma:
 
@@ -33,6 +33,12 @@ gh attestation verify pronosticos/sellados/2026-12/inflacion_mes--promedio.json 
 ```
 
 También hay un historial reconstruido desde 2005, que no es lo mismo que haberlo guardado entonces. En esos 263 meses el error típico (RECM) es de 0.094 puntos para el pronóstico propio, 0.097 para la encuesta y 0.271 para la regla simple. La ventaja sobre la encuesta puede ser azar. Están las [calificaciones completas](pronosticos/README.md) y las [reglas](lab/README.md), que se fijaron antes de ver los resultados.
+
+Con las mismas reglas se pronostican otras tres cosas. Sus resultados, también los malos, están [en una tabla](pronosticos/variables.md):
+
+- **[El dólar](https://observatorio-economico-nine.vercel.app/pronosticos/dolar).** Nadie le ha ganado con claridad a suponer que no cambia, así que la página enseña sobre todo cuánto podría moverse.
+- **[La próxima decisión de Banxico](https://observatorio-economico-nine.vercel.app/pronosticos/banxico).** Da la probabilidad de que baje, deje igual o suba su tasa.
+- **[El PIB del trimestre](https://observatorio-economico-nine.vercel.app/pronosticos/pib).** Al cerrar el trimestre se equivoca 17 % menos que una regla simple, sin contar 2020 ni 2021.
 
 ## Cómo se comprueba lo demás
 

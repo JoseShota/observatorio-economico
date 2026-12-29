@@ -87,6 +87,130 @@ Un cambio se anota al final, con fecha y motivo.
 - **Qué cuenta como mejor.** La prueba de Diebold y Mariano con la corrección de Harvey, Leybourne y Newbold, igual que en la inflación: sobre el error al cuadrado en el dólar y el PIB, y sobre el RPS en las decisiones. Con p menor que 0.05 la diferencia es difícil de atribuir al azar.
 - **La encuesta y los modelos no saben lo mismo.** Los especialistas contestan en la segunda mitad del mes y los modelos del dólar usan el último día. Eso favorece a los modelos. Para medir cuánto, se repite la regla simple del dólar con el FIX del día 20 y se reporta en su ficha; no compite.
 
+## Fichas
+
+La tabla completa y al día está en [`pronosticos/variables.md`](../../pronosticos/variables.md); estas cifras son del 29 de diciembre de 2026. Todo es historial reconstruido: qué habría dicho cada modelo con lo que se sabía entonces. Lo sellado se cuenta aparte.
+
+### El dólar
+
+La raíz del error cuadrático medio, en porcentaje, desde enero de 2008.
+
+| Error | Sin cambio | Encuesta de Banxico | Paridad de tasas | Poder de compra | Promedio | Banda de 80 % |
+|---|---:|---:|---:|---:|---:|---:|
+| Mes siguiente (227 meses) | 2.364 | 3.130 | 2.371 | 2.361 | 2.361 | contuvo 80 de 100 |
+| A 12 meses (226 meses) | 11.167 | 11.478 | 11.394 | 11.146 | 10.785 | contuvo 73 de 100 |
+
+- **Nadie le gana a suponer que el dólar no cambia.** Es lo que se esperaba. A 12 meses el promedio se equivoca 3 % menos, y esa diferencia puede ser azar.
+- **La ventaja sobre la encuesta en el mes siguiente es casi toda de fecha.** El promedio se equivoca 25 % menos, pero sabe el último FIX del mes y los especialistas contestan antes. Con el FIX del día 20, la regla simple tiene un error de 3.080, casi el de la encuesta. A 12 meses la fecha pesa poco: 11.350 con el FIX del día 20.
+- **La banda es lo útil.** A un mes ha contenido lo que promete. A 12 meses se queda corta, y casi tres de cada cuatro veces que falló fue porque el dólar subió más: conviene leer su orilla de arriba con más cuidado que la de abajo.
+
+**Paridad de tasas**
+
+- **Para qué sirve.** Es, más o menos, el precio al que hoy se puede cerrar un dólar futuro. Sirve de vara a quien compara una cotización.
+- **Datos.** El FIX, la tasa objetivo de Banxico y la tasa efectiva de fondos federales de la Reserva Federal.
+- **Cuándo no usarla.** Como apuesta de hacia dónde va el peso. Con tasas más altas en México siempre dice que el peso se va a depreciar, y desde 2020 el dólar ha estado en promedio 6 % abajo de lo que decía.
+
+**Poder de compra**
+
+- **Para qué sirve.** Recordar si el peso está caro o barato frente a sus últimos 15 años.
+- **Datos.** El FIX, el INPC y el IPC de Estados Unidos.
+- **Cuándo no usarlo.** A un mes: es casi idéntico a no mover nada. Y cuando cambió algo de fondo en la economía, porque da por hecho que el promedio de antes sigue siendo lo normal.
+
+**Promedio**
+
+- **Para qué sirve.** Es el pronóstico oficial. Los dos modelos suelen equivocarse hacia lados distintos a 12 meses, y por eso su promedio se equivoca menos que cualquiera de los dos.
+- **Cuándo no usarlo.** En una crisis. En marzo de 2020 esperaba 19.78 pesos y el dólar promedió 22.38. Ningún modelo del dólar avisa de un salto así.
+
+### La próxima decisión de Banxico
+
+La calificación RPS, de 0 a 1, en 122 decisiones desde enero de 2012. Menos es mejor. En 60 se quedó igual, en 32 bajó y en 30 subió.
+
+| Momento | Lo de otras veces | Economía | Mercado | Bosque aleatorio | Promedio | Acertó lo más probable |
+|---|---:|---:|---:|---:|---:|---:|
+| Al terminar la reunión anterior | 0.117 | 0.115 | 0.110 | 0.120 | 0.109 | 87 de 122 |
+| En la víspera | 0.117 | 0.109 | 0.074 | 0.091 | 0.082 | 99 de 122 |
+
+- **Con semanas de anticipación se sabe poco.** El promedio le gana a la regla simple por 7 %, pero lo más probable acierta las mismas 87 veces.
+- **En la víspera se sabe bastante más**, sobre todo por los Cetes. El error baja 30 %.
+- **La encuesta es mejor cuando opina.** En las 75 decisiones en que compite tiene 0.062, contra 0.084 del promedio. La diferencia puede ser azar (p = 0.12), pero va a su favor, y las dos aciertan 60.
+- **Una probabilidad alta no es un hecho.** En la víspera, cuando el promedio le dio 80 % o más a un resultado, ese resultado ocurrió 49 de 58 veces.
+
+**Economía**
+
+- **Para qué sirve.** Ver qué haría un Banxico que reacciona a la inflación esperada, a la subyacente y a la Reserva Federal.
+- **Datos.** Las decisiones de Banxico, la inflación subyacente, la inflación esperada a 12 meses y la tasa de la Reserva Federal.
+- **Cuándo no usarlo.** Solo: no se distingue de la regla simple en ninguno de los dos momentos.
+
+**Mercado**
+
+- **Para qué sirve.** Leer lo que ya descuentan los Cetes. En la víspera es el mejor de los modelos.
+- **Datos.** Las subastas de Cetes a 28 y 91 días y la tasa objetivo.
+- **Cuándo no usarlo.** Semanas antes de la reunión, y cuando Banxico decide sorprender. El 5 de noviembre de 2026 le daba 1 % a una baja, y Banxico bajó.
+
+**Bosque aleatorio**
+
+- **Para qué sirve.** Encontrar combinaciones que un logit no ve. Agrega algo en la víspera.
+- **Datos.** Los de los dos anteriores.
+- **Cuándo no usarlo.** Justo al terminar una reunión: ahí es el peor de los cuatro. Tampoco explica por qué dice lo que dice.
+
+**Promedio**
+
+- **Para qué sirve.** Es el pronóstico oficial.
+- **Cuándo no usarlo.** Al cambiar el rumbo. Sus peores errores son la primera alza de 2015, la de febrero de 2016 y la baja de septiembre de 2013: les daba entre 3 y 7 %.
+- **Lo que quedó pendiente.** El modelo de mercado le gana al promedio en la víspera. No se cambia el pronóstico oficial por haberlo visto: elegir después de mirar la respuesta hace que cualquier modelo parezca bueno.
+
+### El PIB del trimestre en curso
+
+La raíz del error cuadrático medio, en puntos, contra la primera cifra publicada.
+
+| Muestra y momento | Lo normal | Encuesta de Banxico | Inercia | Puente | Estados Unidos | Promedio |
+|---|---:|---:|---:|---:|---:|---:|
+| Sin 2020 ni 2021, al empezar el trimestre (42) | 0.588 | 0.588 | 0.582 | 0.571 | 0.640 | 0.584 |
+| Sin 2020 ni 2021, al cerrar el trimestre (42) | 0.589 | 0.533 | 0.603 | 0.444 | 0.595 | 0.486 |
+| Todo desde 2014, al cerrar el trimestre (50) | 3.130 | 0.928 | 3.543 | 1.206 | 2.349 | 2.325 |
+
+- **Al empezar el trimestre nadie sabe nada.** Todos se equivocan casi lo mismo que quien repite el promedio de diez años.
+- **Al cerrarlo sí.** El promedio se equivoca 17 % menos que la regla simple y es difícil atribuirlo al azar. Con la encuesta la diferencia, de 9 %, puede ser azar.
+- **En la pandemia ganó la encuesta, y por mucho.** Los especialistas sabían que había un cierre; los modelos solo veían datos de dos o tres meses antes. Para el segundo trimestre de 2020, que cayó 17.3 %, la encuesta esperaba −13.2 % y el promedio −5.0 %.
+- **La banda de 80 %**, sin 2020 ni 2021, ha contenido 93 de cada 100 datos: es más ancha de lo necesario.
+
+**Inercia**
+
+- **Para qué sirve.** De vara: es lo que dice el PIB de sí mismo. Sin 2020 ni 2021 no mejora a la regla simple.
+- **Datos.** Solo el PIB.
+- **Cuándo no usarla.** Después de un golpe grande. Para el tercer trimestre de 2020 esperaba otra caída, de 5.4 %, y el PIB creció 12.0 %.
+
+**Puente**
+
+- **Para qué sirve.** Es el que más ayuda al cerrar el trimestre, igual que en el trabajo de Gálvez-Soriano.
+- **Datos.** La industria y el comercio al menudeo de México, en la edición de cada mes que guarda la OCDE.
+- **Cuándo no usarlo.** Cuando el trimestre lo deciden los servicios o el campo, que no ve.
+
+**Estados Unidos**
+
+- **Para qué sirve.** Aporta un mes más de datos que las series mexicanas y avisó de parte de la caída de 2009.
+- **Datos.** La producción industrial de Estados Unidos, también en la edición de cada mes.
+- **Cuándo no usarlo.** Solo: no le gana a la regla simple.
+
+**Promedio**
+
+- **Para qué sirve.** Es el pronóstico oficial.
+- **Cuándo no usarlo.** Cuando se sabe de un hecho que todavía no llega a los datos, como un cierre o un desastre. Ahí conviene más la encuesta.
+
+### Contra qué se comprobó
+
+- **La encuesta del dólar.** Capistrán y López-Moctezuma ([Banco de México, 2008-11](https://ideas.repec.org/p/bdm/wpaper/2008-11.html), cuadro 4) reportan un error de 0.169 pesos a un mes, de enero de 2002 a abril de 2008. En los mismos 76 meses aquí sale 0.171. No es idéntico porque ellos usan el promedio de los especialistas y este sitio la mediana.
+- **El promedio mensual del FIX**, calculado con los datos diarios, coincide con el que publica Banxico.
+- **El logit ordenado** llega al mismo máximo que un método de cálculo distinto, que no usa derivadas.
+- **Ningún modelo ve el futuro.** Una prueba cambia todos los datos posteriores a un corte por valores absurdos y comprueba que el pronóstico no se mueve.
+
+### Límites
+
+- **Las ediciones de la OCDE.** Entre octubre de 2000 y septiembre de 2006 guardó el PIB de México sin ajuste estacional. Por eso las rondas empiezan en el cuarto trimestre de 2006 y todas las ediciones de antes quedan fuera.
+- **Tres primeras cifras llegaron tarde a la OCDE.** Las del tercer trimestre de 2023, el segundo de 2025 y el cuarto de 2025 se tomaron de una edición uno o varios meses posterior, porque las anteriores no existen o no las traen. Pueden incluir ya una corrección.
+- **El INPC, la subyacente y el IPC de Estados Unidos** se usan como están hoy. No llevan ajuste estacional, así que rara vez se corrigen.
+- **La encuesta de una decisión** habla del cierre del trimestre. Cuando en él caben dos reuniones, sus probabilidades son de las dos juntas.
+
 ## Cambios
 
 | Fecha | Cambio |

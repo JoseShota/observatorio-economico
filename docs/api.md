@@ -10,8 +10,8 @@ La API es pública y no pide clave. Las direcciones van después de `https://obs
 | `/api/estados?estado=Oaxaca&formato=csv` | Desocupación e informalidad por entidad; sin `estado`, las 32 y el país |
 | `/api/canasta?periodo=2026-11&horizonte=anual&formato=csv` | Peso, variación e incidencia de cada producto del INPC. `horizonte`: `anual` o `periodo`; `canasta`: `inpc`, `consumo_minimo` o `canasta_basica` |
 | `/api/canasta/jitomate` | Historia mensual de un producto desde 2015, por nombre o clave de INEGI |
-| `/api/pronosticos?objetivo=inflacion_mes` | Pronósticos sellados antes del dato, con sus bandas, y las calificaciones de cada competidor. `objetivo`: `inflacion_mes`, `inflacion_mes_siguiente` o `inflacion_12m` |
-| `/api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv` | Historial reconstruido de cada competidor frente al dato. `momento`: `antes` o `encuesta` |
+| `/api/pronosticos?objetivo=inflacion_mes` | Pronósticos sellados antes del dato, con sus bandas, y las calificaciones de cada competidor. `objetivo`: `inflacion_mes`, `inflacion_mes_siguiente`, `inflacion_12m`, `dolar_mes`, `dolar_12m`, `decision` (la próxima de Banxico, con tres probabilidades) o `pib_trimestre`. Sin él, los tres de inflación; `otros` dice cuáles más hay |
+| `/api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv` | Historial reconstruido de cada competidor frente al dato. `momento`: `antes` o `encuesta`. El dólar solo tiene `encuesta`; en `decision`, `antes` es al terminar la reunión anterior y `encuesta`, la víspera |
 | `/api/carta?fecha=2026-11-30` | El resumen de una fecha, con cada cifra atada a su dato; sin `fecha`, el de hoy |
 | `/api/boletin` y `/api/boletin/2026-12` | Las ediciones del boletín, y una con sus datos como estaban al cierre |
 | `/api/revisiones?serie=mx_igae` | Datos nuevos y cifras corregidas, con su fecha |
