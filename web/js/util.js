@@ -4,7 +4,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCo
 const MES = 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ');
 const MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
 
-export const num = (v, d = 2) => v == null ? 's. d.' : v.toLocaleString('es-MX', {minimumFractionDigits: d, maximumFractionDigits: d}).replace('-', '−');
+export const num = (v, d = 2) => v == null ? 's. d.' : v.toLocaleString('es-MX', {minimumFractionDigits: d, maximumFractionDigits: d}).replace(/^-(?=[0.]*$)/, '').replace('-', '−'); // −0.04 con un decimal es 0.0
 
 /** Periodo legible: 2026-12-q1, 2026-Q3, 2026-11, 2026-12-24 o 2026. */
 export function per(p, largo = false) {

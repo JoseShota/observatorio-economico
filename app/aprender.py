@@ -16,15 +16,10 @@ import math
 from html import escape
 
 from app import carta, decisiones, dibujo, fichas, glosario, sitio, transforma as t
-from app.dibujo import mayus
+from app.dibujo import mayus, num
 from app.glosario import liga, pesos
 
 N = "\u00a0"  # espacio que no se corta
-
-
-def num(v, dec=2):
-    """Como `dibujo.num`, pero −0.04 con un decimal es 0.0 y no −0.0."""
-    return dibujo.num(round(v, dec) + 0.0, dec)
 
 
 # ---------------------------------------------------------------- 1. las piezas del mapa

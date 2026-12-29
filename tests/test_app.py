@@ -278,3 +278,8 @@ def test_los_dibujos_aceptan_cualquier_frecuencia_y_no_cruzan_huecos():
     assert h.count("M") - h.count("Más") == 1 and dibujo.regla(bienal)[1] and "2016" in h  # cada dos años es su paso normal, no un hueco
     meses = [[f"2026-{m:02d}", float(m)] for m in (1, 2, 3, 4, 7, 8, 9)]
     assert re.search(r'class="t0" d="([^"]+)"', dibujo.lamina([dict(datos=meses)]))[1].count("M") == 2 and re.search(r'class="serie" d="([^"]+)"', dibujo.linea(meses))[1].count("M") == 2
+
+
+def test_un_cero_no_lleva_signo_de_menos():
+    from app.dibujo import num
+    assert [num(-.04, 1), num(-.06, 1), num(-0.0), num(-10, 0)] == ["0.0", "−0.1", "0.00", "−10"]

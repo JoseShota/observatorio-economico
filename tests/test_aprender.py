@@ -307,7 +307,7 @@ def test_la_imagen_dice_lo_mismo_que_la_pagina(sitio_):
     T = a.Todo(sitio_)
     for ruta in a.RUTAS:
         x, h = compartir.tarjeta(ruta.strip("/"), sitio_), paginas.RUTAS[ruta](sitio_)
-        assert x["titulo"] == llano(re.search(r"<h1>(.*?)</h1>", h)[1]) and f"/compartir{ruta}.png" in h, ruta
+        assert llano(x["titulo"]) == llano(re.search(r"<h1>(.*?)</h1>", h)[1]) and f"/compartir{ruta}.png" in h, ruta
         if ruta != "/aprender/ejemplos":
             D = T.piezas[ruta.split("/")[2] if ruta.count("/") > 1 else T.hoy]
             assert x["cifra"] == D.n().replace("\u00a0", " ") and x["cuando"] == dibujo.mayus(D.cuando), ruta

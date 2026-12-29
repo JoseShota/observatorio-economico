@@ -23,7 +23,8 @@ def pos(p):
 
 
 def num(v, dec=2):
-    return f"{v:,.{dec}f}".replace("-", "−")
+    s = f"{v:,.{dec}f}"
+    return s.replace("-", "−") if s.strip("-0.") else s.lstrip("-")  # −0.04 con un decimal es 0.0, no −0.0
 
 
 def corto(p):

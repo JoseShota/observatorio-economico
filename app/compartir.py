@@ -174,11 +174,11 @@ def _aprender(p, panel, series):
     T, pieza = aprender.Todo(panel), p.split("/")[1] if "/" in p else None
     if pieza == "ejemplos":
         titulo, salto, fuente = aprender.salto(T)
-        return dict(titulo=titulo.replace(aprender.N, " "), cifra=f"{num(salto, 1)} %", nombre="Actividad económica, cambio en un año", cuando="Mayo de 2021", fuente=fuente, abierta=True, regla=None, lugar=None)
+        return dict(titulo=titulo, cifra=f"{num(salto, 1)} %", nombre="Actividad económica, cambio en un año", cuando="Mayo de 2021", fuente=fuente, abierta=True, regla=None, lugar=None)
     D = T.piezas[pieza or T.hoy]
     nombre = {"dolar": "Pesos por dólar", "petroleo": "Dólares por barril"}.get(D.id, D.z["nombre"] + (", cambio en un año" if D.z["anual"] else ""))
     d = _inflacion(series) if D.id == "inflacion" else _al_dia(series, panel, D.z["serie"], nombre, D.dec)
-    return d | dict(titulo=aprender.titulo(D).replace(aprender.N, " "))
+    return d | dict(titulo=aprender.titulo(D))
 
 
 def _datos(p, panel, series):
