@@ -1,6 +1,7 @@
 # El sello de los pronósticos.
 # - En cada cambio: falla si alguien modificó o borró un pronóstico ya sellado.
 # - Cada día, después de «Datos diarios»: si hay una ronda abierta la sella antes de que salga el dato, y califica lo que ya se conoce.
+#   Son los pronósticos de inflación, del dólar, de la próxima decisión de Banxico y del PIB. Si uno falla, los demás se guardan y GitHub avisa por correo.
 #   La atestación es una firma con fecha en un registro público ajeno al repositorio; no caduca, a diferencia de la bitácora de la corrida.
 name: Pronósticos
 on:
@@ -48,6 +49,7 @@ jobs:
         run: python -m lab.sello
       - run: python -m lab.sello --revisa
       - run: python -m lab.califica
+      - run: python -m lab.variables.motor
       - name: Guardar cambios
         run: |
           git config user.name "github-actions[bot]"
@@ -57,7 +59,14 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
       - name: Firmar los sellos nuevos
-        if: steps.sello.outputs.ronda != ''
+        if: steps.sello.outputs.nuevos != ''
         uses: actions/attest@v4
         with:
-          subject-path: pronosticos/sellados/${{ steps.sello.outputs.ronda }}/*.json
+          subject-path: ${{ steps.sello.outputs.nuevos }}
+      - name: Avisar si algo falló
+        if: steps.sello.outputs.avisos != ''
+        env:
+          AVISOS: ${{ steps.sello.outputs.avisos }}
+        run: |
+          echo "::error::$AVISOS"
+          exit 1

@@ -73,19 +73,20 @@ def banda(valor, previas, escala, o):
     return {n: [round(pon(-w), 4), round(pon(w), 4)] for n, w in ancho.items()}
 
 
-def recorre(tema, momento, datos):
-    """{(objetivo, competidor): [pronósticos]}, una fila por ronda y en orden, cada una con lo que se sabía en su corte."""
+def recorre(tema, momento, datos, solo=None):
+    """{(objetivo, competidor): [pronósticos]}, una fila por ronda y en orden, cada una con lo que se sabía en su corte. Con `solo` basta esa ronda si ninguna
+    banda sale de las anteriores."""
     m = TEMAS[tema]
     parejas = [(o, r) for o, x in m.OBJETIVOS.items() for r, y in x["rivales"].items() if momento in x["momentos"] and momento in y.get("momentos", x["momentos"])]
     filas = {x: [] for x in parejas}
-    for ronda in m.rondas(datos, momento):
+    for ronda in [solo] if solo and all(map(probable, m.OBJETIVOS.values())) else m.rondas(datos, momento):
         d = m.visto(datos, ronda, momento)
         for (objetivo, rival), previas in filas.items():
             o = OBJETIVOS[objetivo]
             v, p = o["rivales"][rival]["calcula"](d), m.periodo(ronda, o)
             if v is None:
                 continue
-            x = dict(objetivo=objetivo, rival=rival, momento=momento, ronda=ronda, corte=m.corte(datos, ronda, momento), periodo=p, valor=[round(y, 4) for y in v] if probable(o) else round(v, 4),
+            x = dict(objetivo=objetivo, rival=rival, momento=momento, ronda=ronda, corte=min(m.corte(datos, ronda, momento), datos["hoy"]), periodo=p, valor=[round(y, 4) for y in v] if probable(o) else round(v, 4),
                      bandas=None, observado=m.observado(datos, p))
             if not probable(o):
                 errores = [(y["error"], y["escala"]) for y in previas if y["error"] is not None and y["periodo"] <= d["conocido"]]
@@ -235,7 +236,7 @@ def arma(panel, ahora, codigo=None, corrida=None, **copias):
     for tema, m in TEMAS.items():
         for ronda, momento, desde in m.ventanas(datos, panel, hoy):
             usados = m.visto(datos, ronda, momento)["insumos"]
-            for (objetivo, rival), filas in recorre(tema, momento, datos).items():
+            for (objetivo, rival), filas in recorre(tema, momento, datos, ronda).items():
                 if not filas or filas[-1]["ronda"] != ronda:
                     continue
                 o, x = OBJETIVOS[objetivo], filas[-1]

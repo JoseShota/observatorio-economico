@@ -4,10 +4,10 @@
     python -m lab.sello --revisa   # falla si algún archivo sellado cambió o se borró
     python -m lab.sello --repite pronosticos/sellados/2026-12/inflacion_mes--encuesta.json   # vuelve a calcularlo con los datos de entonces
 
-Cada mes hay dos ventanas para sellar. La primera va del INPC del mes anterior a la primera quincena; la segunda, de la encuesta
-de Banxico al INPC del mes. Una ventana que se pasó no se sella después: queda el hueco.
+La inflación tiene dos ventanas al mes. La primera va del INPC del mes anterior a la primera quincena; la segunda, de la encuesta
+de Banxico al INPC del mes. Las del dólar, Banxico y el PIB están en lab/variables/. Una ventana que se pasó no se sella después: queda el hueco.
 """
-import datetime as dt, json, os, re, subprocess, sys
+import datetime as dt, json, os, re, subprocess, sys, traceback
 from pathlib import Path
 
 from app import revisiones, transforma as t
@@ -119,6 +119,9 @@ def invalidos(carpeta=None):
 def repite(x, raiz=revisiones.RAIZ):
     """El mismo pronóstico, recalculado con la copia de los datos que había en el commit que lo selló."""
     copia = lambda ruta, **k: subprocess.run(["git", "-C", str(raiz), "show", f"{x['codigo']}:{ruta}"], capture_output=True, text=True, **k).stdout
+    if x["objetivo"] not in rivales.OBJETIVOS:
+        archivos = {k: copia(f"datos/{a}.json", check=True) for k, a in dict(variables="variables", fotos="pib_fotos", decisiones="decisiones").items()}
+        return _motor().arma(json.loads(copia("web/datos/panel.json", check=True)), dt.datetime.fromisoformat(x["sellado"]), **archivos)[nombre(x)]
     # Los sellos anteriores a cada modelo no tenían su archivo y no lo usan.
     vacio = '{"periodos":[],"indices":{}}'
     componentes, clases = copia("datos/inpc_componentes.json") or vacio, copia("datos/inpc_clases.json") or vacio
@@ -126,11 +129,20 @@ def repite(x, raiz=revisiones.RAIZ):
     return arma(json.loads(copia("web/datos/panel.json", check=True)), dt.datetime.fromisoformat(x["sellado"]), cambios=cambios, componentes=componentes, clases=clases)[nombre(x)]
 
 
+def _motor():
+    from lab.variables import motor  # él importa este archivo
+    return motor
+
+
+def numeros(x):
+    """Todas las cifras de un pronóstico: el punto y sus bandas, o las tres probabilidades de una decisión."""
+    return [*(x["valor"].values() if isinstance(x["valor"], dict) else [x["valor"]]), *(v for b in (x["bandas"] or {}).values() for v in b)]
+
+
 def main():
     if "--repite" in sys.argv:
         x = _abre(Path(sys.argv[-1]))
         y = repite(x)
-        numeros = lambda s: [s["valor"], *(v for b in (s["bandas"] or {}).values() for v in b)]
         igual = len(numeros(x)) == len(numeros(y)) and all(abs(a - b) < 2e-4 for a, b in zip(numeros(x), numeros(y)))  # otro procesador puede mover el cuarto decimal
         print(f"sellado: {x['valor']} {x['bandas']}", f"repetido: {y['valor']} {y['bandas']}", "coinciden" if igual else "NO coinciden", sep="\n")
         sys.exit(not igual)
@@ -141,18 +153,25 @@ def main():
     env = os.environ
     en_actions = env.get("GITHUB_ACTIONS") == "true" and env.get("GITHUB_REF") == "refs/heads/main"
     corrida = f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}" if en_actions else None
-    sellos = arma(versiones.panel(), dt.datetime.now(dt.timezone.utc), env.get("GITHUB_SHA") if en_actions else None, corrida)
+    panel, ahora, sellos, fallas = versiones.panel(), dt.datetime.now(dt.timezone.utc), {}, []
+    for que, f in (("inflación", arma), ("dólar, Banxico y PIB", _motor().arma)):
+        try:
+            sellos |= f(panel, ahora, env.get("GITHUB_SHA") if en_actions else None, corrida)
+        except Exception as e:  # una falla en unos no debe dejar sin sello a los otros: la ventana puede cerrarse mañana
+            traceback.print_exc()
+            fallas.append(f"No se pudo armar el sello de {que}: {type(e).__name__}: {e}.")
     print("Se puede sellar:" if sellos else "Hoy no hay ninguna ventana abierta.")
     for ruta, x in sellos.items():
         print(f"  {ruta}: {x['valor']} {x['unidad']} para {x['periodo']}", f"80 %: {x['bandas']['80']}" if x["bandas"] else "sin banda")
-    if not en_actions:
-        print("Vista previa: los sellos solo se guardan desde GitHub Actions en main.")
-        return
-    nuevos = guarda(sellos)
-    print(f"{len(nuevos)} sellos nuevos")
-    if nuevos and "GITHUB_OUTPUT" in env:
+    nuevos = guarda(sellos) if en_actions else []
+    print(f"{len(nuevos)} sellos nuevos" if en_actions else "Vista previa: los sellos solo se guardan desde GitHub Actions en main.")
+    if en_actions and "GITHUB_OUTPUT" in env:
         with open(env["GITHUB_OUTPUT"], "a") as fh:
-            fh.write(f"ronda={nuevos[0].split('/')[0]}\n")
+            if nuevos:
+                fh.write("\n".join(["nuevos<<FIN", *(f"pronosticos/sellados/{r}" for r in nuevos), "FIN", ""]))
+            fh.write(f"avisos={' '.join(' '.join(fallas).split())}\n")
+    if fallas and not en_actions:
+        sys.exit("\n".join(fallas))
 
 
 if __name__ == "__main__":
