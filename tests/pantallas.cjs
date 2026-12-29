@@ -1,0 +1,112 @@
+// Abre cada página en celular y en computadora, en tema claro y oscuro, y falla si algo no se puede leer:
+// un desborde a lo ancho, un texto con poco contraste o muy chico, un hueco como «undefined» o un error de JavaScript.
+//
+//     npm install --no-save playwright-core && node tests/pantallas.cjs     # usa el Chrome instalado
+//     node tests/pantallas.cjs --fotos carpeta                              # guarda además una imagen de cada una
+//
+// Pide las dependencias de requirements.txt. PYTHON y CHROME cambian el intérprete y el navegador.
+const {spawn} = require('child_process'), fs = require('fs');
+const {chromium} = (() => { try { return require('playwright-core'); } catch { return require('playwright'); } })();
+
+const PUERTO = 8123, SITIO = `http://127.0.0.1:${PUERTO}`, CONTRASTE = 4.5, GRANDE = 3, MINIMO = 10;
+const SECCIONES = ['hoy', 'leer', 'precios', 'productos', 'monetaria', 'produccion', 'empleo', 'externo', 'bienestar', 'estados', 'mundo', 'laboratorio', 'datos'];
+const PAGINAS = [...SECCIONES.map(s => `/#${s}`), '/boletin', '/carta', '/carta/2020-06-30'];
+const CASOS = [380, 1440].flatMap(ancho => ['light', 'dark'].map(tema => ({ancho, tema})));
+const carpeta = process.argv.includes('--fotos') && process.argv[process.argv.indexOf('--fotos') + 1];
+
+/** Corre dentro de la página y devuelve lo que no se puede leer. */
+function revisa({CONTRASTE, GRANDE, MINIMO}) {
+  const fallas = [], lienzo = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+  const color = c => { // el navegador traduce cualquier forma de escribir un color
+    lienzo.clearRect(0, 0, 1, 1); lienzo.fillStyle = c; lienzo.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = lienzo.getImageData(0, 0, 1, 1).data;
+    return [r, g, b, a / 255];
+  };
+  const encima = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+  const luz = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const contraste = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  const fondo = e => {
+    const capas = [];
+    for (; e; e = e.parentElement) { const c = color(getComputedStyle(e).backgroundColor); if (c[3]) capas.push(c); if (c[3] === 1) break; }
+    return capas.reduceRight((abajo, c) => encima(c, abajo), color(matchMedia('(prefers-color-scheme: dark)').matches && !capas.some(c => c[3] === 1) ? '#000' : '#fff'));
+  };
+  const ancho = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > ancho) {
+    const culpable = [...document.querySelectorAll('body *')].find(e => e.getBoundingClientRect().right > ancho + 1 && !e.closest('.scroll, .tabla'));
+    fallas.push(`se desborda a ${document.documentElement.scrollWidth} px${culpable ? ` por <${culpable.tagName.toLowerCase()} class="${culpable.getAttribute('class') || ''}">` : ''}`);
+  }
+  const vistos = new Set(), textos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (textos.nextNode()) {
+    const t = textos.currentNode.data.trim(), e = textos.currentNode.parentElement;
+    if (!t || e.closest('script, style, noscript, template') || !e.checkVisibility({opacityProperty: true, visibilityProperty: true})) continue;
+    if (/\b(undefined|NaN|null|Infinity)\b|\[object/.test(t)) fallas.push(`hueco: «${t.slice(0, 60)}»`);
+    const s = getComputedStyle(e), px = parseFloat(s.fontSize), tinta = color(e.closest('svg') ? s.fill : s.color), clave = [s.color, s.fill, px, s.fontWeight, e.tagName, e.className.baseVal ?? e.className].join();
+    if (vistos.has(clave)) continue;
+    vistos.add(clave);
+    const abajo = fondo(e), hay = contraste(encima(tinta, abajo), abajo), pide = px >= 24 || px >= 18.66 && +s.fontWeight >= 700 ? GRANDE : CONTRASTE;
+    if (hay < pide) fallas.push(`contraste de ${hay.toFixed(1)} a 1 en «${t.slice(0, 40)}»`);
+    if (px < MINIMO) fallas.push(`letra de ${px} px en «${t.slice(0, 40)}»`);
+  }
+  if (!document.querySelector('h1')) fallas.push('no tiene título');
+  return [...new Set(fallas)];
+}
+
+/** Una página mala a propósito: si la revisión no encuentra sus cinco fallas, no sirve de nada que las demás salgan limpias. */
+async function control(contexto) {
+  const p = await contexto.newPage();
+  await p.setContent('<body style="background:#fff"><p style="width:3000px">ancho</p><p style="color:#aaa">pálido</p><p style="font-size:7px">chico</p><p>undefined</p>');
+  const fallas = (await p.evaluate(revisa, {CONTRASTE, GRANDE, MINIMO})).join('; ');
+  await p.close();
+  for (const debe of ['se desborda', 'contraste de 2.3', 'letra de 7 px', 'hueco', 'no tiene título']) if (!fallas.includes(debe)) throw Error(`la revisión no detecta «${debe}»: ${fallas}`);
+}
+
+async function espera(servidor) {
+  for (let i = 0; i < 100; i++) {
+    if (servidor.exitCode !== null) throw Error('el servidor no arrancó');
+    try { if ((await fetch(`${SITIO}/api/panel`)).ok) return; } catch { /* todavía no */ }
+    await new Promise(r => setTimeout(r, 200));
+  }
+  throw Error('el servidor no respondió en veinte segundos');
+}
+
+async function abre(contexto, ruta, {ancho, tema}) {
+  const p = await contexto.newPage(), errores = [];
+  p.on('pageerror', e => errores.push(`error de JavaScript: ${e.message}`));
+  p.on('response', r => r.status() >= 400 && r.url().startsWith(SITIO) && errores.push(`${r.status()} en ${r.url()}`));
+  try {
+    await p.goto(SITIO + ruta, {waitUntil: 'networkidle'});
+    await p.evaluate(() => document.fonts.ready);
+    if (carpeta) await p.screenshot({path: `${carpeta}/${ruta.replace(/[^\w-]+/g, '') || 'hoy'}-${ancho}-${tema}.png`, fullPage: true});
+    return [...errores, ...await p.evaluate(revisa, {CONTRASTE, GRANDE, MINIMO})];
+  } catch (e) {
+    return [...errores, e.message.split('\n')[0]];
+  } finally { await p.close(); }
+}
+
+(async () => {
+  if (carpeta) fs.mkdirSync(carpeta, {recursive: true});
+  const servidor = spawn(process.env.PYTHON || 'python', ['-m', 'uvicorn', 'tests.pantallas:app', '--port', PUERTO, '--log-level', 'warning'], {stdio: ['ignore', 'inherit', 'inherit']});
+  let mal = 0;
+  try {
+    await espera(servidor);
+    const navegador = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {channel: process.env.CI ? 'chrome' : undefined});
+    const pendientes = CASOS.flatMap(caso => PAGINAS.map(ruta => ({ruta, caso})));
+    const contextos = new Map(await Promise.all(CASOS.map(async c => {
+      const x = await navegador.newContext({viewport: {width: c.ancho, height: 900}, colorScheme: c.tema, reducedMotion: 'reduce'});
+      await x.route('**/api/**', r => r.continue()); // sin memoria del navegador: sus renovaciones en segundo plano nunca se dan por terminadas
+      x.setDefaultTimeout(15000);
+      return [c, x];
+    })));
+    await control(contextos.get(CASOS[0]));
+    await Promise.all([1, 2, 3, 4].map(async () => { // cuatro a la vez
+      for (let x; x = pendientes.shift();) {
+        const fallas = await abre(contextos.get(x.caso), x.ruta, x.caso);
+        mal += fallas.length;
+        for (const f of fallas) console.log(`${x.ruta}  ${x.caso.ancho} px, ${x.caso.tema === 'dark' ? 'oscuro' : 'claro'}: ${f}`);
+      }
+    }));
+    await navegador.close();
+    console.log(mal ? `${mal} fallas` : `${PAGINAS.length} páginas en ${CASOS.length} pantallas, sin fallas`);
+  } finally { servidor.kill(); }
+  process.exitCode = mal ? 1 : 0;
+})().catch(e => { console.error(e.message); process.exit(1); });

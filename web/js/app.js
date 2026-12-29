@@ -1,16 +1,19 @@
 // Arranque: muestra la última copia guardada y la cambia por datos en vivo en cuanto responde el servidor.
 import {$, num, per} from './util.js';
 import {limpia} from './grafica.js';
-import {VISTAS, TEMAS, rango} from './vistas.js';
+import {rango} from './comunes.js';
+import {hoy} from './hoy.js';
+import {TEMAS, tema} from './temas.js';
+import {estados} from './estados.js';
+import {mundo} from './mundo.js';
+import {datos} from './datos.js';
 import {aprender, detiene} from './aprender.js';
 import {boletin, enRuta} from './boletin.js';
 import {productos} from './productos.js';
 import {laboratorio} from './laboratorio.js';
 
-VISTAS.leer = aprender;
-VISTAS.boletin = boletin;
-VISTAS.productos = productos;
-VISTAS.laboratorio = laboratorio;
+// cada página vive en su archivo; aquí solo se junta su dirección con la función que la dibuja
+const VISTAS = {hoy, leer: aprender, boletin, productos, estados, mundo, laboratorio, datos, ...Object.fromEntries(Object.keys(TEMAS).map(k => [k, tema(k)]))};
 const MENU = [['hoy', 'Hoy'], ['boletin', 'Boletín'], ['leer', 'Cómo leerla'], ...Object.entries(TEMAS).flatMap(([k, t]) => [[k, t[0]], ...(k === 'precios' ? [['productos', 'Por producto']] : [])]), ['estados', 'Por estado'], ['mundo', 'Mundo'], ['laboratorio', 'Laboratorio'], ['datos', 'Datos']];
 const MIN = 60 * 1000, RENUEVA = 10 * MIN;
 let P, S = {}, vivo = false, espera = null;

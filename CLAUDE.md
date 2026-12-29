@@ -41,6 +41,7 @@ Si INEGI cambia la canasta, `python -m app.canasta` conserva la última copia y 
 pip install -r requirements.txt -r requirements-lab.txt pytest   # lo de lab/ va aparte: la página no lo usa
 python -m pytest            # pruebas sin red
 python -m pytest -m red     # contra INEGI
+node tests/pantallas.cjs    # abre todas las páginas a 380 y 1440 px, en claro y oscuro; antes, npm install --no-save playwright-core
 python -m app.panel         # arma el panel y actualiza la copia inicial
 python -m app.canasta       # guarda los índices nuevos de los 292 productos del INPC
 python -m app.claves        # comprueba las claves sin mostrarlas
@@ -65,11 +66,11 @@ La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/
 
 ## Despliegue
 
-Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y guarda datos nuevos y revisiones; `pronosticos.yml` revisa a diario si toca sellar o calificar y también guarda en `main`; `pruebas.yml` corre con cada cambio.
+Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y guarda datos nuevos y revisiones; `pronosticos.yml` revisa a diario si toca sellar o calificar y también guarda en `main`; `pruebas.yml` corre con cada cambio, con las pruebas y la revisión de pantallas.
 
 ## Interfaz
 
-Módulos de JavaScript sin dependencias. Colores y tipografía en `web/css/estilos.css`: una serie es `--s1`, la segunda `--s2`, la tercera `--s3`. Nunca dos ejes verticales en una gráfica. Todo debe leerse a 380 px de ancho y en tema oscuro. Los textos que vienen de datos pasan por `esc()`.
+Módulos de JavaScript sin dependencias: un archivo por página en `web/js/`, lo que comparten en `comunes.js` y la lista de páginas en `app.js`. Colores y tipografía en `web/css/estilos.css`: una serie es `--s1`, la segunda `--s2`, la tercera `--s3`. Nunca dos ejes verticales en una gráfica. Todo debe leerse a 380 px de ancho y en tema oscuro. Los textos que vienen de datos pasan por `esc()`. `tests/pantallas.cjs` falla si algo se desborda, tiene un contraste menor a 4.5, mide menos de 10 px o muestra un hueco. Una página nueva se agrega a su lista.
 
 ## Lo que sigue
 
