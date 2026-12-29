@@ -17,6 +17,8 @@ Se ve como un diario financiero de los noventa: papel beige, letra de periódico
 | Qué pasó esta semana en la economía | [La Carta](https://observatorio-economico-nine.vercel.app), en la portada. Se lee en dos minutos y se escribe sola con los datos del día. |
 | Si 4.68 % de inflación es mucho | [Precios](https://observatorio-economico-nine.vercel.app/precios). Cada cifra va sobre una regla con sus últimos diez años. |
 | Qué productos empujan la inflación | [Por producto](https://observatorio-economico-nine.vercel.app/productos). Los 292 de la canasta, con lo que aporta cada uno. |
+| Qué sectores empujan a la economía | [PIB por sector](https://observatorio-economico-nine.vercel.app/sectores). Los veinte, con los puntos que puso o quitó cada uno. |
+| Si el gobierno gasta más de lo que recibe | [Finanzas públicas](https://observatorio-economico-nine.vercel.app/finanzas). Ingresos, gasto, déficit, intereses y deuda, como parte del PIB. |
 | Cómo está el empleo en tu estado | [Por estado](https://observatorio-economico-nine.vercel.app/estados). Desocupación e informalidad, por trimestre desde 2023. |
 | Cuándo regresa la inflación a la meta, qué tasa pediría una regla o si te alcanzó el aumento | [Herramientas](https://observatorio-economico-nine.vercel.app/herramientas). Nueve preguntas con sus supuestos a la vista, para que los muevas. |
 | Qué se sabía cuando se tomó una decisión | [Qué cambió](https://observatorio-economico-nine.vercel.app/datos#cambios). Cada corrección de una fuente queda anotada con su fecha. |
@@ -43,7 +45,7 @@ Con las mismas reglas se pronostican otras tres cosas. Sus resultados, también 
 
 ## Cómo se comprueba lo demás
 
-- Lo que se calcula aquí lleva una prueba contra lo publicado. La informalidad y la desocupación por estado se comparan con 15 boletines de INEGI; la inflación por producto, con seis boletines y con la incidencia oficial de cada componente.
+- Lo que se calcula aquí lleva una prueba contra lo publicado. La informalidad y la desocupación por estado se comparan con 15 boletines de INEGI; la inflación por producto, con seis boletines y con la incidencia oficial de cada componente; el PIB por sector, con los veinte del boletín, y las finanzas públicas, con el cuadro de Hacienda.
 - La Carta la escriben [reglas públicas](docs/carta.md). Cada cifra se vuelve a leer de su fuente, y la oración que no coincide no sale.
 - Las [herramientas](docs/herramientas.md) dicen su método y sus umbrales. La inflación por nivel de ingreso, por ejemplo, suma la que publica INEGI y usa el gasto de la ENIGH tal como sale en su boletín.
 - Si una fuente no responde, el hueco se queda o se usa otro organismo, y la página lo dice.

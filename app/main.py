@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, cuaderno, cuaderno_html, herramientas, lecturas, paginas, panel as p, revisiones as registro, serie_html, sitio, transforma as t, variables
+from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, cuaderno, cuaderno_html, herramientas, lecturas, paginas, panel as p, revisiones as registro, sectores_html, serie_html, sitio, transforma as t, variables
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -54,6 +54,13 @@ def consulta_estados(estado=None, desde=None, hasta=None):
                        for x in filas for n, q in enumerate(e["periodos"]) if (not desde or q >= desde) and (not hasta or q <= hasta + "~")])
 
 
+def por_sector(periodo=None):
+    X = p.panel().get("sectores")
+    if not X:
+        raise KeyError("El PIB por sector no está disponible en este momento.")
+    return sectores_html.cuenta(X, periodo)
+
+
 # ---------------------------------------------------------------- MCP
 mcp = MCPServer("Observatorio económico de México", instructions=(
     "Series oficiales de la economía mexicana y de sus principales socios. Empieza por `panorama` o `catalogo`. "
@@ -63,7 +70,7 @@ mcp = MCPServer("Observatorio económico de México", instructions=(
 @mcp.tool()
 def catalogo(tema: str | None = None) -> list[dict]:
     """Lista las series: id, nombre, unidad, frecuencia, fuente, último dato, qué mide, cómo se lee y sus advertencias.
-    Temas: precios, monetaria, produccion, empleo, externo, bienestar."""
+    Temas: precios, monetaria, produccion, empleo, externo, finanzas, bienestar."""
     return [ficha(s) for s in p.panel()["series"] if not tema or s["tema"] == tema]
 
 
@@ -81,6 +88,13 @@ def estados(estado: str | None = None, periodo: str | None = None) -> dict:
     Sin `estado`: todas las entidades en `periodo` (2026-Q3) o en el último disponible. Con `estado` (nombre o clave de INEGI): su historia completa."""
     q = periodo or (None if estado else p.panel()["estados"]["periodos"][-1])
     return consulta_estados(estado, q, q)
+
+
+@mcp.tool()
+def sectores(periodo: str | None = None) -> dict:
+    """Qué sectores empujan o frenan el PIB: para cada uno de los veinte, su peso en el PIB de un año antes (%), su cambio en un año (%) y los puntos que puso al crecimiento.
+    Cifras originales, sin ajuste estacional ni inflación, por trimestre desde 2001. periodo: 2026-Q3; sin él, el último."""
+    return por_sector(periodo)
 
 
 @mcp.tool()
@@ -215,6 +229,11 @@ def _tabla(funcion, formato, nombre, extra, respuesta):
     filas = [{k: r[k] for k in extra} | f for f in r[nombre]]
     b = io.StringIO(); w = csv.DictWriter(b, list(filas[0])); w.writeheader(); w.writerows(filas)
     return PlainTextResponse(b.getvalue(), media_type="text/csv", headers={"Cache-Control": CACHE})
+
+
+@app.get("/api/sectores", summary="Cuánto pesa, cuánto cambió y cuántos puntos puso al PIB cada sector, en JSON o CSV")
+def api_sectores(respuesta: Response, periodo: str | None = None, formato: str = Query("json", pattern="^(json|csv)$")):
+    return _tabla(lambda: por_sector(periodo), formato, "sectores", ["periodo", "contra"], respuesta)
 
 
 @app.get("/api/canasta", summary="Los 292 productos del INPC: peso, variación e incidencia en la inflación general, en JSON o CSV")
@@ -531,7 +550,7 @@ async def no_existe(peticion: Request, error):
 def llms():
     filas = "\n".join(f"- {s['id']}: {s['nombre']} ({s['unidad']}), hasta {s['datos'][-1][0]}" for s in p.panel()["series"] if s["datos"])
     return ("# Observatorio económico de México\n\nConector MCP: /mcp\nEsquema OpenAPI: /openapi.json\n"
-            "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\n"
+            "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\nEl PIB por sector: /api/sectores?periodo=2026-Q3&formato=csv\n"
             "Inflación por producto: /api/canasta?periodo=2026-11&horizonte=anual&formato=csv y /api/canasta/jitomate\n"
             "El resumen del día: /api/carta y /api/carta?fecha=2026-10-31\nLas conclusiones del autor y sus apuestas, que son opiniones: /api/cuaderno\nPronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n"
             "Del dólar, de la próxima decisión de Banxico y del PIB: /api/pronosticos?objetivo=dolar_mes, dolar_12m, decision o pib_trimestre\n"

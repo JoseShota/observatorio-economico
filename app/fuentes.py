@@ -16,7 +16,7 @@ from app import decisiones
 RUTA_CACHE = Path(os.environ.get("CACHE_DB") or ("/tmp/cache.sqlite" if os.environ.get("VERCEL") else Path(__file__).parent.parent / "cache.sqlite"))
 # Segundos que una respuesta se considera vigente, según el ritmo y los límites de cada API.
 VIGENCIA = dict(banxico=600, banxico_anuncios=600, inegi=600, inegi_api=600, bls=6 * 3600, bea=6 * 3600, eia=3600, ny_fed=3600, tesoro=3600, census=6 * 3600,
-                bce=3600, eurostat=3600, banco_canada=3600, statcan=3600, banco_brasil=3600, ocde=3600, bis=12 * 3600, banco_mundial=24 * 3600)
+                imss=600, bce=3600, eurostat=3600, banco_canada=3600, statcan=3600, banco_brasil=3600, ocde=3600, bis=12 * 3600, banco_mundial=24 * 3600)
 _candado, _candado_parseo = threading.Lock(), threading.Lock()
 _por_url: dict[str, threading.Lock] = {}
 _estado: dict[str, dict] = {}
@@ -248,10 +248,26 @@ def microdatos(encuesta, campo):
     return {p: v[campo] for p, v in sorted(json.loads(ruta.read_text())[encuesta].items())}
 
 
+def imss():
+    """Puestos de trabajo registrados en el IMSS. Los guarda app/imss.py, que lee su informe mensual."""
+    ruta = Path(__file__).parent.parent / "datos" / "imss.json"
+    _anota("imss", ok=True, consultado=ruta.stat().st_mtime)
+    return dict(sorted(json.loads(ruta.read_text())["puestos"].items()))
+
+
 def banxico(serie):
     llave = _llave("banxico", "BANXICO_TOKEN")
     crudo = _traer("banxico", f"https://www.banxico.org.mx/SieAPIRest/service/v1/series/{serie}/datos", {"Bmx-Token": llave})
     return lee_banxico(json.loads(crudo))
+
+
+def banxico_varias(series):
+    """La historia de varias series en una sola consulta: {serie: {fecha: valor}}. El SIE admite veinte por consulta."""
+    llave, salida = _llave("banxico", "BANXICO_TOKEN"), {}
+    for i in range(0, len(series), 20):
+        crudo = _traer("banxico", f"https://www.banxico.org.mx/SieAPIRest/service/v1/series/{','.join(series[i:i + 20])}/datos", {"Bmx-Token": llave})
+        salida |= {s["idSerie"]: lee_banxico(dict(bmx=dict(series=[s]))) for s in json.loads(crudo)["bmx"]["series"]}
+    return salida
 
 
 def lee_banxico(j):

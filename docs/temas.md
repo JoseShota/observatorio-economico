@@ -1,6 +1,6 @@
 # Qué dice cada título de Temas y con qué condición
 
-El título de una página de tema, el de su gráfica y las oraciones que comparan son reglas: salen de los datos y cambian con ellos. Están en `app/temas.py`, `app/serie_html.py`, `app/estados_html.py`, `app/productos_html.py` y `app/mundo_html.py`, y cada una tiene su prueba con datos distintos en `tests/test_temas.py`. La explicación que va debajo del título en Precios, Tasas, Producción y Empleo es la de la Carta; sus umbrales están en [carta.md](carta.md).
+El título de una página de tema, el de su gráfica y las oraciones que comparan son reglas: salen de los datos y cambian con ellos. Están en `app/temas.py`, `app/serie_html.py`, `app/estados_html.py`, `app/productos_html.py`, `app/sectores_html.py` y `app/mundo_html.py`, y cada una tiene su prueba con datos distintos en `tests/test_temas.py` y `tests/test_sectores.py`. La explicación que va debajo del título en Precios, Tasas, Producción y Empleo es la de la Carta; sus umbrales están en [carta.md](carta.md).
 
 Las comparaciones se hacen con la cifra redondeada, como se lee en la página: 4.004 se lee 4.00 y no está arriba de 4 %.
 
@@ -13,6 +13,10 @@ Las comparaciones se hacen con la cifra redondeada, como se lee en la página: 4
 | Producción: su nivel más alto | El último dato es el máximo de la serie; a menos de 0.5 %, «casi en su máximo»; más lejos, dice cuánto falta. |
 | Empleo: informales | Más de 52 %, «más de la mitad»; de 48 a 52 %, «cerca de la mitad»; menos, cuántos de cada cien. |
 | Sector externo: quién vende más a Estados Unidos | Compara a México, China y Canadá en la suma de doce meses. |
+| Finanzas públicas: déficit o superávit | El signo de ingresos menos gasto en doce meses. «Mayor» o «menor» compara con el mismo mes de un año antes; si uno era déficit y el otro superávit, no compara. |
+| Finanzas públicas: el gasto y los ingresos en diez años | El primer dato de la gráfica y el último. Si se leen igual, «sigue en». |
+| PIB por sector: quién pone más | Si el PIB creció, el sector que más puntos sumó; si cayó, el que más restó. Si ese sector puso más que el PIB completo, «y otros sectores lo frenan». Los impuestos a los productos no cuentan como sector. |
+| PIB por sector: cuántos crecieron | El cambio en un año con un decimal. Un sector que se lee 0.0 no cuenta como que creció ni como que cayó. |
 | Temas: cuántos están fuera de lo común | Los indicadores principales más altos o más bajos que nueve de cada diez datos de diez años, y los que están fuera del rango de Banxico. |
 | Una serie: su punto más alto o más bajo | Toda la serie, no solo diez años. |
 | El mundo: el lugar de México | De mayor a menor entre los países con dato, en inflación y en tasa de interés. |

@@ -128,6 +128,22 @@ def test_titulo_de_bienestar(copia):
     assert h2(temas.figura_bienestar({}, x)) == "Un hogar del grupo más rico recibe 10 veces lo que uno del más pobre"
 
 
+def test_titulo_de_finanzas(copia):
+    def f(hoy, antes):
+        return titulo(temas.titulo_finanzas, con(copia, mx_balance=meses([antes] + [-9] * 11 + [hoy], (2026, 10))))
+    assert f(-4.1, -4.0) == "El déficit del sector público es de 4.1 % del PIB, mayor que hace un año" and f(-3, -4).endswith("menor que hace un año") and f(-4.12, -4.08).endswith("4.1 % del PIB, igual que hace un año")
+    assert f(.5, .2) == "El superávit del sector público es de 0.5 % del PIB, mayor que hace un año" and f(-1, .5) == "El déficit del sector público es de 1.0 % del PIB"
+    assert f(-.04, -3) == "En doce meses, el sector público gastó lo mismo que recibió"
+
+
+def test_titulo_de_la_grafica_de_finanzas(copia):
+    def f(gasto, ingresos):
+        x = con(copia, mx_gasto=meses([gasto[0]] * 120 + [gasto[1]]), mx_ingresos=meses([ingresos[0]] * 120 + [ingresos[1]]))
+        return h2(temas.figura_finanzas(r.series(x), x))
+    assert f((25.4, 26.4), (23.7, 22.3)) == "En diez años, el gasto pasó de 25.4 a 26.4 % del PIB y los ingresos pasaron de 23.7 a 22.3 %"
+    assert f((26, 26.04), (22, 22)) == "En diez años, el gasto sigue en 26.0 % del PIB y los ingresos siguen en 22.0 %"
+
+
 def test_titulo_de_la_grafica_de_precios(copia):
     f = lambda v: h2(temas.figura_precios(r.series(x := con(copia, mx_inflacion=meses(v))), x))
     assert f([3] * 100 + [5] * 20) == "En diez años, la inflación estuvo arriba de 4 % en 20 de 120 meses" and f([3] * 120) == "En diez años, la inflación nunca estuvo arriba de 4 %"

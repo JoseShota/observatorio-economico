@@ -11,13 +11,17 @@ N = "\u00a0"  # espacio que no se corta entre la cifra y el signo
 POCOS = 8  # con menos datos en diez años, «ocho de cada diez» no dice nada
 # Qué es la cifra, para quien no conoce la unidad. Lo que no está aquí se escribe como en el catálogo.
 QUE = {"%": "", "% anual": "cambio en un año", "% mensual": "cambio en el mes", "% de la PEA": "de quienes trabajan o buscan trabajo", "% de los ocupados": "de quienes tienen trabajo",
-       "% de 15 años y más": "de las personas de 15 años y más", "% del total, 12 meses": "del total, suma de 12 meses", "miles de empleos, cambio en el mes": "miles de empleos nuevos en el mes"}
+       "% de 15 años y más": "de las personas de 15 años y más", "% del total, 12 meses": "del total, suma de 12 meses", "miles de empleos, cambio en el mes": "miles de empleos nuevos en el mes",
+       "% del PIB, 12 meses": "del PIB, suma de 12 meses", "miles de millones de dólares, 12 meses": "miles de millones de dólares en 12 meses"}
 
 
 # El nombre dentro de su tema, cuando el del catálogo repite lo que ya dice el grupo o la unidad.
 CORTO = dict(us_tasa_fed="Tasa de la Reserva Federal", dif_tasas="Diferencia entre las dos", usdmxn="Dólar", us_bono10="Bono a 10 años, Estados Unidos", mx_esperada_mes="Para el mes de la encuesta",
              mx_esperada_mes_siguiente="Para el mes siguiente", mx_esperada_12m="A 12 meses", mx_sorpresa="Diferencia con lo que se esperaba", mx_razon_deciles="El 10 % más rico frente al más pobre", us_imp_mexico="México", us_imp_china="China", us_imp_canada="Canadá",
-             mx_igae="Actividad económica (IGAE)", mx_igae_indice="Nivel de la actividad (IGAE)", mx_adelantado="Indicador adelantado")
+             mx_igae="Actividad económica (IGAE)", mx_igae_indice="Nivel de la actividad (IGAE)", mx_adelantado="Indicador adelantado",
+             mx_pib="PIB", mx_pib_primarias="El campo", mx_pib_secundarias="La industria", mx_pib_terciarias="Los servicios", mx_credito="Todo el crédito", mx_credito_empresas="A empresas", mx_credito_consumo="Al consumo",
+             mx_credito_vivienda="A la vivienda", mx_imss="Empleo formal en el IMSS", mx_ied_nueva="La parte que es dinero nuevo", mx_balance="Balance: ingresos menos gasto", mx_balance_primario="Balance sin contar intereses", mx_ingresos="Ingresos",
+             mx_tributarios="Solo impuestos", mx_gasto="Gasto", mx_intereses="Intereses de la deuda", mx_deuda="Deuda neta")
 
 
 def series(panel):
@@ -52,9 +56,11 @@ def cifra(v, s, signo=False):
 
 
 def periodo(p):
-    """Un periodo en poco espacio: 1.ª quincena de dic 2026, nov 2026, 28 dic 2026, tercer trimestre de 2026, 2024."""
-    if "Q" in p or len(p) == 4:
-        return t.periodo(p)
+    """Un periodo en poco espacio: 1.ª quincena de dic 2026, nov 2026, 28 dic 2026, 3.er trimestre de 2026, 2024."""
+    if "Q" in p:
+        return f"{p[-1]}.{'er' if p[-1] in '13' else 'º'} trimestre de {p[:4]}"
+    if len(p) == 4:
+        return p
     return f"{p[-1]}.ª quincena de {dibujo.corto(p[:7])}" if "q" in p else dibujo.corto(p)
 
 

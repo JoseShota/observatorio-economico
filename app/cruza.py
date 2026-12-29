@@ -16,17 +16,21 @@ N = r.N
 MINIMO, TOPE = 96, 12
 COMO = dict(usual="Lo usual", nivel="Tal como se publica", cambio="Cambio en doce meses")
 PANDEMIA = ("2020-03", "2021-06")  # del cierre al mes en que los cambios en un año dejan de compararse con él
-GRUPOS = [("precios", "Precios"), ("monetaria", "Tasas y peso"), ("produccion", "Producción"), ("empleo", "Empleo"), ("externo", "Sector externo")]
+GRUPOS = [("precios", "Precios"), ("monetaria", "Tasas y peso"), ("produccion", "Producción"), ("empleo", "Empleo"), ("externo", "Sector externo"), ("finanzas", "Finanzas públicas")]
 # Preguntas que vale la pena hacerse. La respuesta la da la cuenta, no esta lista.
 PARES = [("us_industria", "mx_manufactura", "¿Las fábricas de México siguen a la industria de Estados Unidos?"), ("usdmxn", "mx_subyacente", "¿El dólar llega a los precios?"),
          ("mx_inflacion", "mx_esperada_12m", "¿Los especialistas se adelantan a la inflación?"), ("us_tasa_fed", "mx_tasa_objetivo", "¿Banxico sigue a la Reserva Federal?"),
          ("mx_confianza", "mx_consumo", "¿La confianza anticipa el consumo?"), ("mx_adelantado", "mx_igae", "¿El indicador adelantado se adelanta?"),
-         ("mx_tasa_real_ex", "mx_inversion", "¿La inversión baja cuando la tasa real sube?"), ("mx_remesas_mes", "usdmxn", "¿Llegan más remesas cuando el dólar sube?")]
+         ("mx_tasa_real_ex", "mx_inversion", "¿La inversión baja cuando la tasa real sube?"), ("mx_remesas_mes", "usdmxn", "¿Llegan más remesas cuando el dólar sube?"),
+         ("mx_igae", "mx_imss", "¿El empleo formal sigue a la actividad?"), ("mx_tasa_real_ex", "mx_credito", "¿El crédito se frena cuando la tasa real sube?")]
 # Series que son parte de otra o se calculan con ella: se parecen por construcción.
 PARTES = [("mx_tasa_real", "mx_tasa_objetivo"), ("mx_tasa_real", "mx_inflacion"), ("mx_tasa_real_ex", "mx_tasa_objetivo"), ("mx_tasa_real_ex", "mx_esperada_12m"), ("mx_tasa_real", "mx_tasa_real_ex"), ("dif_tasas", "mx_tasa_objetivo"),
           ("dif_tasas", "us_tasa_fed"), ("mx_sorpresa", "mx_inflacion_mes"), ("mx_sorpresa", "mx_esperada_mes"), ("mx_salario_real", "mx_salario_nominal"), ("mx_salario_real", "mx_inflacion"), ("mx_igae", "mx_igae_indice"),
           ("mx_igae", "mx_industria"), ("mx_igae_indice", "mx_industria"), ("mx_industria", "mx_manufactura"), ("mx_igae", "mx_manufactura"), ("mx_igae_indice", "mx_manufactura"), ("mx_inflacion", "mx_subyacente"),
-          ("mx_inflacion", "mx_inflacion_alimentos"), ("mx_inflacion", "mx_inflacion_mes"), ("mx_balanza", "mx_exportaciones"), ("mx_balanza", "mx_importaciones")]
+          ("mx_inflacion", "mx_inflacion_alimentos"), ("mx_inflacion", "mx_inflacion_mes"), ("mx_balanza", "mx_exportaciones"), ("mx_balanza", "mx_importaciones"),
+          ("mx_construccion", "mx_industria"), ("mx_construccion", "mx_igae"), ("mx_construccion", "mx_igae_indice"), ("mx_construccion", "mx_inversion"), ("mx_imss", "mx_imss_puestos"), ("mx_credito", "mx_credito_empresas"),
+          ("mx_credito", "mx_credito_consumo"), ("mx_credito", "mx_credito_vivienda"), ("mx_balance", "mx_ingresos"), ("mx_balance", "mx_gasto"), ("mx_balance", "mx_balance_primario"), ("mx_balance_primario", "mx_intereses"),
+          ("mx_balance_primario", "mx_ingresos"), ("mx_balance_primario", "mx_gasto"), ("mx_ingresos", "mx_tributarios"), ("mx_gasto", "mx_intereses")]
 
 
 def mensuales(S):

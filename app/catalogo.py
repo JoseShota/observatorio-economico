@@ -84,6 +84,42 @@ def peso_en_eua(pais):
 
 anual = lambda d: t.variacion(d, 12)
 
+# Lo que Banxico reproduce de INEGI y de Hacienda en su Sistema de Información Económica, con la clave de cada serie. INEGI no da el PIB por sector en sus archivos abiertos.
+PIB_GRUPOS = dict(primarias="SR17623", secundarias="SR17624", terciarias="SR17629")  # cuadro CR374, sin inflación y desestacionalizado
+FISCALES = dict(balance="SG41", primario="SG40", ingresos="SG8", tributarios="SG10", gasto="SG1", intereses="SG5", deuda="SG193")  # cuadros CG1 y CG7
+CREDITO = dict(total="SF235704", consumo="SF235706", vivienda="SF235707", empresas="SF235708")  # cuadro CF835
+IED = dict(total="SE30330", nueva="SE30331")  # cuadro CE131
+
+
+def pib_de(grupo):
+    return [O("banxico", "Banco de México con datos de INEGI", PIB_GRUPOS[grupo], SIE_URL, lambda: t.variacion(t.trimestral(f.banxico_varias([*PIB_GRUPOS.values()])[PIB_GRUPOS[grupo]]), 4), False)]
+
+
+def fiscal(cual):
+    """Una cuenta del sector público como parte del PIB. Hacienda da lo acumulado desde enero, en millones: aquí se suman doce meses. La deuda es un saldo, en miles de millones."""
+    def leer():
+        d = t.mensual(f.banxico_varias([*FISCALES.values()])[FISCALES[cual]], "cierre")
+        return t.en_pib({p: v * 1000 for p, v in d.items()} if cual == "deuda" else t.suma_movil(t.desacumula(d)), f.inegi("PIBMC_T_O"))
+    quien = "Banco de México" if cual == "deuda" else "Banco de México con datos de Hacienda"
+    return [O("banxico", f"{quien}; el PIB, de INEGI", f"{FISCALES[cual]} entre PIBMC_T_O", SIE_URL, leer, cual == "deuda")]
+
+
+def credito(cual):
+    """Cuánto creció en un año lo prestado, descontada la inflación, como lo publica Banxico cada mes."""
+    return [O("banxico", "Banco de México", f"{CREDITO[cual]}, sin la inflación de INPCA_M_O", SIE_URL,
+              lambda: t.deflacta(anual(t.mensual(f.banxico_varias([*CREDITO.values()])[CREDITO[cual]], "cierre")), f.inegi("INPCA_M_O")))]
+
+
+def ied(cual):
+    return [O("banxico", "Banco de México, balanza de pagos", f"{IED[cual]}, suma de 4 trimestres", SIE_URL,
+              lambda: {p: v / 1000 for p, v in t.suma_movil(t.trimestral(f.banxico_varias([*IED.values()])[IED[cual]]), 4).items()})]
+
+
+def imss(calcula):
+    return [O("imss", "IMSS, informe mensual sobre la afiliación", "Cuadro de puestos de trabajo por tipo de empleo, total", "https://www.imss.gob.mx/conoce-al-imss/informes-estadisticas/informes-afiliacion-imss",
+              lambda: calcula(f.imss()))]
+
+
 SERIES = [
     # ---------------------------------------------------------------- precios
     S("mx_inflacion", "precios", "Inflación general, México", "% anual", "M", inegi("INPCA_M_O"),
@@ -184,11 +220,40 @@ SERIES = [
       "Son un seguro: dan margen si de golpe sale dinero del país.",
       "Suben también por revaluación: lo guardado vale más, sin que entre un solo dólar.", dec=1),
 
+    S("mx_credito", "monetaria", "Crédito de los bancos, México", "% anual", "M", credito("total"),
+      "Cuánto cambió en un año, descontada la inflación, lo que los bancos comerciales tienen prestado a personas y empresas.",
+      "Si crece más que la economía, empuja al consumo y a la inversión. Si cae, los frena.",
+      "Solo cuenta los préstamos que se pagan a tiempo, la cartera vigente, y solo a los bancos comerciales: deja fuera al Infonavit y a otras financieras.", dec=1),
+    S("mx_credito_empresas", "monetaria", "Crédito a empresas, México", "% anual", "M", credito("empresas"),
+      "Cuánto cambió en un año, sin inflación, lo que los bancos comerciales tienen prestado a empresas que no son financieras.",
+      "Se lee junto con la inversión: las empresas piden prestado para ampliar una planta o para aguantar un mal año, y hay que ver cuál de las dos.",
+      "Una parte está en dólares: si el dólar sube, el saldo en pesos crece sin un solo préstamo nuevo.", dec=1),
+    S("mx_credito_consumo", "monetaria", "Crédito al consumo, México", "% anual", "M", credito("consumo"),
+      "Cuánto cambió en un año, sin inflación, lo que las personas deben a los bancos en tarjetas, préstamos de nómina, personales y para comprar coche o aparatos.",
+      "Si crece mucho más rápido que lo que ganan los hogares, el consumo se sostiene con deuda.",
+      "No incluye lo que prestan las cajas de ahorro, las casas de empeño ni las tiendas que no tienen banco.", dec=1),
+    S("mx_credito_vivienda", "monetaria", "Crédito a la vivienda, México", "% anual", "M", credito("vivienda"),
+      "Cuánto cambió en un año, sin inflación, lo que las personas deben a los bancos por su casa.",
+      "Cambia despacio, porque son préstamos a muchos años. Una caída tarda en verse y tarda en irse.",
+      "No incluye al Infonavit ni al Fovissste, que dan buena parte de los créditos de vivienda del país.", dec=1),
+
     # ------------------------------------------------------------- producción
     S("mx_pib", "produccion", "PIB real, México", "% anual", "T", inegi("PIBPC_T_D", lambda d: t.variacion(d, 4)),
       "Cuánto cambió en un año el valor de todo lo que se produce en el país, sin inflación y con ajuste estacional, es decir, sin lo que se repite cada año.",
       "Réstale el crecimiento de la población para saber si el país mejora por persona.",
       "Se revisa. INEGI publica antes una primera cifra, la estimación oportuna, hecha con menos información.", nem="PIBPC_T_D"),
+    S("mx_pib_primarias", "produccion", "PIB del campo, México", "% anual", "T", pib_de("primarias"),
+      "Cuánto cambió en un año lo que producen la agricultura, la ganadería, la pesca y los bosques, sin inflación ni lo que se repite cada año. INEGI las llama actividades primarias.",
+      "Pesa poco en el total, cerca de 3 %, pero de ahí salen los alimentos: una mala cosecha se nota en los precios.",
+      "Depende de la lluvia y de cuándo se cosecha, así que brinca mucho de un trimestre a otro.", dec=1),
+    S("mx_pib_secundarias", "produccion", "PIB de la industria, México", "% anual", "T", pib_de("secundarias"),
+      "Cuánto cambió en un año lo que producen las minas, la energía, la construcción y las fábricas, sin inflación ni lo que se repite cada año. INEGI las llama actividades secundarias.",
+      "Es casi una tercera parte del PIB y la más ligada a Estados Unidos.",
+      "Junta cosas que se mueven por razones distintas: los pozos petroleros, la obra pública y las fábricas.", dec=1),
+    S("mx_pib_terciarias", "produccion", "PIB de los servicios, México", "% anual", "T", pib_de("terciarias"),
+      "Cuánto cambió en un año lo que producen el comercio, los transportes, los bancos, el gobierno y los demás servicios, sin inflación ni lo que se repite cada año. INEGI las llama actividades terciarias.",
+      "Son más de la mitad del PIB y donde trabaja la mayoría: si se frenan, la economía se frena.",
+      "Cambian menos que la industria, así que un punto aquí mueve al PIB el doble que un punto allá.", dec=1),
     S("mx_igae", "produccion", "Actividad económica mensual (IGAE)", "% anual", "M", inegi("IGAE_M_D", anual),
       "Una aproximación mensual al PIB, con ajuste estacional, es decir, sin lo que se repite cada año.",
       "Adelanta el PIB del trimestre: tres meses de IGAE casi lo determinan.",
@@ -205,6 +270,11 @@ SERIES = [
       "Cuánto cambió en un año lo que producen las fábricas del país. Es el dato original, sin ajuste estacional.",
       "Sigue de cerca a la industria de Estados Unidos por las cadenas de autos y electrónica.",
       "Semana Santa y los días hábiles mueven la cifra: compara varios meses.", nem="INDMANT_M_O"),
+    S("mx_construccion", "produccion", "Construcción, México", "% anual", "M",
+      [O("banxico", "Banco de México con datos de INEGI", "SR17539", SIE_URL, lambda: anual(t.mensual(f.banxico("SR17539"))), False)],
+      "Cuánto cambió en un año lo que produce la construcción: casas, fábricas, carreteras y otras obras. Sin inflación y con ajuste estacional, es decir, sin lo que se repite cada año.",
+      "Es una parte grande de la inversión. Si cae, conviene ver si se frenó la obra pública o la privada.",
+      "Una obra pública grande la sube mientras se construye y la baja al terminar. Mira varios meses.", dec=1),
     S("mx_inversion", "produccion", "Inversión fija bruta, México", "% anual", "M", inegi("FORBRU_M_D", anual),
       "Gasto en maquinaria, equipo y construcción. Se llama bruta porque no resta lo que se desgasta.",
       "Es la capacidad de producir mañana. Es lo primero que cae cuando hay incertidumbre.",
@@ -258,6 +328,14 @@ SERIES = [
       "Parte de la población en edad de trabajar que tiene empleo o lo busca.",
       "Si cae, el desempleo puede bajar por una mala razón: gente que dejó de buscar.",
       "La brecha entre hombres y mujeres es muy amplia y el promedio la esconde."),
+    S("mx_imss", "empleo", "Empleo formal en el IMSS, México", "% anual", "M", imss(anual),
+      "Cuánto cambió en un año el número de puestos de trabajo registrados en el Instituto Mexicano del Seguro Social, fijos y eventuales.",
+      "Sale en los primeros días del mes siguiente, antes que casi todo lo demás. Si crece menos que el número de personas que trabajan, gana terreno la informalidad.",
+      "Cuenta puestos y no personas. También sube cuando una empresa registra a quien ya trabajaba sin seguro. No incluye a los trabajadores del gobierno con ISSSTE.", dec=1),
+    S("mx_imss_puestos", "empleo", "Puestos de trabajo en el IMSS", "miles de puestos", "M", imss(lambda d: {p: v / 1000 for p, v in d.items()}),
+      "Cuántos puestos de trabajo, fijos y eventuales, están registrados en el IMSS el último día del mes.",
+      "Mira cuántos se agregaron en doce meses: es la cuenta de empleos formales nuevos que se cita en las noticias.",
+      "Cada diciembre se dan de baja cientos de miles de puestos y vuelven en los meses siguientes. Compáralo con el mismo mes de otro año.", dec=0),
     S("mx_immex", "empleo", "Empleo en la industria exportadora (IMMEX)", "% anual", "M", inegi("IMMEX_M", anual),
       "Cuánto cambió en un año el personal de las maquiladoras y otras empresas que importan materiales para fabricar y exportar.",
       "Es el puente entre la demanda de Estados Unidos y el empleo en México.",
@@ -301,6 +379,14 @@ SERIES = [
       "Dinero que envían a sus familias quienes trabajan en el exterior.",
       "Sigue al empleo de los migrantes en Estados Unidos y sostiene el consumo de muchos hogares.",
       "Cambia mucho con la época del año: mayo y diciembre siempre son altos.", dec=0),
+    S("mx_ied", "externo", "Inversión extranjera directa, México", "miles de millones de dólares, 12 meses", "T", ied("total"),
+      "Lo que empresas de otros países pusieron en doce meses en negocios de México que son suyos o en los que tienen voz: plantas nuevas, ganancias que dejan aquí y préstamos a sus filiales.",
+      "Es dinero que no se va de un día para otro, a diferencia del que compra bonos o acciones.",
+      "La mayor parte son ganancias que se quedan en empresas ya instaladas, no plantas nuevas. Los trimestres recientes se corrigen varias veces.", dec=1),
+    S("mx_ied_nueva", "externo", "Inversión extranjera nueva, México", "miles de millones de dólares, 12 meses", "T", ied("nueva"),
+      "La parte de la inversión extranjera directa que es dinero recién llegado: plantas, ampliaciones y compras de empresas. No cuenta ganancias reinvertidas ni préstamos entre filiales.",
+      "Es la que dice si de verdad llegan proyectos por la cercanía con Estados Unidos, lo que se conoce como nearshoring.",
+      "Una sola compra grande cambia el año completo. Conviene ver varios.", dec=1),
     S("us_imp_mexico", "externo", "Peso de México en las importaciones de Estados Unidos", "% del total, 12 meses", "M", peso_en_eua("2010"),
       "De cada cien dólares que Estados Unidos importa en bienes, cuántos vienen de México.",
       "Compáralo con China y Canadá para ver quién gana mercado.",
@@ -318,6 +404,36 @@ SERIES = [
       "Precio del barril que sirve de referencia en Estados Unidos (West Texas Intermediate), promedio del mes.",
       "Si sube, el gobierno recibe más por el petróleo que vende, pero también cuesta más importar gasolina.",
       "La mezcla mexicana, el petróleo que exporta el país, se vende más barata que el WTI.", pais="MUNDO"),
+
+    # ---------------------------------------------------- finanzas públicas
+    S("mx_balance", "finanzas", "Balance del sector público, México", "% del PIB, 12 meses", "M", fiscal("balance"),
+      "Lo que recibió el sector público en doce meses menos lo que gastó, como parte del PIB. Junta al gobierno federal, Pemex, la CFE, el IMSS y el ISSSTE.",
+      "Si es negativo hay déficit: gastó más de lo que recibió y pidió prestada la diferencia.",
+      "Es el balance presupuestario. Hacienda publica otra medida más amplia, los requerimientos financieros (RFSP), con un déficit un poco mayor.", dec=1),
+    S("mx_balance_primario", "finanzas", "Balance primario del sector público, México", "% del PIB, 12 meses", "M", fiscal("primario"),
+      "El mismo balance, sin contar los intereses de la deuda.",
+      "Si es positivo, alcanza para pagar una parte de los intereses. Si es negativo, todos los intereses se pagan con deuda nueva.",
+      "Que sea positivo no basta: si los intereses crecen más rápido que la economía, la deuda sigue subiendo como parte del PIB.", dec=1),
+    S("mx_ingresos", "finanzas", "Ingresos del sector público, México", "% del PIB, 12 meses", "M", fiscal("ingresos"),
+      "Todo lo que recibió el sector público en doce meses sin pedir prestado: impuestos, petróleo, cuotas del IMSS y del ISSSTE y venta de electricidad.",
+      "Si sube sin que suba lo que se recauda en impuestos, conviene ver de dónde viene.",
+      "Un ingreso que no se repite, como el que a veces entrega Banxico o la venta de un activo, lo sube un año y desaparece al siguiente.", dec=1),
+    S("mx_tributarios", "finanzas", "Recaudación de impuestos, México", "% del PIB, 12 meses", "M", fiscal("tributarios"),
+      "Lo que recaudó el gobierno federal en doce meses con sus impuestos: sobre la renta (ISR), al valor agregado (IVA), a gasolinas, tabaco y otros (IEPS) y a las importaciones.",
+      "Es el ingreso más firme del gobierno. Sube cuando la economía crece, cuando se cobra mejor o cuando cambia una tasa.",
+      "No incluye las cuotas del IMSS ni los impuestos de estados y municipios. Por eso es menor que la cifra que compara la OCDE entre países.", dec=1),
+    S("mx_gasto", "finanzas", "Gasto del sector público, México", "% del PIB, 12 meses", "M", fiscal("gasto"),
+      "Todo lo que pagó el sector público en doce meses: sueldos, pensiones, programas, obras, lo que reparte a los estados y los intereses de la deuda.",
+      "Compáralo con los ingresos: la distancia entre los dos es el déficit.",
+      "Buena parte ya está comprometida antes de empezar el año: pensiones, intereses y lo que toca por ley a los estados.", dec=1),
+    S("mx_intereses", "finanzas", "Intereses de la deuda pública, México", "% del PIB, 12 meses", "M", fiscal("intereses"),
+      "Lo que pagó el sector público en doce meses por intereses, comisiones y otros gastos de su deuda. Hacienda lo llama costo financiero.",
+      "Lo que se va en intereses no se puede usar en otra cosa. Sube con la deuda y con las tasas.",
+      "Va con retraso: la deuda contratada a tasa fija se encarece hasta que vence y se renueva.", dec=1),
+    S("mx_deuda", "finanzas", "Deuda neta del sector público, México", "% del PIB", "M", fiscal("deuda"),
+      "Lo que deben el gobierno federal, las empresas públicas y la banca de desarrollo, menos el dinero que tienen disponible, como parte del PIB.",
+      "Importa hacia dónde va. Sube cuando la deuda crece más rápido que la economía.",
+      "Es la medida de Banxico. Hacienda cita otra más amplia, el saldo histórico de los requerimientos (SHRFSP), que es mayor. Las dos suben también cuando sube el dólar.", dec=1),
 
     # -------------------------------------------------------------- bienestar
     S("mx_gini", "bienestar", "Desigualdad, coeficiente de Gini", "0 = igualdad, 100 = máxima", "A",
@@ -397,6 +513,45 @@ def estados():
     return dict(fuente="INEGI, microdatos de la ENOE", url="https://www.inegi.org.mx/programas/enoe/15ymas/", periodos=list(enoe), indicadores=ESTATALES, notas=NOTAS_ESTATALES,
                 filas=[dict(clave=k, nombre=n, **{i["id"]: [round(pais[i["id"]][p] if k == "00" else enoe[p][k][i["id"]], 4) for p in enoe] for i in ESTATALES})
                        for k, n in ENTIDADES.items()])
+
+
+# El PIB por sector, con cifras originales a precios de 2018 (cuadro CR373 del SIE): las que INEGI pone en su boletín por sector y las únicas que suman exacto.
+# (número de INEGI, id, nombre, cómo va dentro de una oración, nombre oficial, grupo, serie)
+SECTORES = [
+    ("11", "campo", "Campo, pesca y bosques", "el campo", "Agricultura, cría y explotación de animales, aprovechamiento forestal, pesca y caza", "primarias", "SR17579"),
+    ("21", "mineria", "Minería y petróleo", "la minería y el petróleo", "Minería", "secundarias", "SR17581"),
+    ("22", "energia", "Electricidad, agua y gas", "la electricidad, el agua y el gas", "Generación, transmisión, distribución y comercialización de energía eléctrica, suministro de agua y de gas natural por ductos al consumidor final", "secundarias", "SR17582"),
+    ("23", "construccion", "Construcción", "la construcción", "Construcción", "secundarias", "SR17583"),
+    ("31-33", "fabricas", "Fábricas", "las fábricas", "Industrias manufactureras", "secundarias", "SR17584"),
+    ("43", "mayoreo", "Comercio al por mayor", "el comercio al por mayor", "Comercio al por mayor", "terciarias", "SR17607"),
+    ("46", "menudeo", "Comercio al por menor", "el comercio al por menor", "Comercio al por menor", "terciarias", "SR17608"),
+    ("48-49", "transportes", "Transportes, correos y almacenes", "los transportes", "Transportes, correos y almacenamiento", "terciarias", "SR17609"),
+    ("51", "medios", "Telecomunicaciones y medios", "las telecomunicaciones y los medios", "Información en medios masivos", "terciarias", "SR17610"),
+    ("52", "bancos", "Bancos y seguros", "los bancos y los seguros", "Servicios financieros y de seguros", "terciarias", "SR17611"),
+    ("53", "inmuebles", "Renta y venta de inmuebles", "la renta y venta de inmuebles", "Servicios inmobiliarios y de alquiler de bienes muebles e intangibles", "terciarias", "SR17612"),
+    ("54", "profesionales", "Servicios profesionales y técnicos", "los servicios profesionales y técnicos", "Servicios profesionales, científicos y técnicos", "terciarias", "SR17613"),
+    ("55", "corporativos", "Oficinas centrales de empresas", "las oficinas centrales de empresas", "Corporativos", "terciarias", "SR17614"),
+    ("56", "apoyo", "Apoyo a negocios y limpieza", "los servicios de apoyo a negocios", "Servicios de apoyo a los negocios y manejo de residuos, y servicios de remediación", "terciarias", "SR17615"),
+    ("61", "educacion", "Educación", "la educación", "Servicios educativos", "terciarias", "SR17616"),
+    ("62", "salud", "Salud y asistencia social", "la salud y la asistencia social", "Servicios de salud y de asistencia social", "terciarias", "SR17617"),
+    ("71", "recreacion", "Cultura, deporte y recreación", "la cultura, el deporte y la recreación", "Servicios de esparcimiento culturales y deportivos, y otros servicios recreativos", "terciarias", "SR17618"),
+    ("72", "hoteles", "Hoteles y restaurantes", "los hoteles y restaurantes", "Servicios de alojamiento temporal y de preparación de alimentos y bebidas", "terciarias", "SR17619"),
+    ("81", "otros", "Reparaciones y otros servicios", "las reparaciones y otros servicios", "Otros servicios excepto actividades gubernamentales", "terciarias", "SR17620"),
+    ("93", "gobierno", "Gobierno", "el gobierno", "Actividades legislativas, gubernamentales, de impartición de justicia y de organismos internacionales y extraterritoriales", "terciarias", "SR17621"),
+    ("", "impuestos", "Impuestos a los productos", "los impuestos a los productos", "Impuestos a los productos, netos", "", "SR17576")]
+PIB_ORIGINAL = "SR17575"
+
+
+def sectores():
+    """El PIB y sus veinte sectores, en millones de pesos de 2018, por trimestre. None si no hay clave para leerlos. Lo que falta se queda vacío."""
+    try:
+        crudo = {k: t.trimestral(d) for k, d in f.banxico_varias([PIB_ORIGINAL, *(x[-1] for x in SECTORES)]).items()}
+    except f.SinClave:
+        return None
+    periodos = [q for q in crudo[PIB_ORIGINAL] if q >= "2000"]
+    fila = lambda serie: [crudo[serie].get(q) for q in periodos]
+    return dict(fuente="Banco de México con datos de INEGI", url=SIE_URL, unidad="millones de pesos de 2018, a tasa anual", periodos=periodos, total=fila(PIB_ORIGINAL),
+                filas=[dict(clave=c, id=i, nombre=n, texto=x, oficial=o, grupo=g, serie=s, datos=fila(s)) for c, i, n, x, o, g, s in SECTORES])
 
 
 # Último dato diario para la portada, con sus fuentes en orden de preferencia.

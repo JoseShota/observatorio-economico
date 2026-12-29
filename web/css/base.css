@@ -42,7 +42,7 @@ header,.submenu,footer{font-family:var(--rotulo)}
 .menu a{flex:1 1 auto;padding:7px 10px;background:var(--marino);color:var(--sobre);font-size:15px;font-weight:700;text-align:center;text-decoration:none;white-space:nowrap;border-left:1px solid #7d8aa0}.menu a:first-child{border-left:0}
 .menu a:hover{text-decoration:underline}.menu a[aria-current]{background:var(--fondo);color:var(--fuerte)}
 .submenu{background:var(--suave);font-size:14.5px}.submenu>div{display:flex;flex-wrap:wrap;padding-block:4px}
-.submenu a{padding:4px 11px;border-left:1px solid var(--linea);white-space:nowrap}.submenu a:first-child{padding-left:0;border:0}.submenu a[aria-current]{color:var(--fuerte);font-weight:700;text-decoration:none}
+.submenu a{padding:4px 8px;border-left:1px solid var(--linea);white-space:nowrap}.submenu a:first-child{padding-left:0;border:0}.submenu a[aria-current]{color:var(--fuerte);font-weight:700;text-decoration:none}
 /* el tablero de salidas: fichas que giran, como las de un aeropuerto. El servidor escribe la lista completa; web/js/marco.js la convierte en fichas sueltas y las cambia. Sin
    JavaScript, o si el lector pidió menos movimiento, queda la lista y se recorre con el dedo. Cada renglón mide 27 fichas; --ficha es lo que ocupa cada una */
 .solari{--ficha:12px;--caja:#3b3225;--hoja:#15110a;background:var(--caja);border-block:1px solid var(--hoja);font:700 15.5px/28px var(--maquina)}
@@ -155,7 +155,7 @@ details{border-top:1px solid var(--linea)}details:last-of-type{border-bottom:1px
   .lienzo{height:calc(var(--alto)*.68)}
   .boton,.seg button,.seg a,select,input:is([type=search],[type=text],[type=number],[type=date]){min-height:42px}
   .sobra,.regla.vacia{display:none!important}
-  .renglon{grid-template-columns:minmax(0,1fr) 122px;grid-template-rows:auto 1fr auto;gap:0 10px;padding:7px 6px}.renglon>h3{grid-column:1;grid-row:1/3}.renglon>b{grid-column:2;grid-row:1}.renglon .cambia{grid-column:2;grid-row:2}
+  .renglon{grid-template-columns:minmax(0,1fr) 116px;grid-template-rows:auto 1fr auto;gap:0 4px;padding:7px 6px}.renglon small{font-size:13px}.renglon>h3{grid-column:1;grid-row:1/3}.renglon>b{grid-column:2;grid-row:1}.renglon .cambia{grid-column:2;grid-row:2}
   .renglon>:is(.regla,.tendencia){grid-column:1;grid-row:3}.renglon .lugar{grid-column:2;grid-row:3;font-size:13.5px;line-height:1.2;text-align:right;align-self:center}
 }
 @media print{.menu,.submenu,.controles,footer,.solari,.franja-alta,.consulta{display:none}section,.renglon{break-inside:avoid}}

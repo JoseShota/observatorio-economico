@@ -12,8 +12,8 @@ from app.dibujo import corto, flecha, num
 N = "\u00a0"
 # Lo que pasa por el tablero de salidas, con el nombre que entiende quien no conoce la clave. Cada renglón mide 27 fichas: el nombre tiene 13 como mucho.
 SALIDAS = [("mx_inflacion", "Inflación"), ("mx_subyacente", "Subyacente"), ("mx_tasa_objetivo", "Tasa Banxico"), ("usdmxn", "Dólar"), ("mx_cetes28", "Cetes 28 días"), ("mx_bono10", "Bono 10 años"),
-           ("petroleo_wti", "Petróleo WTI"), ("mx_igae", "Actividad"), ("mx_industria", "Industria"), ("mx_consumo", "Consumo"), ("mx_inversion", "Inversión"), ("mx_desempleo", "Desocupación"),
-           ("mx_informalidad", "Informalidad"), ("mx_salario_real", "Salario real"), ("mx_confianza", "Confianza"), ("us_tasa_fed", "Tasa Fed"), ("us_inflacion", "Inflación EUA"), ("us_industria", "Industria EUA")]
+           ("petroleo_wti", "Petróleo WTI"), ("mx_pib", "PIB"), ("mx_igae", "Actividad"), ("mx_industria", "Industria"), ("mx_consumo", "Consumo"), ("mx_inversion", "Inversión"), ("mx_desempleo", "Desocupación"),
+           ("mx_informalidad", "Informalidad"), ("mx_imss", "Empleo IMSS"), ("mx_deuda", "Deuda pública"), ("mx_salario_real", "Salario real"), ("mx_confianza", "Confianza"), ("us_tasa_fed", "Tasa Fed"), ("us_inflacion", "Inflación EUA"), ("us_industria", "Industria EUA")]
 FICHAS = 27
 
 
