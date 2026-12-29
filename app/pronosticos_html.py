@@ -201,12 +201,13 @@ def _escala(vals, aire=.08):
     return lo - m, hi + m
 
 
-def _ejes(lo, hi, a, b, X, Y):
+def _ejes(lo, hi, a, b, X, Y, ocupa=()):
+    """El eje va a la derecha. `ocupa` son los lugares que ya tienen etiqueta: ahí no se escribe la marca."""
     ticks, dec = dibujo.marcas(lo, hi)
-    s = "".join(f'<i class="raya{" fuerte" if not v and lo < 0 else ""}" style="top:{Y(v)}%"></i><span class="y" style="top:{Y(v)}%">{num(v, dec)}</span>' for v in ticks)
+    s = "".join(f'<i class="raya{" fuerte" if not v and lo < 0 else ""}" style="top:{Y(v)}%"></i>' + (f'<span class="y" style="top:{Y(v)}%">{num(v, dec)}</span>' if all(abs(Y(v) - y) > h for y, h in ocupa) else "") for v in ticks)
     anios = [y for y in range(int(a), int(b) + 2) if 2 < X(y) < 96]
     salto = max(1, -(-len(anios) // 6))
-    return s + "".join(f'<span class="x" style="left:{X(y)}%">{y}</span>' for y in anios[::-1][::salto])
+    return s + "".join(f'<i class="reja" style="left:{X(y)}%"></i><span class="x" style="left:{X(y)}%">{y}</span>' for y in anios[::-1][::salto])
 
 
 def _bandas(f, x, Y, quieta=""):
@@ -223,9 +224,10 @@ def camino(datos, o, g, anios, alto):
     anual = o["meses_adelante"] == 12
     lo, hi = _escala([v for _, v, _ in d] + (f["bandas"] or {}).get("80", []) + [f["valor"]] + ([3] if anual else []))
     a, b = d[0][0], max(fin, d[-1][0])
+    b += (b - a) * .03  # el pronóstico queda dentro del marco y sus números, fuera
     X, Y = lambda x: round((x - a) / (b - a) * 100, 2), lambda v: round((hi - v) / (hi - lo) * 100, 2)
     x, y, (u, w, p) = X(fin), Y(f["valor"]), d[-1]
-    s = [_ejes(lo, hi, a, b, X, Y)]
+    s = [_ejes(lo, hi, a, b, X, Y, [(y, 2700 / alto)] + [(Y(v), 2100 / alto) for v in (f["bandas"] or {}).get("80", [])])]
     if anual:
         s.append(f'<i class="raya fuerte" style="top:{Y(3)}%"></i><span class="dentro" style="top:{Y(3)}%">Meta de Banxico, 3{N}%</span>')
     s.append('<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="t0" d="M' + "L".join(f"{X(i)} {Y(v)}" for i, v, _ in d) + '"/>'
@@ -235,10 +237,10 @@ def camino(datos, o, g, anios, alto):
             if q[5:7] == g["periodo"][5:7] and i < fin - .5:
                 antes, luego = d[max(k - 1, 0)][1], d[min(k + 1, len(d) - 1)][1]  # el número va del lado por donde no pasa la línea
                 lado = " abajo" if antes > v < luego else " izq" if antes < v < luego else " der" if antes > v > luego else ""
-                s.append(f'<i class="mismo" style="left:{X(i)}%;top:{Y(v)}%"></i><span class="letrero suave{lado}" style="left:{X(i)}%;top:{Y(v)}%">{num(v)}</span>')
+                s.append(f'<i class="mismo" style="left:{X(i)}%;top:{Y(v)}%"></i>' + ("" if X(i) < 9 else f'<span class="letrero suave{lado}" style="left:{X(i)}%;top:{Y(v)}%">{num(v)}</span>'))  # pegado a la orilla, su número se saldría
     if f["bandas"]:
-        s += [f'<span class="orilla {c}" style="left:{x}%;top:{Y(v)}%">{num(v)}</span>' for c, v in zip(("baja", "alta"), f["bandas"]["80"])]
-    s.append(f'<i class="hueco" style="left:{x}%;top:{y}%"></i><b class="valor" style="left:{x}%;top:{y}%">{num(f["valor"])}</b>')
+        s += [f'<span class="orilla {c}" style="left:100%;top:{Y(v)}%">{num(v)}</span>' for c, v in zip(("baja", "alta"), f["bandas"]["80"])]
+    s.append(f'<i class="hueco" style="left:{x}%;top:{y}%"></i><b class="valor" style="left:100%;top:{y}%">{num(f["valor"])}</b>')
     s.append(f'<i class="p0" style="left:{X(u)}%;top:{Y(w)}%"></i>' + (f'<span class="letrero previo{(" lejos" if d[-2][1] < w else " lejos abajo") if anual else ""}" style="left:{X(u)}%;top:{Y(w)}%">{num(w)}{"" if anual else f" en {_mes(p)[:3]}"}</span>'))
     dice = f"Último dato, {_pct(w)} en {t.periodo(p)}. Pronóstico para {t.periodo(g['periodo'])}, {_pct(f['valor'])}" + (f", con una banda de 80 % de {num(f['bandas']['80'][0])} a {num(f['bandas']['80'][1])}." if f["bandas"] else ".")
     return f'<div class="lienzo camino" role="img" aria-label="{escape(dice)}" style="--alto:{alto}px"><div>{"".join(s)}</div></div>'
@@ -273,14 +275,14 @@ def meses(filas):
     a, b = pos(filas[0]["periodo"]), pos(filas[-1]["periodo"])
     lo, hi = _escala([v for f in filas for v in (f["banda80_baja"], f["banda80_alta"], f["observado"], f["pronostico"]) if v is not None])
     X, Y = lambda x: round(1.5 + (x - a) / (b - a or 1) * 97, 2), lambda v: round((hi - v) / (hi - lo) * 100, 2)
-    s = [_ejes(lo, hi, a, b, X, Y)]
+    s = [_ejes(lo, hi, a, b, X, Y, [(Y(filas[-1]["observado"]), 3200 / 280)])]
     for f in filas:
         x = X(pos(f["periodo"]))
         if f["banda80_alta"] is not None:
             s.append(f'<i class="b80" style="left:{x}%;top:{Y(f["banda80_alta"])}%;height:{Y(f["banda80_baja"]) - Y(f["banda80_alta"]):.2f}%"></i>')
         s.append(f'<i class="dijo" style="left:{x}%;top:{Y(f["pronostico"])}%"></i><i class="{"fue" if _dentro(f) else "fue fuera"}" style="left:{x}%;top:{Y(f["observado"])}%"></i>')
     u = filas[-1]
-    s.append(f'<i class="p0" style="left:{X(b)}%;top:{Y(u["observado"])}%"></i><b class="u0" style="left:{X(b)}%;top:{Y(u["observado"])}%">{num(u["observado"])}</b>')
+    s.append(f'<i class="p0" style="left:{X(b)}%;top:{Y(u["observado"])}%"></i><b class="u0" style="left:100%;top:{Y(u["observado"])}%">{num(u["observado"])}</b>')
     dice = f"{sum(map(_dentro, filas))} de {len(filas)} datos cayeron dentro de la banda. El último, {num(u['observado'])} % en {t.periodo(u['periodo'])}, contra {num(u['pronostico'])} % pronosticado."
     return f'<div class="lienzo meses" role="img" aria-label="{escape(dice)}" style="--alto:280px"><div>{"".join(s)}</div></div>'
 
@@ -317,7 +319,7 @@ def _apuesta(o, g, panel, principal):
     medida = f"Inflación anual, en %, hasta {t.periodo(datos[-1][0])}." if anual else f"Inflación de cada mes, en %. Los puntos grises son {_mes(g['periodo'])} de otros años."
     pie = ("El punto verde es el último dato; el círculo abierto, el pronóstico; las franjas, sus bandas de 50 y de 80 %. " if principal else "") + "Dato original de INEGI; pronóstico, cálculo propio."
     dibujo_ = sitio.figura(_titulo_dibujo(o, g, datos), medida, camino(datos, o, g, 6 if anual else 3.2, 330 if principal else 290), pie, 2 if principal else 3)
-    quienes = f'<div class="quienes"><h3>Qué dice cada quien</h3>{_quienes(g, o["regla"])}<p class="ayuda">La regla simple es {REGLA[o["regla"]]}.</p></div>'
+    quienes = f'<div class="quienes recuadro"><h3>Qué dice cada quien</h3>{_quienes(g, o["regla"])}<p class="ayuda">La regla simple es {REGLA[o["regla"]]}.</p></div>'
     cierre = f'<p class="ayuda sello">{sello}</p>'
     if principal:
         return (f'<h1>{escape(_frase(o, g))}</h1><p class="entrada">{" ".join(texto)}</p>' + (f'<p class="aviso">{aviso}</p>' if aviso else "") + f'<div class="apuesta">{dibujo_}{quienes}</div>{cierre}')
