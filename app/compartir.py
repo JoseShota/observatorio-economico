@@ -152,7 +152,10 @@ def _productos(p, panel, series):
 
 
 def _pronosticos(p, panel, series):
-    """La apuesta más reciente sobre la inflación del mes: abierta, con su círculo vacío, o ya calificada."""
+    """La apuesta más reciente sobre la inflación del mes: abierta, con su círculo vacío, o ya calificada. El dólar, Banxico y el PIB tienen la suya."""
+    if "/" in p:
+        from app import variables_html  # igual que la Carta
+        return variables_html.tarjeta("/" + p)
     ronda = pronosticos.consulta(panel, "inflacion_mes")["objetivos"][0]["sellados"][0]
     x = next(x for x in ronda["pronosticos"] if x["rival"] == pronosticos.OFICIAL)
     cuando, nombre = t.periodo(ronda["periodo"]), "Inflación del mes"
@@ -199,6 +202,14 @@ def _serie(p, panel, series):
     return _al_dia(series, panel, s["id"], UNIDAD.get(u) or (u[2:] if u.startswith("% ") else mayus(u))) | dict(titulo=s["nombre"])
 
 
+def _herramienta(p, panel, series):
+    """La respuesta de hoy de una herramienta. La portada de la sección lleva la del camino de la inflación."""
+    from app import herramientas  # sus páginas usan el marco, y el marco usa este módulo
+    m = next((x for x in herramientas.TODAS if x.RUTA == f"/{p}"), None)
+    d = {k: v.replace("\u00a0", " ") for k, v in (m or herramientas.TODAS[0]).resumen(panel).items()}
+    return dict(titulo=d["titulo"] if m else "Herramientas para leer la economía y decidir", cifra=d["cifra"], nombre=d["nombre"], cuando=mayus(d["cuando"]).rstrip("."), fuente=d["fuente"], regla=None, lugar=None)
+
+
 def _cuaderno(p, panel, series):
     """En la de escribir, el dato con el anterior y nada más: decir si es alto o bajo contestaría una de sus preguntas. En una lectura, su apuesta."""
     from app import cuaderno, cuaderno_html, lecturas  # igual que la Carta
@@ -214,7 +225,8 @@ def _cuaderno(p, panel, series):
 
 
 PAGINAS = dict(hoy=_inicio, carta=_inicio, temas=_temas, precios=_precios, tasas=_tasas, produccion=_produccion, empleo=_empleo, exterior=_exterior, bienestar=_bienestar, mundo=_mundo,
-               estados=_estados, productos=_productos, pronosticos=_pronosticos, boletin=_boletin, aprender=_aprender, datos=_datos, acerca=_acerca, serie=_serie, cuaderno=_cuaderno)
+               estados=_estados, productos=_productos, pronosticos=_pronosticos, boletin=_boletin, aprender=_aprender, datos=_datos, acerca=_acerca, serie=_serie, cuaderno=_cuaderno,
+               **dict.fromkeys(("herramientas", "camino", "tu-inflacion", "junta", "cruza", "parecidos", "calor", "bolsillo", "agenda", "tablero"), _herramienta))
 
 
 def _cinta(panel):

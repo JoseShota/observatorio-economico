@@ -44,6 +44,16 @@ Donde el autor escribe sus conclusiones: `/cuaderno`, `/cuaderno/escribir` y `/c
 
 Si INEGI cambia la canasta, `python -m app.canasta` conserva la última copia y avisa. Hay que hacer un CSV nuevo con los ponderadores del documento metodológico y el nombre de cada producto dentro de una oración (`texto`), mover `EMPALME` y volver a comparar con los boletines. Nunca se suman incidencias de dos canastas distintas.
 
+## Herramientas
+
+`/herramientas` y nueve páginas que contestan una pregunta y dejan mover los supuestos: `app/camino.py`, `tuya.py`, `junta.py`, `cruza.py`, `parecidos.py`, `calor.py`, `bolsillo.py`, `agenda.py` y `tablero.py`. `app/herramientas.py` las junta con su API y sus funciones del conector. `docs/herramientas.md` explica cada cuenta, cada umbral y cómo agregar otra.
+
+- Son cuentas, no pronósticos ni recomendaciones, y la página lo dice. Un pronóstico va en `lab/`.
+- `app/indice.py` es el INPC como índice, `app/estadistica.py` tiene las cuentas sin numpy y `app/controles.py`, los deslizadores, listas y botones.
+- `RETENCION`, en `app/bolsillo.py`, es la retención de ISR de cada año: se agrega a mano cuando sale la Ley de Ingresos, con su artículo y su enlace. Ahí mismo está el tope de la renta en la Ciudad de México; el 19 de junio de 2027 entra una ley nueva y hay que revisar el texto.
+- `datos/banxico_pronosticos.json` lo escribe `python -m app.decisiones` con el cuadro de cada anuncio.
+- `RUBROS`, en `app/tuya.py`, pone cada producto del INPC en un rubro de la ENIGH. Si cambia la canasta, hay que rehacerlo.
+
 ## Órdenes
 
 ```bash
@@ -64,6 +74,8 @@ python -m app.boletin 2027-01   # revisa una edición del boletín y guarda sus 
 python -m lab.sello         # vista previa de los pronósticos que toca sellar; --revisa comprueba los ya sellados
 python -m lab.califica      # recalcula las calificaciones de pronosticos/ (dos o tres minutos)
 python -m lab.inflacion.datos   # guarda las quincenas nuevas de los subcomponentes y las clases del INPC
+python -m lab.variables.datos   # guarda lo nuevo del FIX, los Cetes, las encuestas y las ediciones del PIB
+python -m lab.variables.motor   # recalcula los resultados del dólar, Banxico y el PIB (un minuto)
 node docs/captura.cjs       # vuelve a tomar las fotos de la portada que enseña el README
 uvicorn app.main:app --reload
 ```
@@ -74,7 +86,9 @@ Las reglas están en `lab/README.md` y se fijan antes de ver resultados; un camb
 
 Los modelos propios están en `lab/inflacion/`. Su especificación se escribe y se guarda en un commit antes de calcular sus errores. Si INEGI cambia la canasta, `lab.inflacion.datos` avisa y hay que agregar los pesos nuevos en `PESOS`. Ese archivo corre a diario sin `requirements-lab.txt`: no debe importar numpy ni lo demás.
 
-La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/` nunca importa `lab/`. La página la escribe `app/pronosticos_html.py`; sus títulos y avisos salen de reglas, explicadas al principio del archivo, y cada una tiene su prueba. Un modelo nuevo necesita su nombre corto en `CORTO` y su ficha en `FICHAS`, los dos en ese archivo, además de la larga en `lab/inflacion/README.md`.
+El dólar, Banxico y el PIB están en `lab/variables/`, con su especificación y sus fichas en el `README.md` de esa carpeta. Cada tema es un archivo con sus `OBJETIVOS`, sus `ventanas` y su `corte`; `motor.py` hace lo demás. Las fotos de `datos/pib_fotos.json` no se corrigen ni se vuelven a tomar: son lo que se sabía. `lab/variables/datos.py` también corre a diario sin `requirements-lab.txt`.
+
+La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/` nunca importa `lab/`. La página la escribe `app/pronosticos_html.py`; sus títulos y avisos salen de reglas, explicadas al principio del archivo, y cada una tiene su prueba. Un modelo nuevo necesita su nombre corto en `CORTO` y su ficha en `FICHAS`, los dos en ese archivo, además de la larga en `lab/inflacion/README.md`. Los del dólar, Banxico y el PIB se leen con `app/variables.py`, sus páginas las escribe `app/variables_html.py` y ahí están su `CORTO`, sus `FICHAS` y las reglas de cada título.
 
 ## Despliegue
 

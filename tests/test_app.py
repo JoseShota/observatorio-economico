@@ -236,11 +236,12 @@ def test_todas_las_paginas_tienen_direccion_y_se_revisan_en_pantalla(monkeypatch
     monkeypatch.setattr(p, "_panel", json.loads(revisiones.SEMILLA.read_text()))
     monkeypatch.setattr(p, "vencido", lambda: False)
     api, revisadas = TestClient(main.app), (Path(__file__).parent / "pantallas.cjs").read_text()
-    assert {r for r, _ in sitio.MENU + sitio.TEMAS} <= set(paginas.RUTAS) | {"/", "/boletin"} and set(sitio.ANTES.values()) <= set(paginas.RUTAS) | {"/", "/boletin"}
+    assert {r for r, _ in sitio.MENU + sitio.TEMAS + sitio.HERRAMIENTAS} <= set(paginas.RUTAS) | {"/", "/boletin"} and set(sitio.ANTES.values()) <= set(paginas.RUTAS) | {"/", "/boletin"}
     for ruta in ["/", "/boletin", *paginas.RUTAS]:
         r = api.get(ruta)
         assert r.status_code == 200 and r.text.count("<h1") == 1 and r.text.count("<title>") == 1 and "José Bustamante" in r.text and f"'{ruta}'" in revisadas, ruta
-        assert r.text.count('aria-current="page"') == (1 if ruta == "/acerca" or ruta not in dict(sitio.TEMAS) else 2) - (ruta == "/acerca"), ruta
+        assert r.text.count('aria-current="page"') == (1 if ruta == "/acerca" or ruta not in dict(sitio.TEMAS + sitio.PRONOSTICOS + sitio.HERRAMIENTAS) else 2) - (ruta == "/acerca"), ruta
+        assert set(re.findall(r'href="#([^"]+)"', r.text)) <= set(re.findall(r"""\sid=['"]([^'"]+)""", r.text)), ruta  # ningún enlace a una parte que no está
 
 
 def test_una_direccion_que_no_existe():

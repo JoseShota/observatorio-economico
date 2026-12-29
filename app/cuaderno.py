@@ -7,7 +7,7 @@ umbrales son los de la regla (docs/diseno.md) y los de Aprender. El método est�
 import datetime as dt
 from types import SimpleNamespace
 
-from app import apuestas, aprender, carta, decisiones, dibujo, fichas, lecturas, pronosticos, renglones as r, serie_html, sitio, temas, transforma as t
+from app import apuestas, aprender, carta, decisiones, dibujo, fichas, lecturas, pronosticos, renglones as r, serie_html, sitio, temas, transforma as t, variables
 from app.dibujo import mayus, num
 
 N = r.N
@@ -259,6 +259,10 @@ def contrasta(campos, h):
                 lista.append(("El pronóstico del Laboratorio", f"{r.cifra(y['valor'], s)}, y ocho de cada diez veces entre {num(lo, r.dec(s))} y {r.cifra(hi, s)}. Se selló el {t.periodo(x['sellado'][:10])}."))
         if a["serie"] == "mx_inflacion_mes" and (x := h.S.get("mx_esperada_mes")) and a["periodo"] in (d := dict(map(tuple, x["datos"]))):
             lista.append(("La encuesta de Banxico", f"Los especialistas esperan {r.cifra(d[a['periodo']], x)} para ese mes."))
+        if a["serie"] == apuestas.JUNTA and (g := variables.actual(variables.consulta("decision")["objetivos"][0])) and g["periodo"][:7] == a["periodo"] and g["observado"] is None:
+            q = {k: f"{x}{N}%" for k, x in variables.cien(variables.de(g)["valor"]).items()}
+            lista.append(("Los modelos del observatorio", f"Le dan {q['baja']} a que Banxico baje la tasa en esa decisión, {q['igual']} a que no cambie y {q['alza']} a que suba."
+                          + (f" Se selló el {t.periodo(g['sellado'][:10])}." if "sellado" in g else " Todavía no está sellado.")))
         if a["serie"] == apuestas.JUNTA and (x := dict(map(tuple, (h.panel.get("expectativas") or {}).get("tasa") or []))):
             y = f"{a['periodo'][:4]}-Q{(int(a['periodo'][5:7]) + 2) // 3}"
             if y in x:

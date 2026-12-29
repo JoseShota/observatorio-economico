@@ -139,6 +139,11 @@ class Dibujos:
         return [o for o in d if dibujo.pos(o[0]) >= dibujo.pos(d[-1][0]) - 10]
 
 
+# Lo que sigue a cada parte: la cuenta que se puede mover y el pronóstico de ese dato.
+SIGUE = dict(precios=(("/camino", "Cuándo regresa a la meta"), ("/pronosticos", "Qué esperamos para el mes que sigue")), banxico=(("/junta", "Qué tasa pediría una regla"), ("/pronosticos/banxico", "Qué tan probable es que la mueva")),
+             dolar=(("/pronosticos/dolar", "Entre cuánto y cuánto puede quedar"),), actividad=(("/pronosticos/pib", "Qué esperamos para el PIB"),))
+
+
 # Lo principal de cada tema, para la tabla de arriba. La inflación es la de la quincena solo si es más nueva que la del mes.
 CUADRO = [("mx_inflacion", "Inflación"), ("mx_subyacente", "Subyacente"), ("mx_tasa_objetivo", "Tasa de Banxico"), ("mx_cetes28", "Cetes a 28 días"), ("mx_bono10", "Bono a 10 años"), ("usdmxn", "Dólar"), ("petroleo_wti", "Petróleo WTI"),
           ("mx_igae", "Actividad"), ("mx_industria", "Industria"), ("mx_consumo", "Consumo"), ("mx_desempleo", "Desocupación"), ("mx_salario_real", "Salario real")]
@@ -233,8 +238,9 @@ def pagina(panel, corte=None):
         lado, chica = g.intenta("cifra", p["id"]), None if grande and p["id"] == c["tema"] else g.intenta("chica", p["id"])
         junto = f'<div class="lado">{lado or ""}' + (f'<figure>{chica[0]}<figcaption>{escape(chica[1])}</figcaption></figure>' if chica else "") + (g.intenta("mueven", p["id"]) or "") + "</div>" if lado or chica else ""
         if p["id"] == "vigilar":
-            junto = f'<div class="lado calendario"><div class="recuadro"><h3>Calendario</h3>{fechas}</div></div>' if fechas else ""
-        return f'<section class="parte" id="{p["id"]}"><h2 class="rotulo">{p["titulo"]}</h2><div class="texto"><p>{" ".join(frase(f) for f in p["frases"])}</p></div>{junto}</section>'
+            junto = f'<div class="lado calendario"><div class="recuadro"><h3>Calendario</h3>{fechas}<p class="ayuda"><a href="/agenda">Qué se espera de cada uno</a></p></div></div>' if fechas else ""
+        sigue = f'<p class="ayuda sigue">{" ".join(f"<a href={chr(34)}{ruta}{chr(34)}>{nombre}</a>" for ruta, nombre in SIGUE[p["id"]])}</p>' if c["vivo"] and p["id"] in SIGUE else ""
+        return f'<section class="parte" id="{p["id"]}"><h2 class="rotulo">{p["titulo"]}</h2><div class="texto"><p>{" ".join(frase(f) for f in p["frases"])}</p>{sigue}</div>{junto}</section>'
     cuerpo = "".join(map(parte, c["partes"]))
     palabras = len(" ".join(carta.llano(f["texto"]) for p in c["partes"] for f in p["frases"]).split())
     cuanto = "Lectura de un minuto" if palabras < 170 else "Lectura de dos minutos"
@@ -245,6 +251,8 @@ def pagina(panel, corte=None):
     anteriores, d = [], dia.replace(day=1)
     for _ in range(12):
         d = d - dt.timedelta(1)
+        if d < carta.PRIMERA:
+            break
         anteriores.append(f'<a href="/carta/{d.isoformat()}">{t.MESES[d.month - 1]} de {d.year}</a>')
         d = d.replace(day=1)
     tabla = "".join(f'<tr id="c{n}"><td>{escape(a)}</td><td>{escape(b)}</td></tr>' for n, (a, b) in enumerate(cifras, 1))
@@ -257,4 +265,4 @@ def pagina(panel, corte=None):
 <section class="pie">{f'<details class="en-celular"><summary>Calendario de los próximos datos</summary>{fechas}</details>' if fechas else ""}<details><summary>Cómo se lee la regla</summary><p>La línea junta los últimos diez años. La franja es donde cayeron ocho de cada diez datos; la marca negra, el dato anterior, y el punto, el último. El corchete es el rango de Banxico, de 2 a 4 %. <a href="/temas">Todos los indicadores en su regla</a></p></details>
 <details><summary>De dónde sale cada una de las {len(cifras)} cifras</summary><div class="ancha"><table class="texto-tabla"><tbody>{tabla}</tbody></table></div></details>
 <details><summary>Cómo se escribe esta Carta</summary><p>La escriben reglas, no un modelo de lenguaje. Cada oración tiene una condición fija y cada cifra se vuelve a leer de su fuente antes de publicarse; si no coincide, la oración no sale. <a href="{sitio.REPO}/blob/main/docs/carta.md">Las reglas y sus umbrales</a> son públicos.</p></details>
-<details><summary>Cartas de otros meses</summary><p class="otras">{" ".join(anteriores)}</p></details></section>''')
+{f'<details><summary>Cartas de otros meses</summary><p class="otras">{" ".join(anteriores)}</p></details>' if anteriores else ""}</section>''')

@@ -14,12 +14,14 @@ from pathlib import Path
 import httpx
 
 RUTA = Path(__file__).parent.parent / "datos" / "decisiones.json"
+PRONOSTICOS = RUTA.with_name("banxico_pronosticos.json")
 SITIO_BANXICO, SITIO_FED = "https://www.banxico.org.mx", "https://www.federalreserve.gov"
 LISTA = f"{SITIO_BANXICO}/publicaciones-y-prensa/anuncios-de-las-decisiones-de-politica-monetaria/anuncios-politica-monetaria-t.html"
 CALENDARIO_BANXICO = SITIO_BANXICO + "/canales/canal_1_{mes:02d}{anio}_es.json"
 CALENDARIO_FED = f"{SITIO_FED}/monetarypolicy/fomccalendars.htm"
 DESDE = "2008-01-21"  # cuando Banxico adoptó la tasa a un día como su objetivo
 VOTOS_DESDE = "2018"
+PRONOSTICOS_DESDE = "2021-08"  # desde entonces cada anuncio trae el cuadro completo
 MESES_FED = "January February March April May June July August September October November December".split()
 
 
@@ -66,6 +68,18 @@ def _nombres(x):
     return [n.strip() for n in re.split(r",? y |, ", x) if n.strip()]
 
 
+def lee_pronosticos(texto):
+    """La inflación general que Banxico espera, por trimestre, del cuadro que trae cada anuncio desde agosto de 2021. Son variaciones anuales del índice
+    promedio de cada trimestre y las primeras ya son datos. {} si el anuncio no trae el cuadro."""
+    fila = re.search(r"^\s*(?:INPC\s*)?Actual\s*\([^)]*\d{4}\)\s*1/\s+([\d. ]+?)\s*$", texto, flags=re.M)
+    trimestres = re.search(r"^\s*((?:I|II|III|IV)(?: +(?:I|II|III|IV))+)\s*$", texto, flags=re.M)
+    anios = sorted({int(a) for r in re.findall(r"^\s*(20\d\d(?: +20\d\d)*)\s*$", texto, flags=re.M) for a in r.split()})
+    if not (fila and trimestres and anios):
+        return {}
+    inicio, valores = anios[0] * 4 + ["I", "II", "III", "IV"].index(trimestres[1].split()[0]), [float(v) for v in fila[1].split()]
+    return {f"{(inicio + i) // 4}-Q{(inicio + i) % 4 + 1}": v for i, v in enumerate(valores)}
+
+
 def lee_calendario_banxico(j):
     """Días de decisión y de minutas ya anunciados."""
     que = {"Anuncio de la Decisión de Política Monetaria": "Decisión de Banxico", "Minuta": "Minuta de Banxico"}
@@ -97,6 +111,12 @@ def guardado():
     return json.loads(RUTA.read_text())
 
 
+@functools.cache
+def pronosticos():
+    """Lo que Banxico esperaba para la inflación general en cada anuncio, del más viejo al más nuevo: fecha, url e inflacion {trimestre: %}."""
+    return json.loads(PRONOSTICOS.read_text())
+
+
 def neutral(corte):
     """El rango de la tasa real neutral que Banxico tenía publicado en esa fecha."""
     return next((x for x in reversed(guardado()["neutral"]) if x["desde"] <= corte), None)
@@ -120,9 +140,32 @@ def _baja(url):
     return r
 
 
-def votos_de(url):
+def _texto(url):
     from pypdf import PdfReader  # solo hace falta aquí, no en el sitio
-    return lee_votos(" ".join(p.extract_text() for p in PdfReader(io.BytesIO(_baja(url).content)).pages))
+    return "\n".join(p.extract_text() for p in PdfReader(io.BytesIO(_baja(url).content)).pages)
+
+
+def votos_de(url):
+    return lee_votos(_texto(url))
+
+
+def actualiza_pronosticos(lista):
+    """Agrega el cuadro de los anuncios que todavía no están. Devuelve los avisos."""
+    hechos, avisos = pronosticos() if PRONOSTICOS.exists() else [], []
+    nuevos = [x for x in lista if x["fecha"] >= PRONOSTICOS_DESDE and x["fecha"] not in {y["fecha"] for y in hechos}]
+    for x in nuevos:
+        try:
+            cuadro = lee_pronosticos(_texto(x["url"]))
+        except Exception as e:  # un PDF que no abre no debe detener lo demás
+            cuadro = avisos.append(f"pronósticos del {x['fecha']}: {type(e).__name__}: {e}")
+        if cuadro:
+            hechos = hechos + [dict(fecha=x["fecha"], url=x["url"], inflacion=cuadro)]
+        elif cuadro is not None:
+            avisos.append(f"pronósticos del {x['fecha']}: el cuadro no se pudo leer")
+    if nuevos:
+        PRONOSTICOS.write_text("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in sorted(hechos, key=lambda x: x["fecha"])) + "\n]\n")
+        pronosticos.cache_clear()
+    return avisos
 
 
 def main():
@@ -141,6 +184,7 @@ def main():
                 avisos.append(f"votación del {x['fecha']}: {type(e).__name__}: {e}")
             if not x["votos"] and reciente:
                 avisos.append(f"votación del {x['fecha']}: el anuncio no se pudo leer")
+    avisos += actualiza_pronosticos(d["banxico"])
     fechas = []
     try:
         for i in range(12):

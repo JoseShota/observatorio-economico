@@ -68,3 +68,4 @@ h1.de-serie{font-size:clamp(28px,3.6vw,40px)}
   .de-productos a{position:relative;grid-template-columns:minmax(0,1fr) 3.6em 4.4em;gap:3px 8px;padding:7px 0 11px;border-top:0!important}.de-productos .riel{position:absolute;inset:auto 0 0;height:5px;border-bottom:1px solid var(--linea)}
   .datos.productos{max-height:420px}.de-grupos li{grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.6em}.hallados{columns:1}.claves-todas :is(th,td):nth-child(5){display:none}
 }
+.sigue a{display:inline-block;margin-right:18px}

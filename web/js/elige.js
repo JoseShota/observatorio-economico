@@ -1,6 +1,6 @@
 // Lo que se elige en una página (un estado, un producto, un periodo) es una dirección que el servidor sabe escribir completa. Aquí se pide esa misma
 // dirección y se cambia el contenido sin recargar. Sin JavaScript, los enlaces y el formulario llevan al mismo lugar.
-import {$} from './util.js';
+import {$, num} from './util.js';
 import {limpia} from './grafica.js';
 import {dibuja} from './graficas.js';
 
@@ -37,7 +37,11 @@ document.addEventListener('click', ev => {
   ve(a.getAttribute('href'));
 });
 main.addEventListener('submit', ev => { if (ev.target.matches('form[data-elige]')) { ev.preventDefault(); manda(ev.target); } });
-main.addEventListener('change', ev => { if (ev.target.matches('form[data-elige] select')) manda(ev.target.form); });
+main.addEventListener('change', ev => { if (ev.target.matches('form[data-elige] :is(select, input[type=range], input[type=number], input[type=month], input[type=checkbox])')) manda(ev.target.form); });
+main.addEventListener('input', ev => { // un deslizador dice su valor mientras se mueve; la cuenta se hace al soltarlo
+  const o = ev.target.type === 'range' && ev.target.closest('label')?.querySelector('output');
+  if (o) o.textContent = num(+ev.target.value, +o.dataset.dec) + o.dataset.unidad;
+});
 main.addEventListener('input', ev => { // al elegir una sugerencia de la lista no hace falta pulsar nada más
   if (ev.target.list && [...ev.target.list.options].some(o => o.value === ev.target.value)) manda(ev.target.form);
 });

@@ -139,7 +139,7 @@ details{border-top:1px solid var(--linea)}details:last-of-type{border-bottom:1px
   .franja-alta>div{min-height:32px}.franja-alta .mas-ancho{display:none}.aspecto button{min-height:32px}
   .cabeza{padding-block:10px 8px}.cabeza .consulta{display:none}footer .consulta{display:block}.consulta input{flex:1}.consulta :is(input,.boton){min-height:44px}
   .nombre{gap:8px;font-size:var(--nombre-chico)}.marca{width:34px}
-  .menu{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.menu a{padding:9px 2px;font-size:13.5px;letter-spacing:-.01em}.menu a:nth-child(4n+1){border-left:0}.menu a:nth-child(n+5){border-top:1px solid light-dark(#7f97af,#5e4a2b)}
+  .menu{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.menu a{padding:9px 2px;font-size:13.5px;letter-spacing:-.01em}.menu a::before{content:none}.menu a:nth-child(4n+1){border-left:0}.menu a:nth-child(n+5){border-top:1px solid light-dark(#7f97af,#5e4a2b)}
   .teletipo{font-size:14px}.teletipo li a{padding:9px 12px}
   main{padding-block:14px 44px}.fecha{font-size:13.5px}.fecha+h1{margin-top:5px}.entrada{font-size:18.5px;margin-top:9px}
   h2{font-size:23px}section{margin-top:34px}.lamina{margin-top:20px}

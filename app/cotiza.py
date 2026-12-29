@@ -57,7 +57,9 @@ def sigue(panel):
 def _indice():
     """Todo lo que se puede encontrar fuera de las series: [(tipo, nombre, enlace, palabras)]."""
     from app import aprender, estados_html, productos_html, sitio
-    paginas = [("Páginas", n, r, n) for r, n in dict(sitio.MENU + [x for l in sitio.SUBMENUS.values() for x in l]).items()] + [("Páginas", "Quién lo hace y cómo se comprueba", "/acerca", "acerca autor método")]
+    # quien busca «dólar» quiere el dólar: los pronósticos de cada tema salen al buscar «pronóstico»
+    suyas = [(r, f"Pronóstico: {n}", "pronóstico por tema") if s == "/pronosticos" else (r, n, n) for s, l in sitio.SUBMENUS.items() for r, n in l]
+    paginas = [("Páginas", n, r, p) for r, (n, p) in ({r: (n, p) for r, n, p in suyas} | {r: (n, n) for r, n in sitio.MENU}).items()] + [("Páginas", "Quién lo hace y cómo se comprueba", "/acerca", "acerca autor método")]
     palabras = [("Palabras", p["termino"], f"/aprender#{k}", " ".join([p["termino"], k, *p["alias"]])) for k, p in glosario.PALABRAS.items()]
     productos = [("Productos de la canasta", f["producto"], f"/productos?producto={productos_html.llave(f['producto'])}#producto", f["producto"]) for k, f in canasta.catalogo().items()]
     return paginas, productos, palabras

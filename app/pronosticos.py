@@ -33,7 +33,7 @@ def rondas(objetivo, observado, orden):
         g["sellado"] = max(g["sellado"], x["sellado"])  # un competidor pudo sellarse un día después
         if x["rival"] == OFICIAL:
             g["datos_hasta"] = x["insumos"].get("q_inpc", {}).get("ultimo")  # la última quincena que conocía
-        g["pronosticos"].append(dict(rival=x["rival"], nombre=objetivo["rivales"].get(x["rival"], x["rival"]), valor=x["valor"], bandas=x["bandas"], sellado=x["sellado"],
+        g["pronosticos"].append(dict(rival=x["rival"], nombre=objetivo["rivales"].get(x["rival"], x["rival"]), valor=x["valor"], bandas=x["bandas"], sellado=x["sellado"], insumos=x["insumos"],
                                      archivo=f"{REPOSITORIO}/blob/main/pronosticos/sellados/{a.parent.name}/{a.name}", corrida=x["corrida"]))
     lista = list(objetivo["rivales"])
     for g in grupos.values():

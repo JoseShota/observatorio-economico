@@ -21,13 +21,14 @@ Se ve como las páginas financieras de fines de los noventa y tiene dos aspectos
 | Si 4.68 % de inflación es mucho | [Precios](https://observatorio-economico-nine.vercel.app/precios). Cada cifra va sobre una regla con sus últimos diez años. |
 | Qué productos empujan la inflación | [Por producto](https://observatorio-economico-nine.vercel.app/productos). Los 292 de la canasta, con lo que aporta cada uno. |
 | Cómo está el empleo en tu estado | [Por estado](https://observatorio-economico-nine.vercel.app/estados). Desocupación e informalidad, por trimestre desde 2023. |
+| Cuándo regresa la inflación a la meta, qué tasa pediría una regla o si te alcanzó el aumento | [Herramientas](https://observatorio-economico-nine.vercel.app/herramientas). Nueve preguntas con sus supuestos a la vista, para que los muevas. |
 | Qué se sabía cuando se tomó una decisión | [Qué cambió](https://observatorio-economico-nine.vercel.app/datos#cambios). Cada corrección de una fuente queda anotada con su fecha. |
 | Si tu intuición sobre la economía acierta | [El cuaderno](https://observatorio-economico-nine.vercel.app/cuaderno). Lees un dato, escribes qué concluyes y apuestas a lo que sigue; cuando sale, se califica. |
 | Cómo leer un dato económico | [Aprender](https://observatorio-economico-nine.vercel.app/aprender). Cinco preguntas para entender cualquier dato, con ejemplos y un glosario. |
 
 ## Los pronósticos se guardan antes de que salga el dato
 
-GitHub Actions guarda y firma cada pronóstico de inflación, y una revisión falla si alguien cambia el archivo después. Cuando INEGI publica, el pronóstico se califica junto a la encuesta de Banxico y a una regla simple, el promedio del mismo mes en los cinco años previos.
+GitHub Actions guarda y firma cada pronóstico, y una revisión falla si alguien cambia el archivo después. Cuando INEGI publica, el pronóstico se califica junto a la encuesta de Banxico y a una regla simple, el promedio del mismo mes en los cinco años previos.
 
 El primero fue el de diciembre de 2026. Se guardó el 28 de diciembre, diez días antes de la fecha del dato, y dice 0.46 % en el mes; la encuesta esperaba 0.41 %. [Así le fue](https://observatorio-economico-nine.vercel.app/pronosticos). Cualquiera puede comprobar la firma:
 
@@ -37,10 +38,17 @@ gh attestation verify pronosticos/sellados/2026-12/inflacion_mes--promedio.json 
 
 También hay un historial reconstruido desde 2005, que no es lo mismo que haberlo guardado entonces. En esos 263 meses el error típico (RECM) es de 0.094 puntos para el pronóstico propio, 0.097 para la encuesta y 0.271 para la regla simple. La ventaja sobre la encuesta puede ser azar. Están las [calificaciones completas](pronosticos/README.md) y las [reglas](lab/README.md), que se fijaron antes de ver los resultados.
 
+Con las mismas reglas se pronostican otras tres cosas. Sus resultados, también los malos, están [en una tabla](pronosticos/variables.md):
+
+- **[El dólar](https://observatorio-economico-nine.vercel.app/pronosticos/dolar).** Nadie le ha ganado con claridad a suponer que no cambia, así que la página enseña sobre todo cuánto podría moverse.
+- **[La próxima decisión de Banxico](https://observatorio-economico-nine.vercel.app/pronosticos/banxico).** Da la probabilidad de que baje, deje igual o suba su tasa.
+- **[El PIB del trimestre](https://observatorio-economico-nine.vercel.app/pronosticos/pib).** Al cerrar el trimestre se equivoca 17 % menos que una regla simple, sin contar 2020 ni 2021.
+
 ## Cómo se comprueba lo demás
 
 - Lo que se calcula aquí lleva una prueba contra lo publicado. La informalidad y la desocupación por estado se comparan con 15 boletines de INEGI; la inflación por producto, con seis boletines y con la incidencia oficial de cada componente.
 - La Carta la escriben [reglas públicas](docs/carta.md). Cada cifra se vuelve a leer de su fuente, y la oración que no coincide no sale.
+- Las [herramientas](docs/herramientas.md) dicen su método y sus umbrales. La inflación por nivel de ingreso, por ejemplo, suma la que publica INEGI y usa el gasto de la ENIGH tal como sale en su boletín.
 - Si una fuente no responde, el hueco se queda o se usa otro organismo, y la página lo dice.
 
 Las fuentes, las pruebas y los límites están en [el método](docs/metodo.md).
