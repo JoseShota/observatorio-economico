@@ -319,7 +319,7 @@ def test_la_primera_oracion_del_dolar():
     assert h.frase_dolar(_g(19.733, 19.86, periodo="2026-12")) == "Esperábamos el dólar en 19.73 pesos en diciembre de 2026 y promedió 19.86"
     va = lambda dias: dict(reconstruidos=[dict(periodo="2026-12", avance=dict(dias=dias, hasta="2026-12-28", promedio=19.857))])
     g = _g(19.733, periodo="2026-12")
-    assert h.frase_dolar(g, h._avance(va(19), g)) == "El dólar promedia 19.86 pesos en lo que va de diciembre; esperábamos 19.73" and h._avance(va(9), g) is None
+    assert h.frase_dolar(g, h._avance(va(19), g)) == "El dólar promedia 19.86 pesos en lo que va de diciembre, cuando esperábamos 19.73" and h._avance(va(9), g) is None
 
 
 def test_los_porcentajes_suman_cien():

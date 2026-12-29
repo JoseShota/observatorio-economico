@@ -24,13 +24,13 @@ VERBO = dict(baja=("baje su tasa", "bajó su tasa"), igual=("deje su tasa en {}"
 SALIDA = dict(baja="Baja", igual="Igual", alza="Sube")
 # De cada modelo: qué hace, con qué datos y cuándo no usarlo. Las fichas largas están en lab/variables/README.md. Cómo le va se escribe solo.
 FICHAS = dict(
-    tasas=("El último dólar más la diferencia de tasas entre México y Estados Unidos durante el plazo.", "FIX, tasa de Banxico y tasa de la Reserva Federal.", "Cuando el peso está fuerte por las tasas altas: el modelo espera que se deprecie y puede tardar años en pasar."),
-    ppa=("El dólar regresa poco a poco a lo que valdría si los precios de los dos países compraran lo mismo que en promedio.", "FIX, INPC e índice de precios de Estados Unidos.", "Para un mes: recorre la mitad del camino en tres años, así que en un mes casi no dice nada."),
-    economia=("Una ecuación con lo que Banxico dice que vigila.", "Última decisión, inflación esperada, subyacente, tasa real y lo que hizo la Reserva Federal.", "Si la junta cambia de criterio o de integrantes: aprende de cómo reaccionaron los anteriores."),
+    tasas=("El último dólar más la diferencia de tasas entre México y Estados Unidos durante el plazo.", "FIX, tasa de Banxico y tasa de la Reserva Federal.", "Cuando el peso está fuerte por las tasas altas, pues el modelo espera que se deprecie y eso puede tardar años en pasar."),
+    ppa=("El dólar regresa poco a poco a lo que valdría si los precios de los dos países compraran lo mismo que en promedio.", "FIX, INPC e índice de precios de Estados Unidos.", "Para un mes, ya que recorre la mitad del camino en tres años y en tan poco tiempo casi no dice nada."),
+    economia=("Una ecuación con lo que Banxico dice que vigila.", "Última decisión, inflación esperada, subyacente, tasa real y lo que hizo la Reserva Federal.", "Si la junta cambia de criterio o de integrantes, porque aprende de cómo reaccionaron los anteriores."),
     mercado=("Una ecuación con lo que ya descuentan los Cetes.", "Última decisión y subastas de Cetes a 28 y 91 días.", "Con mucha tensión en los mercados, cuando el rendimiento de los Cetes se mueve por miedo y no por lo que se espera de Banxico."),
     bosque=("Promedia 500 árboles que buscan en el pasado reuniones parecidas.", "Todas las variables de los dos anteriores.", "En una situación sin precedente desde 2008."),
-    inercia=("El PIB sigue su propio paso reciente.", "El PIB y nada más.", "En un cambio de rumbo: siempre llega un trimestre tarde."),
-    puente=("Traduce a PIB los meses que ya se conocen.", "Actividad industrial y ventas al menudeo.", "Al empezar el trimestre, cuando todavía no hay ningún mes. Tampoco si el cambio viene del campo o de los servicios que no son comercio."),
+    inercia=("El PIB sigue su propio paso reciente.", "Solo el PIB.", "En un cambio de rumbo, pues siempre llega un trimestre tarde."),
+    puente=("Traduce a PIB los meses que ya se conocen.", "Actividad industrial y ventas al menudeo.", "Al empezar el trimestre, cuando todavía no hay ningún mes, o si el cambio viene del campo o de los servicios que no son comercio."),
     eua=("La industria de Estados Unidos jala a la mexicana.", "Producción industrial de Estados Unidos.", "Cuando lo que se mueve es la demanda interna, como el gasto público o la construcción."))
 
 
@@ -52,7 +52,7 @@ def _aviso(g, que):
     """Un pronóstico reconstruido se dice que lo es."""
     if "sellado" in g:
         return ""
-    return (f'<p class="aviso"><strong>Este {que} no está sellado.</strong> Lo calculamos con lo que se sabía al {t.periodo(g["corte"])}. Los que cuentan se guardan en un archivo público antes del dato y aparecen aquí '
+    return (f'<p class="aviso"><strong>Este {que} no está sellado.</strong> Lo calculamos con lo que se sabía al {t.periodo(g["corte"])}, mientras que los que cuentan se guardan en un archivo público antes del dato y aparecen aquí '
             'en cuanto la revisión diaria los selle.</p>')
 
 
@@ -169,7 +169,7 @@ def metodo(objetivos, textos, donde):
     fichas = "".join(f'<details><summary>{CORTO[k]}. <span>{escape(FICHAS[k][0])}</span></summary><dl><div><dt>Datos</dt><dd>{escape(FICHAS[k][1])}</dd></div><div><dt>Cómo le va</dt><dd>{escape(_le_va(k, objetivos, donde))}</dd></div>'
                      f'<div><dt>Cuándo no</dt><dd>{escape(FICHAS[k][2])}</dd></div></dl></details>' for k in ids)
     return (f'<section class="metodo"><h2>Cómo se hace</h2><div class="dos-columnas">{"".join(f"<p><b>{a}</b> {b}</p>" for a, b in textos)}'
-            f'<p><b>Las reglas.</b> Se escribieron el 29 de diciembre de 2026, antes de calcular el error de ningún modelo propio, y son públicas: <a href="{v.REGLAS}">qué modelos, por qué y cómo se califican</a>.</p></div>'
+            f'<p><b>Las reglas.</b> Se escribieron el 29 de diciembre de 2026, antes de calcular el error de ningún modelo propio, y en ellas se puede leer <a href="{v.REGLAS}">qué modelos se usan, por qué y cómo se califican</a>.</p></div>'
             f'<h3 class="los-modelos">Los modelos, uno por uno</h3>{fichas}</section>')
 
 
@@ -191,7 +191,7 @@ def sellados(objetivos, escribe):
     arma = lambda c: f'<table class="sellos"><thead><tr><th>Qué</th><th>Observatorio</th><th>Encuesta</th><th>Regla simple</th><th>Dato</th></tr></thead><tbody>{c}</tbody></table>'
     con = sum(g["observado"] is not None for _, g in filas)
     titulo = f"{len(filas)} {'pronósticos guardados' if len(filas) > 1 else 'pronóstico guardado'} antes del dato, {con or 'ninguno'} con resultado"
-    return f'<section><h2>{titulo}</h2><p class="explica">Estos son los que cuentan: se guardaron cuando nadie sabía el resultado y ya no se cambian.</p>{arma(cuerpo)}' + (f"<details><summary>Los {len(filas) - h.VISIBLES} anteriores</summary>{arma(resto)}</details>" if resto else "") + "</section>"
+    return f'<section><h2>{titulo}</h2><p class="explica">Estos son los que cuentan, pues se guardaron cuando nadie sabía el resultado y ya no se cambian.</p>{arma(cuerpo)}' + (f"<details><summary>Los {len(filas) - h.VISIBLES} anteriores</summary>{arma(resto)}</details>" if resto else "") + "</section>"
 
 
 INSUMOS = {"FIX": ("Dólar FIX del último día", lambda x: f"{num(x, 4)} pesos"), "Tasa objetivo de Banxico": ("Tasa de Banxico", lambda x: _pct(x, 2)), "Tasa de la Reserva Federal": ("Tasa de la Reserva Federal", lambda x: _pct(x, 2)),
@@ -221,7 +221,7 @@ def _avance(o, g):
 def frase_dolar(g, avance=None):
     x, p = v.de(g)["valor"], t.periodo(g["periodo"])
     if avance:
-        return f"El dólar promedia {_pesos(avance['promedio'])} pesos en lo que va de {t.periodo(g['periodo']).split()[0]}; esperábamos {_pesos(x)}"
+        return f"El dólar promedia {_pesos(avance['promedio'])} pesos en lo que va de {t.periodo(g['periodo']).split()[0]}, cuando esperábamos {_pesos(x)}"
     return f"Esperamos un dólar de {_pesos(x)} pesos en promedio en {p}" if g["observado"] is None else f"Esperábamos el dólar en {_pesos(x)} pesos en {p} y promedió {_pesos(g['observado'])}"
 
 
@@ -258,7 +258,7 @@ def _calculadora(casos, elige):
 {'<p class="aviso">Escribe un precio entre 1 y 500 pesos. Mientras, este es un ejemplo.</p>' if mal else ""}
 <form class="controles" action="/pronosticos/dolar" data-elige="#precio"><label class="elige">Precio en pesos <input type="number" name="precio" id="cuanto" min="1" max="500" step="0.01" value="{x:.2f}" inputmode="decimal"></label><button class="boton">Calcular</button></form>
 <div class="ancha"><table class="insumos"><thead><tr><th>Promedio del mes</th><th>Arriba de {_pesos(x)}</th><th>Abajo de {_pesos(x)}</th></tr></thead><tbody>{filas}</tbody></table></div>
-<p class="ayuda">Sirve para decidir si conviene cubrir una compra en dólares o esperar. Supone que nos equivocamos tanto como en los últimos diez años y que es igual de fácil fallar para arriba que para abajo. Es el promedio de un mes: un solo día puede quedar más lejos.</p></section>''', x, mal
+<p class="ayuda">Sirve para decidir si conviene cubrir una compra en dólares o esperar. La cuenta supone que nos equivocamos tanto como en los últimos diez años y que es igual de fácil fallar para arriba que para abajo. Como es el promedio de un mes, un solo día puede quedar más lejos.</p></section>''', x, mal
 
 
 def dolar(panel, elige={}):
@@ -293,11 +293,11 @@ def dolar(panel, elige={}):
     historial = f'''<section id="historial"><h2>{titulo_dolar(r["objetivos"])}</h2><p class="explica">{explica_dolar(m1, m12, v.dia_20())}</p>
 <div class="par"><figure class="lamina"><h3>A un mes, {dentro(filas)} de los últimos {len(filas)} datos cayeron en la banda</h3><p class="medida">Pesos por dólar, promedio del mes.</p>{h.meses(filas, " pesos")}</figure>
 <figure class="lamina"><h3>A 12 meses, {dentro(lejos)} de {len(lejos)}</h3><p class="medida">Lo que esperábamos un año antes, en pesos por dólar.</p>{h.meses(lejos, " pesos")}</figure></div>{CLAVES}
-<p class="ayuda">Pronósticos reconstruidos: cada uno usa solo lo que se sabía en su fecha. Cálculo propio con datos de Banco de México, INEGI, la Reserva Federal y la OCDE.</p>
+<p class="ayuda">Los pronósticos son reconstruidos, y cada uno usa solo lo que se sabía en su fecha. Cálculo propio con datos de Banco de México, INEGI, la Reserva Federal y la OCDE.</p>
 {calificaciones(mes, "meses", dict(encuesta="todo"))}{calificaciones(anio, "meses", dict(encuesta="todo"))}
 <p class="ayuda">El error es la raíz del error cuadrático medio, en por ciento del precio. Va en negritas la diferencia que es difícil atribuir al azar, según la prueba de Diebold y Mariano.</p></section>'''
     textos = [("Qué mide.", "El promedio del tipo de cambio FIX en un mes completo, que sirve para un presupuesto, y no el precio de un día. Nuestro pronóstico es el promedio simple de dos modelos."),
-              ("Cómo se lee.", "Mira primero la banda. El punto casi siempre queda junto al último dólar, porque a un mes casi nada le gana a ese valor; la banda es lo que ayuda a decidir."),
+              ("Cómo se lee.", "Conviene mirar primero la banda, que es lo que ayuda a decidir. El punto casi siempre queda junto al último dólar, porque a un mes casi nada le gana a ese valor."),
               ("Con qué tener cuidado.", cuidado_dolar(m12) + _de_que_lado(v.historia("dolar_12m")))]
     donde = {("dolar_mes", "encuesta"): ("todo", "a un mes"), ("dolar_12m", "encuesta"): ("todo", "a 12 meses")}
     cuerpo = (f'<h1>{escape(h1)}</h1><p class="entrada">{" ".join(texto)}</p>{_aviso(gm, "pronóstico")}<div class="apuesta">{grafica}{quienes}</div>{_sello(gm)}'
@@ -320,8 +320,8 @@ def explica_dolar(m1, m12, dia20):
     x = f"A un mes nuestro error es de {_pct(a)}, {'el mismo' if igual else f'contra {_pct(s)}'} {'que' if igual else ''} {'el ' if igual else ''}de no mover el pronóstico, y el de la encuesta, de {_pct(e)}.".replace("  ", " ")
     if h._veredicto(m1, v.OFICIAL, "encuesta") == 1 and dia20:
         d = dia20["dolar_mes"]["recm"]
-        x += (f" Esa ventaja sobre la encuesta es sobre todo de fecha: los especialistas contestan alrededor del día 20, y con el dólar de ese día la regla simple habría fallado {_pct(d)}." if abs(d / e - 1) <= .05 else
-              f" Parte de esa ventaja es de fecha: los especialistas contestan alrededor del día 20, y con el dólar de ese día la regla simple habría fallado {_pct(d)}.")
+        x += (f" Esa ventaja sobre la encuesta es sobre todo de fecha, pues los especialistas contestan alrededor del día 20 y con el dólar de ese día la regla simple habría fallado {_pct(d)}." if abs(d / e - 1) <= .05 else
+              f" Parte de esa ventaja es de fecha, pues los especialistas contestan alrededor del día 20 y con el dólar de ese día la regla simple habría fallado {_pct(d)}.")
     return x + f" A 12 meses fallamos {_pct(m12['rivales'][v.OFICIAL]['recm'])}; la encuesta, {_pct(m12['rivales']['encuesta']['recm'])}."
 
 
@@ -336,7 +336,7 @@ def _de_que_lado(filas):
     arriba, abajo = sum(y["observado"] > y["banda80_alta"] for y in con), sum(y["observado"] < y["banda80_baja"] for y in con)
     if max(arriba, abajo) < 2 * min(arriba, abajo):
         return ""
-    return f" De las {arriba + abajo} veces que el dólar se salió, {max(arriba, abajo)} fue hacia {'arriba: sube a saltos, y la banda supone lo mismo para los dos lados' if arriba > abajo else 'abajo'}."
+    return f" De las {arriba + abajo} veces que el dólar se salió, {max(arriba, abajo)} fue hacia {'arriba, pues sube a saltos y la banda supone lo mismo para los dos lados' if arriba > abajo else 'abajo'}."
 
 
 # ---------------------------------------------------------------- Banxico
@@ -407,12 +407,12 @@ def banxico(panel):
     partes = [f"{p[x]}{N}% a que {y}" for x, y in sorted(dict(igual="no cambie", alza="suba", baja="baje").items(), key=lambda y: -f["valor"][y[0]])]
     texto = [f"Le damos {partes[0]}, {partes[1]} y {partes[2]}."] if g["observado"] is None else [f"Le dábamos {p[g['observado']]}{N}% a lo que pasó."]
     if g["observado"] is None:
-        texto.append("Es lo que se sabía al salir de la reunión anterior; cinco días antes de la decisión lo volvemos a calcular con datos nuevos." if g["momento"] == "antes" else "Ya incluye los datos de los días previos.")
+        texto.append("Es lo que se sabía al salir de la reunión anterior, y cinco días antes de la decisión lo volvemos a calcular con datos nuevos." if g["momento"] == "antes" else "Ya incluye los datos de los días previos.")
     rivales = "".join(f'<tr><td>{escape(CORTO[x["rival"]])}{"<small>la regla simple</small>" if x["rival"] == o["regla"] else ""}</td>' + "".join(f"<td>{f'<b>{y}</b>' if x['valor'][z] == max(x['valor'].values()) else y}</td>" for z, y in v.cien(x["valor"]).items()) + "</tr>" for x in g["pronosticos"])
     leyenda = '<div class="leyenda">' + "".join(f'<span><i class="ks s-{x}"></i>{SALIDA[x].lower()}</span>' for x in v.RESULTADOS) + '<span><i class="kfue"></i>lo que pasó</span><span><i class="kfue fuera"></i>lo que pasó, y no era lo más probable</span></div>'
     orden = sorted(f["valor"].values(), reverse=True)
     veces = int(orden[0] / max(orden[1], .01) + .5)
-    claro = f"Que {dict(igual='no cambie', alza='suba', baja='baje')[k]} es {h.LETRA.get(veces, veces)} veces más probable que lo que sigue" if veces >= 2 else "Dos salidas son casi igual de probables" if orden[0] < 1.25 * orden[1] else "Una salida es más probable, pero no por mucho"
+    claro = f"Que {dict(igual='no cambie', alza='suba', baja='baje')[k]} es {h.LETRA.get(veces, veces)} veces más probable que lo que sigue" if veces >= 2 else "Dos salidas son casi igual de probables" if orden[0] < 1.25 * orden[1] else "Una salida es más probable, aunque no por mucho"
     grafica = sitio.figura(claro, f"Probabilidad de cada salida en la decisión del {t.periodo(g['periodo'])}, en %.", f'<div class="tiras salidas">{salidas(f["valor"], g["observado"])}</div>', "Promedio de tres modelos. Cálculo propio con datos de Banco de México, INEGI y la Reserva Federal.")
     quienes = f'<div class="quienes recuadro"><h3>Qué dice cada quien</h3><div class="ancha"><table class="insumos quien"><thead><tr><th>En %</th><th>Baja</th><th>Igual</th><th>Sube</th></tr></thead><tbody>{rivales}</tbody></table></div>' + ('<p class="ayuda">La encuesta de Banxico todavía no pregunta por esta decisión.</p>' if not v.de(g, "encuesta") else "") + "</div>"
     filas = [y for y in v.historia("decision", g["momento"]) if y["competidor"] == v.OFICIAL and y["observado"]][-24:]
@@ -421,13 +421,13 @@ def banxico(panel):
     historial = f'''<section id="historial"><h2>{titulo_banxico(antes, vispera)}</h2><p class="explica">{explica_banxico(antes, vispera, con)}</p>
 <figure class="lamina"><h3>{sum(map(_acerto, filas))} de las últimas {len(filas)} terminaron en lo que dábamos por más probable</h3><p class="medida">Probabilidad que le dimos a cada salida, en %, {o["momentos"][g["momento"]].lower()}.</p>{leyenda}{columnas(filas)}<figcaption>Una columna por decisión, de {dibujo.corto(filas[0]["periodo"])} a {dibujo.corto(filas[-1]["periodo"])}. Pronósticos reconstruidos con lo que se sabía en cada fecha.</figcaption></figure>
 {calificaciones(o, "decisiones", dict(antes="todo", encuesta="con_encuesta"))}
-<p class="ayuda">El error es la calificación de probabilidades ordenadas (RPS): va de 0, perfecto, a 1. Decir «sube» cuando baja cuesta más que decir «igual». Va en negritas la diferencia que es difícil atribuir al azar.</p></section>'''
-    textos = [("Qué mide.", "La probabilidad de que la Junta de Gobierno baje, deje igual o suba la tasa objetivo en su próxima reunión. No dice de cuánto sería el cambio."),
-              ("Cómo se lee.", f"Una probabilidad de 70{N}% quiere decir que en tres de cada diez casos así pasa otra cosa. Fallar uno de esos no es un error del modelo; fallar la mitad sí lo sería."),
-              ("Con qué tener cuidado.", "Hay pocas decisiones para aprender, y casi todas las sorpresas vienen de cambios de rumbo. Los modelos no leen comunicados, minutas ni discursos. La encuesta pregunta por el cierre del trimestre, donde a veces caben dos reuniones.")]
+<p class="ayuda">El error es la calificación de probabilidades ordenadas (RPS), que va de 0, perfecto, a 1. Con ella, decir «sube» cuando baja cuesta más que decir «igual». Va en negritas la diferencia que es difícil atribuir al azar.</p></section>'''
+    textos = [("Qué mide.", "La probabilidad de que la Junta de Gobierno baje, deje igual o suba la tasa objetivo en su próxima reunión, aunque no de cuánto sería el cambio."),
+              ("Cómo se lee.", f"Una probabilidad de 70{N}% quiere decir que en tres de cada diez casos así pasa otra cosa. Fallar uno de esos no es un error del modelo, aunque fallar la mitad sí lo sería."),
+              ("Con qué tener cuidado.", "Hay pocas decisiones para aprender, y casi todas las sorpresas vienen de cambios de rumbo. Además, los modelos no leen comunicados, minutas ni discursos. La encuesta, por su parte, pregunta por el cierre del trimestre, donde a veces caben dos reuniones.")]
     donde = {("decision", "antes"): ("todo", "al salir de la reunión anterior"), ("decision", "encuesta"): ("todo", "en la víspera")}
     cuerpo = (f'<h1>{escape(h1)}</h1><p class="entrada">{" ".join(texto)}</p>{_aviso(g, "pronóstico")}<div class="apuesta">{grafica}{quienes}</div>{_sello(g)}'
-              f'{insumos(g, "Con qué datos", "Banco de México, INEGI y la Reserva Federal. Los modelos usan las diferencias entre ellos: por ejemplo, cuánto pagan de más los Cetes a 91 días que los de 28.")}{historial}'
+              f'{insumos(g, "Con qué datos", "Banco de México, INEGI y la Reserva Federal. Los modelos usan las diferencias entre ellos, por ejemplo, cuánto pagan de más los Cetes a 91 días que los de 28.")}{historial}'
               f'{sellados(r["objetivos"], lambda x: x if isinstance(x, str) else f"{SALIDA[max(x, key=x.get)]}, {max(v.cien(x).values())}{N}%")}{metodo(r["objetivos"], textos, donde)}')
     return _pagina("/pronosticos/banxico", h1, f"Probabilidad de que baje, {p['baja']} %; de que no cambie, {p['igual']} %; de que suba, {p['alza']} %. Con su historial de aciertos y la encuesta de Banxico al lado.", "La próxima decisión de Banxico.", cuerpo, panel)
 
@@ -492,17 +492,17 @@ def pib(panel):
     todo = _muestra(o, "encuesta")
     e = lambda m, k: num(m["rivales"][k]["recm"])
     w = h._veredicto(cierre, v.OFICIAL, "encuesta")
-    explica = (f"Al empezar el trimestre fallamos {e(antes, v.OFICIAL)} puntos y la regla simple, {e(antes, 'normal')}: casi no hay con qué saber más. Al cerrarlo ya hay un mes de industria y de comercio, y nuestro error es de {e(cierre, v.OFICIAL)} contra {e(cierre, 'normal')}. "
+    explica = (f"Al empezar el trimestre fallamos {e(antes, v.OFICIAL)} puntos y la regla simple, {e(antes, 'normal')}, pues casi no hay con qué saber más. Al cerrarlo ya hay un mes de industria y de comercio, y nuestro error es de {e(cierre, v.OFICIAL)} contra {e(cierre, 'normal')}. "
                f"La encuesta falla {e(cierre, 'encuesta')}{', y la diferencia con nosotros puede ser azar' if w == 0 else ', más que nosotros' if w == 1 else ', menos que nosotros'}. Son {cierre['n']} trimestres, sin 2020 ni 2021. "
-               f"Con la pandemia adentro nuestro error es de {e(todo, v.OFICIAL)} y el de la encuesta, de {e(todo, 'encuesta')}: los modelos no sabían del cierre de abril de 2020 y los especialistas sí.")
+               f"Con la pandemia adentro nuestro error es de {e(todo, v.OFICIAL)} y el de la encuesta, de {e(todo, 'encuesta')}, ya que los especialistas sabían del cierre de abril de 2020 y los modelos no.")
     fuera = [dibujo.corto(y["periodo"]) for y in filas if not h._dentro(y)]
     historial = f'''<section id="historial"><h2>{titulo_pib(antes, cierre)}</h2><p class="explica">{explica}</p>
 <figure class="lamina"><h3>{sum(map(h._dentro, filas))} de {len(filas)} datos cayeron dentro de la banda desde 2022</h3><p class="medida">PIB, cambio frente al trimestre anterior, en %. Pronósticos hechos al cerrar el trimestre.</p>{CLAVES}{h.meses(filas)}<figcaption>{f"Quedaron fuera {h._y(fuera)}. " if 0 < len(fuera) <= 6 else ""}Pronósticos reconstruidos con las cifras como se veían en cada fecha.</figcaption></figure>
 {calificaciones(o, "trimestres", dict(antes="sin_pandemia", encuesta="sin_pandemia"))}
 <p class="ayuda">El error es la raíz del error cuadrático medio, en puntos porcentuales. Va en negritas la diferencia que es difícil atribuir al azar, según la prueba de Diebold y Mariano.</p></section>'''
-    textos = [("Qué mide.", "Cuánto cambia lo que produce el país de un trimestre al siguiente, en la primera cifra que se publica. INEGI la corrige después, a veces durante años; nosotros nos calificamos con la primera, que es la que mueve decisiones."),
-              ("Cómo se lee.", f"Es un cambio trimestral: 0.5{N}% en un trimestre equivale a cerca de 2{N}% en un año. No se compara con el cambio anual que suele salir en las noticias."),
-              ("Con qué tener cuidado.", "Un trimestre de caída no es una recesión. El IGAE, que casi determina el PIB, no se usa porque no hay copias públicas de cómo se veía en cada fecha, y usarlo con sus cifras de hoy sería hacer trampa.")]
+    textos = [("Qué mide.", "Cuánto cambia lo que produce el país de un trimestre al siguiente, en la primera cifra que se publica. INEGI la corrige después, a veces durante años, pero nosotros nos calificamos con la primera, que es la que mueve decisiones."),
+              ("Cómo se lee.", f"Es un cambio trimestral, por lo que 0.5{N}% en un trimestre equivale a cerca de 2{N}% en un año y no se compara con el cambio anual que suele salir en las noticias."),
+              ("Con qué tener cuidado.", "Un solo trimestre de caída no es una recesión. El IGAE casi determina el PIB, si bien aquí no se usa porque no hay copias públicas de cómo se veía en cada fecha, y usarlo con sus cifras de hoy sería hacer trampa.")]
     donde = {("pib_trimestre", "antes"): ("sin_pandemia", "al empezar el trimestre"), ("pib_trimestre", "encuesta"): ("sin_pandemia", "al cerrarlo")}
     cuerpo = (f'<h1>{escape(h1)}</h1><p class="entrada">{" ".join(texto)}</p>{_aviso(g, "pronóstico")}<div class="apuesta">{grafica}{quienes}</div>{_sello(g)}'
               f'{insumos(g, "Con qué datos", "INEGI y la Reserva Federal, con ajuste estacional, tal como se veían en esa fecha. Los meses que faltan se completan con la inercia de cada serie.")}{historial}{sellados(r["objetivos"], lambda x: _pct(x))}{metodo(r["objetivos"], textos, donde)}')
@@ -524,7 +524,7 @@ def _lineas():
 def resumen():
     """Los otros tres, para enlazarlos desde la página de inflación."""
     filas = "".join(f'<div class="tira"><span><a href="{r}">{escape(n)}</a></span><b>{x}</b><small>{escape(mayus(y))}{"" if "sellado" in g else ". Sin sellar"}</small></div>' for r, n, x, y, _, g in _lineas())
-    return f'<section><h2>También pronosticamos el dólar, a Banxico y el PIB</h2><p class="explica">Con las mismas reglas: se guardan antes del dato, compiten contra la encuesta y contra una regla simple, y se califican en público.</p><div class="tiras otros">{filas}</div></section>'
+    return f'<section><h2>También pronosticamos el dólar, a Banxico y el PIB</h2><p class="explica">Siguen las mismas reglas, es decir, se guardan antes del dato, compiten contra la encuesta y contra una regla simple, y se califican en público.</p><div class="tiras otros">{filas}</div></section>'
 
 
 def tarjeta(ruta):

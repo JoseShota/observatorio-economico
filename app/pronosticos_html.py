@@ -26,16 +26,16 @@ MOMENTO = dict(antes="Antes de la primera quincena", encuesta="Con la encuesta p
 LETRA = dict(enumerate("una dos tres cuatro cinco seis siete ocho nueve diez".split(), 1))
 # Un modelo nuevo necesita aquí su ficha y en CORTO su nombre. Las largas están en lab/inflacion/README.md. Cómo le va se escribe solo, con sus calificaciones.
 FICHAS = dict(
-    estacional=("Lo normal de cada quincena del año más el arrastre de las quincenas recientes.", "El INPC quincenal, y nada más.",
-                "Es la vara de los demás: si uno más complejo no le gana, sobra.", "Cuando se anuncia algo que no está en el pasado, como un cambio de impuestos o de tarifas."),
+    estacional=("Lo normal de cada quincena del año más el arrastre de las quincenas recientes.", "Solo el INPC quincenal.",
+                "Es la vara de los demás, pues un modelo más complejo que no le gana sale sobrando.", "Cuando se anuncia algo que no está en el pasado, como un cambio de impuestos o de tarifas."),
     componentes=("La misma ecuación para cada parte de la canasta, sumadas con su peso.", "Los nueve subcomponentes del INPC.",
-                 "", "Después de un cambio de canasta: usa pesos nuevos con una historia hecha con los anteriores."),
+                 "", "Después de un cambio de canasta, ya que usa pesos nuevos con una historia hecha con los anteriores."),
     factores=("Resume en no más de tres números lo que se mueve en común y lo usa para anticipar el INPC.", "70 clases de productos del INPC.",
-              "", "Cuando el alza viene de un solo producto: los factores ven lo común."),
+              "", "Cuando el alza viene de un solo producto, porque los factores solo ven lo común."),
     bosque=("Promedia 500 árboles que buscan en el pasado situaciones parecidas a la de hoy.", "Precios, factores, tipo de cambio y tasa de Banxico.",
-            "", "Si pasa algo nunca visto en diez años: no puede pronosticar una inflación mayor que las que conoce."),
+            "", "Si pasa algo nunca visto en diez años, pues no puede pronosticar una inflación mayor que las que conoce."),
     bvar=("Un sistema donde los precios, el dólar y la tasa se influyen entre sí.", "INPC, subyacente, tipo de cambio y tasa de Banxico.",
-          "", "Al salir de un episodio inflacionario, porque prolonga de más las alzas: en 2022 esperaba 10.9 % para septiembre de 2023, y fue 4.45 %."))
+          "", "Al salir de un episodio inflacionario, porque prolonga de más las alzas. En 2022, por ejemplo, esperaba 10.9 % para septiembre de 2023, y fue 4.45 %."))
 
 
 # ---------------------------------------------------------------- lo que se dice, con sus reglas
@@ -125,14 +125,14 @@ def _quincena(o, g, panel):
     banda = _de(g, lab.OFICIAL)["bandas"]["80"]
     paso = f"los precios {'subieron' if x >= 0 else 'bajaron'} {_pct(abs(x))}"
     if banda[0] <= round(x, 2) <= banda[1]:
-        return f"El pronóstico no usa la {nombre}, que salió después de su fecha de corte: {paso}."
+        return f"El pronóstico no usa la {nombre}, que salió después de su fecha de corte. En ella, {paso}."
     arriba = x > banda[1]
     s = f"<strong>Ya hay un dato más nuevo.</strong> En la {nombre} {paso}, {'más' if arriba else 'menos'} de lo que nuestra banda daba a todo el mes. "
     n, igual, desde = _otras_veces(arriba)
     if n >= 3 and igual >= .8 * n:
         cuantas = f"las {LETRA.get(n, n)} veces" if igual == n else f"{LETRA.get(igual, igual)} de las {LETRA.get(n, n)} veces"
         s += f"<em>Lo más probable es que el dato quede {'arriba' if arriba else 'abajo'} de la banda:</em> así terminó {cuantas} que pasó algo parecido desde {desde}. "
-    return s + "No cambiamos el pronóstico: se califica como se guardó."
+    return s + "Aun así, el pronóstico no cambia y se califica como se guardó."
 
 
 def _titulo_dibujo(o, g, datos):
@@ -319,12 +319,12 @@ def _apuesta(o, g, panel, principal):
         otros = [f"{n}, por {falla(y)}" for n, y in (("la encuesta de Banxico", encuesta), ("la regla simple", regla)) if y]
         texto.append(f"Fallamos por {falla(f)} puntos" + (f"; {'; '.join(otros)}" if otros else "") + ".")
     if anual and x is None and encuesta and banda:
-        texto.append("<em>La banda es ancha y la encuesta cabe en ella: con lo que sabemos hoy, las dos respuestas son posibles.</em>" if banda[0] <= encuesta["valor"] <= banda[1] else "<em>La encuesta queda fuera de nuestra banda: no podemos acertar los dos.</em>")
+        texto.append("<em>La banda es ancha y la encuesta cabe en ella, así que con lo que sabemos hoy las dos respuestas son posibles.</em>" if banda[0] <= encuesta["valor"] <= banda[1] else "<em>La encuesta queda fuera de nuestra banda, por lo que no podemos acertar los dos.</em>")
     if x is None and (c := _cargado(_recientes(o, g["momento"]))):
         texto.append(f"Ojo: {c}.")
     aviso = _quincena(o, g, panel)
     sello = (f'Sellado el {t.periodo(g["sellado"][:10])}' + (f', con datos hasta la {t.periodo(g["datos_hasta"])}' if g["datos_hasta"] else "") + f'. <a href="{escape(f["archivo"])}">El archivo</a> y <a href="{escape(f["corrida"])}">la corrida que lo guardó</a>.'
-             + (" La encuesta de este mes todavía no sale: se suma cuando se publique." if g["momento"] == "antes" else ""))
+             + (" La encuesta de este mes todavía no sale y se sumará cuando se publique." if g["momento"] == "antes" else ""))
     medida = f"Inflación anual, en %, hasta {t.periodo(datos[-1][0])}." if anual else f"Inflación de cada mes, en %. Los puntos grises son {_mes(g['periodo'])} de otros años."
     pie = ("El punto verde es el último dato; el círculo abierto, el pronóstico; las franjas, sus bandas de 50 y de 80 %. " if principal else "") + "Dato original de INEGI; pronóstico, cálculo propio."
     dibujo_ = sitio.figura(_titulo_dibujo(o, g, datos), medida, camino(datos, o, g, 6 if anual else 3.2, 330 if principal else 290), pie, 2 if principal else 3)
@@ -363,7 +363,7 @@ def _sellados(objetivos, arriba):
         return ('<div class="ancha" tabindex="0" role="region" aria-label="Pronósticos sellados"><table class="sellos"><thead><tr><th>Inflación, en %</th><th>Observatorio</th><th>Encuesta</th><th>Regla simple</th><th>Dato</th></tr></thead>'
                 f'<tbody>{"".join(fila(*x) for x in l)}</tbody></table></div>')
     resto = f"<details><summary>Los {len(filas) - VISIBLES} anteriores</summary>{tabla(filas[VISIBLES:])}</details>" if len(filas) > VISIBLES else ""
-    return (f'<section><h2>{escape(titulo)}</h2><p class="explica">Estos son los que cuentan: se guardaron en un archivo público cuando nadie sabía el resultado y ya no se cambian. Cada mes se suman otros, y todos se califican.</p>'
+    return (f'<section><h2>{escape(titulo)}</h2><p class="explica">Estos son los que cuentan, pues se guardaron en un archivo público cuando nadie sabía el resultado y ya no se cambian. Cada mes se suman otros, y todos se califican.</p>'
             f'{tabla(filas[:VISIBLES]) + resto if con or len(filas) > arriba else ""}</section>')
 
 
@@ -432,10 +432,10 @@ def _historial(objetivos):
     momentos = [m for m in MOMENTO if any(x["momento"] == m for x in objetivos[0]["historial"])]
     casos = "".join(_caso(o, m, o is objetivos[0] and m == "encuesta") for o in objetivos for m in momentos)
     return f'''<section id="historial"><h2>{_balance(objetivos)}</h2>
-<p class="explica">Mientras se juntan resultados, repetimos el ejercicio hacia atrás: {h["n"]} meses, de {t.periodo(h["desde"])} a {t.periodo(h["hasta"])}, cada uno solo con lo que se sabía entonces. Este es el tamaño del error, en puntos porcentuales: más a la izquierda, menos error.</p>
+<p class="explica">Mientras se juntan resultados, repetimos el ejercicio hacia atrás en {h["n"]} meses, de {t.periodo(h["desde"])} a {t.periodo(h["hasta"])}, cada uno solo con lo que se sabía entonces. La gráfica muestra el tamaño del error en puntos porcentuales, así que mientras más a la izquierda, menos error.</p>
 <div class="leyenda"><span><i class="kpropia"></i>nosotros</span><span><i class="ksuya"></i>la encuesta de Banxico</span><span><i class="kcien"></i>la regla simple</span></div>
 <div class="balanza">{_balanza(objetivos)}</div>
-<p class="ayuda">El error es la raíz del error cuadrático medio: castiga más las fallas grandes. «No nos distinguimos» quiere decir que la diferencia puede ser azar, según la prueba de Diebold y Mariano.</p>
+<p class="ayuda">El error es la raíz del error cuadrático medio, que castiga más las fallas grandes. «No nos distinguimos» quiere decir que la diferencia puede ser azar, según la prueba de Diebold y Mariano.</p>
 <h2 class="mes-a-mes">Mes por mes</h2>
 <div class="controles"><div class="seg" role="group" aria-label="Qué se pronostica">{"".join(boton("objetivo", o["id"], PLAZO[o["meses_adelante"]], o is objetivos[0]) for o in objetivos)}</div>
 <div class="seg" role="group" aria-label="Con qué información">{"".join(boton("momento", m, MOMENTO[m], m == "encuesta") for m in momentos)}</div></div>
@@ -446,11 +446,11 @@ def _metodo(r):
     fichas = "".join(f'<details><summary>{CORTO[k]}. <span>{escape(que)}</span></summary><dl><div><dt>Datos</dt><dd>{escape(datos)}</dd></div><div><dt>Cómo le va</dt><dd>{escape((papel + " " if papel else "") + _le_va(k, r["objetivos"]))}</dd></div><div><dt>Cuándo no</dt><dd>{escape(no)}</dd></div></dl></details>'
                      for k, (que, datos, papel, no) in FICHAS.items() if any(k in o["rivales"] for o in r["objetivos"]))
     return f'''<section class="metodo"><h2>Cómo se hace</h2><div class="dos-columnas">
-<p><b>Qué mide.</b> Nuestro pronóstico es el promedio simple de los modelos: tres para un mes, cinco a 12 meses; los primeros, del 28 de diciembre de 2026, se guardaron con dos. Ese día ya se conocía la primera quincena de diciembre, que INEGI publicó el 23; no la usan, porque su corte es la encuesta. La encuesta es la mediana de los especialistas que consulta Banxico. La regla simple es lo mínimo que hay que superar.</p>
-<p><b>Cómo se lee.</b> Mira primero la banda y luego el punto. Si dos bandas se enciman casi por completo, los pronósticos dicen lo mismo.</p>
-<p><b>Con qué tener cuidado.</b> A 12 meses casi todos regresan a lo normal de los últimos diez años. Ninguno conoce la meta de 3{N}% de Banxico, y ninguno vio venir el alza de 2022.</p>
-<p><b>Las reglas.</b> Se escribieron antes de ver resultados y son públicas: <a href="{r["reglas"]}">cómo se califica</a> y <a href="{r["modelos"]}">cómo es cada modelo</a>. Los sellos los guarda un programa en GitHub, no una persona.</p></div>
-<h3 class="los-modelos">Los modelos, uno por uno</h3><p class="explica">Todos se vuelven a estimar en cada fecha, con los diez años anteriores. Sus ajustes se fijaron antes de ver cuál acertaba más.</p>{fichas}</section>'''
+<p><b>Qué mide.</b> Nuestro pronóstico es el promedio simple de los modelos, que son tres para un mes y cinco a 12 meses, aunque los primeros, del 28 de diciembre de 2026, se guardaron con dos. Ese día ya se conocía la primera quincena de diciembre, que INEGI publicó el 23, pero no la usan porque su corte es la encuesta. El pronóstico se compara con la encuesta, es decir, la mediana de los especialistas que consulta Banxico, y con una regla simple, que es lo mínimo que hay que superar.</p>
+<p><b>Cómo se lee.</b> Conviene mirar primero la banda y luego el punto, pues si dos bandas se enciman casi por completo los pronósticos dicen lo mismo.</p>
+<p><b>Con qué tener cuidado.</b> A 12 meses casi todos regresan a lo normal de los últimos diez años. Además, ninguno conoce la meta de 3{N}% de Banxico ni vio venir el alza de 2022.</p>
+<p><b>Las reglas.</b> Se escribieron antes de ver resultados y son públicas, tanto <a href="{r["reglas"]}">cómo se califica</a> como <a href="{r["modelos"]}">cómo es cada modelo</a>. Los sellos los guarda un programa en GitHub, sin que nadie intervenga.</p></div>
+<h3 class="los-modelos">Los modelos, uno por uno</h3><p class="explica">Todos se vuelven a estimar en cada fecha con los diez años anteriores, y sus ajustes se fijaron antes de ver cuál acertaba más.</p>{fichas}</section>'''
 
 
 def pagina(panel):
@@ -462,7 +462,7 @@ def pagina(panel):
         (o, g), *otras = vigentes
         titulo, banda = _frase(o, g), _de(g, lab.OFICIAL)["bandas"]
         descripcion = (f"Entre {num(banda['80'][0])} y {_pct(banda['80'][1])} en ocho de cada diez casos. " if banda else "") + (f"Se sabrá {_cuando(o, g)}. " if g["observado"] is None else "") + "Pronósticos guardados antes del dato y calificados en público."
-        arriba = '<p class="fecha">Pronósticos de inflación. Cada uno se guarda antes de que salga el dato, ya no se cambia y se califica en público.</p>' + _apuesta(o, g, panel, True)
+        arriba = '<p class="fecha">Pronósticos de inflación. Cada uno se guarda antes de que salga el dato y, sin cambiarlo, se califica en público.</p>' + _apuesta(o, g, panel, True)
         faltan = [PLAZO[o["meses_adelante"]].lower() for o in objetivos if o not in [x for x, _ in vigentes]]
         arriba += "".join(_apuesta(*x, panel, False) for x in otras) + (f'<p class="ayuda falta-sello">Del plazo «{_y(faltan)}» todavía no hay un pronóstico guardado antes de su dato. Aparece aquí en cuanto lo selle la revisión diaria.</p>' if faltan else "")
     else:

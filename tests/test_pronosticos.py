@@ -187,7 +187,7 @@ def quincena(monkeypatch):
 
 def test_avisa_si_ya_salio_una_quincena_que_no_uso(quincena):
     g = _g(_f("promedio", .4, [.3, .5], [.2, .6]))
-    assert _limpio(h._quincena(MES, g, quincena(.31))) == "El pronóstico no usa la primera quincena de enero, que salió después de su fecha de corte: los precios subieron 0.31 %."
+    assert _limpio(h._quincena(MES, g, quincena(.31))) == "El pronóstico no usa la primera quincena de enero, que salió después de su fecha de corte. En ella, los precios subieron 0.31 %."
     s = _limpio(h._quincena(MES, g, quincena(1.02, 5, 5)))
     assert "más de lo que nuestra banda daba a todo el mes" in s and "quede arriba de la banda" in s and "las cinco veces que pasó algo parecido desde 2020" in s
     assert "nueve de las diez veces" in h._quincena(MES, g, quincena(1.02, 10, 9))

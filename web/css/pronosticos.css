@@ -16,6 +16,7 @@
 .riel .b80{top:7px;height:11px;background:var(--banda)}.riel .b50{top:7px;height:11px;background:var(--media)}
 .riel :is(.abierto,.ultimo){top:6px}.tira:not(.nuestra) .abierto{border-color:var(--gris)}
 details.tiras{border:0;border-top:1px solid var(--linea)}details.tiras summary{font-size:14.5px}details.tiras>.tira{margin:0}
+.otros{margin-top:12px;border-bottom:1px solid var(--linea)}
 
 /* ---------- la gráfica de una apuesta y la de mes por mes ---------- */
 .camino{--der:66px}.meses{--der:62px}
@@ -56,6 +57,7 @@ details.tiras{border:0;border-top:1px solid var(--linea)}details.tiras summary{f
   .apuesta .lamina :is(h2,h3){font-size:19px}.orilla{display:none!important}.otra-apuesta{margin-top:32px;padding-top:11px}
   .meses .b80{width:7px;margin-left:-3.5px}.dijo{width:9px;margin-inline:-4.5px}.fue{width:7px;height:7px;margin:-3.5px}.fue.fuera{width:8px;height:8px;margin:-4px}
   .tira{grid-template-columns:minmax(0,1fr) auto auto;gap:0 10px;padding-bottom:3px}.tira small{grid-column:2;grid-row:1}.tira b{grid-column:3}
+  .otros .tira{grid-template-columns:minmax(0,1fr) auto}.otros .tira small{grid-column:1/-1;grid-row:auto}.otros .tira b{grid-column:2}
   .sellos thead{display:none}table.sellos,.sellos tbody{display:block}.sellos tr{display:grid;grid-template-columns:7em 1fr .8fr 1.3fr;gap:4px 10px;padding:9px 6px;border-top:1px solid var(--linea)}
   .sellos td{border:0;padding:0;text-align:left;line-height:1.3}.sellos .que{grid-column:1/-1}.sellos td[data-t]::before{content:attr(data-t);display:block;font:13px/1.3 var(--rotulo);color:var(--gris)}
   .controles{gap:8px 20px}.dos-columnas{columns:1}.leyenda{gap:2px 16px}

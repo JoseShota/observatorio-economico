@@ -244,7 +244,7 @@ def cuerpo(e, vigente=(), rss=False):
     esp, con = e["esperado"], e["concepto"]
     h = [f'<p class="fecha">Boletín de {periodo(e["edicion"])}. Datos al {periodo(e["cierre"])}. Lectura de {minutos(e)}.{"" if rss else " Cada cifra subrayada lleva a su origen."}</p><h1>{x(e["titulo"])}</h1><p class="entrada">{x(e["entrada"])}</p>']
     if vigente:
-        h.append('<div class="aviso">Después de publicar, la fuente corrigió: ' + "; ".join(f'{escape(c["descripcion"])}, decía {escape(c["escrito"])} y hoy es {escape(c["ahora"])}' for c in vigente) + ".</div>")
+        h.append('<div class="aviso">Después de que se publicó esta edición, la fuente corrigió algunas cifras: ' + "; ".join(f'{escape(c["descripcion"])}, decía {escape(c["escrito"])} y hoy es {escape(c["ahora"])}' for c in vigente) + ".</div>")
     if e.get("puntos"):
         h.append('<ul class="puntos">' + "".join(f"<li>{x(y)}</li>" for y in e["puntos"]) + "</ul>")
     elif not rss:
@@ -254,7 +254,7 @@ def cuerpo(e, vigente=(), rss=False):
              f'<th>{escape(esp["columnas"][0])}</th><th>{escape(esp["columnas"][1])}</th></tr></thead><tbody>'
              + "".join(f"<tr><td>{x(a)}</td><td>{x(b)}</td><td><b>{x(c)}</b></td></tr>" for a, b, c in esp["filas"]) + f'</tbody></table><p class="ayuda">{x(esp["nota"])}</p></div></section>')
     h.append(f'<section class="par"><div><h2>{x(con["titulo"])}</h2></div><div><p>{x(con["texto"])}</p><p class="ayuda"><a href="/aprender">Más en Aprender</a></p></div></section>')
-    h.append(f'<section class="par opinion"><div><h2>Valoración</h2><p class="ayuda">Lo anterior son hechos. Este párrafo es una opinión.</p></div><div><p>{x(e["valoracion"])}</p></div></section>')
+    h.append(f'<section class="par opinion"><div><h2>Valoración</h2><p class="ayuda">Lo anterior son hechos, mientras que este párrafo es una opinión.</p></div><div><p>{x(e["valoracion"])}</p></div></section>')
     if e.get("no_sabemos"):
         h.append('<section class="par"><div><h2>Lo que no sabemos</h2></div><div>' + "".join(f"<p>{x(y)}</p>" for y in e["no_sabemos"]) + "</div></section>")
     h.append('<section class="par"><div><h2>Qué vigilar</h2></div><dl class="fechas">'
@@ -293,7 +293,7 @@ def pagina(id, panel=None):
     r = resumen(id)
     otras = "".join(f'<li><a href="/boletin/{i}">{mayus(periodo(i))}</a>. {escape(resumen(i)["titulo"])}</li>' for i in ediciones() if i != id)
     return sitio.marco(f"/boletin/{id}", r["titulo"], r["entrada"], f'''<article data-edicion="{id}">{articulo(id)}</article>
-<section class="par archivo"><div><h2>Otras ediciones</h2></div><div>{f"<ul>{otras}</ul>" if otras else "<p>Esta es la primera.</p>"}<p class="ayuda">Sale una al mes. Una edición publicada no se cambia: si una fuente corrige después una cifra, aquí se avisa. <a href="/boletin.xml">Suscribirse por RSS</a></p></div></section>''',
+<section class="par archivo"><div><h2>Otras ediciones</h2></div><div>{f"<ul>{otras}</ul>" if otras else "<p>Esta es la primera.</p>"}<p class="ayuda">Sale una al mes. Una edición publicada no se cambia, así que si una fuente corrige después una cifra, aquí se avisa. <a href="/boletin.xml">Suscribirse por RSS</a></p></div></section>''',
                        panel, hojas=["boletin"], guion="boletin", tipo="article")
 
 
@@ -305,7 +305,7 @@ def rss():
                 f'<content:encoded>{escape(cuerpo(e, rss=True).replace('href="/', f'href="{SITIO}/'))}</content:encoded></item>')
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>'
             f'<title>Boletín del Observatorio económico de México</title><link>{SITIO}/boletin</link><atom:link href="{SITIO}/boletin.xml" rel="self" type="application/rss+xml"/>'
-            '<description>Una edición al mes: tres hechos de la economía mexicana, con cada cifra anclada a su fuente.</description><language>es-mx</language>'
+            '<description>Una edición al mes con tres hechos de la economía mexicana, y cada cifra anclada a su fuente.</description><language>es-mx</language>'
             + "".join(item(i) for i in ediciones()) + "</channel></rss>\n")
 
 

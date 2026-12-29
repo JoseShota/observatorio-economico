@@ -133,12 +133,12 @@ def _precios(k, panel):
     tope = max([abs(x["sube"]) for x in L] + [(f - 1) * 100, 1])
     fila = lambda n, v, este=False: f'<li{" aria-current=" + chr(34) + "true" + chr(34) if este else " class=" + chr(34) + "baja" + chr(34) if v < 0 else ""}><span>{escape(mayus(n))}</span><span class="riel"><i style="width:{abs(v) / tope * 100:.1f}%"></i></span><b>{num(v, 0)}{N}%</b></li>'
     todas = sorted([(x["nombre"], x["sube"], False) for x in L] + [("todos los precios", (f - 1) * 100, True)], key=lambda x: -x[1])
-    subio = f"<section><h2>Unas cosas subieron más que otras</h2><p class='ayuda'>Cambio de precio desde {t.periodo(p)}.</p><ul class='lista de-cosas'>{''.join(fila(*x) for x in todas)}</ul></section>" if L else "<section><h2>Producto por producto</h2><p class='ayuda'>INEGI publica el índice de cada producto desde 2015. Con una fecha más reciente aquí salen la tortilla, la gasolina y otros siete.</p></section>"
+    subio = f"<section><h2>Unas cosas subieron más que otras</h2><p class='ayuda'>Cambio de precio desde {t.periodo(p)}.</p><ul class='lista de-cosas'>{''.join(fila(*x) for x in todas)}</ul></section>" if L else "<section><h2>Producto por producto</h2><p class='ayuda'>INEGI publica el índice de cada producto desde 2015, así que con una fecha más reciente aquí salen la tortilla, la gasolina y otros siete.</p></section>"
     d = [[q, round(monto * factor(p, q))] for q in m if q >= p]
     figura = sitio.figura("El dinero que hacía falta, mes por mes", f"Pesos para comprar lo que {pesos(monto)} compraban en {t.periodo(p)}.", sitio.grafica([_linea("pesos", "Hacía falta", "pesos", d)], f"De {pesos(monto)} a {pesos(monto * f)}.", alto=250), "Calculado con el INPC de INEGI, dato original.") if len(d) > 2 else ""
     anios = (int(fin[:4]) * 12 + int(fin[5:]) - int(p[:4]) * 12 - int(p[5:])) / 12
     ritmo = f" Es un ritmo de {num((f ** (1 / anios) - 1) * 100, 1)}{N}% al año." if anios >= 2 else ""
-    return (titulo_precios(monto, p, f), f"<p>Los precios subieron {num((f - 1) * 100, 1)}{N}% entre {t.periodo(p)} y {t.periodo(fin)}.{ritmo} Al revés, {pesos(monto)} de hoy compran lo que compraban {pesos(monto / f)} en esa fecha.</p>",
+    return (titulo_precios(monto, p, f), f"<p>Los precios subieron {num((f - 1) * 100, 1)}{N}% entre {t.periodo(p)} y {t.periodo(fin)}.{ritmo} Visto al revés, {pesos(monto)} de hoy compran lo que compraban {pesos(monto / f)} en esa fecha.</p>",
             k.escribe("monto", "Cantidad", antes="$", min=1, step=1, inputmode="numeric") + fechas, f'<div class="par"><section>{figura}</section>{subio}</div>')
 
 
@@ -151,7 +151,7 @@ def _sueldo(k, panel):
     figura = sitio.figura(f"Sin aumento, {pesos(antes)} se habrían vuelto {pesos(antes / f)}", f"Lo que alcanzaba a comprar el mismo sueldo cada mes, en pesos de {t.periodo(p)}.", sitio.grafica([_linea("sueldo", "Alcanzaba para", "pesos", d)], f"De {pesos(antes)} a {pesos(antes / f)}.", alto=250), "Calculado con el INPC de INEGI, dato original.") if len(d) > 2 else ""
     tabla = _tabla([("Tu sueldo entonces", pesos(antes), mayus(t.periodo(p)) + "."), ("Lo que subieron los precios", f"{num((f - 1) * 100, 1)}{N}%", f"De {t.periodo(p)} a {t.periodo(fin)}."), ("Para comprar lo mismo", pesos(antes * f)), ("Tu sueldo de hoy", pesos(hoy), f"Subió {num((hoy / antes - 1) * 100, 1)}{N}%." if hoy >= antes else f"Bajó {num((1 - hoy / antes) * 100, 1)}{N}%.")],
                    ("Te falta" if falta > 0 else "Te sobra", pesos(abs(falta))))
-    return (titulo_sueldo(antes, hoy, p, f), f"<p>Para comprar lo mismo que en {t.periodo(p)}, tendría que ser de {pesos(antes * f)}{f': te faltan {pesos(falta)} al mes' if falta > .5 else f': le ganaste {pesos(-falta)} al mes' if falta < -.5 else ''}.</p>",
+    return (titulo_sueldo(antes, hoy, p, f), f"<p>Para comprar lo mismo que en {t.periodo(p)}, tendría que ser de {pesos(antes * f)}{f', así que te faltan {pesos(falta)} al mes' if falta > .5 else f', así que le ganaste {pesos(-falta)} al mes' if falta < -.5 else ''}.</p>",
             k.escribe("antes", "Tu sueldo de antes", antes="$", min=1, step=1, inputmode="numeric") + fechas + k.escribe("hoy", "Tu sueldo de hoy", antes="$", min=1, step=1, inputmode="numeric"), f'<div class="par"><section>{figura}</section><section><h2>La cuenta</h2>{tabla}</section></div>')
 
 
@@ -163,10 +163,10 @@ def _renta(k, panel):
     d = [[q, round(v, 2)] for q, v in a.items() if q >= t.corre(fin, 120)]
     figura = sitio.figura("La inflación anual es lo que sube una renta ajustada cada año", "Inflación anual, en %.", sitio.grafica([_linea("inflacion", "Inflación anual", "% anual", d, 2)], f"Hoy en {num(d[-1][1])} %.", alto=250, banda=[2, 4], nombre="Rango de Banxico"), "INEGI, dato original. Calculada aquí con el índice.")
     pasa = (f - 1) * 100 > tope["valor"] + .005
-    ley = (f'<section><h2>En la Ciudad de México hay un tope</h2><p class="explica">La renta de una vivienda no puede subir más que la inflación del año anterior, según el artículo 2448 D del Código Civil de la ciudad. Para {tope["vale"]} es la de {t.periodo(tope["cierre"])}: '
+    ley = (f'<section><h2>En la Ciudad de México hay un tope</h2><p class="explica">La renta de una vivienda no puede subir más que la inflación del año anterior, según el artículo 2448 D del Código Civil de la ciudad. Para {tope["vale"]} cuenta la de {t.periodo(tope["cierre"])}, que fue de '
            f'<b>{num(tope["valor"])}{N}%</b>. Una renta de {pesos(renta)} puede llegar a <b>{pesos(renta * (1 + tope["valor"] / 100))}</b>.</p>{f"<p class='ayuda'>La cuenta de arriba da más que ese tope.</p>" if pasa else ""}'
-           f'<p class="ayuda">El tope de {tope["vale"] + 1} se conocerá en enero de ese año, cuando INEGI publique la inflación de diciembre. Desde el 19 de junio de 2027 rige una ley nueva, que también usa la inflación y mantiene el tope aunque cambie el inquilino. Esta es <a href="{RENTA_CDMX}">la regla vigente</a>; no es asesoría legal.</p></section>')
-    return (titulo_renta(renta, f), f"<p>Los precios subieron {num((f - 1) * 100)}{N}% entre {t.periodo(p)} y {t.periodo(fin)}: son {pesos(renta * (f - 1))} más al mes. Es la cuenta de un contrato que se ajusta con el INPC.</p>",
+           f'<p class="ayuda">El tope de {tope["vale"] + 1} se conocerá en enero de ese año, cuando INEGI publique la inflación de diciembre. Desde el 19 de junio de 2027 rige una ley nueva, que también usa la inflación y mantiene el tope aunque cambie el inquilino. Puedes leer <a href="{RENTA_CDMX}">la regla vigente</a>, ya que esto no es asesoría legal.</p></section>')
+    return (titulo_renta(renta, f), f"<p>Los precios subieron {num((f - 1) * 100)}{N}% entre {t.periodo(p)} y {t.periodo(fin)}, lo que equivale a {pesos(renta * (f - 1))} más al mes. Es la cuenta de un contrato que se ajusta con el INPC.</p>",
             k.escribe("renta", "Renta al mes", antes="$", min=1, step=1, inputmode="numeric") + fechas, f'<div class="par"><section>{figura}</section>{ley}</div>')
 
 
@@ -221,4 +221,4 @@ def pagina(panel, elige={}):
 <div class="relato">{relato}</div>
 {k.forma(campos, nombre=CUENTAS[cual])}
 {cuerpo}
-<p class="cierre">Calculado aquí con el <a href="{indice.URL}">INPC de INEGI</a>. Lo que escribes va en la dirección de la página, para que puedas guardarla. Para programas: <a href="/api/pesos?monto=1000&amp;desde=2016-11">/api/pesos</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')
+<p class="cierre">Calculado aquí con el <a href="{indice.URL}">INPC de INEGI</a>. Lo que escribes queda en la dirección de la página, así que puedes guardarla. Para programas: <a href="/api/pesos?monto=1000&amp;desde=2016-11">/api/pesos</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')

@@ -82,7 +82,7 @@ def titulo(L, total):
 def titulo_fuera(d):
     v, m = d[-1][1], dibujo.cuantil([x for _, x in d], .5)
     como = "más de lo usual" if v > m + 5 else "menos de lo usual" if v < m - 5 else "lo usual"
-    return f"En {t.periodo(d[-1][0])}, {num(v, 0)}{N}% estaba en un extremo: {como}"
+    return f"En {t.periodo(d[-1][0])}, {num(v, 0)}{N}% estaba en un extremo, {como}"
 
 
 def _tiempo(n):
@@ -113,7 +113,7 @@ def consulta(panel):
     M = mapa(panel)
     L = extremos(M)
     return dict(titulo=titulo(L, sum(len(f) for _, f in M)), indicadores=[dict(id=f["id"], nombre=f["nombre"], grupo=g, periodo=f["mes"], valor=f["valor"].replace(N, " "), lugar=PALABRAS[f["clases"][f["mes"]]], historia={p: PALABRAS[c] for p, c in f["clases"].items() if p > t.corre(f["mes"], 24)}) for g, filas in M for f in filas],
-                en_un_extremo=[dict(periodo=p, por_ciento=v) for p, v in cuantos_fuera(M)], nota="Cada mes se compara con los diez años que terminan en él. Extremo: arriba de nueve de cada diez datos, o abajo de nueve de cada diez.")
+                en_un_extremo=[dict(periodo=p, por_ciento=v) for p, v in cuantos_fuera(M)], nota="Cada mes se compara con los diez años que terminan en él. Está en un extremo si queda arriba de nueve de cada diez datos, o abajo de nueve de cada diez.")
 
 
 def pagina(panel, elige={}):
@@ -134,11 +134,11 @@ def pagina(panel, elige={}):
     grupos = "".join(f'<section class="grupo-calor"><h2 class="barra">{escape(g)}</h2><ul>{"".join(map(fila, filas))}</ul></section>' for g, filas in M)
     clave = '<p class="clave-calor">' + "".join(f'<span><i class="k{c}"></i>{p}</span>' for c, p in enumerate(PALABRAS)) + "</p>"
     linea = dict(id="fuera", nombre="Indicadores en un extremo", unidad="% de los indicadores", dec=0, frec="M", datos=fuera)
-    return sitio.marco(RUTA, h1, f"{total} indicadores de la economía mexicana, mes por mes, contra sus propios diez años: qué está muy alto, qué está muy bajo y desde cuándo.", panel=panel, hojas=["temas", "herramientas"], guion="elige", consulta=k.consulta(), cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. Con el último dato de cada uno.</p>
+    return sitio.marco(RUTA, h1, f"{total} indicadores de la economía mexicana, mes por mes, contra sus propios diez años, para ver qué está muy alto, qué está muy bajo y desde cuándo.", panel=panel, hojas=["temas", "herramientas"], guion="elige", consulta=k.consulta(), cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. Con el último dato de cada uno.</p>
 <h1 id="calor">{escape(h1)}</h1>
 <div class="relato">{f"<p><b>Muy altos.</b> {altos}.</p>" if altos else ""}{f"<p><b>Muy bajos.</b> {bajos}.</p>" if bajos else ""}</div>
 <div class="controles">{k.botones("anios", "Años a mostrar", ANIOS)}{clave}</div>
 <div class="mapa">{eje}{grupos}</div>
-<p class="ayuda">Un color por mes. Cada mes se compara con los diez años que terminan en él, así que el color dice cómo se veía entonces. Muy alto y muy bajo son los extremos: uno de cada diez datos de cada lado. No dice si es buena noticia. Vacío, un mes sin dato. El dólar y lo demás que cambia a diario va con su último mes completo.</p>
-{sitio.figura(titulo_fuera(fuera), "Indicadores en alguno de sus dos extremos, en % de los que ya tenían dato. La línea es 20, lo que saldría si nada fuera de lo común pasara.", sitio.grafica([linea], f"Hoy {num(fuera[-1][1], 0)} %.", alto=230, refs=[dict(v=20, t="")], notas=dibujo.extremos(fuera, 0, " %")[:1]), "Calculado aquí. Las series del dólar y de las tasas tienen tendencia y pasan más tiempo en un extremo.")}
+<p class="ayuda">Cada color es un mes, que se compara con los diez años que terminan en él; así, el color dice cómo se veía entonces. Muy alto y muy bajo son los extremos, es decir, uno de cada diez datos de cada lado, y ninguno de los dos dice si la noticia es buena. Un espacio vacío es un mes sin dato. El dólar y lo demás que cambia a diario va con su último mes completo.</p>
+{sitio.figura(titulo_fuera(fuera), "Indicadores en alguno de sus dos extremos, en % de los que ya tenían dato. La línea es 20, lo que saldría si nada fuera de lo común pasara.", sitio.grafica([linea], f"Hoy {num(fuera[-1][1], 0)} %.", alto=230, refs=[dict(v=20, t="")], notas=dibujo.extremos(fuera, 0, " %")[:1]), "Calculado aquí. Las series del dólar y de las tasas tienen tendencia, por lo que pasan más tiempo en un extremo.")}
 <p class="cierre">Fuentes: las de cada serie, en su página. Para programas: <a href="/api/calor">/api/calor</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')

@@ -194,7 +194,7 @@ def test_la_junta_usa_la_ultima_decision_y_el_rango_de_banxico(copia):
 
 
 def test_los_titulos_de_la_junta():
-    assert "casi la de Banxico" in junta.titulo(6.4, 6.25) and "8.5 %; Banxico la tiene en 6.25 %" in junta.titulo(8.5, 6.25).replace(N, " ")
+    assert "casi la de Banxico" in junta.titulo(6.4, 6.25) and "8.5 %, y Banxico la tiene en 6.25 %" in junta.titulo(8.5, 6.25).replace(N, " ")
     assert "2.2 puntos abajo de la regla, lo más desde que hay datos" in junta.titulo_historia([["2026-08", 1.0], ["2026-09", -.5], ["2026-10", -1.0], ["2026-11", -2.2]])
     assert "abajo de la regla, lo más desde marzo de 2025" in junta.titulo_historia(meses([1, -3] + [-.5] * 19 + [-2.2]))
     assert "casi en el mismo lugar" in junta.titulo_historia([["2026-10", 1.0], ["2026-11", .1]])

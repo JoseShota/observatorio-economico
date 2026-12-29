@@ -49,7 +49,7 @@ function guarda(mas = {}) {
   const x = lee();
   x[clave] = {...x[clave], ...junta(), nombre: hoja.dataset.nombre, cifra: hoja.dataset.cifra, ...mas};
   const pudo = escribe(x);
-  $('.guardado').textContent = pudo ? 'Borrador guardado en este dispositivo.' : 'Este navegador no deja guardar borradores: copia tu texto antes de cerrar.';
+  $('.guardado').textContent = pudo ? 'Borrador guardado en este dispositivo.' : 'Este navegador no deja guardar borradores, así que copia tu texto antes de cerrar.';
 }
 let espera;
 hoja.addEventListener('input', () => { prepara(); tocado = true; $('#final').hidden = true; clearTimeout(espera); espera = setTimeout(guarda, 400); });
@@ -104,7 +104,7 @@ function oracion() {
   if (!b || b.libre !== undefined) { sitio.textContent = ''; return; }
   if (b.umbral === null) { sitio.textContent = 'Falta la cifra.'; return; }
   reloj = setTimeout(async () => {
-    const tarda = setTimeout(() => { if (yo === turno) sitio.textContent = 'Un momento: se están revisando los datos.'; }, 1500);
+    const tarda = setTimeout(() => { if (yo === turno) sitio.textContent = 'Un momento, se están revisando los datos.'; }, 1500);
     let dice, veces = '';
     try {
       const r = await pide(`/api/cuaderno/apuesta?${new URLSearchParams(b)}`);

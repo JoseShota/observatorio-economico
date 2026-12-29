@@ -96,7 +96,7 @@ def raro(D, cuales, x):
 
 # ---------------------------------------------------------------- lo que dice
 def titulo(x, es_raro):
-    return (f"Hoy no se parece mucho a ningún otro mes; el más cercano es {t.periodo(x['cerca'][0][1])}" if es_raro else
+    return (f"Hoy no se parece mucho a ningún otro mes, aunque el más cercano es {t.periodo(x['cerca'][0][1])}" if es_raro else
             f"El mes que más se parece a hoy es {t.periodo(x['cerca'][0][1])}")
 
 
@@ -162,7 +162,7 @@ def consulta(panel, variables=None):
     return dict(titulo=titulo(x, raro(D, cuales, x)), variables=list(cuales), hoy={k: round(v, 2) for k, v in x["hoy"].items()}, desde=x["meses"][0],
                 parecidos=[dict(periodo=p, distancia=round(d, 3), valores={k: round(D[k][p], 2) for k in cuales}, un_anio_despues={k: round(despues(D, precio, k, p), 2) for k in SIGUE if despues(D, precio, k, p) is not None}) for d, p in x["cerca"]],
                 prueba={k: dict(meses=v["meses"], error_con_parecidos=round(v["parecidos"], 2), error_si_nada_cambia=round(v["igual"], 2)) for k, v in prueba(D, precio, cuales).items()},
-                nota="La distancia va en desviaciones por variable. Que un mes se parezca no quiere decir que se repita lo que siguió.", fuente="Cálculo propio con datos de INEGI, Banxico y la Reserva Federal")
+                nota="La distancia va en desviaciones por variable. Que un mes se parezca a hoy no quiere decir que se repita lo que siguió.", fuente="Cálculo propio con datos de INEGI, Banxico y la Reserva Federal")
 
 
 def pagina(panel, elige={}):
@@ -195,15 +195,15 @@ def pagina(panel, elige={}):
 <div class="relato"><p>Le siguen {_lista([t.periodo(p) for p in cerca[1:]])}. {frase(C)} <em>Que un mes se parezca no quiere decir que la historia se repita.</em></p></div>
 {'<p class="aviso">Hacen falta dos variables o más. Estas son las de siempre.</p>' if pocas else ""}
 {k.forma('<input type="hidden" name="elegidas" value="1">', palomitas, nombre="Qué se compara", boton="Buscar")}
-<section><h2>Hoy y los cinco más parecidos</h2><p class="ayuda">En %, de más a menos parecido.{escape(atras)}</p>
+<section><h2>Hoy y los cinco más parecidos</h2><p class="ayuda">Las cifras van en % y los meses, del más parecido al menos parecido.{escape(atras)}</p>
 <table class="cuenta apretada"><thead><tr><th></th><th>Hoy</th>{cabeza}</tr></thead><tbody>{filas}</tbody></table></section>
-<div class="par">{"".join(f'<section><h2>{escape(titulo_despues(v, C[v]))}</h2><p class="medida">Cambio, en puntos, en los doce meses siguientes. Cada línea es una fecha; la gruesa, el promedio.</p>{abanico(D, precio, v, cerca)}</section>' for v in dos)}</div>
-<section><h2>Un año después</h2><p class="ayuda">Cuánto había cambiado cada cosa doce meses después.</p>
+<div class="par">{"".join(f'<section><h2>{escape(titulo_despues(v, C[v]))}</h2><p class="medida">Cambio, en puntos, en los doce meses siguientes. Cada línea es una fecha y la gruesa es el promedio.</p>{abanico(D, precio, v, cerca)}</section>' for v in dos)}</div>
+<section><h2>Un año después</h2><p class="ayuda">Lo que había cambiado cada variable doce meses después.</p>
 <table class="cuenta apretada"><thead><tr><th></th>{cabeza}<th>Prom.</th></tr></thead><tbody>{luego}</tbody></table></section>
-<section><h2>{escape(titulo_prueba(E))}</h2><p class="ayuda">Se repitió la búsqueda en cada mes desde {t.periodo(PRUEBA)}, solo con lo que ya había pasado. La cifra es el tamaño típico de la falla a un año: mientras menor, mejor.</p>
+<section><h2>{escape(titulo_prueba(E))}</h2><p class="ayuda">Para saber si sirve, se repitió la búsqueda en cada mes desde {t.periodo(PRUEBA)}, solo con lo que ya había pasado. La cifra es el tamaño típico de la falla a un año, así que mientras menor, mejor.</p>
 <table class="cuenta angosta"><thead><tr><th></th><th>Con los parecidos</th><th>Si nada cambia</th></tr></thead><tbody>{error}</tbody></table>
-<p class="ayuda">Para pronósticos con fecha y calificación está <a href="/pronosticos">Pronósticos</a>.</p></section>
-<p class="cierre">Calculado aquí con datos de INEGI, Banxico y la Reserva Federal, como se conocen hoy. Cada variable cuenta lo mismo. Para programas: <a href="/api/parecidos">/api/parecidos</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')
+<p class="ayuda">Los que llevan fecha y calificación están en <a href="/pronosticos">Pronósticos</a>.</p></section>
+<p class="cierre">Calculado aquí con datos de INEGI, Banxico y la Reserva Federal, como se conocen hoy, y cada variable cuenta lo mismo. Para programas: <a href="/api/parecidos">/api/parecidos</a>. <a href="{sitio.REPO}/blob/main/docs/herramientas.md">Cómo se hace la cuenta</a>.</p>''')
 
 
 def _lista(xs):

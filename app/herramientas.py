@@ -28,10 +28,10 @@ def portada(panel):
         return f'<li><div><h3><a href="{m.RUTA}">{escape(m.NOMBRE)}</a></h3><small>{escape(m.PREGUNTA)}</small></div>{hoy}</li>'
     grupos = "".join(f'<section class="recuadro caja"><h2>{escape(n)}</h2><ul>{"".join(map(fila, g))}</ul></section>' for n, g in GRUPOS)
     n = mayus(temas.cuantos(len(TODAS)))
-    return sitio.marco(RUTA, f"{n} preguntas sobre la economía, contestadas con el dato de hoy", f"{n} herramientas para leer la economía mexicana y decidir: mueve los supuestos y mira qué cambia.", panel=panel, hojas=["temas", "herramientas"], cuerpo=f'''<h1>{n} preguntas sobre la economía, contestadas con el dato de hoy</h1>
-<p class="entrada">Cada una se puede mover: cambia un supuesto, un número o una serie, y la respuesta cambia contigo.</p>
+    return sitio.marco(RUTA, f"{n} preguntas sobre la economía, contestadas con el dato de hoy", f"{n} herramientas para leer la economía mexicana y tomar decisiones, con supuestos que puedes mover para ver qué cambia.", panel=panel, hojas=["temas", "herramientas"], cuerpo=f'''<h1>{n} preguntas sobre la economía, contestadas con el dato de hoy</h1>
+<p class="entrada">Todas se pueden mover, pues basta con cambiar un supuesto, un número o una serie para que la respuesta también cambie.</p>
 <div class="caja-de-herramientas">{grupos}</div>
-<p class="cierre">Son cuentas, no recomendaciones: los supuestos están a la vista y se explican en <a href="{sitio.REPO}/blob/main/docs/herramientas.md">cómo se hace cada una</a>. Los pronósticos con fecha y calificación van aparte, en <a href="/pronosticos">Pronósticos</a>.</p>''')
+<p class="cierre">Ninguna es una recomendación, sino una cuenta con sus supuestos a la vista, que se explican en <a href="{sitio.REPO}/blob/main/docs/herramientas.md">cómo se hace cada una</a>. Los pronósticos, que llevan fecha y calificación, están aparte, en <a href="/pronosticos">Pronósticos</a>.</p>''')
 
 
 RUTAS = {RUTA: portada} | {m.RUTA: m.pagina for m in TODAS}

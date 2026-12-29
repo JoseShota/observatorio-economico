@@ -108,7 +108,7 @@ class Hoja:
     def historia(self):
         w = [v for _, v in r.ventana(self.a["datos"])]
         if r.sin_regla(self.s, self.a["datos"]):
-            return None, "Casi siempre crece, o tiene poca historia: compáralo con el de hace un año y no con su nivel de siempre.", ""
+            return None, "Casi siempre crece, o tiene poca historia, así que conviene compararlo con el de hace un año y no con su nivel de siempre.", ""
         menos = round(100 * sum(x < self.a["v"] for x in w) / len(w))
         cuanto = "Es lo más bajo de los últimos diez años." if not menos else "Está por encima de todos los datos de diez años." if menos == 100 else f"Está por encima de {menos} de cada cien datos de los últimos diez años."
         return dibujo.lugar(w, self.a["v"]), cuanto, dibujo.regla(self.a["datos"], self.a["hoy"], self.f["rango"], self.dec)[0]
@@ -119,7 +119,7 @@ class Hoja:
         if es == CAMBIO:
             texto.append(f"Mide el {'cambio en un año' if 'anual' in self.s['unidad'] else 'cambio en un mes'}.")
         else:
-            texto.append("Dice en cuánto está, no cuánto se movió.")
+            texto.append("Dice en cuánto está, pero no cuánto se movió.")
         if hace is not None and "anual" in self.s["unidad"]:
             texto.append(f"Hace un año el mismo cambio era de {self.n(hace)}. Juntos, los dos años dan {self.n(((1 + hace / 100) * (1 + self.a['v'] / 100) - 1) * 100)}.")
         elif hace is not None and es == NIVEL:
@@ -137,7 +137,7 @@ class Hoja:
     def real(self):
         if self.f["real"]:
             return self.f["real"], fichas.clase(self.id), ""
-        porque = "Mide los precios mismos, así que no hay un alza de precios que quitarle." if self.s["tema"] == "precios" else "No se mide en dinero."
+        porque = "Mide los precios mismos, por lo que no hay un alza de precios que quitarle." if self.s["tema"] == "precios" else "No se mide en dinero."
         return NINGUNO, f"{porque} {fichas.clase(self.id)}".strip(), ""
 
     def sorpresa(self):
@@ -147,7 +147,7 @@ class Hoja:
         m, x = self.S.get("mx_inflacion_mes"), self.S.get("mx_esperada_mes")
         if self.id in ("mx_inflacion", "mx_inflacion_mes") and m and x and self.p in (esperado := dict(map(tuple, x["datos"]))):
             return None, f"En {t.periodo(self.p)} los precios cambiaron {r.cifra(dict(map(tuple, m['datos']))[self.p], m)}; los especialistas que encuesta Banxico esperaban {r.cifra(esperado[self.p], x)}.", ""
-        return None, "No tenemos una encuesta de lo que se esperaba para este dato. Compáralo con lo que esperabas tú.", ""
+        return None, "No tenemos una encuesta de lo que se esperaba para este dato, así que compáralo con lo que esperabas tú.", ""
 
     def banxico(self):
         H = decisiones.historia(self.panel.get("decisiones"))
@@ -193,7 +193,7 @@ def compone(b, panel, hoy=None):
             campos["respuestas"].append(dict(pregunta=titulo, ojo=ojo if era else None, era=era, texto=texto))
     palabras = len(campos["lectura"].split())
     if not palabras:
-        errores.append("Falta tu lectura: es lo único obligatorio.")
+        errores.append("Falta tu lectura, que es lo único obligatorio.")
     elif palabras > lecturas.PALABRAS or len(campos["lectura"]) > LIMITES["lectura"]:
         errores.append(f"Tu lectura tiene {palabras} palabras y el límite es {lecturas.PALABRAS}.")
     if len(campos["cambio"]) > LIMITES["cambio"]:
@@ -234,7 +234,7 @@ def una(a, panel, hoy=None):
     if regla["serie"] not in S:
         raise ValueError("Hoy no hay datos de esa serie.")
     if regla["signo"] == "=" and regla["serie"] != apuestas.JUNTA:
-        raise ValueError("Solo la tasa de Banxico se puede apostar a que quede igual: las demás casi nunca repiten la cifra exacta.")
+        raise ValueError("Solo la tasa de Banxico se puede apostar a que quede igual, pues las demás casi nunca repiten la cifra exacta.")
     sale = dict(apuestas.plazos(regla["serie"], panel, hoy)).get(regla["periodo"])
     if not sale:
         raise ValueError("Ese plazo ya pasó o está muy lejos.")
