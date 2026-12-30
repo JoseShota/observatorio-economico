@@ -529,7 +529,7 @@ pib_trimestre,encuesta,promedio,2025-Q4,2026-01-05,2025-Q4,0.2845,-0.5383,1.1073
 pib_trimestre,encuesta,promedio,2026-Q1,2026-04-05,2026-Q1,0.6166,-0.2062,1.4394,-0.616,-1.2326
 pib_trimestre,encuesta,promedio,2026-Q2,2026-07-05,2026-Q2,0.8802,0.0085,1.7519,1.5,0.6198
 pib_trimestre,encuesta,promedio,2026-Q3,2026-10-05,2026-Q3,0.4561,-0.4156,1.3278,0.9,0.4439
-pib_trimestre,encuesta,promedio,2026-Q4,2026-12-29,2026-Q4,0.4496,-0.4221,1.3213,,
+pib_trimestre,encuesta,promedio,2026-Q4,2026-12-30,2026-Q4,0.4496,-0.4221,1.3213,,
 pib_trimestre,encuesta,encuesta,2014-Q2,2014-07-05,2014-Q2,0.99,,,1.039,0.049
 pib_trimestre,encuesta,encuesta,2014-Q3,2014-10-05,2014-Q3,1.1,,,0.501,-0.599
 pib_trimestre,encuesta,encuesta,2014-Q4,2015-01-05,2014-Q4,0.91,,,0.678,-0.232
@@ -580,7 +580,7 @@ pib_trimestre,encuesta,encuesta,2025-Q4,2026-01-05,2025-Q4,0.09,-0.61,0.79,0.863
 pib_trimestre,encuesta,encuesta,2026-Q1,2026-04-05,2026-Q1,0.1,-0.6,0.8,-0.616,-0.716
 pib_trimestre,encuesta,encuesta,2026-Q2,2026-07-05,2026-Q2,0.8,0.07,1.53,1.5,0.7
 pib_trimestre,encuesta,encuesta,2026-Q3,2026-10-05,2026-Q3,0.1,-0.63,0.83,0.9,0.8
-pib_trimestre,encuesta,encuesta,2026-Q4,2026-12-29,2026-Q4,0.0,-0.773,0.773,,
+pib_trimestre,encuesta,encuesta,2026-Q4,2026-12-30,2026-Q4,0.0,-0.773,0.773,,
 pib_trimestre,encuesta,normal,2006-Q4,2007-01-05,2006-Q4,0.9017,,,0.465,-0.4367
 pib_trimestre,encuesta,normal,2007-Q1,2007-04-05,2007-Q1,0.8429,,,0.162,-0.6809
 pib_trimestre,encuesta,normal,2007-Q2,2007-07-05,2007-Q2,0.8067,,,1.288,0.4813
@@ -661,7 +661,7 @@ pib_trimestre,encuesta,normal,2025-Q4,2026-01-05,2025-Q4,0.3241,-0.585,1.2332,0.
 pib_trimestre,encuesta,normal,2026-Q1,2026-04-05,2026-Q1,0.3241,-0.585,1.2332,-0.616,-0.9401
 pib_trimestre,encuesta,normal,2026-Q2,2026-07-05,2026-Q2,0.3453,-0.5948,1.2854,1.5,1.1547
 pib_trimestre,encuesta,normal,2026-Q3,2026-10-05,2026-Q3,0.3774,-0.6511,1.4059,0.9,0.5226
-pib_trimestre,encuesta,normal,2026-Q4,2026-12-29,2026-Q4,0.3968,-0.6317,1.4253,,
+pib_trimestre,encuesta,normal,2026-Q4,2026-12-30,2026-Q4,0.3968,-0.6317,1.4253,,
 pib_trimestre,encuesta,inercia,2006-Q4,2007-01-05,2006-Q4,0.9387,,,0.465,-0.4737
 pib_trimestre,encuesta,inercia,2007-Q1,2007-04-05,2007-Q1,0.6591,,,0.162,-0.4971
 pib_trimestre,encuesta,inercia,2007-Q2,2007-07-05,2007-Q2,0.5167,,,1.288,0.7713
@@ -742,7 +742,7 @@ pib_trimestre,encuesta,inercia,2025-Q4,2026-01-05,2025-Q4,0.3308,-0.61,1.2716,0.
 pib_trimestre,encuesta,inercia,2026-Q1,2026-04-05,2026-Q1,0.3308,-0.61,1.2716,-0.616,-0.9468
 pib_trimestre,encuesta,inercia,2026-Q2,2026-07-05,2026-Q2,0.3543,-0.5871,1.2957,1.5,1.1457
 pib_trimestre,encuesta,inercia,2026-Q3,2026-10-05,2026-Q3,0.3929,-0.5539,1.3397,0.9,0.5071
-pib_trimestre,encuesta,inercia,2026-Q4,2026-12-29,2026-Q4,0.4161,-0.5307,1.3629,,
+pib_trimestre,encuesta,inercia,2026-Q4,2026-12-30,2026-Q4,0.4161,-0.5307,1.3629,,
 pib_trimestre,encuesta,puente,2006-Q4,2007-01-05,2006-Q4,0.5493,,,0.465,-0.0843
 pib_trimestre,encuesta,puente,2007-Q1,2007-04-05,2007-Q1,0.045,,,0.162,0.117
 pib_trimestre,encuesta,puente,2007-Q2,2007-07-05,2007-Q2,0.6712,,,1.288,0.6168
@@ -823,7 +823,7 @@ pib_trimestre,encuesta,puente,2025-Q4,2026-01-05,2025-Q4,0.1654,-0.481,0.8118,0.
 pib_trimestre,encuesta,puente,2026-Q1,2026-04-05,2026-Q1,0.5487,-0.0977,1.1951,-0.616,-1.1647
 pib_trimestre,encuesta,puente,2026-Q2,2026-07-05,2026-Q2,1.3427,0.6451,2.0403,1.5,0.1573
 pib_trimestre,encuesta,puente,2026-Q3,2026-10-05,2026-Q3,0.3954,-0.3022,1.093,0.9,0.5046
-pib_trimestre,encuesta,puente,2026-Q4,2026-12-29,2026-Q4,0.6216,-0.076,1.3192,,
+pib_trimestre,encuesta,puente,2026-Q4,2026-12-30,2026-Q4,0.6216,-0.076,1.3192,,
 pib_trimestre,encuesta,eua,2006-Q4,2007-01-05,2006-Q4,0.5199,,,0.465,-0.0549
 pib_trimestre,encuesta,eua,2007-Q1,2007-04-05,2007-Q1,0.8921,,,0.162,-0.7301
 pib_trimestre,encuesta,eua,2007-Q2,2007-07-05,2007-Q2,0.7623,,,1.288,0.5257
@@ -904,4 +904,4 @@ pib_trimestre,encuesta,eua,2025-Q4,2026-01-05,2025-Q4,0.3574,-0.7958,1.5106,0.86
 pib_trimestre,encuesta,eua,2026-Q1,2026-04-05,2026-Q1,0.9703,-0.1829,2.1235,-0.616,-1.5863
 pib_trimestre,encuesta,eua,2026-Q2,2026-07-05,2026-Q2,0.9435,-0.2445,2.1315,1.5,0.5565
 pib_trimestre,encuesta,eua,2026-Q3,2026-10-05,2026-Q3,0.5799,-0.6081,1.7679,0.9,0.3201
-pib_trimestre,encuesta,eua,2026-Q4,2026-12-29,2026-Q4,0.3111,-0.8769,1.4991,,
+pib_trimestre,encuesta,eua,2026-Q4,2026-12-30,2026-Q4,0.3111,-0.8769,1.4991,,
