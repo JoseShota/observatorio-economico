@@ -41,6 +41,13 @@ Donde el autor escribe sus encabezados: `/cuaderno`, `/cuaderno/escribir` y `/cu
 - Lo que escribe un visitante no se guarda en el servidor. Publicar pide `CUADERNO_CLAVE` y `CUADERNO_GITHUB`; sin ellas se abre GitHub con el archivo ya escrito.
 - Los archivos de `tests/lecturas/` son textos de prueba. Ninguno va en `lecturas/`.
 
+## La mesa del autor
+
+`/autor` es donde el autor aprueba el boletín y entra a su cuaderno sin abrir GitHub, y dice en qué va lo que corre solo. `app/borrador.py` busca, corrige y publica la edición, `app/autor_html.py` y `web/js/autor.js` son la página, `app/github.py` habla con GitHub y `docs/autor.md` lo explica.
+
+- Una edición del boletín llega en un pull request que solo agrega `boletin/AAAA-MM.toml` y `.json`. La aprueba el autor en `/autor`: no la integres por él. La valoración del borrador es una propuesta.
+- Desde el sitio solo se escribe en `lecturas/` y en `boletin/`. Una función nueva que guarde algo pasa por `_autor`, en `app/main.py`, y lleva su prueba de que sin clave no entra.
+
 ## Inflación por producto
 
 `app/canasta.py` calcula peso, variación e incidencia con el método de INEGI. `datos/inpc_canasta_2024.csv` tiene los ponderadores, los componentes y las canastas; `datos/inpc_canasta.json`, los índices. No van en el panel: la página los pide a `/api/canasta`.
@@ -79,7 +86,7 @@ python -m app.microdatos    # busca trimestres nuevos de la ENOE y años nuevos 
 python -m app.revisiones    # compara el sitio con la última copia y anota los cambios
 python -m app.decisiones    # guarda las decisiones nuevas de Banxico y las próximas fechas; necesita pypdf
 python -m app.lecturas      # comprueba que ninguna apuesta del cuaderno cambió desde que se guardó
-node tests/cuaderno.cjs     # recorre el cuaderno como una persona: escribe, apuesta y publica en un GitHub de mentira
+node tests/cuaderno.cjs     # recorre el cuaderno y /autor como una persona: escribe, apuesta, publica y aprueba el boletín en un GitHub de mentira
 python -m app.carta 2026-11-30   # escribe la Carta de una fecha; sin fecha, la de hoy
 python -m app.boletin 2027-01   # revisa una edición del boletín y guarda sus datos
 python -m lab.sello         # vista previa de los pronósticos que toca sellar; --revisa comprueba los ya sellados

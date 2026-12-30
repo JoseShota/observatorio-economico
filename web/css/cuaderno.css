@@ -56,3 +56,7 @@ input[type=password]{min-height:36px;padding:3px 8px;background:var(--papel);col
   .cinta-dato{display:block;position:sticky;top:0;z-index:3;margin:18px -16px 0;padding:7px 16px;background:var(--suave);border-block:1px solid var(--gris);font:14.5px/1.35 var(--rotulo)}.cinta-dato b{color:var(--hoy);font:700 17px/1 var(--cifras)}
   .cinta-dato+.paso{margin-top:20px!important}.incita,.oracion{font-size:18.5px}.propia{font-size:19px}.lecturas h3{font-size:20px}
 }
+
+/* /autor: el borrador del boletín, dentro de su recuadro, y dónde se corrige */
+.mesa-boletin+.ayuda{margin-top:14px}.borrador{margin-top:16px;padding-bottom:20px}.borrador h1{font-size:clamp(27px,3.4vw,38px)}.borrador .tema h2{font-size:26px}
+.corrige{margin-top:26px;max-width:780px}.corrige>h3{font-size:18px}.corrige>.ayuda{margin-top:4px}.corrige details details{margin-left:14px}.resultado{margin-top:14px}
