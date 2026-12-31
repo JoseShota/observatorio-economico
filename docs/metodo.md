@@ -52,6 +52,7 @@ node tests/cuaderno.cjs     # escribe, apuesta y publica una lectura de prueba, 
 
 - La sorpresa mensual se mide contra la encuesta de Banxico y necesita `BANXICO_TOKEN`. El consenso previo a cada quincena no tiene una API abierta: se captura a mano en `datos/notas.json`.
 - Las finanzas públicas se dividen entre el PIB de los últimos cuatro trimestres con las cifras de hoy de INEGI. Por eso un año reciente puede diferir de lo que publicó Hacienda: su documento de septiembre de 2026 da un déficit de 3.9 % del PIB en 2025 y aquí sale 3.8, porque después INEGI corrigió hacia arriba el PIB.
+- Por la tarde Banxico ya publica la tasa objetivo del día siguiente. El último día de un mes, el sitio no enseña la del mes que sigue hasta que empieza en México.
 - La deuda es la neta que calcula Banxico. No es la medida más amplia de Hacienda, el saldo histórico de los requerimientos financieros (SHRFSP), que es mayor.
 - El PIB por sector usa cifras originales, las únicas que suman exacto. Su total puede diferir una décima del PIB desestacionalizado.
 - El empleo del IMSS cuenta puestos registrados y no personas: sube también cuando una empresa registra a quien ya trabajaba.
