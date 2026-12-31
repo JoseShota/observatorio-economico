@@ -49,7 +49,7 @@ def relato(filas):
 
 
 def pagina(panel):
-    filas, S = panel.get("comparacion") or [], r.series(panel)
+    filas = panel.get("comparacion") or []
     h1 = temas.intenta(titulo, filas) or "México frente a otras siete economías"
     paneles = "".join(temas.intenta(panel_de, filas, *x) or "" for x in INDICADORES)
     return sitio.marco("/mundo", h1, "México frente a otras siete economías: inflación, tasas, desempleo e industria.", panel=panel, hojas=["temas"], cuerpo=f'''<p class="fecha">Ocho economías, cada una con su último dato.</p>
@@ -59,4 +59,4 @@ def pagina(panel):
 <p class="cierre">Siempre se consulta primero al organismo de cada país, aunque Japón, Corea y China se leen de la OCDE y el BIS porque sus oficinas piden registro o no ofrecen una API abierta. En la tasa de Estados Unidos se muestra el tope del rango de la Fed.</p>
 <section class="prosa"><h2>Por qué estos países</h2><p>De <b>Estados Unidos</b> dependen la demanda de exportaciones, el costo del dinero en dólares y buena parte de las remesas, mientras que <b>Canadá</b> comparte el tratado comercial.</p>
 <p><b>China</b> compite con México en el mercado estadounidense, aunque también le vende insumos. Para comparar las tasas y el dinero que llega a América Latina, el referente natural es <b>Brasil</b>. La <b>zona euro</b>, <b>Japón</b> y <b>Corea</b> están porque invierten en plantas aquí.</p></section>
-<div class="todas">{r.clave(False)}<section class="grupo"><h2>Dónde se nota</h2>{r.renglones([i for i in ("us_imp_mexico", "dif_tasas") if i in S], panel, dict(us_imp_mexico="México en las compras de Estados Unidos", dif_tasas="Lo que paga de más la tasa de México"))}</section></div>''')
+<div class="todas">{r.clave(False)}{r.grupo("Dónde se nota", ["us_imp_mexico", "dif_tasas"], panel, dict(us_imp_mexico="México en las compras de Estados Unidos", dif_tasas="Lo que paga de más la tasa de México"))}</div>''')

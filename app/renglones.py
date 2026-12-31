@@ -79,9 +79,10 @@ def en_curso(s, a, panel):
     return a["hoy"] is None and fichas.FICHAS[s["id"]]["resume"] == fichas.PROMEDIO and a["p"] == panel["estado"]["actualizado"][:7]
 
 
-def cuando(s, a, panel):
+def cuando(s, a, panel, sin=()):
+    """De cuándo es el dato y qué mide. `sin` es lo que ya dice el encabezado de su grupo."""
     viejo = any(x.startswith(("atrasada", "la fuente no respondió")) for x in s["avisos"])
-    return ", ".join(x for x in (mayus(periodo(a["p"])), "promedio hasta hoy" if en_curso(s, a, panel) else "", que(s), "sin actualizar" if viejo else "") if x)
+    return mayus(", ".join(x for x in (periodo(a["p"]), "promedio hasta hoy" if en_curso(s, a, panel) else "", que(s), "sin actualizar" if viejo else "") if x and x not in sin))
 
 
 def sin_regla(s, datos):
@@ -99,16 +100,26 @@ def desde(datos, arriba):
     return next((p for p, x in reversed(datos[:-1]) if (x >= v if arriba else x <= v)), None)
 
 
-def renglon(s, panel, nombre=None):
-    """La serie en un renglón que lleva a su página. Con pocos datos, o si casi siempre crece, la línea de diez años ocupa el lugar de la regla."""
+def renglon(s, panel, nombre=None, sin=(), clave=False):
+    """La serie en un renglón que lleva a su página. Con pocos datos, o si casi siempre crece, la línea de diez años ocupa el lugar de la regla. Su clave sale solo en el buscador, que es donde se usa."""
     a = ahora(s, panel)
-    return dibujo.renglon(nombre or corto(s), cuando(s, a, panel), cifra(a["v"], s), a["datos"], a["hoy"], fichas.FICHAS[s["id"]]["rango"], dec(s), f"/serie/{s['id']}", nivel=sin_regla(s, a["datos"]),
-                       clave=cotiza.clave(s["id"]), contra=dibujo.corto(a["antes"][0])[:3] if a["hoy"] is not None else "")
+    return dibujo.renglon(nombre or corto(s), cuando(s, a, panel, sin), cifra(a["v"], s), a["datos"], a["hoy"], fichas.FICHAS[s["id"]]["rango"], dec(s), f"/serie/{s['id']}", nivel=sin_regla(s, a["datos"]),
+                       clave=cotiza.clave(s["id"]) if clave else "", contra=_contra(a))
+
+
+def _contra(a):
+    """De qué mes es el promedio contra el que se compara el precio de un día, o nada si la comparación es con el dato anterior."""
+    return dibujo.corto(a["antes"][0])[:3] if a["hoy"] is not None else ""
+
+
+def antes(s, a):
+    """De dónde viene la cifra, en un renglón."""
+    return dibujo.antes(a["v"], a["antes"][1], dec(s), _contra(a))
 
 
 def cambio(s, a):
     """El cambio, con su unidad y desde dónde. El precio de un día se compara con el promedio del último mes completo, y se dice."""
-    return dibujo.cambio(a["v"], a["antes"][1], dec(s), N + "%" if s["unidad"].startswith("%") else "", dibujo.corto(a["antes"][0])[:3] if a["hoy"] is not None else "")
+    return dibujo.cambio(a["v"], a["antes"][1], dec(s), N + "%" if s["unidad"].startswith("%") else "", _contra(a))
 
 
 def anio_antes(s, a):
@@ -133,12 +144,23 @@ def cotizacion(s, panel, nombre=None, sale=None, enlace=True):
             + fila(f"En {anios} años" if anios > 1 else "", anios > 1 and f"{lo} a {hi}") + fila("Siguiente dato", sale and dibujo.corto(sale)) + fila("Fuente", escape(s["fuente"].split(";")[0])) + "</dl></aside>")
 
 
-TITULOS = '<div class="renglon titulos" aria-hidden="true"><span>Serie</span><span>Último</span><span>Cambio</span><span>Lo común en diez años</span><span>Dónde queda</span></div>'
+TITULOS = '<div class="renglon titulos" aria-hidden="true"><span>Serie</span><span>Último</span><span>Antes</span><span>Lo común en diez años</span><span>Dónde queda</span></div>'
 
 
-def renglones(ids, panel, nombres={}):
+def renglones(ids, panel, nombres={}, sin=(), clave=False):
     S = series(panel)
-    return '<div class="renglones">' + "".join(renglon(S[i], panel, nombres.get(i)) for i in ids if i in S) + "</div>"
+    return '<div class="renglones">' + "".join(renglon(S[i], panel, nombres.get(i), sin, clave) for i in ids if i in S) + "</div>"
+
+
+def grupo(titulo, ids, panel, nombres={}, enlace="", cola=""):
+    """Un grupo de renglones bajo su encabezado. Lo que comparten todos, de cuándo son y qué miden, se dice una vez ahí y no en cada renglón."""
+    S = series(panel)
+    suyas = [S[i] for i in ids if i in S]
+    if not suyas:
+        return ""
+    comun = [x[0] for x in ([periodo(ahora(s, panel)["p"]) for s in suyas], [que(s) for s in suyas]) if len(suyas) > 1 and len(set(x)) == 1 and x[0]]
+    nombre = f'<a href="{enlace}">{escape(titulo)}</a>' if enlace else escape(titulo)
+    return (f'<section class="grupo"><h2>{nombre}{f" <small>{escape(mayus(', '.join(comun)))}</small>" if comun else ""}</h2>{renglones(ids, panel, nombres, comun)}{cola}</section>')
 
 
 def clave(rango=True):

@@ -360,6 +360,16 @@ def test_la_grafica_grande_escapa_y_separa_sus_letreros():
     assert g.count("</script>") == 1 and "no sale" not in g
 
 
+def test_una_sola_escala_de_letra():
+    """Las hojas piden el tamaño de letra por su variable: llegó a haber 28 en el sitio, muchos a medio pixel de distancia, y una página así parece no tener orden (docs/diseno.md)."""
+    hojas = {f.name: f.read_text() for f in (Path(__file__).parents[1] / "web" / "css").glob("*.css")}
+    letra = re.compile(r"(?<![\w-])font(?:-size)?:([^;}]+)")
+    sueltas = [f"{n}: {x}" for n, h in hojas.items() for x in letra.findall(h) if not re.search(r"var\(--(t-\w+|nombre)\)|^inherit$", x)]
+    assert len(hojas) == 10 and sueltas == []
+    pasos = [dict(re.findall(r"--(t-\w+|nombre):([\d.]+)px", x)) for x in re.findall(r":root\{[^}]+\}", hojas["base.css"])]
+    assert len(pasos) == 2 and set(pasos[1]) < set(pasos[0]) and len({v for x in pasos for v in x.values()}) <= 12 and all(float(v) >= 14 and "." not in v for x in pasos for v in x.values())
+
+
 def test_los_dibujos_aceptan_cualquier_frecuencia_y_no_cruzan_huecos():
     assert [dibujo.pos(x) for x in ("2024", "2026-Q3")] == [2024.5, 2026.625] and [dibujo.corto(x) for x in ("2024", "2026-Q3", "2026-12-q1", "2026-12-28")] == ["2024", "T3 2026", "dic 2026", "28 dic 2026"]
     bienal = [[str(a), a / 100] for a in range(2016, 2025, 2)]

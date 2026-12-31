@@ -87,7 +87,7 @@ export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity
     if (banda) h += `<rect x="${izq}" width="${W - izq - der}" y="${Y(banda[1])}" height="${Y(banda[0]) - Y(banda[1])}" fill="var(--banda)" opacity=".8"/>`;
     if (cinta.length) h += `<path class="cinta" d="M${[...cinta.map(o => [o[0], o[2]]), ...cinta.map(o => [o[0], o[1]]).reverse()].map(([x, v]) => `${X(x).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}Z"/>`;
     h += tk.map(v => `<line x1="${izq}" x2="${W - der}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--linea)" stroke-dasharray="1 2"/>` + (altos.every(f => Math.abs(f.y - Y(v)) > 17) ? `<text x="${W - der + 8}" y="${Y(v) + 5}">${num(v, dt)}</text>` : '')).join('');
-    const cada = [1, 2, 5, 10].find(k => (b - a) / k * 52 < W - izq) || 10;
+    const cada = [1, 2, 5, 10].find(k => (b - a) / k * (W > 500 ? 90 : 52) < W - izq) || 10;
     for (let y = Math.ceil(a / cada) * cada; y <= b; y += cada)
       if (X(y) > izq + 14 && X(y) < W - 22) h += `<line x1="${X(y)}" x2="${X(y)}" y1="7" y2="${alto - 26}" stroke="var(--linea)" stroke-dasharray="1 3"/><text x="${X(y)}" y="${alto - 7}" text-anchor="middle">${y}</text>`;
     h += refs.map(r => `<line x1="${izq}" x2="${W - der}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="var(--gris)"/>` + (r.t ? `<text x="${izq + 6}" y="${Y(r.v) + 16}" ${halo}>${esc(r.t)}</text>` : '')).join('');

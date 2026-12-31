@@ -198,7 +198,7 @@ def api(monkeypatch, copia, tmp_path):
 
 def test_la_pagina_se_lee_sin_javascript(api):
     h = api.get("/carta/2026-12-28").text
-    assert re.findall(r'<script[^>]* src="([^"]+)"', h) == ["/js/marco.js"] and h.count("<script") == 1 and h.count("<h1") == 1 and h.count('class="linea') == 4 and h.count('class="lienzo"') == 1 and h.count('class="regla"') == 6 and "Esta Carta se reconstruyó" in h and 'name="robots" content="noindex"' in h
+    assert re.findall(r'<script[^>]* src="([^"]+)"', h) == ["/js/marco.js"] and h.count("<script") == 1 and h.count("<h1") == 1 and h.count('class="linea') == 5 and h.count('class="lienzo"') == 1 and h.count('class="regla"') == 6 and "Esta Carta se reconstruyó" in h and 'name="robots" content="noindex"' in h
     n = [int(x) for x in re.findall(r'href="#c(\d+)"', h)]
     assert n == list(range(1, len(n) + 1)) and all(f'id="c{x}"' in h for x in n)
     assert "Lectura de José" not in h  # sin lectura no hay hueco
@@ -234,8 +234,8 @@ def test_las_cinco_cifras(copia, monkeypatch):
               ("Dólar", "dolar", "28 dic", "19.92", "Normal", "Se espera 19.50 al cierre de 2027.")]
     assert len(cinco) == 5
     for dato, (nombre, parte, cuando, cifra, palabra, contra) in zip(cinco, espera):
-        assert f'<a href="#{parte}">{nombre}</a> <small>{cuando}</small>' in dato and f'id="{parte}"' in h and f"<b>{cifra}</b>" in dato and f"<strong>{palabra}.</strong> {contra}</p>" in dato and 'class="regla"' in dato, nombre
-    antes = [re.search(r'class="antes-de"><small>(.+?)</small>', x)[1] for x in cinco]
+        assert f'<a href="#{parte}">{nombre}</a> <small>{cuando}</small>' in dato and f'id="{parte}"' in h and f"<b>{cifra}</b>" in dato and (f"<p><strong>{palabra}.</strong> {contra}</p>" if "rango" in palabra else f"<p>{palabra}. {contra}</p>") in dato and 'class="regla"' in dato, nombre
+    antes = [re.sub("<.*?>", "", re.search(r'class="antes-de"><small>(.+?)</small>', x)[1]) for x in cinco]
     assert antes == ["antes 2.1 ▲", "antes 3.0 ▼", "antes 3.80 ▲", "igual que antes", "en nov 18.96 ▲"]  # el dólar de un día se compara con el promedio de un mes, y lo dice
     tablero = h.split('<div class="solari"')[1].split("<main")[0]
     assert "Subyacente" in tablero and not any(f'/serie/{i}"' in tablero for i in ("mx_inflacion", "mx_inflacion_q", "mx_pib", "mx_desempleo", "mx_tasa_objetivo", "usdmxn"))  # lo de la tabla no se repite arriba
@@ -249,16 +249,19 @@ def test_las_cinco_cifras(copia, monkeypatch):
 
 def test_la_portada_dice_que_es_y_en_que_orden(api):
     h = api.get("/").text
-    orden = ["Los indicadores clave para leer la economía mexicana, en vivo.", "<h1", 'class="entrada"', "La economía en cinco cifras", 'id="actividad"', 'id="empleo"', 'id="precios"', 'id="banxico"', 'id="dolar"', 'id="finanzas"', 'id="esperamos"', 'id="vigilar"', "Para pensar", "Qué más puedes hacer aquí"]
+    orden = ["Los indicadores clave para leer la economía mexicana, en vivo.", "<h1", "La economía en cinco cifras", 'id="actividad"', 'id="empleo"', 'id="precios"', 'id="banxico"', 'id="dolar"', 'id="finanzas"', 'id="esperamos"', 'id="vigilar"', "Para pensar", "Qué más puedes hacer aquí"]
     assert [h.index(x) for x in orden] == sorted(h.index(x) for x in orden) and h.count('class="dice"') == 8
+    assert 'class="entrada"' not in h  # las cinco cifras ya lo dicen
     assert "en vivo" not in api.get("/carta/2026-11-30").text and "Qué esperamos" not in api.get("/carta/2026-11-30").text
 
 
-def test_el_boton_del_celular_dice_lo_que_abre(copia, monkeypatch):
-    botones = lambda h: dict(re.findall(r'<section class="parte[^"]*" id="(\w+)">(?:(?!</section>).)*?<details class="mas"><summary>Ver ([^<]+)</summary></details>', h, re.S))
+def test_el_boton_de_cada_parte_dice_lo_que_abre(copia, monkeypatch):
+    botones = lambda h: dict(re.findall(r'<section class="parte[^"]*" id="(\w+)">(?:(?!</section>).)*?<details class="mas(?: en-chico)?"><summary>(?:<span class="en-chico">)?Ver ([^<]+)<', h, re.S))
     monkeypatch.setattr(carta, "hoy", lambda: DIA)
     assert botones(carta_html.pagina(copia)) == dict(actividad="los sectores, el último mes y la inversión", empleo="los informales y los puestos del IMSS", precios="los productos y lo que se esperaba", banxico="la votación, la tasa real y la Reserva Federal",
                                                      dolar="su gráfica", finanzas="los ingresos, el gasto y los intereses")
+    h = carta_html.pagina(copia)
+    assert '<span class="en-grande">Ver los puestos del IMSS</span>' in h and '<details class="mas en-chico"><summary>Ver su gráfica' in h  # en una pantalla grande el dibujo pequeño ya se ve: no se ofrece
     vieja = botones(carta_html.pagina(copia, dt.date(2010, 1, 31)))
     assert "productos" not in vieja["precios"] and "la tasa real" not in vieja.get("banxico", "")  # lo que ese día no había no se ofrece
 
@@ -328,7 +331,7 @@ def test_que_vigilar(copia, monkeypatch):
     monkeypatch.setattr(carta, "hoy", lambda: DIA)
     h = portada.vigilar(copia, "")
     nombres = re.findall(r'<td><a href="[^"]+">([^<]+)</a>', h)
-    assert nombres[0] == "Inflación del mes" and "Decisión de Banxico" in nombres and len(nombres) == len(set(nombres)) <= 6 and set(nombres) <= set(portada.VIGILA) <= set(agenda.DATO) and "Antes sale" not in h
+    assert nombres[0] == "Inflación del mes" and len(nombres) == len(set(nombres)) == 4 and set(nombres) <= set(portada.VIGILA) <= set(agenda.DATO) and "Antes sale" not in h
 
 
 def test_rutas_de_la_carta(api):

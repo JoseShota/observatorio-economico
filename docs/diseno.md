@@ -13,7 +13,7 @@ Se miraron las copias de 1999 y 2000 que guarda la Wayback Machine de [WSJ.com](
 | La tabla de cotizaciones junto a la noticia | «La economía en cinco cifras», en la portada |
 | La clave de cada acción | La clave de cada serie: `INFLQ`, `USDMXN`, `BANX`. Están en `CLAVES`, en `app/fichas.py` |
 | El buscador de cotizaciones | «Clave, producto, estado o palabra», en todas las páginas |
-| La cinta de precios | Un tablero de fichas que giran, como el de salidas de un aeropuerto. Se detiene al pasar encima o con su botón |
+| La cinta de precios | Un tablero de fichas que giran, en la portada, como el de salidas de un aeropuerto. Se detiene al pasar encima o con su botón |
 | Las listas de alzas y bajas | «Empujaron» y «Frenaron», los sectores que movieron el PIB y los productos que movieron la inflación |
 | La ficha de una acción | La ficha de cada serie: último dato, cambio, hace un año, máximo y mínimo |
 | Los botones con relieve de Windows | `.boton` y `.seg` |
@@ -33,7 +33,7 @@ Los valores están al principio de `base.css`. Una hoja nueva los pide por su va
 | Variable | Para qué |
 |---|---|
 | `--titulo`, `--texto`, `--rotulo`, `--cifras`, `--maquina` | La letra según su función |
-| `--fondo`, `--papel`, `--suave` | El beige de la página, el crema de recuadros y gráficas, y el renglón alterno |
+| `--fondo`, `--papel`, `--suave` | El beige de la página, el crema de recuadros y gráficas, y el fondo del submenú y de los avisos |
 | `--tinta`, `--fuerte`, `--gris` | El texto, lo que resalta y lo secundario |
 | `--trazo` | La línea principal de una gráfica |
 | `--hoy` | El último dato, y nada más |
@@ -51,9 +51,23 @@ Los valores están al principio de `base.css`. Una hoja nueva los pide por su va
 
 Son abiertas, están en `web/letra/` y no se piden a otro servidor. Solo hay dos pesos, 400 y 700, y ninguna esquina redondeada. En Libre Franklin las diez cifras se ajustaron para que midan lo mismo y las columnas queden derechas. Las flechas y los cuadros, que esas letras no traen, van en `Signos`.
 
+Hay una sola escala de tamaños, al principio de `base.css`. Una hoja nueva los pide por su variable, y una prueba falla si aparece un tamaño suelto.
+
+| Variable | Computadora | Celular | Para qué |
+|---|---|---|---|
+| `--t-nota` | 14 | 14 | Lo secundario: periodo, fuente, ejes |
+| `--t-dato` | 16 | 15 | Tablas, nombres, botones y encabezados de grupo |
+| `--t-campo` | 16 | 16 | Donde se teclea. Con menos, el teléfono acerca la página |
+| `--t-texto` | 18 | 17 | El texto y la cifra de un renglón |
+| `--t-entrada` | 20 | 18 | El párrafo que abre |
+| `--t-menor` | 22 | 20 | Títulos dentro de una sección y las cinco cifras |
+| `--t-mayor` | 27 | 22 | Títulos de sección |
+| `--t-grande` | 34 | 30 | La cifra de una ficha |
+| `--t-portada` | 47 | 30 | El titular |
+
 ### El tablero
 
-Es la tira de los últimos datos. Se inspira en los tableros de fichas que [fabricaba Solari](https://en.wikipedia.org/wiki/Split-flap_display) para estaciones y aeropuertos. Cada renglón mide 27 fichas: nombre, cifra y cambio. En una computadora caben tres y en un celular, uno. Cada siete segundos pasan los siguientes, de izquierda a derecha.
+Es la tira de los últimos datos y sale solo en la portada. En las demás páginas repetía cifras que ya estaban abajo, y lo que se mueve junto a un texto distrae de leerlo; otra página lo lleva con `tablero=[]` en `marco`. Se inspira en los tableros de fichas que [fabricaba Solari](https://en.wikipedia.org/wiki/Split-flap_display) para estaciones y aeropuertos. Cada renglón mide 27 fichas: nombre, cifra y cambio. En una computadora caben tres y en un celular, uno. Cada siete segundos pasan los siguientes, de izquierda a derecha.
 
 `salidas`, en `app/cotiza.py`, escribe la lista completa con el largo exacto de cada renglón, y `web/js/marco.js` la convierte en fichas sueltas. Sin JavaScript, o si el equipo pide menos movimiento, queda la lista y se recorre con el dedo. Para agregar un dato basta ponerlo en `SALIDAS`, con un nombre de 13 letras como mucho.
 
@@ -67,16 +81,16 @@ Cada página tiene su dirección y sale escrita del servidor. El texto, las cifr
 
 | Pieza | Dónde | Qué hace |
 |---|---|---|
-| `marco` | `app/sitio.py` | Franja de arriba, nombre, buscador, menú, submenú, tablero, pie y lo que sale al compartir. |
+| `marco` | `app/sitio.py` | Franja de arriba, nombre, buscador, menú, submenú, el tablero en la portada, pie y lo que sale al compartir. |
 | `salidas`, `pagina` | `app/cotiza.py` | El tablero de salidas y el buscador, `/consulta`. Si solo hay una respuesta, lleva directo a ella. |
 | `figura`, `grafica`, `leyenda` | `app/sitio.py` | Una gráfica con su título. `grafica` se recorre con el cursor y ya trae el dibujo del servidor. |
 | `lamina` | `app/dibujo.py` | La gráfica grande. La línea se estira con la página y las letras no. |
 | `linea`, `malla` | `app/dibujo.py` | Las pequeñas, de 250 píxeles, junto a un texto. |
 | `regla`, `renglon` | `app/dibujo.py` | Un dato frente a sus últimos diez años, solo o en una lista. |
-| `cambio`, `tendencia` | `app/dibujo.py` | Cuánto cambió y desde dónde; y la línea de diez años de lo que no lleva regla. |
+| `antes`, `cambio`, `tendencia` | `app/dibujo.py` | De dónde viene una cifra, en un renglón; cuánto cambió y desde dónde, en una ficha; y la línea de diez años de lo que no lleva regla. |
 | `nombra` | `app/dibujo.py` y `web/js/grafica.js` | Busca dónde escribir el nombre de cada línea sin tapar nada. Son la misma cuenta y una prueba las compara. |
 | `titulos` | `app/sitio.py` | El encabezado de una lista de barras. |
-| `renglones`, `cotizacion`, `clave` | `app/renglones.py` | Una lista de series; la ficha de una sola, y la explicación de la regla. |
+| `grupo`, `renglones`, `cotizacion`, `clave` | `app/renglones.py` | Una lista de series con su encabezado, o sola; la ficha de una, y la explicación de la regla. |
 | `RUTAS` | `app/paginas.py` | Qué función escribe cada dirección. Una página nueva se agrega ahí y en `tests/pantallas.cjs`. |
 | `base.css` | `web/css/` | Lo que comparten todas. Cada página agrega su propia hoja con `hojas=["temas"]`. |
 | `grafica.js`, `graficas.js` | `web/js/` | La gráfica que se mueve. `graficas.js` cambia cada `<div data-grafica>` por la suya. |
@@ -89,17 +103,21 @@ Las piezas que ya tienen estilo son `.rotulo` (el nombre de una sección, con su
 ## Reglas
 
 1. **Una cosa manda.** Cada página abre con su hallazgo, en una frase con verbo, escrita con el dato de hoy. Lo demás va por orden de importancia y más chico.
-2. **Una cifra nunca va sola.** Lleva su regla, o su línea si no hay diez años, y su cambio dice desde dónde: «▲ 1.2, desde 2.1 %». Dice periodo, fuente y si es original, desestacionalizada o calculada (`fichas.clase`).
+2. **Una cifra nunca va sola.** Lleva su regla, o su línea si no hay diez años, y dice de dónde viene: «antes 2.1 ▲» en una lista, y «▲ 1.2, desde 2.1 %» en la ficha de una serie, que es donde cabe la resta. Dice periodo, fuente y si es original, desestacionalizada o calculada (`fichas.clase`).
 3. **El verde es el último dato** y nada más: ni enlaces, ni botones, ni títulos. Con dos series, la segunda va en gris punteado. Con tres o cuatro, `--tercera` y `--cuarta`. Las letras nunca llevan el color de una línea. El nombre de cada una va escrito junto a ella (`nombra`); si alguno no cabe, sale la leyenda, y por eso conviene un nombre corto, con lo demás en `.medida`.
 4. **No hay semáforo.** ▲ y ▼ van en la tinta del texto. En una acción, subir es bueno; en la inflación o en la desocupación, no. La palabra de la regla describe el lugar del dato y no si es buena noticia.
 5. **El eje va a la derecha**, junto al último dato, que lleva su etiqueta verde. Nunca hay dos ejes. Un pronóstico lleva la misma etiqueta, pero abierta.
 6. **El título de una gráfica dice lo que se ve** y se escribe con una condición, para que siga siendo cierto cuando cambie el dato. Qué se mide, en qué unidad y de cuándo es va en `.medida`.
 7. **Nada esencial detrás de un clic.** Un botón o un `details` sirve para el detalle, el método y la descarga.
-8. **Un enlace se ve como enlace**: azul y subrayado. Una cifra que lleva a su origen o una palabra del glosario van en la tinta del texto con un subrayado de puntos, para que el párrafo no parezca una lista de enlaces.
-9. **Primero el celular**, a 380 píxeles. Una página de tema no pasa de cinco pantallas de 844. La portada, seis: las cinco cifras se ven sin bajar, cada tema dice lo esencial y un botón abre su detalle y sus figuras (`.mas`, en `web/css/hoy.css`). Lo que se esconde siempre se puede abrir.
+8. **Un enlace se ve como enlace**: azul y, dentro de un texto, subrayado. En un menú o en una lista donde cada renglón es un enlace basta el azul, y la raya sale al pasar. Una palabra del glosario va en la tinta del texto con un subrayado de puntos. Una cifra que lleva a su origen no lleva marca, porque en el Boletín son más de sesenta: lo dice la primera línea y se ve al pasar.
+9. **Primero el celular**, a 380 píxeles. Una página de tema no pasa de cinco pantallas de 844. La portada, unas seis sin contar la lectura del autor: las cinco cifras se ven sin bajar, cada tema dice lo esencial y un botón abre su detalle (`.mas`, en `web/css/hoy.css`), también en una computadora. Lo que se esconde siempre se puede abrir.
 10. **Lo que interpretamos va en cursiva** (`<em>`) y se dice en la página. Un pronóstico lleva su banda y el círculo abierto.
 11. **Lo que se mueve se puede detener.** El tablero tiene su botón y no se mueve si el equipo pide menos movimiento.
 12. **Nada se adivina.** Una columna de cifras lleva su título, que en una lista larga se queda a la vista al bajar. Un hueco lleva una raya y la página dice por qué. La clave de un dibujo va antes del dibujo. Ninguna letra mide menos de 14 píxeles.
+13. **Cada cosa se dice una vez.** Lo que comparten los renglones de un grupo va en su encabezado; un párrafo no repite las cifras que tiene al lado; la clave de una serie sale en su página y en el buscador, no en cada lista.
+14. **Una sola separación.** A un renglón lo separa una línea fina: ni fondo alterno, ni otra raya, ni caja. La barra de color es de los recuadros, que son pocos.
+15. **Si todo resalta, nada resalta.** En una lista solo van en negritas la cifra y la palabra de lo que está fuera de lo común.
+16. **Hay un límite.** La revisión de pantallas falla si una página usa más de 14 estilos de letra, contando familia, tamaño, peso y cursiva, o si enseña más de 70 cifras antes de bajar.
 
 ## La regla
 
@@ -140,6 +158,23 @@ En diciembre de 2026 se buscaron estudios y guías anteriores a noviembre de 202
 
 De casi todos los artículos se leyó el resumen; de Ehrenberg, Gillan, la UNECE y Wainer, los pasajes que se usan. Los estudios de rangos son de pacientes que leen sus análisis, así que aplicarlos a la economía es una inferencia. No se encontró un experimento que mida solo el efecto de escribir los límites de la franja.
 
+### La saturación
+
+A finales de diciembre de 2026 se midieron las 70 páginas en celular y en computadora: palabras, cifras, enlaces, líneas, estilos de letra y qué tan complicada es la imagen. La portada repetía 6.25 % nueve veces, el sitio usaba 28 tamaños de letra y cada renglón se separaba de tres maneras. De estos estudios salen las reglas 13 a 16.
+
+| Fuente | Qué encontró | Qué se hizo |
+|---|---|---|
+| [Tullis, 1984](https://core.ac.uk/display/4438915) | En 520 pantallas de datos, los grupos fueron lo que mejor explicó cuánto se tarda en buscar; lo apretado y lo desalineado, qué tan difícil se siente. | Menos elementos por renglón y un encabezado por grupo. |
+| [Tuch y otros, 2009](https://doi.org/10.1016/j.ijhcs.2009.04.002) | 48 personas y 36 páginas. Las más complejas gustaron menos, se buscó más lento en ellas y se recordaron peor. | Se mide igual, con lo que pesa la imagen de la página. |
+| [Moacdieh y Sarter, 2017](https://doi.org/10.1109/THMS.2017.2717899) | Muchos datos y mal orden aumentan el tiempo y los errores, y juntos empeoran. | Los temas de la portada, en dos columnas parejas. |
+| [Rosenholtz y otros, 2007](https://pubmed.ncbi.nlm.nih.gov/18217832) | La saturación medida en la imagen predice cuánto se tarda en buscar, y la variedad de color cuenta. | Una sola escala de letra y su límite. |
+| [Parush y otros, 2005](https://pure.psu.edu/en/publications/the-impact-of-visual-layout-factors-on-performance-in-web-pages-a/) | Muchos enlaces con densidad dispareja dieron los peores tiempos. | Los menús sin rayas; el detalle, detrás de un botón. |
+| [Halverson y Hornof, 2004](https://www.cs.uoregon.edu/research/cm-hci/Text_Search/) | La gente busca primero en los grupos con más aire y ahí tarda menos por palabra. | Más espacio entre grupos y ninguna raya de más. |
+| [Nielsen, 1997](https://www.chnm.gmu.edu/digitalhistory/links/pdf/chapter4/4.17c.pdf) y [2008](https://nngroup.com/articles/how-little-do-users-read/) | Con la mitad de palabras, un sitio fue 58 % más fácil de usar. En una visita se lee entre 20 y 28 % del texto. | Cada cosa, una vez. |
+| [Ajani y otros, 2021](https://visualcognition.psych.northwestern.edu/publications/Ajani_Declutter_2021.pdf) | 24 personas. Limpiar una gráfica la hizo ver más profesional, pero solo se recordó mejor cuando además resaltaba lo importante. | Las negritas se guardan para la cifra y lo fuera de lo común. |
+
+De casi todos se leyó el resumen; de Ajani, el artículo. Quitar tampoco es siempre mejor: en un [estudio de Gillan y Sorenson](https://news.ncsu.edu/2009/11/wmsgillangraphs), un fondo que contrasta ayudó a leer gráficas, y por eso las de aquí conservan el suyo. Parush no encontró que alinear acelere la búsqueda.
+
 ## Texto
 
 - Español de México y frases completas. Quien decide política pública y quien es economista leen el mismo texto; la primera vez que sale una palabra técnica se explica en la misma oración.
@@ -156,4 +191,4 @@ De casi todos los artículos se leyó el resumen; de Ehrenberg, Gillan, la UNECE
 
 ## Antes de entregar
 
-`node tests/pantallas.cjs --fotos carpeta --solo /precios` abre la página a 380 y 1440 píxeles y falla si algo se desborda, se encima, tiene poco contraste, mide menos de 14 píxeles o muestra un hueco. Después hay que ver las fotos: la prueba no sabe si la página se entiende.
+`node tests/pantallas.cjs --fotos carpeta --solo /precios` abre la página a 380 y 1440 píxeles y falla si algo se desborda, se encima, tiene poco contraste, mide menos de 14 píxeles, muestra un hueco o pasa los límites de la regla 16. Después hay que ver las fotos: la prueba no sabe si la página se entiende.

@@ -333,7 +333,7 @@ def _apuesta(o, g, panel, principal):
     if principal:
         return (f'<h1>{escape(_frase(o, g))}</h1><p class="entrada">{" ".join(texto)}</p>' + (f'<p class="aviso">{aviso}</p>' if aviso else "") + f'<div class="apuesta">{dibujo_}{quienes}</div>{cierre}')
     titulo = _frase(o, g) + (f", {c}" if (c := _contra_encuesta(g)) and x is None else "")
-    return f'<section class="otra-apuesta"><h2>{escape(titulo)}</h2><p>{" ".join(x for x in (*texto, aviso) if x)}</p><div class="apuesta">{dibujo_}{quienes}</div>{cierre}</section>'
+    return f'<section class="otra-apuesta"><h2>{escape(titulo)}</h2><p>{" ".join(x for x in (*texto, aviso) if x)}</p><details><summary>Ver la gráfica y qué dice cada quien</summary><div class="apuesta">{dibujo_}{quienes}</div>{cierre}</details></section>'
 
 
 def _sellados(objetivos, arriba):
@@ -372,12 +372,13 @@ def _balanza(objetivos):
     con = [(o, _muestra(o)) for o in objetivos]
     parte = lambda h, o, r: h["rivales"][r]["recm"] / h["rivales"][o["regla"]]["recm"] * 100
     tope = max(max(parte(h, o, r) for r in (lab.OFICIAL, "encuesta", o["regla"])) for o, h in con) * 1.04
-    filas = ""
-    for o, h in con:
+    filas, dictamenes = "", [_dictamen(h, o["regla"]) for o, h in con]
+    for (o, h), dictamen in zip(con, dictamenes):
+        dictamen = f'<p class="lugar">{dictamen}</p>' if len(set(dictamenes)) > 1 else ""  # si los tres salen igual, ya lo dijo el título
         e = {k: num(h["rivales"][r]["recm"]) for k, r in (("n", lab.OFICIAL), ("e", "encuesta"), ("r", o["regla"]))}
         filas += (f'<div class="plazo"><h3>{PLAZO[o["meses_adelante"]]}</h3><div class="riel" aria-hidden="true"><i class="hilo"></i><i class="cien" style="left:{100 / tope * 100:.1f}%"></i>'
                   f'<i class="suya" style="left:{parte(h, o, "encuesta") / tope * 100:.1f}%"></i><i class="propia-m" style="left:{parte(h, o, lab.OFICIAL) / tope * 100:.1f}%"></i></div>'
-                  f'<p class="cifras"><b>{e["n"]}</b> nosotros, <b>{e["e"]}</b> la encuesta y <b>{e["r"]}</b> la regla simple</p><p class="lugar">{_dictamen(h, o["regla"])}</p></div>')
+                  f'<p class="cifras"><b>{e["n"]}</b> nosotros, <b>{e["e"]}</b> la encuesta y <b>{e["r"]}</b> la regla simple</p>{dictamen}</div>')
     return filas
 
 
