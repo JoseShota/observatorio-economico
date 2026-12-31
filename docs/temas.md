@@ -25,4 +25,6 @@ Las comparaciones se hacen con la cifra redondeada, como se lee en la página: 4
 
 ## Qué series no llevan regla
 
-Además de las que casi siempre crecen (`CRECEN` en `app/fichas.py`), no la llevan las que tienen menos de ocho datos en diez años, como la pobreza: con tan pocos, «ocho de cada diez» no dice nada. En su lugar va la línea de esos diez años y lo que valía al principio; el cambio dice, como en las demás, desde dónde viene.
+Además de las que casi siempre crecen (`CRECEN` en `app/fichas.py`), no la llevan las que tienen menos de ocho datos en diez años, como la pobreza: con tan pocos, «ocho de cada diez» no dice nada. En su lugar va la línea de esos diez años y lo que valía al principio; el renglón dice, como en los demás, de dónde viene.
+
+En una lista, lo que comparten todos los renglones de un grupo, de cuándo son y qué miden, se dice una vez en su encabezado (`grupo`, en `app/renglones.py`). La palabra va en negritas solo si el dato está fuera de lo común.

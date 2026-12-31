@@ -148,7 +148,7 @@ def lamina(series, anios=10, alto=300, refs=(), banda=None, nombre="", notas=(),
     s += [f'<i class="raya" style="top:{Y(v)}%"></i>' + (f'<span class="y" style="top:{Y(v)}%">{num(v, dt)}</span>' if libre(v) else "") for v in ticks]
     s += [f'<i class="raya fuerte" style="top:{Y(r["v"])}%"></i><span class="dentro" style="top:{Y(r["v"])}%">{escape(r.get("t", ""))}</span>' for r in refs]
     n = [y for y in range(math.ceil(a), math.floor(b) + 1) if 1 < X(y) < 97]
-    pocos, muchos = max(1, math.ceil(len(n) / 5)), max(1, math.ceil(len(n) / 11))
+    pocos, muchos = max(1, math.ceil(len(n) / 5)), max(1, math.ceil(len(n) / 7))
     s += [f'<i class="reja{(sobra := "" if (n[-1] - y) % pocos == 0 else " sobra")}" style="left:{X(y)}%"></i><span class="x{sobra}" style="left:{X(y)}%">{y}</span>' for y in n if (n[-1] - y) % muchos == 0 or (n[-1] - y) % pocos == 0]
     trazos = "".join(f'<path class="t{i}" d="' + "".join("M" + "L".join(f"{X(x)} {Y(v)}" for x, v in t) for t in tramos(d)) + '"/>' for i, d in reversed(list(enumerate(S))))
     if marca:
@@ -187,6 +187,12 @@ def lugar(v, x, rango=None):
     if rango:
         return "arriba del rango de Banxico" if x > rango[1] else "abajo del rango de Banxico" if x < rango[0] else "dentro del rango de Banxico"
     return ("inusualmente alto" if x > cuantil(v, .9) else "inusualmente bajo" if x < cuantil(v, .1) else "alto" if x > cuantil(v, .7) else "bajo" if x < cuantil(v, .3) else "normal")
+
+
+def resalta(palabra, fin=""):
+    """La palabra de la regla, en negritas solo si el dato está fuera de lo común: si todas resaltan, ninguna resalta."""
+    comun = palabra in ("alto", "bajo", "normal") or "dentro del" in palabra or "en el" in palabra
+    return mayus(palabra) + fin if comun else f"<strong>{mayus(palabra)}{fin}</strong>"
 
 
 def _extremos_de(p10, p90, dec):
@@ -274,10 +280,17 @@ def cambio(v, x, dec=2, u="", cuando=""):
     return f'<span class="cambia">{"" if f == "=" else f}<small>{"sin cambio" if f == "=" else f"desde {num(x, dec)}{u}"}{f" en {escape(cuando)}" if cuando else ""}</small></span>'
 
 
+def antes(v, x, dec=2, cuando=""):
+    """De dónde viene una cifra, junto a ella: «antes 3.80 ▲». Un solo número y no dos: la resta no dice si son puntos ni desde dónde, y con las dos cosas en cada renglón una lista se
+    satura (docs/diseno.md). El precio de un día no se compara con otro día sino con el promedio de un mes, y `cuando` dice cuál: «en nov 18.96 ▲»."""
+    f = flecha(v, x, dec)
+    return f'<span class="antes-de"><small>{"igual que antes" if f == "=" else f"<span>{f'en\u00a0{escape(cuando)}' if cuando else 'antes'}\u00a0</span>{num(x, dec)}\u00a0{f[0]}"}</small></span>'
+
+
 def renglon(nombre, cuando, cifra, datos, hoy=None, rango=None, dec=2, enlace=None, nivel=False, clave="", contra=""):
-    """Un indicador en un renglón, como en una tabla de cotizaciones: nombre y periodo, cifra, cambio y desde dónde, su regla y una palabra. Con menos de cinco años de
-    historia, o en una serie que casi siempre crece (`nivel`), la línea de diez años ocupa el lugar de la regla y, en vez de la palabra, va lo que valía al principio de esa línea.
-    `contra` dice de cuándo es el dato contra el que se mide el cambio cuando no es el anterior."""
+    """Un indicador en un renglón, como en una tabla de cotizaciones: nombre y periodo, cifra, de dónde viene, su regla y una palabra. Lo único en negritas es la cifra y la palabra
+    de lo que está fuera de lo común. Con menos de cinco años de historia, o en una serie que casi siempre crece (`nivel`), la línea de diez años ocupa el lugar de la regla y, en vez
+    de la palabra, va lo que valía al principio de esa línea. `contra` dice de cuándo es el dato contra el que se compara cuando no es el anterior."""
     titulo = f'<a href="{escape(enlace)}">{escape(nombre)}</a>' if enlace else escape(nombre)
     if len(datos) < 2:
         dibujo, palabra = '<div class="regla vacia"></div>', ""
@@ -286,7 +299,8 @@ def renglon(nombre, cuando, cifra, datos, hoy=None, rango=None, dec=2, enlace=No
         dibujo, palabra = tendencia(datos, dec), f"En {corto(p)}, {num(y, dec)}"
     else:
         dibujo, palabra = regla(datos, hoy, rango, dec)
+        palabra = resalta(palabra.replace("dentro del", "en el").removesuffix(" de Banxico"))  # de quién es el rango ya lo dice la clave de arriba
     v, x = (hoy, datos[-1][1]) if hoy is not None else (datos[-1][1], datos[-2][1] if len(datos) > 1 else datos[-1][1])
-    u = "\u00a0%" if cifra.endswith("%") else ""
-    return (f'<div class="renglon"><h3>{titulo}<small>{f'<span class="clave-de">{clave}</span> ' if clave else ""}{escape(cuando)}</small></h3><b>{escape(cifra)}</b>'
-            f'{cambio(v, x, dec, u, contra)}{dibujo}<span class="lugar">{mayus(palabra)}</span></div>')
+    debajo = f'{f'<span class="clave-de">{clave}</span> ' if clave else ""}{escape(cuando)}'
+    return (f'<div class="renglon"><h3>{titulo}{f"<small>{debajo}</small>" if debajo else ""}</h3><b>{escape(cifra)}</b>'
+            f'{antes(v, x, dec, contra)}{dibujo}<span class="lugar">{palabra}</span></div>')

@@ -12,8 +12,7 @@ N = carta.N
 CINCO = [("mx_pib", "Crecimiento (PIB)", "actividad"), ("mx_desempleo", "Desocupación", "empleo"), ("mx_inflacion", "Inflación", "precios"), ("mx_tasa_objetivo", "Tasa de Banxico", "banxico"), ("usdmxn", "Dólar", "dolar")]
 # Lo que mueve decisiones. Lo demás está en /agenda.
 VIGILA = ("Inflación del mes", "Inflación quincenal", "Actividad económica (IGAE)", "PIB, estimación oportuna", "PIB trimestral", "Empleo (ENOE)", "Decisión de Banxico", "Decisión de la Reserva Federal")
-PUERTAS = [("/productos", "¿Cuánto subió lo que compras?", "El precio de 292 productos, desde el huevo hasta la renta, y cuánto pesa cada uno en el gasto."), ("/estados", "¿Cómo está tu estado?", "La desocupación y la informalidad de cada entidad, comparadas con las del país."),
-           ("/herramientas", "¿Y si cambian los supuestos?", "Mueve la inflación, la tasa o el dólar y la cuenta se rehace con tus números."), ("/aprender", "¿Cómo se lee un dato?", "Cinco preguntas que ayudan a saber si es alto, si es real y hacia dónde va.")]
+PUERTAS = [("/productos", "¿Cuánto subió lo que compras?"), ("/estados", "¿Cómo está tu estado?"), ("/herramientas", "¿Y si cambian los supuestos?"), ("/aprender", "¿Cómo se lee un dato?")]
 
 
 # ---------------------------------------------------------------- la economía en cinco cifras
@@ -44,12 +43,6 @@ def _abrevia(periodo):
     return periodo.replace("trimestre", "trim.").replace("quincena de", "quinc.")
 
 
-def _antes(s, a):
-    """De dónde viene la cifra, junto a ella: la marca negra de la regla. No se escribe la resta, porque «▲ 1.2» no dice si son puntos ni desde dónde, y el precio de un día no se resta del promedio de un mes. En ese caso dice de qué mes es: «en nov 18.96»."""
-    f = dibujo.flecha(a["v"], a["antes"][1], r.dec(s))
-    return f'<span class="antes-de"><small>{"igual que antes" if f == "=" else f"{f'en{N}' + dibujo.corto(a['antes'][0]).split()[0] if a['hoy'] is not None else 'antes'}{N}{num(a['antes'][1], r.dec(s))}{N}{f[0]}"}</small></span>'
-
-
 def cinco(c, panel):
     """Cada cifra con su periodo, su regla de diez años, de dónde viene y contra qué se compara. La clave va arriba, porque hay que conocerla antes de leer. En la Carta de otra fecha, solo lo que se conocía ese día."""
     ficha, e, filas, fuentes, ajustadas = {s["id"]: s for s in panel["series"]}, c["_e"], "", [], []
@@ -61,8 +54,8 @@ def cinco(c, panel):
         s = ficha[id] | dict(datos=S[id]["datos"])
         a, d = r.ahora(s, e["datos"]), r.dec(s)
         regla, lugar = ("", "") if r.sin_regla(s, a["datos"]) else dibujo.regla(a["datos"], a["hoy"], fichas.FICHAS[id]["rango"], d)
-        filas += (f'<li><h3><a href="{f"#{parte}" if parte in partes else f"/serie/{id}"}">{nombre}</a> <small>{_abrevia(_sin_anio(a["p"], c["fecha"]))}</small></h3>{_antes(s, a)}<b>{r.cifra(a["v"], s)}</b>{regla}'
-                  f'<p>{f"<strong>{mayus(lugar)}.</strong> " if lugar else ""}{_espera(id, parte, a["p"], c, panel, S)}</p></li>')
+        filas += (f'<li><h3><a href="{f"#{parte}" if parte in partes else f"/serie/{id}"}">{nombre}</a> <small>{_abrevia(_sin_anio(a["p"], c["fecha"]))}</small></h3>{r.antes(s, a)}<b>{r.cifra(a["v"], s)}</b>{regla}'
+                  f'<p>{dibujo.resalta(lugar, ".") + " " if lugar else ""}{_espera(id, parte, a["p"], c, panel, S)}</p></li>')
         fuentes.append(s["fuente"])
         if fichas.FICHAS[id]["ajuste"] == fichas.AJUSTADO:
             ajustadas.append(nombre.split(" (")[0].lower())
@@ -150,7 +143,7 @@ def esperamos(panel):
 
 
 # ---------------------------------------------------------------- qué vigilar
-def vigilar(panel, encabezado, cuantas=6):
+def vigilar(panel, encabezado, cuantas=4):
     """Las próximas fechas con lo que se espera de cada dato, una por dato: de lo que depende de otro que todavía no sale no se sabe qué esperar."""
     filas, vistos = "", set()
     for f in agenda.consulta(panel)["fechas"]:
@@ -167,4 +160,4 @@ def vigilar(panel, encabezado, cuantas=6):
 
 
 def puertas():
-    return '<section class="puertas"><h2 class="rotulo">Qué más puedes hacer aquí</h2><ul>' + "".join(f'<li><a href="{a}">{b}</a><p>{x}</p></li>' for a, b, x in PUERTAS) + "</ul></section>"
+    return '<section class="puertas"><h2 class="rotulo">Qué más puedes hacer aquí</h2><ul>' + "".join(f'<li><a href="{a}">{b}</a></li>' for a, b in PUERTAS) + "</ul></section>"

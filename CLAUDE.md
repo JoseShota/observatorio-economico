@@ -24,7 +24,7 @@ Es la portada: el resumen de dos minutos, en `/`. La de otra fecha está en `/ca
 
 - El orden no cambia: crecimiento, empleo, precios, precio del dinero, tipo de cambio y finanzas públicas (`PARTES` y `CINCO`). El titular sí puede ser de cualquier tema.
 - Cada parte tiene un encabezado (`b.encabeza`), que también lleva anclas. La portada no repite la oración que ya es encabezado.
-- Lo esencial va primero (`b.pon`) y lo demás es detalle (`b.detalla`): en el celular el detalle sale al abrir cada parte, así que se tiene que entender solo. El botón nombra lo que abre (`DETALLE`, en `app/carta_html.py`).
+- Lo esencial va primero (`b.pon`) y lo demás es detalle (`b.detalla`), que sale al abrir cada parte, así que se tiene que entender solo. El botón nombra lo que abre (`DETALLE` y `A_LA_VISTA`, en `app/carta_html.py`).
 - Una regla nueva o un umbral distinto se explica primero en `docs/carta.md`.
 - Toda cifra lleva su ancla, igual que en el boletín, y `valor` la vuelve a leer. Una oración que no coincide no sale y el trabajo diario avisa.
 - Cada oración es `dato`, `lectura` o `pronostico`. Una lectura necesita un umbral escrito.
@@ -110,17 +110,18 @@ Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y 
 El sitio se ve como un diario financiero de los noventa, con un solo diseño en beige. La guía es `docs/diseno.md`: léela antes de tocar una página. Lo indispensable:
 
 - Cada página tiene su dirección, sale escrita de Python y se lee sin JavaScript. `app/sitio.py` da el marco, `app/dibujo.py` las gráficas y la regla, y `app/paginas.py` junta cada dirección con su función.
-- `web/css/base.css` es de todas; cada página agrega su hoja. Los colores y las letras se piden por su variable (`--titulo`, `--cifras`, `--trazo`), nunca por su nombre. Solo pesos 400 y 700, sin esquinas redondeadas.
-- `app/cotiza.py` tiene el tablero de fichas de arriba (`salidas`, que `web/js/marco.js` hace girar) y el buscador (`/consulta`), que encuentra series, claves, productos, estados, palabras y páginas.
+- `web/css/base.css` es de todas; cada página agrega su hoja. Los colores, las letras y sus tamaños se piden por su variable (`--titulo`, `--trazo`, `--t-dato`), nunca por su nombre ni en píxeles. Solo pesos 400 y 700, sin esquinas redondeadas.
+- `app/cotiza.py` tiene el tablero de fichas de la portada (`salidas`, que `web/js/marco.js` hace girar) y el buscador (`/consulta`), que encuentra series, claves, productos, estados, palabras y páginas.
 - Un tema es una lista de series y sus reglas en `app/temas.py`, y cada serie tiene su página, `/serie/{id}` (`app/serie_html.py`). Una serie nueva se agrega a un grupo de su tema. Los umbrales de los títulos están en `docs/temas.md`.
 - Una página nunca espera a las fuentes: `_html`, en `app/main.py`, la escribe con `panel.copia()` y `web/js/marco.js` pide `/api/estado` si esa copia tiene más de diez minutos. Con la misma `data-huella` solo se corrige la hora; con otra, se avisa. Una hora de consulta escrita en la página lleva `data-al`, para que no cuente como cambio.
 - Lo que se elige (estado, producto, periodo) va en la dirección y lo escribe el servidor; `web/js/elige.js` lo cambia sin recargar.
 - `app/aprender.py` escribe las cinco preguntas y el mapa. Una palabra técnica se define en `app/glosario.py`, con su ejemplo, y se enlaza con `glosario.liga("subyacente")`; en las tres frases de una serie, que son texto, se explica ahí mismo.
 - El verde (`--hoy`) es siempre el último dato y nada más: ▲ y ▼ no llevan color. Un solo eje, a la derecha. Todo debe leerse a 380 px.
-- La franja de la regla lleva escritos sus límites y, con un rango oficial, lo que sale es ese rango. El cambio dice desde dónde (`dibujo.cambio`) y cada línea lleva su nombre al lado (`dibujo.nombra`, igual que en `web/js/grafica.js`). `docs/diseno.md` tiene los estudios de donde sale cada decisión.
+- La franja de la regla lleva escritos sus límites y, con un rango oficial, lo que sale es ese rango. Un renglón dice de dónde viene la cifra (`dibujo.antes`), la ficha de una serie también la resta (`dibujo.cambio`), y cada línea lleva su nombre al lado (`dibujo.nombra`, igual que en `web/js/grafica.js`). `docs/diseno.md` tiene los estudios de donde sale cada decisión.
+- Cada cosa se dice una vez, un renglón lleva una sola separación y solo van en negritas la cifra y lo que está fuera de lo común. Un grupo de series se escribe con `r.grupo`, que dice en su encabezado lo que comparten todas.
 - El logotipo es el ojo de `app/marca.py`, cuadro por cuadro. Si cambia, `python -m app.marca` y `python -m app.compartir` vuelven a escribir el ícono y la imagen general.
 - Los textos que vienen de datos pasan por `escape()` en Python o por `esc()` en el navegador.
-- `tests/pantallas.cjs` falla si algo se desborda, se encima con otro letrero, tiene un contraste menor a 4.5, mide menos de 14 px o muestra un hueco. Una página nueva se agrega a su lista.
+- `tests/pantallas.cjs` falla si algo se desborda, se encima con otro letrero, tiene un contraste menor a 4.5, mide menos de 14 px, muestra un hueco, usa más de 14 estilos de letra o enseña más de 70 cifras antes de bajar. Una página nueva se agrega a su lista.
 
 ## Datos, autoría e imágenes al compartir
 

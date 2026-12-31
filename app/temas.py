@@ -281,7 +281,7 @@ def pagina(x, panel):
     texto = intenta(parrafos, panel, x.partes, x.omite) or "" if x.partes else ""
     idea = f"<p>{escape(x.idea)}</p>" if x.idea else ""
     con_rango = any((S.get(i) or {}).get("id") in ("mx_inflacion", "mx_subyacente") for _, ids in x.grupos for i in ids)
-    grupos = "".join(f'<section class="grupo"><h2>{escape(n)}</h2>{r.renglones(ids, panel, r.CORTO)}</section>' for n, ids in x.grupos if any(i in S for i in ids))
+    grupos = "".join(r.grupo(n, ids, panel, r.CORTO) for n, ids in x.grupos)
     ficha = intenta(lambda: r.cotizacion(_reciente(S) if x.principal == "mx_inflacion" else S[x.principal], panel, r.CORTO.get(x.principal), serie_html.siguiente(x.principal, panel))) or ""
     return sitio.marco(x.ruta, titulo, x.descripcion, panel=panel, hojas=["temas"], guion="graficas", cuerpo=f'''<div class="abre"><div><p class="fecha">{escape(x.nombre)}.{" <em>En cursiva, lo que interpretamos.</em>" if "<em>" in texto else ""}</p>
 <h1>{escape(titulo)}</h1>
@@ -332,8 +332,7 @@ def cuadro(panel):
     for k, d, extra in _principales(S) if "mx_inflacion" in S else PRINCIPALES:
         x = DE[k]
         enlaces = [(x.ruta, f"Las {sum(len(ids) for _, ids in x.grupos)} series de {x.nombre}"), *extra]
-        grupos += (f'<section class="grupo"><h2><a href="{x.ruta}">{escape(x.nombre)}</a></h2><div>{r.renglones(d, panel, d)}'
-                   f'<p class="mas">{" ".join(f"<a href={chr(34)}{u}{chr(34)}>{escape(n)}</a>" for u, n in enlaces)}</p></div></section>')
+        grupos += r.grupo(x.nombre, d, panel, d, enlace=x.ruta, cola=f'<p class="mas">{" ".join(f"<a href={chr(34)}{u}{chr(34)}>{escape(n)}</a>" for u, n in enlaces)}</p>')
     return sitio.marco("/temas", titulo, "Los indicadores principales de la economía mexicana, cada uno frente a sus últimos diez años.", panel=panel, hojas=["temas"], cuerpo=f'''<h1>{escape(titulo)}</h1>
 <p class="entrada">{f"{cuales}." if cuales else "Cada renglón compara el último dato con los de diez años."}</p>
 <div class="todas cuadro">{r.clave()}{r.TITULOS}{grupos}</div>

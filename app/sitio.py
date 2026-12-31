@@ -1,4 +1,4 @@
-"""El marco de todas las páginas: la franja de arriba, el nombre con el buscador, las secciones, el tablero de salidas, el pie con autor y método, y lo que sale al compartir el enlace.
+"""El marco de todas las páginas: la franja de arriba, el nombre con el buscador, las secciones, el tablero de salidas de la portada, el pie con autor y método, y lo que sale al compartir el enlace.
 
 Cada página tiene su dirección y sale escrita del servidor: título, texto, cifras y reglas se leen sin JavaScript. El navegador solo agrega las gráficas
 que se recorren con el cursor y lo que se elige con un botón. Una página se arma así:
@@ -96,14 +96,15 @@ def _pie(panel):
 </div></footer>'''
 
 
-def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, imagen=None, tipo="website", indexa=True, cabeza="", clase="", datos="", consulta="", sin=()):
+def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, imagen=None, tipo="website", indexa=True, cabeza="", clase="", datos="", consulta="", tablero=None):
     """Una página completa. `titulo`, `descripcion` y `ruta` son texto; `cuerpo` y `cabeza`, HTML ya escapado. `datos` son atributos para <main>.
     `imagen` es la que sale al compartir; sin ella, la de su dirección, con la cifra del día (ver app/compartir.py). `consulta` es lo elegido que cambia el título, como
-    ?producto=huevo: así, al compartirla, la dirección lleva a lo mismo. `sin` son las series que el tablero de arriba no repite."""
+    ?producto=huevo: así, al compartirla, la dirección lleva a lo mismo. `tablero` pone el de salidas y dice qué series no
+    repite; solo lo lleva la portada, porque en las demás páginas sus cifras ya están abajo y lo que se mueve distrae de leer."""
     menu, submenu = _menu(ruta)
     t, d, enlace = escape(titulo), escape(descripcion), SITIO + ruta.rstrip("/") + escape(consulta)
     viejas = f"<script>(m=>{{const r=m[location.hash.slice(1)];if(r&&r!==location.pathname)location.replace(r)}})({json_seguro(ANTES)})</script>\n" if ruta == "/" else ""
-    contenido = f'{submenu}{cotiza.salidas(panel, sin) if panel else ""}<main id="main"{" " + datos if datos else ""}>\n{cuerpo}\n</main>'
+    contenido = f'{submenu}{cotiza.salidas(panel, tablero) if panel and tablero is not None else ""}<main id="main"{" " + datos if datos else ""}>\n{cuerpo}\n</main>'
     # Con esto la página sabe de cuándo es y si la nueva dice algo distinto, sin contar la hora de la consulta (ver web/js/marco.js).
     huella = hashlib.md5(re.sub(r"<(\w+) data-al[^>]*>.*?</\1>", "", contenido).encode()).hexdigest()[:12]
     de_cuando = f' data-hecha="{panel["estado"]["actualizado"]}" data-huella="{huella}"' if panel else ""

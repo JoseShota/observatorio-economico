@@ -139,14 +139,14 @@ def tabla(o, m, caso):
 
 
 def calificaciones(o, caso, abierta):
-    """Una tabla a la vista por momento y las demás muestras detrás de un botón, con la descarga. `abierta` es {momento: muestra}."""
+    """Las tablas de un pronóstico detrás de un botón, pues el título del historial ya dice quién gana: primero una por momento y luego las demás muestras, con la descarga. `abierta` es {momento: muestra}."""
     s = ""
     for mo, nombre in o["momentos"].items():
         ms = [m for m in o["historial"] if m["momento"] == mo and m["n"]]
         primera, ruta = next(m for m in ms if m["muestra"] == abierta[mo]), f"/api/pronosticos/historia?objetivo={o['id']}&momento={mo}&formato=csv"
         s += (f'<h3 class="de-quien">{escape(nombre if len(o["momentos"]) > 1 else o["nombre"])}</h3>{tabla(o, primera, caso)}<details><summary>Otras muestras y todos los pronósticos</summary>'
               + "".join(tabla(o, m, caso) for m in ms if m is not primera) + f'<div class="controles"><a class="boton" href="{escape(ruta)}" download="pronosticos_{o["id"]}_{mo}.csv">Descargar en CSV</a></div></details>')
-    return s
+    return f'<details class="califican"><summary>Las calificaciones de cada modelo: {escape(o["nombre"][:1].lower() + o["nombre"][1:])}</summary>{s}</details>'
 
 
 def _le_va(id, objetivos, donde):
