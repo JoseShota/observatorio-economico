@@ -111,8 +111,8 @@ def figura_precios(S, panel):
     arriba, x = sum(round(v, 2) > RANGO[1] for _, v in w), a["datos"][-1]
     marca = dict(p=x[0], v=x[1]) if a is not m else None
     titulo = f"En diez años, la inflación estuvo arriba de 4{N}% en {arriba} de {len(w)} meses" if arriba else f"En diez años, la inflación nunca estuvo arriba de 4{N}%"
-    return sitio.figura(titulo, f"Inflación anual en %, cada mes{' y la última quincena' if marca else ''}.",
-                        sitio.grafica([m, s], f"Diez años de inflación anual. El último dato es {num(x[1])} %, en {t.periodo(x[0])}. La subyacente está en {num(s['datos'][-1][1])} %.", ["General", "Subyacente, sin lo más volátil"],
+    return sitio.figura(titulo, f"Inflación anual en %, cada mes{' y la última quincena' if marca else ''}. La subyacente quita lo más volátil.",
+                        sitio.grafica([m, s], f"Diez años de inflación anual. El último dato es {num(x[1])} %, en {t.periodo(x[0])}. La subyacente está en {num(s['datos'][-1][1])} %.", ["General", "Subyacente"],
                                       alto=320, anios=10, rangos=True, banda=list(RANGO), nombre="Rango de Banxico", notas=dibujo.extremos(_diez(m["datos"])), marca=marca),
                         f"Dato original. {m['fuente']}.")
 
@@ -124,8 +124,8 @@ def figura_tasas(S, panel):
     lejos = lambda q: q is None or pos(d[-1][0]) - pos(q) > 1
     cola = "" if not (lejos(alto) or lejos(bajo)) else f", {'lo menos' if lejos(bajo) else 'lo más'} desde {t.periodo(q) if (q := bajo if lejos(bajo) else alto) else 'que hay datos, en ' + t.periodo(d[0][0])}"
     titulo = f"Banxico tiene su tasa {num(abs(v))} puntos {'arriba' if v > 0 else 'debajo'} de la Reserva Federal{cola}" if v else "La tasa de Banxico es igual a la de la Reserva Federal"
-    return sitio.figura(titulo, "Tasa de cada banco central al cierre del mes, en %.",
-                        sitio.grafica([b, f], f"Tasa de Banxico, hoy en {num(b['datos'][-1][1])} %, y tope de la tasa de la Reserva Federal, hoy en {num(f['datos'][-1][1])} %.", ["Banco de México", "Reserva Federal, tope"],
+    return sitio.figura(titulo, "Tasa de cada banco central al cierre del mes, en %. La de la Reserva Federal es el tope de su rango.",
+                        sitio.grafica([b, f], f"Tasa de Banxico, hoy en {num(b['datos'][-1][1])} %, y tope de la tasa de la Reserva Federal, hoy en {num(f['datos'][-1][1])} %.", ["Banxico", "Reserva Federal"],
                                       alto=280, anios=10, rangos=True, notas=dibujo.extremos(_diez(b["datos"]))[:1]), f"{b['fuente']} y {f['fuente']}.")
 
 
@@ -195,11 +195,11 @@ def expectativas(S, panel):
     anios, filas = sorted({p[:4] for p, _ in x["tasa"]}), {"Tasa de Banxico al cierre": {p[:4]: num(v) + N + "%" for p, v in x["tasa"] if p.endswith("Q4")}}
     for y in x["filas"]:  # «Inflación al cierre de 2027» va en el renglón «Inflación al cierre» y en la columna 2027
         que, _, anio = y["nombre"].rpartition(" de ")
-        filas.setdefault({"PIB": "Crecimiento del PIB", "Dólar al cierre": "Dólar al cierre, pesos"}.get(que, que), {})[anio] = num(y["valor"]) + (N + "%" if "%" in y["unidad"] else "")
+        filas.setdefault({"PIB": "Crecimiento del PIB", "Dólar al cierre": "Dólar al cierre, pesos"}.get(que, que), {})[anio] = num(y["valor"], 1 if que == "PIB" else 2) + (N + "%" if "%" in y["unidad"] else "")
         anios = sorted({*anios, anio})
-    tabla = "".join(f"<tr><th scope={chr(34)}row{chr(34)}>{escape(q)}</th>{''.join(f'<td>{escape(v.get(a, ''))}</td>' for a in anios)}</tr>" for q, v in filas.items())
+    tabla = "".join(f"<tr><th scope={chr(34)}row{chr(34)}>{escape(q)}</th>{''.join(f'<td>{escape(v.get(a, '—'))}</td>' for a in anios)}</tr>" for q, v in filas.items())
     trimestres = "; ".join(f"{t.periodo(p)}, {num(v)}{N}%" for p, v in x["tasa"])
-    return (f'<section class="esperan"><h2>{escape(titulo)}</h2><p class="ayuda">Encuesta de Banxico, {t.periodo(x["fecha"])}. Cada cifra es la mediana, es decir, la respuesta de en medio.</p>'
+    return (f'<section class="esperan"><h2>{escape(titulo)}</h2><p class="ayuda">Encuesta de Banxico, {t.periodo(x["fecha"])}. Cada cifra es la mediana, es decir, la respuesta de en medio{'. Una raya quiere decir que no hay dato' if any(a not in v for v in filas.values() for a in anios) else ''}.</p>'
             f'<table><thead><tr><th>Lo que esperan</th>{"".join(f"<th>{a}</th>" for a in anios)}</tr></thead><tbody>{tabla}</tbody></table>'
             f'<details><summary>La tasa, trimestre por trimestre</summary><p class="ayuda">{trimestres}.</p></details></section>')
 

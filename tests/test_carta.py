@@ -229,12 +229,14 @@ def test_las_cinco_cifras(copia, monkeypatch):
     monkeypatch.setattr(carta, "hoy", lambda: DIA)
     h = carta_html.pagina(copia).replace(carta.N, " ")
     cinco = re.findall(r"<li>(.+?)</li>", h.split('<section class="recuadro cinco">')[1].split("</section>")[0])
-    espera = [("Crecimiento (PIB)", "actividad", "3.er trimestre", "3.3 %", "Alto", "Se espera 2.0 % en 2027."), ("Desocupación", "empleo", "nov", "2.8 %", "Normal", "55 de cada cien ocupados son informales."),
-              ("Inflación", "precios", "1.ª quincena de dic", "4.68 %", "Arriba del rango de Banxico", "Se esperaba 3.97 %."), ("Tasa de Banxico", "banxico", "dic", "6.25 %", "Bajo", "Se espera 6.25 % al cierre de 2027."),
+    espera = [("Crecimiento (PIB)", "actividad", "3.er trim.", "3.3 %", "Alto", "Se espera 2.0 % en 2027."), ("Desocupación", "empleo", "nov", "2.8 %", "Normal", "55 de cada cien ocupados son informales."),
+              ("Inflación", "precios", "1.ª quinc. dic", "4.68 %", "Arriba del rango de Banxico", "Se esperaba 3.97 %."), ("Tasa de Banxico", "banxico", "dic", "6.25 %", "Bajo", "Se espera 6.25 % al cierre de 2027."),
               ("Dólar", "dolar", "28 dic", "19.92", "Normal", "Se espera 19.50 al cierre de 2027.")]
     assert len(cinco) == 5
     for dato, (nombre, parte, cuando, cifra, palabra, contra) in zip(cinco, espera):
         assert f'<a href="#{parte}">{nombre}</a> <small>{cuando}</small>' in dato and f'id="{parte}"' in h and f"<b>{cifra}</b>" in dato and f"<strong>{palabra}.</strong> {contra}</p>" in dato and 'class="regla"' in dato, nombre
+    antes = [re.search(r'class="antes-de"><small>(.+?)</small>', x)[1] for x in cinco]
+    assert antes == ["antes 2.1 ▲", "antes 3.0 ▼", "antes 3.80 ▲", "igual que antes", "en nov 18.96 ▲"]  # el dólar de un día se compara con el promedio de un mes, y lo dice
     tablero = h.split('<div class="solari"')[1].split("<main")[0]
     assert "Subyacente" in tablero and not any(f'/serie/{i}"' in tablero for i in ("mx_inflacion", "mx_inflacion_q", "mx_pib", "mx_desempleo", "mx_tasa_objetivo", "usdmxn"))  # lo de la tabla no se repite arriba
     c = copy.deepcopy(copia)

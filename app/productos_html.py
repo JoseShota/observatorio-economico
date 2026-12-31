@@ -139,7 +139,7 @@ def pagina(panel, elige={}):
     tope = max(abs(x["incidencia"]) for x in suben + bajan)
     fila = lambda x: (f'<li><a href="{direccion(producto=llave(x["producto"]))}#producto" data-elige{actual(x is f)}><span>{escape(corto(x))}</span><span class="riel"><i '
                       f'style="width:{abs(x["incidencia"]) / tope * 100:.1f}%"></i></span><b>{cambio(x["incidencia"], 3)}</b><small>{cambio(x["variacion"])}{N}%</small></a></li>')
-    lista = lambda titulo, dice, filas: f'<section><h2>{titulo}</h2><p class="medida">{dice}, y su cambio de precio.</p><ol class="lista de-productos">{"".join(map(fila, filas))}</ol></section>' if filas else ""
+    lista = lambda titulo, dice, filas: f'<section><h2>{titulo}</h2><p class="medida">{dice}, y su cambio de precio.</p><ol class="lista de-productos">{sitio.titulos("Producto", "Puntos", "Precio")}{"".join(map(fila, filas))}</ol></section>' if filas else ""
 
     # el producto elegido
     g = next(x for x in G if x["id"] == f["componente"])

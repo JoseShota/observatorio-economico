@@ -178,7 +178,7 @@ def test_los_puntos_y_la_regla_usan_la_misma_escala(sitio_):
     T = a.Todo(sitio_)
     for id, D in T.piezas.items():
         rango = a.fichas.FICHAS[D.serie]["rango"]
-        regla, X = dibujo.regla(D.datos, D.crudo if D.diario else None, rango, D.dec)[0], a.escala(D, rango)
+        regla, X = dibujo.regla(D.datos, D.crudo if D.diario else None, rango, D.dec, ambos=True)[0], a.escala(D, rango)
         assert float(re.search(r'class="ultimo" style="left:([\d.]+)%', regla)[1]) == pytest.approx(X(D.crudo), abs=.06), id
         assert float(re.search(r'class="franja" style="left:([\d.]+)%', regla)[1]) == pytest.approx(X(dibujo.cuantil(D.diez, .1)), abs=.06), id
 

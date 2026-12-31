@@ -3,7 +3,7 @@
 #cuantas{margin:10px 0}#lista+.ayuda{margin-top:12px}
 .series{list-style:none;padding:0;font-family:var(--rotulo)}
 .series li{display:grid;grid-template-columns:minmax(0,1fr) 11em 3em;gap:2px 24px;align-items:baseline;padding:7px 8px;border-top:1px solid var(--linea);font-size:15.5px}.series li:nth-child(odd){background:var(--suave)}
-.series small{display:block;font-size:13.5px;line-height:1.35;color:var(--gris)}.series div>a{font-weight:700}
+.series small{display:block;font-size:14px;line-height:1.35;color:var(--gris)}.series div>a{font-weight:700}
 .series p{text-align:right}.series b{font:700 16.5px var(--cifras);color:var(--fuerte);white-space:nowrap}.baja{font-size:14.5px;text-align:right}
 /* qué cambió, por día */
 .dia{display:grid;grid-template-columns:12em minmax(0,1fr);gap:4px 28px;margin-top:16px;padding-top:11px;border-top:1px solid var(--linea)}.dia+.ayuda{margin-top:16px}

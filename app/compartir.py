@@ -340,12 +340,15 @@ def _regla(z, html, x, y, w, k=1.0):
     """La misma regla de la página, leída de `dibujo.regla`: así la imagen y la página no pueden decir cosas distintas. Devuelve dónde quedó cada pieza."""
     sitio = {c: (x + float(a) / 100 * w, float(b or 0) / 100 * w) for c, a, b in re.findall(r'<i class="(\w+)" style="left:([\d.-]+)%(?:;width:([\d.]+)%)?"', html)}
     z.caja(x, y - 1, w, 2.5, LINEA)
-    a, b = sitio["franja"]
-    z.caja(a, y - 17 * k, b, 34 * k, BANDA)
-    if "corchete" in sitio:
-        a, b = sitio["corchete"]
-        for caja in ((a, y + 27 * k, b, 3), (a, y + 17 * k, 3, 12 * k), (a + b - 3, y + 17 * k, 3, 12 * k)):
-            z.caja(*caja, TINTA)
+    if "franja" in sitio:
+        a, b = sitio["franja"]
+        z.caja(a, y - 17 * k, b, 34 * k, BANDA)
+    if "oficial" in sitio:
+        a, b = sitio["oficial"]
+        z.caja(a, y - 17 * k, b, 34 * k, TINTA)
+        z.caja(a + 3, y - 17 * k + 3, b - 6, 34 * k - 6, FONDO)
+    for lado, donde, texto in re.findall(r'<span class="limite ?(\w*)" style="left:([\d.]+)%">([^<]+)</span>', html):
+        z.texto(x + float(donde) / 100 * w, y + 24 + 30 * k, texto, round(14 + 12 * k), GRIS, ancla=dict(izq="ls", der="rs").get(lado, "ms"))
     if "antes" in sitio:
         z.caja(sitio["antes"][0] - 3 * k, y - 25 * k, 6 * k, 50 * k, TINTA)
     if "abierto" in sitio:
@@ -410,7 +413,8 @@ def dibuja(d):
     elif d.get("regla"):
         regla = _regla(z, d["regla"], MARGEN, 456, w)
         marca = "igual que el dato anterior" if d["igual"] else f"{'la marca negra es el anterior' if 'antes' in regla else 'antes'}, {d['antes']}"  # si casi no cambió, el punto tapa la marca
-        pie = "El círculo abierto es el pronóstico; la marca negra, el último dato." if d.get("abierta") else f"Franja: ocho de cada diez datos en diez años; {marca}."
+        rango = "Recuadro: rango de Banxico" if "oficial" in regla else "Franja: ocho de cada diez datos en diez años"
+        pie = "El círculo abierto es el pronóstico; la marca negra, el último dato." if d.get("abierta") else f"{rango}; {marca}."
         z.texto(MARGEN, 544, pie, z.cabe(pie, w, range(25, 17, -1)), GRIS)
     elif d.get("antes"):
         z.caja(MARGEN, 436, w, 2.5, LINEA)

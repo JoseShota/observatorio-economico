@@ -34,7 +34,7 @@
 .f .tallo{stroke:var(--linea);stroke-width:1.5}.f .punta{fill:var(--linea)}
 .f.entra .tallo{stroke:var(--fuerte);stroke-width:2.4;stroke-dasharray:4 4.5}.f.sale .tallo{stroke:var(--fuerte);stroke-width:3.4}.f:is(.entra,.sale) .punta{fill:var(--fuerte)}
 .circuito a{position:absolute;left:var(--x);top:var(--y);width:16.86%;height:17.47%;display:flex;flex-direction:column;justify-content:center;padding:0 11px;background:var(--fondo);border:1px solid var(--linea);color:var(--tinta);text-decoration:none;line-height:1.2}
-.circuito a span{font-size:14.5px;font-weight:700}.circuito a b{font:700 18.5px/1.2 var(--cifras);color:var(--fuerte);white-space:nowrap}.circuito a small{font-size:13px;color:var(--gris);white-space:nowrap}.circuito small i{font-style:normal}.circuito small i+i{display:none}
+.circuito a span{font-size:14.5px;font-weight:700}.circuito a b{font:700 18.5px/1.2 var(--cifras);color:var(--fuerte);white-space:nowrap}.circuito a small{font-size:14px;color:var(--gris);white-space:nowrap}.circuito small i{font-style:normal}.circuito small i+i{display:none}
 .circuito a:hover{border-color:var(--fuerte);background:var(--suave)}.circuito a:hover span{text-decoration:underline;text-underline-offset:2px}.circuito .causa{border:1.5px dashed var(--fuerte)}.circuito .efecto{border:2.5px solid var(--fuerte)}
 .circuito a.elegida{background:var(--marino);border-color:var(--marino)}.circuito .elegida :is(span,b,small){color:var(--sobre)}
 .pasos{display:flex;gap:10px;margin-top:16px}
@@ -52,7 +52,7 @@
 /* los ejemplos. En una gráfica que termina antes de hoy no hay último dato: su etiqueta va en tinta y no en verde */
 .pasada{--hoy:var(--fuerte);--sobre-hoy:var(--fondo)}.ayuda+.medida{margin-top:14px}
 .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 30px}.tres h3{min-height:2.5em}
-.pie-de{font-size:17px;margin-top:10px;max-width:640px}.fuente{font:13.5px/1.4 var(--rotulo);color:var(--gris);margin-top:12px;max-width:700px}
+.pie-de{font-size:17px;margin-top:10px;max-width:640px}.fuente{font:14px/1.4 var(--rotulo);color:var(--gris);margin-top:12px;max-width:700px}
 #nivel details{margin-top:20px}
 .termo .renglon{grid-template-columns:minmax(0,12em) 5.2em minmax(0,1fr) 19em}.termo .lugar b{font:inherit;font-weight:700}
 .reloj{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:18px 40px;align-items:start;margin-top:16px}.reloj svg{display:block;width:100%;height:auto}
@@ -66,7 +66,7 @@
   .cuenta div{grid-template-columns:minmax(0,8.8em) minmax(0,1fr) 4em;font-size:15px;gap:10px;padding:5px 0}
   .circuito{aspect-ratio:344/492;max-width:440px;margin-top:14px}.mapa-grande{display:none}.mapa-chico{display:block}
   .circuito a{left:var(--xc);top:var(--yc);width:28.49%;height:15.45%;padding:0 6px}
-  .circuito a span{font-size:13px;line-height:1.1;letter-spacing:-.02em}.circuito a b{font-size:16px;letter-spacing:-.02em}.circuito a small{line-height:1.15}.circuito small i{display:none}.circuito small i+i{display:inline}
+  .circuito a span{font-size:14px;line-height:1.1;letter-spacing:-.02em}.circuito a b{font-size:16px;letter-spacing:-.02em}.circuito a small{line-height:1.15}.circuito small i{display:none}.circuito small i+i{display:inline}
   .ficha{grid-template-columns:minmax(0,1fr);gap:14px}.medio{border:solid var(--linea);border-width:1px 0;padding:11px 0}
   .grupo .lista{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.grupo summary{font-size:15px;min-height:44px;display:flex;align-items:center}
   .tres{grid-template-columns:minmax(0,1fr)}.tres h3{min-height:0}

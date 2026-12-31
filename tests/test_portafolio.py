@@ -179,7 +179,7 @@ def test_los_cambios_de_fuente_escritos_a_mano_existen():
 def test_las_fuentes_caidas_salen_a_la_vista(panel):
     F = panel["estado"]["fuentes"]
     for f in F.values():
-        f.update(ok=True, error=None)
+        f.update(ok=True, error=None, consultado=f["consultado"] or 1798720000.0)  # la copia de hoy pudo guardarse con una fuente caída
     total = len([k for k in F if k in datos.FUENTES])
     assert f"Las {total} fuentes respondieron en la última revisión" in datos.pagina(panel)
     F["bls"].update(ok=False, error="falta BLS_KEY")

@@ -39,8 +39,19 @@ def _espera(id, parte, p, c, panel, S):
     return "" if y is None else f"Se espera {num(y, dec)}{N + u if u else ''} {'en' if parte == 'actividad' else 'al cierre de'} {anio}."
 
 
+def _abrevia(periodo):
+    """En las cinco cifras el periodo cabe junto al nombre: si baja a otro renglón, en el celular ya no se ven las cinco sin bajar."""
+    return periodo.replace("trimestre", "trim.").replace("quincena de", "quinc.")
+
+
+def _antes(s, a):
+    """De dónde viene la cifra, junto a ella: la marca negra de la regla. No se escribe la resta, porque «▲ 1.2» no dice si son puntos ni desde dónde, y el precio de un día no se resta del promedio de un mes. En ese caso dice de qué mes es: «en nov 18.96»."""
+    f = dibujo.flecha(a["v"], a["antes"][1], r.dec(s))
+    return f'<span class="antes-de"><small>{"igual que antes" if f == "=" else f"{f'en{N}' + dibujo.corto(a['antes'][0]).split()[0] if a['hoy'] is not None else 'antes'}{N}{num(a['antes'][1], r.dec(s))}{N}{f[0]}"}</small></span>'
+
+
 def cinco(c, panel):
-    """Cada cifra con su periodo, su cambio, su regla de diez años y contra qué se compara. En la Carta de otra fecha, solo lo que se conocía ese día."""
+    """Cada cifra con su periodo, su regla de diez años, de dónde viene y contra qué se compara. La clave va arriba, porque hay que conocerla antes de leer. En la Carta de otra fecha, solo lo que se conocía ese día."""
     ficha, e, filas, fuentes, ajustadas = {s["id"]: s for s in panel["series"]}, c["_e"], "", [], []
     S, partes = e["datos"]["series"], {p["id"] for p in c["partes"]}
     for id, nombre, parte in CINCO:
@@ -50,15 +61,14 @@ def cinco(c, panel):
         s = ficha[id] | dict(datos=S[id]["datos"])
         a, d = r.ahora(s, e["datos"]), r.dec(s)
         regla, lugar = ("", "") if r.sin_regla(s, a["datos"]) else dibujo.regla(a["datos"], a["hoy"], fichas.FICHAS[id]["rango"], d)
-        cambio = "" if a["hoy"] is not None else dibujo.flecha(a["v"], a["antes"][1], d)  # el precio de un día no se resta del promedio de un mes
-        filas += (f'<li><h3><a href="{f"#{parte}" if parte in partes else f"/serie/{id}"}">{nombre}</a> <small>{_sin_anio(a["p"], c["fecha"])}</small></h3><b>{r.cifra(a["v"], s)}</b><span class="cambia">{cambio}</span>{regla}'
+        filas += (f'<li><h3><a href="{f"#{parte}" if parte in partes else f"/serie/{id}"}">{nombre}</a> <small>{_abrevia(_sin_anio(a["p"], c["fecha"]))}</small></h3>{_antes(s, a)}<b>{r.cifra(a["v"], s)}</b>{regla}'
                   f'<p>{f"<strong>{mayus(lugar)}.</strong> " if lugar else ""}{_espera(id, parte, a["p"], c, panel, S)}</p></li>')
         fuentes.append(s["fuente"])
         if fichas.FICHAS[id]["ajuste"] == fichas.AJUSTADO:
             ajustadas.append(nombre.split(" (")[0].lower())
-    quien = f'<span class="quien">{carta._lista(list(dict.fromkeys(fuentes)))}.{f" {mayus(carta._lista(ajustadas))}: cifras desestacionalizadas." if ajustadas else ""}{" Lo que se espera: encuesta de Banxico y consenso." if c["vivo"] else ""}</span> ' if fuentes else ""
-    return (f'<section class="recuadro cinco"><h2>La economía en cinco cifras</h2><ol>{filas}</ol><p class="ayuda clave"><span><i class="c-ultimo"></i>{"hoy" if c["vivo"] else "ese día"}</span> <span><i class="c-antes"></i>antes</span> '
-            f'<span><i class="c-franja"></i>lo común en diez años</span> {quien}<a href="/temas">Todos los indicadores</a></p></section>') if filas else ""
+    quien = f'{carta._lista(list(dict.fromkeys(fuentes)))}.{f" {mayus(carta._lista(ajustadas))}: cifras desestacionalizadas." if ajustadas else ""}{" Lo que se espera: encuesta de Banxico y consenso." if c["vivo"] else ""} ' if fuentes else ""
+    return (f'<section class="recuadro cinco"><h2>La economía en cinco cifras</h2><p class="ayuda clave"><span><i class="c-ultimo"></i>{"hoy" if c["vivo"] else "ese día"}</span> <span><i class="c-antes"></i>antes</span> '
+            f'<span><i class="c-franja"></i>lo común en diez años</span></p><ol>{filas}</ol><p class="ayuda quien">{quien}<a href="/temas">Todos los indicadores</a></p></section>') if filas else ""
 
 
 # ---------------------------------------------------------------- qué esperamos
