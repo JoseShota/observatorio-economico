@@ -1,11 +1,11 @@
-import csv, json, re
+import csv, datetime as dt, json, re
 from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from app import catalogo as c, dibujo, fuentes as f, main, microdatos, paginas, panel as p, revisiones, sitio, transforma as t
+from app import carta, catalogo as c, dibujo, fuentes as f, main, microdatos, paginas, panel as p, revisiones, sitio, transforma as t
 
 
 @pytest.fixture
@@ -47,6 +47,20 @@ def test_deflacta():
 def test_lee_banxico():
     j = {"bmx": {"series": [{"idSerie": "SF43718", "datos": [{"fecha": "02/01/2026", "dato": "1,020.5"}, {"fecha": "01/01/2026", "dato": "N/E"}]}]}}
     assert f.lee_banxico(j) == {"2026-01-02": 1020.5}
+
+
+def test_la_tasa_no_trae_un_mes_que_no_ha_empezado(monkeypatch):
+    """El 31 de diciembre de 2026 por la tarde, Banxico ya publicaba la tasa del 1 de enero y el sitio decía «ene 2027». Las tasas de aquí son de prueba."""
+    monkeypatch.setattr(f, "banxico", lambda serie: {"2026-11-30": 6.5, "2026-12-17": 6.5, "2026-12-18": 6.25, "2026-12-31": 6.25, "2027-01-01": 6.0})
+    monkeypatch.setattr(f, "bis_tasa", lambda pais: {"2026-10-31": 7.0})
+
+    def el(dia):
+        monkeypatch.setattr(carta, "hoy", lambda: dt.date.fromisoformat(dia))
+        return list(c.tasa_objetivo().items())[-1], p._diaria(c.DIARIAS["mx_tasa_objetivo"])
+    assert el("2026-12-31") == (("2026-12", 6.25), dict(fecha="2026-12-31", valor=6.25))
+    assert el("2027-01-01") == (("2027-01", 6.0), dict(fecha="2027-01-01", valor=6.0))
+    monkeypatch.setattr(f, "banxico", lambda serie: {"2026-12-17": 6.5, "2026-12-18": 6.25})
+    assert el("2026-12-17")[0] == ("2026-12", 6.25), "el día de la decisión ya se ve la tasa nueva"
 
 
 @pytest.mark.parametrize("frec, periodo, esperado", [("Quincenal", "2026/12/01", "2026-12-q1"), ("Mensual", "2026/11", "2026-11"), ("Trimestral", "2026/03", "2026-Q3"), ("Anual", "2025", "2025")])

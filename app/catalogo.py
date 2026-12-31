@@ -5,7 +5,7 @@ Primero va siempre el organismo que produce el dato (`directa=True`); los demás
 """
 from concurrent.futures import ThreadPoolExecutor
 
-from app import fuentes as f, transforma as t
+from app import carta, fuentes as f, transforma as t
 
 KEI = "OECD.SDD.STES,DSD_KEI@DF_KEI,4.0"
 P18 = "OECD.SDD.TPS,DSD_PRICES_COICOP2018@DF_PRICES_C2018_ALL,1.0"
@@ -39,9 +39,16 @@ def banxico(serie, como="promedio", calcula=lambda d: d):
     return O("banxico", "Banco de México", serie, SIE_URL, lambda: calcula(t.mensual(f.banxico(serie), como)))
 
 
+def tasa_diaria():
+    """La tasa objetivo, día por día. Por la tarde Banxico ya publica la del día siguiente, así que el último día de un mes trae uno que no ha empezado
+    en México, y ese se quita. Dentro del mismo mes se queda: así la tasa nueva se ve desde el día en que se decide."""
+    mes = carta.hoy().isoformat()[:7]
+    return {p: v for p, v in f.banxico("SF61745").items() if p[:7] <= mes}
+
+
 def tasa_objetivo():
     """Banxico publica su tasa objetivo desde 2008, cuando adoptó ese instrumento; antes, la serie del BIS."""
-    propia = t.mensual(f.banxico("SF61745"), "cierre")
+    propia = t.mensual(tasa_diaria(), "cierre")
     try:
         antes = t.mensual(f.bis_tasa("MX"), "cierre")
     except RuntimeError:
@@ -557,7 +564,7 @@ def sectores():
 # Último dato diario para la portada, con sus fuentes en orden de preferencia.
 DIARIAS = {
     "usdmxn": [lambda: f.banxico("SF43718"), f.bce_usdmxn],
-    "mx_tasa_objetivo": [lambda: f.banxico("SF61745"), lambda: f.bis_tasa("MX")],
+    "mx_tasa_objetivo": [tasa_diaria, lambda: f.bis_tasa("MX")],
     "us_tasa_fed": [f.ny_fed],
     "us_bono10": [f.tesoro_10],
     "petroleo_wti": [f.eia_wti],
