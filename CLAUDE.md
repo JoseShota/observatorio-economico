@@ -117,9 +117,10 @@ El sitio se ve como un diario financiero de los noventa, con un solo diseño en 
 - Lo que se elige (estado, producto, periodo) va en la dirección y lo escribe el servidor; `web/js/elige.js` lo cambia sin recargar.
 - `app/aprender.py` escribe las cinco preguntas y el mapa. Una palabra técnica se define en `app/glosario.py`, con su ejemplo, y se enlaza con `glosario.liga("subyacente")`; en las tres frases de una serie, que son texto, se explica ahí mismo.
 - El verde (`--hoy`) es siempre el último dato y nada más: ▲ y ▼ no llevan color. Un solo eje, a la derecha. Todo debe leerse a 380 px.
+- La franja de la regla lleva escritos sus límites y, con un rango oficial, lo que sale es ese rango. El cambio dice desde dónde (`dibujo.cambio`) y cada línea lleva su nombre al lado (`dibujo.nombra`, igual que en `web/js/grafica.js`). `docs/diseno.md` tiene los estudios de donde sale cada decisión.
 - El logotipo es el ojo de `app/marca.py`, cuadro por cuadro. Si cambia, `python -m app.marca` y `python -m app.compartir` vuelven a escribir el ícono y la imagen general.
 - Los textos que vienen de datos pasan por `escape()` en Python o por `esc()` en el navegador.
-- `tests/pantallas.cjs` falla si algo se desborda, tiene un contraste menor a 4.5, mide menos de 13 px o muestra un hueco. Una página nueva se agrega a su lista.
+- `tests/pantallas.cjs` falla si algo se desborda, se encima con otro letrero, tiene un contraste menor a 4.5, mide menos de 14 px o muestra un hueco. Una página nueva se agrega a su lista.
 
 ## Datos, autoría e imágenes al compartir
 

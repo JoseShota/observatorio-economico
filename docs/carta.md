@@ -26,7 +26,7 @@ La portada contesta, en este orden, qué es esto, qué pasó, cómo está la eco
 | Arriba de todo | Una línea que dice qué es el sitio, quién lo hace y cómo se comprueba. |
 | El titular | La noticia más fuerte, sea del tema que sea, con la gráfica grande de ese tema y diez años de historia. |
 | El resumen | Dos oraciones con la economía completa: el PIB y la desocupación en una; la inflación, la tasa y el dólar en la otra. |
-| La economía en cinco cifras | Crecimiento, desocupación, inflación, tasa de Banxico y dólar. Cada una con su periodo, su cambio, su regla de diez años (los cortes están en [`docs/diseno.md`](diseno.md)) y contra qué se compara. |
+| La economía en cinco cifras | Crecimiento, desocupación, inflación, tasa de Banxico y dólar. Cada una con su periodo, el dato anterior, su regla de diez años (los cortes están en [`docs/diseno.md`](diseno.md)) y contra qué se compara. |
 | Siete partes | Crecimiento, Empleo, Precios, El precio del dinero, El tipo de cambio, Finanzas públicas y Qué vigilar. |
 | Qué esperamos | Nuestros pronósticos junto a la encuesta de Banxico, con el error de los dos. |
 | Para pensar | Una pregunta que las reglas no contestan. |

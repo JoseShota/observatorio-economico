@@ -25,4 +25,4 @@ Las comparaciones se hacen con la cifra redondeada, como se lee en la página: 4
 
 ## Qué series no llevan regla
 
-Además de las que casi siempre crecen (`CRECEN` en `app/fichas.py`), no la llevan las que tienen menos de ocho datos en diez años, como la pobreza: con tan pocos, «ocho de cada diez» no dice nada. En su lugar va la línea de esos diez años y el dato anterior.
+Además de las que casi siempre crecen (`CRECEN` en `app/fichas.py`), no la llevan las que tienen menos de ocho datos en diez años, como la pobreza: con tan pocos, «ocho de cada diez» no dice nada. En su lugar va la línea de esos diez años y lo que valía al principio; el cambio dice, como en las demás, desde dónde viene.
