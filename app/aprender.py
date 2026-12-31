@@ -269,7 +269,7 @@ def alto(D, T):
               ("ultimo", f"el último, {D.n(u=False)}")] + ([("corchete", f"rango de Banxico, de {rango[0]} a {rango[1]}")] if rango else [])
     if abs(X(D.datos[-1 if D.diario else -2][1]) - X(D.crudo)) <= 1.2:  # la regla no dibuja la marca si queda debajo del punto
         claves.pop(1)
-    dibujada = (f'<div class="puntos" aria-hidden="true" style="--paso:{paso}px;height:{max(cajas) * paso:.0f}px">{puntos}</div>{dibujo.regla(D.datos, D.crudo if D.diario else None, rango, D.dec)[0]}'
+    dibujada = (f'<div class="puntos" aria-hidden="true" style="--paso:{paso}px;height:{max(cajas) * paso:.0f}px">{puntos}</div>{dibujo.regla(D.datos, D.crudo if D.diario else None, rango, D.dec, ambos=True)[0]}'
                 f'<p class="claves">{"".join(f"<span><i class={chr(34)}{c}{chr(34)}></i>{escape(x)}</span>" for c, x in claves)}</p>')
     medida = f"Cada punto es {'una quincena' if D.q else 'un mes'} de los últimos diez años{'. Los más extremos se juntan en la orilla' if fuera else ''}."
     return mayus(palabra) + ".", [" ".join(texto[:2]), *texto[2:]] if rango else texto, _figura(medida, dibujada)
@@ -648,7 +648,7 @@ def _termometro(T):
         d, u = s["datos"], f"{N}%" if s["unidad"].startswith("%") else ""
         v = [x for p, x in d if p > str(int(d[-1][0][:4]) - 10) + d[-1][0][4:]]
         rango, x = fichas.FICHAS[s["id"]]["rango"], d[-1][1]
-        dibujada, _ = dibujo.regla(d, None, rango, dec)
+        dibujada, _ = dibujo.regla(d, None, rango, dec, ambos=True)
         palabra, q = dibujo.lugar(v, x), lambda y: num(dibujo.cuantil(v, y), 1)
         n, raros = n + 1, raros + palabra.startswith("inusual")
         filas += (f'<div class="renglon"><h3><a href="/serie/{s["id"]}">{nombre}</a><small>{mayus(t.periodo(d[-1][0]))}</small></h3><b>{num(x, dec)}{u}</b>{dibujada}'

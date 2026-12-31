@@ -72,7 +72,10 @@ Cada página tiene su dirección y sale escrita del servidor. El texto, las cifr
 | `figura`, `grafica`, `leyenda` | `app/sitio.py` | Una gráfica con su título. `grafica` se recorre con el cursor y ya trae el dibujo del servidor. |
 | `lamina` | `app/dibujo.py` | La gráfica grande. La línea se estira con la página y las letras no. |
 | `linea`, `malla` | `app/dibujo.py` | Las pequeñas, de 250 píxeles, junto a un texto. |
-| `regla`, `renglon`, `flecha` | `app/dibujo.py` | Un dato frente a sus últimos diez años, solo o en una lista, y su cambio. |
+| `regla`, `renglon` | `app/dibujo.py` | Un dato frente a sus últimos diez años, solo o en una lista. |
+| `cambio`, `tendencia` | `app/dibujo.py` | Cuánto cambió y desde dónde; y la línea de diez años de lo que no lleva regla. |
+| `nombra` | `app/dibujo.py` y `web/js/grafica.js` | Busca dónde escribir el nombre de cada línea sin tapar nada. Son la misma cuenta y una prueba las compara. |
+| `titulos` | `app/sitio.py` | El encabezado de una lista de barras. |
 | `renglones`, `cotizacion`, `clave` | `app/renglones.py` | Una lista de series; la ficha de una sola, y la explicación de la regla. |
 | `RUTAS` | `app/paginas.py` | Qué función escribe cada dirección. Una página nueva se agrega ahí y en `tests/pantallas.cjs`. |
 | `base.css` | `web/css/` | Lo que comparten todas. Cada página agrega su propia hoja con `hojas=["temas"]`. |
@@ -86,8 +89,8 @@ Las piezas que ya tienen estilo son `.rotulo` (el nombre de una sección, con su
 ## Reglas
 
 1. **Una cosa manda.** Cada página abre con su hallazgo, en una frase con verbo, escrita con el dato de hoy. Lo demás va por orden de importancia y más chico.
-2. **Una cifra nunca va sola.** Lleva su regla, o el dato anterior si no hay diez años. Dice periodo, fuente y si es original, desestacionalizada o calculada (`fichas.clase`).
-3. **El verde es el último dato** y nada más: ni enlaces, ni botones, ni títulos. Con dos series, la segunda va en gris punteado. Con tres o cuatro, `--tercera` y `--cuarta`. Las letras nunca llevan el color de una línea.
+2. **Una cifra nunca va sola.** Lleva su regla, o su línea si no hay diez años, y su cambio dice desde dónde: «▲ 1.2, desde 2.1 %». Dice periodo, fuente y si es original, desestacionalizada o calculada (`fichas.clase`).
+3. **El verde es el último dato** y nada más: ni enlaces, ni botones, ni títulos. Con dos series, la segunda va en gris punteado. Con tres o cuatro, `--tercera` y `--cuarta`. Las letras nunca llevan el color de una línea. El nombre de cada una va escrito junto a ella (`nombra`); si alguno no cabe, sale la leyenda, y por eso conviene un nombre corto, con lo demás en `.medida`.
 4. **No hay semáforo.** ▲ y ▼ van en la tinta del texto. En una acción, subir es bueno; en la inflación o en la desocupación, no. La palabra de la regla describe el lugar del dato y no si es buena noticia.
 5. **El eje va a la derecha**, junto al último dato, que lleva su etiqueta verde. Nunca hay dos ejes. Un pronóstico lleva la misma etiqueta, pero abierta.
 6. **El título de una gráfica dice lo que se ve** y se escribe con una condición, para que siga siendo cierto cuando cambie el dato. Qué se mide, en qué unidad y de cuándo es va en `.medida`.
@@ -96,10 +99,15 @@ Las piezas que ya tienen estilo son `.rotulo` (el nombre de una sección, con su
 9. **Primero el celular**, a 380 píxeles. Una página de tema no pasa de cinco pantallas de 844. La portada, seis: las cinco cifras se ven sin bajar, cada tema dice lo esencial y un botón abre su detalle y sus figuras (`.mas`, en `web/css/hoy.css`). Lo que se esconde siempre se puede abrir.
 10. **Lo que interpretamos va en cursiva** (`<em>`) y se dice en la página. Un pronóstico lleva su banda y el círculo abierto.
 11. **Lo que se mueve se puede detener.** El tablero tiene su botón y no se mueve si el equipo pide menos movimiento.
+12. **Nada se adivina.** Una columna de cifras lleva su título, que en una lista larga se queda a la vista al bajar. Un hueco lleva una raya y la página dice por qué. La clave de un dibujo va antes del dibujo. Ninguna letra mide menos de 14 píxeles.
 
 ## La regla
 
-Es la pieza que hace reconocible al sitio. La línea junta los últimos diez años; la franja, ocho de cada diez datos; la marca negra es el dato anterior, y el punto verde, el último. El corchete es el rango de Banxico. El círculo abierto es un pronóstico que todavía no se confirma.
+Es la pieza que hace reconocible al sitio. La línea junta los últimos diez años; la franja, ocho de cada diez datos, con sus dos límites escritos debajo; la marca negra es el dato anterior, y el punto verde, el último. El círculo abierto es un pronóstico que todavía no se confirma.
+
+Si la serie tiene un rango oficial, un recuadro con ese rango ocupa el lugar de la franja. Los dos encimados se confundían, y el que decide la palabra es el oficial. Solo salen juntos en `/aprender`, donde se explican (`ambos=True`); ahí el rango es un corchete.
+
+Los límites llevan un decimal, pues sirven para saber por dónde anda lo común y no para citarlos. Una tasa que se mueve de cuarto en cuarto se escribe entera: 4.25. Si los dos números no caben, van en uno solo, «2.8 a 3.4».
 
 La palabra sale del lugar del dato entre los de esos diez años:
 
@@ -111,7 +119,26 @@ La palabra sale del lugar del dato entre los de esos diez años:
 | De 70 a 90 % | alto |
 | Arriba del 90 % | inusualmente alto |
 
-Si la serie tiene un rango oficial, manda el rango: 4.68 % de inflación es común en diez años y aun así está arriba del rango de Banxico. No llevan regla las series con menos de cinco años ni las que casi siempre crecen en nivel (`nivel=True`), como las exportaciones en dólares.
+Con un rango oficial, manda el rango: 4.68 % de inflación es común en diez años y aun así está arriba del rango de Banxico. No llevan regla las series con menos de cinco años ni las que casi siempre crecen en nivel (`nivel=True`), como las exportaciones en dólares.
+
+## De dónde salen estas decisiones
+
+En diciembre de 2026 se buscaron estudios y guías anteriores a noviembre de 2022 sobre cómo se leen mejor las cifras. Esto es lo que se tomó de cada uno.
+
+| Fuente | Qué encontró | Qué se hizo |
+|---|---|---|
+| [Ehrenberg, 1977](https://worrydream.com/refs/Ehrenberg_1977_-_Rudiments_of_Numeracy.pdf) | Las cifras que se comparan van juntas y con los dígitos que varían. Es un argumento con ejemplos, no un experimento. | El dato anterior junto al cambio; un decimal en los límites de la franja. |
+| [Zikmund-Fisher y otros, 2017](https://doi.org/10.1093/jamia/ocw169) | Con una línea de rango, 1,620 adultos distinguieron mejor lo casi normal de lo urgente que con una tabla. | La regla se quedó. |
+| [Zikmund-Fisher y otros, 2018](https://doi.org/10.2196/jmir.8889) | Un punto de referencia con nombre cambia cómo se interpreta un valor cercano al límite. | Los límites de la franja, escritos. |
+| [Estudio de rangos meta, 2018](https://doi.org/10.2196/11027) | Con 6,776 adultos, se entendió mejor cuando el rango meta sustituyó al normal que cuando se agregó. | El rango de Banxico en lugar de la franja. |
+| [Brewer y otros, 2012](https://doi.org/10.1177/0272989X12441395) | Las barras se leyeron más rápido que las tablas, sobre todo con muchos resultados. | Cada renglón conserva su dibujo. |
+| [Milroy y Poulton, 1978](https://doi.org/10.1080/00140137808931693) | El nombre sobre la línea se lee más rápido que una clave dentro o debajo de la gráfica. | `nombra`. |
+| [Gillan y otros, 1998](https://www.hfes.org/Portals/0/Documents/HF1998GillanGuidelines.pdf) | Una leyenda obliga a ir y volver; si hace falta, va cerca y en el orden de las líneas. | La leyenda, solo si los nombres no caben. |
+| [Naciones Unidas, UNECE, 2009](https://digitallibrary.un.org/record/682692/files/MDM_Part2_English.pdf) | Nombres en vez de leyenda, unidad a la vista y cuadrícula más clara que los datos. | Unidad y título en cada columna. |
+| [Wainer, Hambleton y Meara, 1999](https://sites.stat.columbia.edu/gelman/communication/WainerHambletonMeara1999.pdf) | Responsables de política educativa contestaron más rápido y mejor con tablas y gráficas rehechas. | Títulos de columna y orden por tamaño. |
+| [Legge y Bigelow, 2011](https://doi.org/10.1167/11.5.8), y [Bababekova y otros, 2011](https://doi.org/10.1097/opx.0b013e3182198792) | Leer de corrido pide letras de al menos 0.2 grados de alto, y el teléfono se sostiene a unos 32 cm. | 14 píxeles como mínimo, que es una cuenta propia con esos dos datos. |
+
+De casi todos los artículos se leyó el resumen; de Ehrenberg, Gillan, la UNECE y Wainer, los pasajes que se usan. Los estudios de rangos son de pacientes que leen sus análisis, así que aplicarlos a la economía es una inferencia. No se encontró un experimento que mida solo el efecto de escribir los límites de la franja.
 
 ## Texto
 
@@ -129,4 +156,4 @@ Si la serie tiene un rango oficial, manda el rango: 4.68 % de inflación es com�
 
 ## Antes de entregar
 
-`node tests/pantallas.cjs --fotos carpeta --solo /precios` abre la página a 380 y 1440 píxeles y falla si algo se desborda, tiene poco contraste, mide menos de 13 píxeles o muestra un hueco. Después hay que ver las fotos: la prueba no sabe si la página se entiende.
+`node tests/pantallas.cjs --fotos carpeta --solo /precios` abre la página a 380 y 1440 píxeles y falla si algo se desborda, se encima, tiene poco contraste, mide menos de 14 píxeles o muestra un hueco. Después hay que ver las fotos: la prueba no sabe si la página se entiende.

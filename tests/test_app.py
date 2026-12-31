@@ -229,7 +229,7 @@ def test_una_pagina_sale_al_instante_aunque_su_copia_sea_vieja(monkeypatch):
     """La página no espera a las fuentes ni se guarda en la red; quien las consulta es /api/estado, que pide la misma página."""
     import copy, datetime as dt
     vieja = json.loads(revisiones.SEMILLA.read_text())
-    vieja["estado"]["actualizado"] = "2026-12-29T01:00:00+00:00"
+    vieja["estado"]["actualizado"] = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=20)).isoformat(timespec="seconds")  # con una copia de hace días, la portada además avisa
     nueva, veces = copy.deepcopy(vieja), []
     nueva["estado"]["actualizado"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     monkeypatch.setattr(p, "_panel", vieja)
@@ -293,7 +293,61 @@ def test_la_palabra_de_la_regla():
     datos = [[f"{a}-{m:02d}", float(a * 12 + m)] for a in range(2016, 2027) for m in range(1, 13)]
     h, palabra = dibujo.regla(datos, pronostico=24330.0)
     assert palabra == "inusualmente alto" and 'class="abierto"' in h and "Pronóstico" in h and "$dice" not in h
-    assert "vacia" in dibujo.renglon("Remesas", "2026", "1", datos, nivel=True) and "vacia" in dibujo.renglon("Nueva", "2026", "1", datos[-24:])
+    assert "vacia" in dibujo.renglon("Nueva", "2026", "1", datos[-1:])
+
+
+LIMITE = r'class="limite[^"]*" style="[^"]*">([\d.]+)<'
+
+
+def test_la_regla_escribe_los_numeros_de_su_franja():
+    """Los números de las orillas son los de los datos. Con un rango oficial sale su recuadro en lugar de la franja, y las dos cosas solo donde se explican."""
+    datos = [[f"{a}-{m:02d}", 3 + (a - 2016) * .2 + m / 100] for a in range(2016, 2027) for m in range(1, 13)]
+    diez = [v for q, v in datos if q > "2016-12"]
+    h, o, ambos = (dibujo.regla(datos, dec=2, **k)[0] for k in ({}, dict(rango=[2, 4]), dict(rango=[2, 4], ambos=True)))
+    assert re.findall(LIMITE, h) == [dibujo.num(dibujo.cuantil(diez, q), 1) for q in (.1, .9)] and 'class="franja"' in h and 'class="oficial"' not in h
+    assert re.findall(LIMITE, o) == ["2", "4"] and 'class="oficial"' in o and 'class="franja"' not in o and "El rango de Banxico va de 2 a 4." in o
+    assert 'class="franja"' in ambos and 'class="corchete"' in ambos and not re.findall(LIMITE, ambos)
+    tasas = [[f"{a}-{m:02d}", 4.25 if a < 2020 else 8.25] for a in range(2016, 2027) for m in range(1, 13)]
+    assert re.findall(LIMITE, dibujo.regla(tasas, dec=2)[0]) == ["4.25", "8.25"]  # una tasa de cuarto en cuarto no se redondea
+    junto = dibujo.regla([[q, v / 1000 + 5] for q, v in datos[:-1]] + [["2026-12", 90.0]], dec=1)[0]
+    assert junto.count('class="limite') == 1 and "5.0 a 5.0" in junto  # si se encimarían, van en un solo letrero
+
+
+def test_lo_que_no_lleva_regla_ensena_su_linea():
+    """Lo que casi siempre crece y lo que lleva poco tiempo no dicen «alto»: dibujan su línea y dicen de dónde vienen."""
+    datos = [[f"{a}-{m:02d}", float(a * 12 + m)] for a in range(2016, 2027) for m in range(1, 13)]
+    mucho, poco = dibujo.renglon("Remesas", "2026", "1", datos, nivel=True), dibujo.renglon("Nueva", "2026", "1", datos[-24:])
+    assert all('class="tendencia"' in h and 'class="regla' not in h and "alto" not in h for h in (mucho, poco))
+    assert "En dic 2016, 24,204.00" in mucho and "En ene 2025, 24,301.00" in poco
+
+
+def test_el_cambio_dice_desde_donde():
+    lee = lambda *x: re.sub(" +", " ", re.sub("<[^>]+>", " ", dibujo.cambio(*x)).replace("\u00a0", " ")).strip()
+    assert lee(4.68, 3.8, 2, " %") == "▲ 0.88 desde 3.80 %" and lee(17.9, 18.96, 2, "", "nov") == "▼ 1.06 desde 18.96 en nov" and lee(2.0, 2.0, 1, " %") == "sin cambio"
+
+
+def test_el_nombre_va_junto_a_su_linea_y_en_el_mismo_lugar_que_en_el_navegador():
+    """El nombre queda a un paso de su línea y lejos de las demás; si alguno no cabe, no sale ninguno y se queda la leyenda. El navegador vuelve a dibujar la gráfica con la misma
+    cuenta, en web/js/grafica.js: si una cambia y la otra no, los nombres saltarían."""
+    import math, shutil, subprocess
+    linea = lambda f: [[x * 2.88, f(x)] for x in range(101)]
+    casos = [([linea(lambda x: 60), linea(lambda x: 140)], ["General", "Subyacente"], 200, []),
+             ([linea(lambda x: 60 + 30 * math.sin(x / 9)), linea(lambda x: 150 + 20 * math.cos(x / 14)), linea(lambda x: 215 - x / 20)], ["México", "Estados Unidos", "Brasil"], 270, [[200, 0, 288, 90]]),
+             ([linea(lambda x: 10 + 180 * (x % 2))] * 2, ["General", "Subyacente"], 200, [])]
+    aqui = [dibujo.nombra(*c) for c in casos]
+    assert aqui[0] and aqui[1] and aqui[2] is None
+    for (lineas, nombres, alto, _), lugares in zip(casos, aqui[:2]):
+        for i, (n, (x, y, abajo)) in enumerate(zip(nombres, lugares)):
+            w, y0 = len(n) * dibujo.LETRA + 6, y + 5 if abajo else y - 20
+            assert 0 <= x - w / 2 and x + w / 2 <= dibujo.ANCHO and not any(x - w / 2 <= a <= x + w / 2 and y0 <= b <= y0 + 15 for d in lineas for a, b in d), n
+    if not shutil.which("node"):
+        pytest.skip("sin node no se compara con el navegador")
+    js = Path(__file__).parent.parent / "web/js"
+    guion = (js / "grafica.js").read_text().replace("'./util.js'", f"'{(js / 'util.js').as_uri()}'") + "\nconsole.log(JSON.stringify(" + json.dumps(casos) + ".map(c => nombra(...c))));"
+    r = subprocess.run(["node", "--input-type=module"], input=guion, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-600:]
+    for a, b in zip(aqui, json.loads(r.stdout)):
+        assert (a is None) == (b is None) and all(x == pytest.approx(z) for x, z in zip(a or [], b or []))
 
 
 def test_la_grafica_grande_escapa_y_separa_sus_letreros():

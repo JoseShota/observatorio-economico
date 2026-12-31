@@ -99,9 +99,9 @@ def test_cada_cifra_conserva_su_ancla(id):
 
 
 def test_el_indice_compara_cada_cifra(e):
-    """La diferencia de tasas tiene más de diez años y lleva regla. La quincena empieza en 2024 y el índice del IGAE casi siempre crece: llevan el dato anterior."""
+    """La diferencia de tasas tiene más de diez años y lleva regla. La quincena empieza en 2024 y el índice del IGAE casi siempre crece: llevan su línea."""
     indice = b.cuerpo(e).split('<nav class="indice')[1].split("</nav>")[0]
-    assert indice.count('class="ultimo"') == 1 and "Inusualmente bajo" in indice and "Antes, 3.80" in indice and "Antes, 108.6" in indice
+    assert indice.count('class="ultimo"') == 1 and "Inusualmente bajo" in indice and indice.count('class="tendencia"') == 2 and "desde 3.80" in indice and "desde 108.6" in indice
     assert all(f'href="#tema-{n}"' in indice and f'id="tema-{n}"' in b.cuerpo(e) for n in (1, 2, 3))
 
 

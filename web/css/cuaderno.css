@@ -5,7 +5,7 @@
 /* el dato se queda a la vista mientras se escribe */
 .vista{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}.vista .lamina{margin-top:0}.vista .lamina :is(h2,h3){font-size:22px}
 .ficha{width:calc(100% + 22px);margin:12px -11px 0}.ficha :is(th,td){padding:6px 11px}.ficha th{font-weight:400}.ficha td{font-weight:700;white-space:nowrap;color:var(--fuerte)}.ficha tr:first-child td{color:var(--hoy);font-size:21px}
-.ficha small{margin-left:8px;font-size:13.5px;color:var(--gris)}
+.ficha small{margin-left:8px;font-size:14px;color:var(--gris)}
 .hechos{margin-top:12px}.hechos h3{margin-bottom:3px}.hechos p{font-size:17.5px;line-height:1.4}
 .cinta-dato{display:none}
 
@@ -28,7 +28,7 @@ input[type=password]{min-height:36px;padding:3px 8px;background:var(--papel);col
 .con-unidad{display:flex;align-items:center;gap:8px;color:var(--fuerte)}.con-unidad input{flex:1;min-width:0;font-family:var(--cifras)}
 .oracion{margin-top:14px;font-size:20px;font-weight:700;line-height:1.35;min-height:2.7em;color:var(--fuerte);text-wrap:pretty}
 .prob>span{display:flex;align-items:center;gap:14px}.prob input{flex:1;min-width:0;min-height:40px;accent-color:var(--trazo)}.prob output{font:700 22px/1 var(--cifras);color:var(--fuerte);min-width:3.4em;text-align:right}
-.prob .cabos{display:flex;justify-content:space-between}.cabos small{font-size:13.5px}
+.prob .cabos{display:flex;justify-content:space-between}.cabos small{font-size:14px}
 .habitual{border:0;margin-top:4px}.habitual summary{font-size:14.5px;font-weight:400;padding:6px 0 3px}.habitual p{font-size:17px;margin-bottom:0!important}
 
 .principal{font-weight:700}

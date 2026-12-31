@@ -74,7 +74,7 @@ class Dibujos:
         real = [[p, tasa[p] - v] for p, v in x[:-1] if p in tasa] + [[x[-1][0], u["tasa"] - x[-1][1]]]
         v, (a, b) = round(real[-1][1], 2), (neutral["de"], neutral["a"])
         donde = "Arriba" if v > b else "Abajo" if v < a else "Dentro"
-        return (f'<div class="dato"><h4>Tasa real esperada</h4><b>{num(v)}{N}%</b>{dibujo.regla(real, None, (a, b), 2)[0]}<p class="lugar"><strong>{donde} del rango neutral</strong>, el corchete, de {num(a, 1)} a {num(b, 1)}{N}%. '
+        return (f'<div class="dato"><h4>Tasa real esperada</h4><b>{num(v)}{N}%</b>{dibujo.regla(real, None, (a, b), 2, nombre="rango neutral")[0]}<p class="lugar"><strong>{donde} del rango neutral</strong>, el recuadro, de {num(a, 1)} a {num(b, 1)}{N}%. '
                 f'Se obtiene al restarle a la tasa la inflación que se espera a un año, según la encuesta de {t.periodo(x[-1][0])}. Cálculo propio con datos de Banxico.</p></div>')
 
     def explica_finanzas(self):
@@ -143,9 +143,11 @@ class Dibujos:
 
     def grande_banxico(self):
         r, u = self.tasa(99), self.d("us_tasa_fed")
-        return (sitio.leyenda(["Banco de México", "Reserva Federal, tope"]) + dibujo.lamina([dict(datos=r), dict(datos=u)], alto=330, notas=dibujo.extremos(self.ventana(r))[:1],
-                dice=f"Diez años de la tasa de Banxico, hoy en {num(r[-1][1])} %, y del tope de la Reserva Federal, hoy en {num(u[-1][1])} %."),
-                f"Tasa de cada banco central al cierre del mes, en %. {self.fuente('mx_tasa_objetivo', 'us_tasa_fed')}.")
+        nombres = ["Banxico", "Reserva Federal"]
+        lamina = dibujo.lamina([dict(datos=r), dict(datos=u)], alto=330, notas=dibujo.extremos(self.ventana(r))[:1], nombres=nombres,
+                               dice=f"Diez años de la tasa de Banxico, hoy en {num(r[-1][1])} %, y del tope de la Reserva Federal, hoy en {num(u[-1][1])} %.")
+        return (sitio.leyenda(nombres, "de-linea" in lamina) + lamina,
+                f"Tasa de cada banco central al cierre del mes, en %. La de la Reserva Federal es el tope de su rango. {self.fuente('mx_tasa_objetivo', 'us_tasa_fed')}.")
 
     def grande_dolar(self):
         m, h = self.d("usdmxn"), self.dolar_hoy
@@ -284,7 +286,7 @@ def pagina(panel, corte=None):
 {aviso}<p class="entrada">{resumen}</p>{lamina}{_novedades(c, panel)}</div>{portada.cinco(c, panel)}</div>
 <div class="partes">{cuerpo}</div>
 {adelante}{pregunta_y_fechas}{_lectura(propia, panel) if propia else ""}{portada.puertas() if c["vivo"] else ""}
-<section class="pie"><details><summary>Cómo se lee la regla</summary><p>La línea junta los últimos diez años y la franja señala dónde cayeron ocho de cada diez datos. Sobre ella, la marca negra es el dato anterior y el punto, el último. El corchete, que aparece en la inflación, es el rango de Banxico, de 2 a 4 %. <a href="/temas">Todos los indicadores en su regla</a></p></details>
+<section class="pie"><details><summary>Cómo se lee la regla</summary><p>La línea junta los últimos diez años y la franja señala dónde cayeron ocho de cada diez datos, con sus dos límites escritos debajo. La marca negra es el dato anterior y el punto, el último. En la inflación, un recuadro con el rango de Banxico, de 2 a 4 %, ocupa el lugar de la franja, ya que con ese rango se compara. <a href="/temas">Todos los indicadores en su regla</a></p></details>
 <details><summary>De dónde sale cada una de las {len(cifras)} cifras</summary><div class="ancha"><table class="texto-tabla"><tbody>{tabla}</tbody></table></div></details>
 <details><summary>Cómo se escribe esta Carta</summary><p>La escriben reglas y no un modelo de lenguaje. Cada oración tiene una condición fija, y cada cifra se vuelve a leer de su fuente antes de publicarse, por lo que una oración que no coincide no sale. <a href="{sitio.REPO}/blob/main/docs/carta.md">Las reglas y sus umbrales</a> son públicos.</p></details>
 {f'<details><summary>Cartas de otros meses</summary><p class="otras">{" ".join(anteriores)}</p></details>' if anteriores else ""}</section>''')

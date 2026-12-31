@@ -106,7 +106,7 @@ def titulo_grupos(d):
 def _lista(filas, direccion, tope, elegido=None):
     """`tope` es el mismo en las dos listas, para que las barras se puedan comparar."""
     signo = lambda v, d: ("+" if round(v, d) > 0 else "") + num(round(v, d) + 0.0, d)
-    return '<ol class="lista de-productos">' + "".join(
+    return '<ol class="lista de-productos">' + sitio.titulos("Sector", "Puntos", "Cambio") + "".join(
         f'<li><a href="{direccion(sector=f["id"])}#sector" data-elige{" aria-current=" + chr(34) + "true" + chr(34) if f["id"] == elegido else ""}><span>{escape(f["nombre"])}</span><span class="riel"><i style="width:{abs(f["puntos"]) / tope * 100:.1f}%"></i></span>'
         f'<b>{signo(f["puntos"], 2)}</b><small>{signo(f["cambio"], 1)}{N}%</small></a></li>' for f in filas) + "</ol>"
 
