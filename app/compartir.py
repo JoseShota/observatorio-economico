@@ -319,7 +319,7 @@ def _marco(z, d):
     """La barra de arriba, con el nombre, y el tablero de fichas de abajo."""
     z.caja(0, 0, ANCHO, 76, SUAVE)
     z.caja(0, 76, ANCHO, 5, MARINO)
-    _ojo(z, MARGEN, 16, 3)
+    _ojo(z, MARGEN, 19, 2)
     z.texto(MARGEN + 86, 51, NOMBRE, 35, TINTA, True, familia="OldStandard")
     z.texto(ANCHO - MARGEN, 49, d.get("arriba", ""), 24, GRIS, ancla="rs")
     z.caja(0, ALTO - 54, ANCHO, 54, CAJA)
@@ -396,7 +396,7 @@ def dibuja(d):
             _regla(z, f["regla"], 740, y, ANCHO - MARGEN - 752, .62)
         return z.png()
     if "firma" in d:
-        _ojo(z, MARGEN, 242 if len(_parte(z, d["titulo"], w, tam)) == 1 else 268, 11)
+        _ojo(z, MARGEN, 246 if len(_parte(z, d["titulo"], w, tam)) == 1 else 272, 8)
         z.texto(MARGEN, 480, d["firma"][0], 33, gruesa=True)
         z.texto(MARGEN, 526, d["firma"][1], z.cabe(d["firma"][1], w, (28, 26, 24)), GRIS)
         return z.png()

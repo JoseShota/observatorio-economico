@@ -39,11 +39,11 @@ header,.submenu,footer{font-family:var(--rotulo)}
 .franja-alta{background:var(--marino);color:var(--sobre);font-size:var(--t-nota)}.franja-alta a{color:inherit}.franja-alta>div{display:flex;justify-content:space-between;align-items:center;gap:4px 20px;min-height:30px}
 .cabeza{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 32px;padding-block:16px 12px}
 .nombre{display:flex;align-items:center;gap:12px;font:700 var(--nombre)/1 var(--titulo);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}.nombre,.nombre:hover{color:var(--fuerte)}
-.marca{width:72px;height:auto;flex:none;overflow:visible}.oK{fill:var(--tinta)}.oW,.oH{fill:var(--papel)}.oI{fill:var(--iris-hondo)}.oM{fill:var(--iris)}.oJ{fill:var(--iris-claro)}.oP{fill:#0d0b08}.oB{fill:var(--banda)}.oV{fill:var(--suave)}.oC{fill:var(--media)}.oL{fill:var(--filete)}
-/* el párpado baja y sube en seis pasos: dos veces al abrir una página y otra al pasar el cursor. Cada paso corre la tira 24 cuadros (ver app/marca.py) */
-.parpado{animation:parpadea 2.4s .9s 2 step-end}@media(hover:hover){.nombre:hover .parpado{animation:vuelve 2.4s step-end}}
-@keyframes parpadea{0%,11%{transform:translateX(-24px)}2%,8.5%{transform:translateX(-48px)}4%{transform:translateX(-72px)}14%,to{transform:none}}
-@keyframes vuelve{0%,11%{transform:translateX(-24px)}2%,8.5%{transform:translateX(-48px)}4%{transform:translateX(-72px)}14%,to{transform:none}}
+.marca{width:72px;height:auto;flex:none}.oK{fill:var(--tinta)}.oW,.oH{fill:var(--papel)}.oI{fill:var(--iris-hondo)}.oM{fill:var(--iris)}.oJ{fill:var(--iris-claro)}.oP{fill:#0d0b08}.oV{fill:var(--suave)}.oF{fill:var(--fondo)}.oB{fill:var(--banda)}.oC{fill:var(--media)}.oL{fill:var(--filete)}
+/* el ojo parpadea al segundo de abrir la página y al pasar el cursor; web/js/marco.js lo repite cada quince segundos. Cada paso corre la tira 36 cuadros, un dibujo (ver app/marca.py) */
+.parpado{animation:parpadea .38s 1s step-end}@media(hover:hover){.nombre:hover .parpado{animation:parpadea .38s 1s step-end,vuelve .38s step-end}}
+@keyframes parpadea{0%,76%{transform:translateX(-36px)}11%,56%{transform:translateX(-72px)}24%{transform:translateX(-108px)}to{transform:none}}
+@keyframes vuelve{0%,76%{transform:translateX(-36px)}11%,56%{transform:translateX(-72px)}24%{transform:translateX(-108px)}to{transform:none}}
 .consulta{font-size:var(--t-nota)}.consulta label{display:block;font-weight:700;margin-bottom:3px}.consulta div{display:flex;gap:4px}.consulta input{width:210px;min-width:0;min-height:32px;padding:2px 7px;font:var(--t-campo) var(--maquina)}.consulta .boton{min-height:32px;font-size:var(--t-nota)}
 .menu{display:flex;margin-inline:max(24px,calc(50% - 522px));border:solid var(--marino);border-width:1px 0}
 .menu a{flex:1 1 auto;padding:7px 10px;background:var(--marino);color:var(--sobre);font-size:var(--t-dato);font-weight:700;text-align:center;text-decoration:none;white-space:nowrap;border-left:1px solid #7d8aa0}.menu a:first-child{border-left:0}

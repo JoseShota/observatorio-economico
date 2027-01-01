@@ -61,25 +61,24 @@ def test_el_tablero_de_salidas(copia):
 
 
 def test_el_parpado_cierra_el_ojo():
-    ojo, pasos = marca.OJO, marca.PARPADO
-    assert len(pasos) == 3 and all({len(x) for x in p} == {24} and len(p) == len(ojo) + 2 for p in pasos)
-    ve = [sum(c in "WIMJPH" and (not p or p[y][x] == ".") for y, fila in enumerate(ojo) for x, c in enumerate(fila)) for p in (None, *pasos)]
-    assert ve == sorted(ve, reverse=True) and len(set(ve)) == 4 and ve[-1] == 0  # cada paso tapa más y el último, todo
-    # la tira se corre un ojo completo por paso, y quien pidió menos movimiento lo ve siempre abierto
+    assert len(marca.PASOS) == 4 and all({len(x) for x in p} == {36} and len(p) == 19 for p in marca.PASOS)
+    ve = [sum(x.count(c) for x in p for c in "WIMJPH") for p in marca.PASOS[:3]]
+    assert ve == sorted(ve, reverse=True) and len(set(ve)) == 3  # cada dibujo deja ver menos
+    assert not set("".join(marca.CERRADO)) & set("WMJPH")  # cerrado no se ve nada del ojo
+    # cada paso corre la tira un dibujo completo, y quien pidió menos movimiento lo ve siempre abierto
     hoja = (RAIZ / "web/css/base.css").read_text(encoding="utf-8")
-    for nombre in ("parpadea", "vuelve"):
-        cuadros = re.search(rf"@keyframes {nombre}\{{(.*?\}})\}}", hoja)[1]
-        assert {int(x) for x in re.findall(r"translateX\((-?\d+)px\)", cuadros)} == {-24, -48, -72} and cuadros.endswith("to{transform:none}")
-    assert 'animation:none!important' in re.search(r"@media\(prefers-reduced-motion:reduce\)(.*)", hoja)[1]
-    assert marca.svg().count('class="parpado"') == 1
+    cuadros = [re.search(rf"@keyframes {n}\{{(.*?\}})\}}", hoja)[1] for n in ("parpadea", "vuelve")]
+    assert cuadros[0] == cuadros[1] and cuadros[0].endswith("to{transform:none}")
+    assert {int(x) for x in re.findall(r"translateX\((-?\d+)px\)", cuadros[0])} == {-36, -72, -108}
+    assert "animation:none!important" in re.search(r"@media\(prefers-reduced-motion:reduce\)(.*)", hoja)[1]
 
 
 def test_el_ojo_es_el_mismo_en_todas_partes():
     assert (RAIZ / "web/img/marca.svg").read_text(encoding="utf-8") == marca.icono()
-    assert {len(x) for x in marca.OJO} == {24} and {len(x) for x in marca.CHICO} == {16}
+    assert {len(x) for x in marca.OJO} == {36} and {len(x) for x in marca.CHICO} == {16}
     hoja = (RAIZ / "web/css/base.css").read_text(encoding="utf-8")
     color = dict(re.findall(r"--([\w-]+):(#\w+)", hoja))
-    assert [marca.COLOR[x] for x in "KWHIMJBVCL"] == [color[x] for x in ("tinta", "papel", "papel", "iris-hondo", "iris", "iris-claro", "banda", "suave", "media", "filete")]
+    assert [marca.COLOR[x] for x in "KWHIMJBVFCL"] == [color[x] for x in ("tinta", "papel", "papel", "iris-hondo", "iris", "iris-claro", "banda", "suave", "fondo", "media", "filete")]
     pintados = dict(re.findall(r"\.o([A-Z])\b[^{]*\{fill:([^}]+)\}", hoja.replace(".oW,.oH{fill:var(--papel)}", ".oW{fill:var(--papel)}.oH{fill:var(--papel)}")))
     assert set(pintados) == set(marca.COLOR) and pintados["P"] == marca.COLOR["P"]
     assert (compartir.FONDO, compartir.SUAVE, compartir.TINTA, compartir.GRIS, compartir.BANDA, compartir.HOY, compartir.MARINO) == tuple(color[x] for x in ("fondo", "suave", "tinta", "gris", "banda", "hoy", "marino"))

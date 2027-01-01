@@ -73,11 +73,11 @@ Es la tira de los últimos datos y sale solo en la portada. En las demás págin
 
 ### El logotipo
 
-Un ojo dibujado con cuadros, como los íconos de las primeras computadoras. El iris es castaño, oscuro en el aro y claro abajo, y el párpado le deja una sombra. Está en `app/marca.py`, una letra por cuadro; de ahí salen el del encabezado, el ícono de la pestaña y el de las imágenes al compartir.
+Un ojo dibujado con cuadros, como los íconos de las primeras computadoras. El iris es castaño, oscuro en el aro y claro abajo, con un brillo; el párpado le deja una sombra y tiene su pliegue. Está en `app/marca.py`, una letra por cuadro; de ahí salen el del encabezado, el ícono de la pestaña y el de las imágenes al compartir.
 
-Mide 24 cuadros de ancho, que en el encabezado son de 3 píxeles en una computadora y de 2 en un celular. Siempre son píxeles enteros: con una medida intermedia unos cuadros salen más anchos que otros.
+Mide 36 cuadros de ancho, que en una computadora son de 2 píxeles. En un celular el ojo mide 48, para que cada cuadro ocupe 4 puntos justos en una pantalla de tres por píxel. El ícono de la pestaña tiene solo 16 cuadros y por eso lleva su propio dibujo, más simple.
 
-Parpadea dos veces al abrir una página y otra al pasar el cursor por el nombre. El párpado tiene tres dibujos, `PARPADO`, que se ponen encima del ojo abierto: baja, baja más y cierra, y luego regresa. Van en una tira que `parpadea`, en `base.css`, corre de uno en uno, sin JavaScript. A los cuatro segundos se queda quieto, porque lo que se mueve junto a un texto distrae de leerlo, y no se mueve si el equipo pide menos movimiento.
+Parpadea al segundo de abrir una página, luego cada quince segundos y también al pasar el cursor por el nombre. Son cuatro dibujos, `PASOS`: abierto, a medio bajar, casi cerrado y cerrado. Baja en una décima de segundo y sube más despacio, como un párpado. Van en una tira que `parpadea`, en `base.css`, corre de uno en uno, y `marco.js` la vuelve a empezar cada quince segundos; sin JavaScript parpadea al entrar y con el cursor. Cerrado, las pestañas son cuadros sueltos en café: más largas, a este tamaño parecían patas. No se mueve si el equipo pide menos movimiento.
 
 ## Una página, por dentro
 
@@ -98,7 +98,7 @@ Cada página tiene su dirección y sale escrita del servidor. El texto, las cifr
 | `RUTAS` | `app/paginas.py` | Qué función escribe cada dirección. Una página nueva se agrega ahí y en `tests/pantallas.cjs`. |
 | `base.css` | `web/css/` | Lo que comparten todas. Cada página agrega su propia hoja con `hojas=["temas"]`. |
 | `grafica.js`, `graficas.js` | `web/js/` | La gráfica que se mueve. `graficas.js` cambia cada `<div data-grafica>` por la suya. |
-| `marco.js` | `web/js/` | El tablero que gira, su botón, la tecla `/`, que lleva al buscador, y el aviso de que hay una versión nueva. |
+| `marco.js` | `web/js/` | El parpadeo del ojo cada quince segundos, el tablero que gira, su botón, la tecla `/`, que lleva al buscador, y el aviso de que hay una versión nueva. |
 | `liga` | `app/glosario.py` | El enlace de una palabra técnica a su definición, `/aprender#subyacente`. Si la palabra no existe, falla la prueba. |
 | `elige.js` | `web/js/` | Lo que se elige va en la dirección. Un enlace o un `<form>` con `data-elige` cambia la página sin recargar; sin JavaScript, lleva a la misma dirección. |
 

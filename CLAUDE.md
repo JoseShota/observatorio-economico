@@ -119,7 +119,7 @@ El sitio se ve como un diario financiero de los noventa, con un solo diseño en 
 - El verde (`--hoy`) es siempre el último dato y nada más: ▲ y ▼ no llevan color. Un solo eje, a la derecha. Todo debe leerse a 380 px.
 - La franja de la regla lleva escritos sus límites y, con un rango oficial, lo que sale es ese rango. Un renglón dice de dónde viene la cifra (`dibujo.antes`), la ficha de una serie también la resta (`dibujo.cambio`), y cada línea lleva su nombre al lado (`dibujo.nombra`, igual que en `web/js/grafica.js`). `docs/diseno.md` tiene los estudios de donde sale cada decisión.
 - Cada cosa se dice una vez, un renglón lleva una sola separación y solo van en negritas la cifra y lo que está fuera de lo común. Un grupo de series se escribe con `r.grupo`, que dice en su encabezado lo que comparten todas.
-- El logotipo es el ojo de `app/marca.py`, cuadro por cuadro, con los tres dibujos del párpado que lo cierra. Si cambia, `python -m app.marca` y `python -m app.compartir` vuelven a escribir el ícono y la imagen general.
+- El logotipo es el ojo de `app/marca.py`, cuadro por cuadro: cuatro dibujos, del abierto al cerrado, y uno más simple para la pestaña. Si cambia, `python -m app.marca` y `python -m app.compartir` vuelven a escribir el ícono y la imagen general.
 - Los textos que vienen de datos pasan por `escape()` en Python o por `esc()` en el navegador.
 - `tests/pantallas.cjs` falla si algo se desborda, se encima con otro letrero, tiene un contraste menor a 4.5, mide menos de 14 px, muestra un hueco, usa más de 14 estilos de letra o enseña más de 70 cifras antes de bajar. Una página nueva se agrega a su lista.
 
