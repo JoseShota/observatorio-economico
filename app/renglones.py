@@ -5,7 +5,7 @@ No calcula nada nuevo: lee el panel y su ficha, y escribe siempre igual la misma
 from html import escape
 
 from app import carta, cotiza, dibujo, fichas, transforma as t
-from app.dibujo import mayus, num, pos
+from app.dibujo import mayus, num, pos, tendencia, ventana
 
 N = "\u00a0"  # espacio que no se corta entre la cifra y el signo
 POCOS = 8  # con menos datos en diez años, «ocho de cada diez» no dice nada
@@ -79,15 +79,10 @@ def en_curso(s, a, panel):
     return a["hoy"] is None and fichas.FICHAS[s["id"]]["resume"] == fichas.PROMEDIO and a["p"] == panel["estado"]["actualizado"][:7]
 
 
-def cuando(s, a, panel):
+def cuando(s, a, panel, sin=()):
+    """De cuándo es el dato y qué mide. `sin` es lo que ya dice el encabezado de su grupo."""
     viejo = any(x.startswith(("atrasada", "la fuente no respondió")) for x in s["avisos"])
-    return ", ".join(x for x in (mayus(periodo(a["p"])), "promedio hasta hoy" if en_curso(s, a, panel) else "", que(s), "sin actualizar" if viejo else "") if x)
-
-
-def ventana(datos, anios=10):
-    """Los datos de los últimos años, con el mismo corte que la regla."""
-    u = datos[-1][0]
-    return [o for o in datos if o[0] > str(int(u[:4]) - anios) + u[4:]]
+    return mayus(", ".join(x for x in (periodo(a["p"]), "promedio hasta hoy" if en_curso(s, a, panel) else "", que(s), "sin actualizar" if viejo else "") if x and x not in sin))
 
 
 def sin_regla(s, datos):
@@ -105,23 +100,26 @@ def desde(datos, arriba):
     return next((p for p, x in reversed(datos[:-1]) if (x >= v if arriba else x <= v)), None)
 
 
-def tendencia(datos, d):
-    """La línea de los últimos diez años, para lo que no lleva regla. Gris, con el último dato en verde."""
-    w = [o for o in datos if pos(o[0]) >= pos(datos[-1][0]) - 10.01]
-    lo, hi, a, b = min(v for _, v in w), max(v for _, v in w), pos(w[0][0]), pos(w[-1][0])
-    X, Y = lambda p: round((pos(p) - a) / (b - a) * 100, 2), lambda v: round((hi - v) / (hi - lo or 1) * 100, 1)
-    ruta = "L".join(f"{X(p)} {Y(v)}" for p, v in w)
-    dice = f"De {num(w[0][1], d)} en {t.periodo(w[0][0])} a {num(w[-1][1], d)} en {t.periodo(w[-1][0])}."
-    return (f'<div class="tendencia" role="img" aria-label="{escape(dice)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M{ruta}"/></svg>'
-            f'<i style="left:100%;top:{Y(w[-1][1])}%"></i></div>')
-
-
-def renglon(s, panel, nombre=None):
-    """La serie en un renglón que lleva a su página. Con pocos datos, o si casi siempre crece, la línea de diez años ocupa el lugar de la regla."""
+def renglon(s, panel, nombre=None, sin=(), clave=False):
+    """La serie en un renglón que lleva a su página. Con pocos datos, o si casi siempre crece, la línea de diez años ocupa el lugar de la regla. Su clave sale solo en el buscador, que es donde se usa."""
     a = ahora(s, panel)
-    h = dibujo.renglon(nombre or corto(s), cuando(s, a, panel), cifra(a["v"], s), a["datos"], a["hoy"], fichas.FICHAS[s["id"]]["rango"], dec(s), f"/serie/{s['id']}", nivel=sin_regla(s, a["datos"]),
-                       clave=cotiza.clave(s["id"]), contra=f"frente a {dibujo.corto(a['antes'][0])[:3]}" if a["hoy"] is not None else "")
-    return h.replace('<div class="regla vacia"></div>', tendencia(a["datos"], dec(s)))
+    return dibujo.renglon(nombre or corto(s), cuando(s, a, panel, sin), cifra(a["v"], s), a["datos"], a["hoy"], fichas.FICHAS[s["id"]]["rango"], dec(s), f"/serie/{s['id']}", nivel=sin_regla(s, a["datos"]),
+                       clave=cotiza.clave(s["id"]) if clave else "", contra=_contra(a))
+
+
+def _contra(a):
+    """De qué mes es el promedio contra el que se compara el precio de un día, o nada si la comparación es con el dato anterior."""
+    return dibujo.corto(a["antes"][0])[:3] if a["hoy"] is not None else ""
+
+
+def antes(s, a):
+    """De dónde viene la cifra, en un renglón."""
+    return dibujo.antes(a["v"], a["antes"][1], dec(s), _contra(a))
+
+
+def cambio(s, a):
+    """El cambio, con su unidad y desde dónde. El precio de un día se compara con el promedio del último mes completo, y se dice."""
+    return dibujo.cambio(a["v"], a["antes"][1], dec(s), N + "%" if s["unidad"].startswith("%") else "", _contra(a))
 
 
 def anio_antes(s, a):
@@ -131,30 +129,41 @@ def anio_antes(s, a):
 
 
 def cotizacion(s, panel, nombre=None, sale=None, enlace=True):
-    """La ficha de una serie, como la de una acción: último, cambio, anterior, hace un año, sus extremos de diez años y cuándo sale el siguiente."""
+    """La ficha de una serie, como la de una acción: último, cambio y desde dónde, hace un año, sus extremos de diez años y cuándo sale el siguiente."""
     a, d = ahora(s, panel), dec(s)
     v = [x for _, x in ventana(a["datos"])] + ([a["v"]] if a["hoy"] is not None else [])
-    fila = lambda k, x: f"<div><dt>{k}</dt><dd>{x}</dd></div>" if x else ""
+    fila = lambda k, x: f"<div><dt>{k}</dt><dd>{x}</dd></div>" if k and x else ""
     hace = anio_antes(s, a)
     regla = tendencia(a["datos"] + ([[a["p"], a["v"]]] if a["hoy"] is not None else []), d) if sin_regla(s, a["datos"]) else dibujo.regla(a["datos"], a["hoy"], fichas.FICHAS[s["id"]]["rango"], d)[0]
     lo, hi = cifra(min(v), s).removesuffix(N + "%"), cifra(max(v), s)
     titulo = escape(nombre or corto(s))
     anios = min(10, round(pos(a["p"]) - pos(s["datos"][0][0])))
     return (f'<aside class="recuadro cotiza"><h2>{f"<a href={chr(34)}/serie/{s['id']}{chr(34)}>{titulo}</a>" if enlace else titulo}<span class="clave-de">{cotiza.clave(s["id"])}</span></h2>'
-            f'<p class="precio"><b>{cifra(a["v"], s)}</b> <span class="cambia">{dibujo.flecha(a["v"], a["antes"][1], d)}</span></p><p class="medida">{escape(cuando(s, a, panel))}</p>{regla}<dl>'
-            + fila(f"Promedio de {dibujo.corto(a['antes'][0])}" if a["hoy"] is not None else "Anterior", cifra(a["antes"][1], s)) + fila("Hace un año", hace is not None and cifra(hace, s))
+            f'<p class="precio"><b>{cifra(a["v"], s)}</b> {cambio(s, a)}</p><p class="medida">{escape(cuando(s, a, panel))}</p>{regla}<dl>'
+            + fila(f"Promedio de {dibujo.corto(a['antes'][0])}" if a["hoy"] is not None else "", cifra(a["antes"][1], s)) + fila("Hace un año", hace is not None and cifra(hace, s))
             + fila(f"En {anios} años" if anios > 1 else "", anios > 1 and f"{lo} a {hi}") + fila("Siguiente dato", sale and dibujo.corto(sale)) + fila("Fuente", escape(s["fuente"].split(";")[0])) + "</dl></aside>")
 
 
-TITULOS = '<div class="renglon titulos" aria-hidden="true"><span>Serie</span><span>Último</span><span>Cambio</span><span>Diez años</span><span>Lugar</span></div>'
+TITULOS = '<div class="renglon titulos" aria-hidden="true"><span>Serie</span><span>Último</span><span>Antes</span><span>Lo común en diez años</span><span>Dónde queda</span></div>'
 
 
-def renglones(ids, panel, nombres={}):
+def renglones(ids, panel, nombres={}, sin=(), clave=False):
     S = series(panel)
-    return '<div class="renglones">' + "".join(renglon(S[i], panel, nombres.get(i)) for i in ids if i in S) + "</div>"
+    return '<div class="renglones">' + "".join(renglon(S[i], panel, nombres.get(i), sin, clave) for i in ids if i in S) + "</div>"
+
+
+def grupo(titulo, ids, panel, nombres={}, enlace="", cola=""):
+    """Un grupo de renglones bajo su encabezado. Lo que comparten todos, de cuándo son y qué miden, se dice una vez ahí y no en cada renglón."""
+    S = series(panel)
+    suyas = [S[i] for i in ids if i in S]
+    if not suyas:
+        return ""
+    comun = [x[0] for x in ([periodo(ahora(s, panel)["p"]) for s in suyas], [que(s) for s in suyas]) if len(suyas) > 1 and len(set(x)) == 1 and x[0]]
+    nombre = f'<a href="{enlace}">{escape(titulo)}</a>' if enlace else escape(titulo)
+    return (f'<section class="grupo"><h2>{nombre}{f" <small>{escape(mayus(', '.join(comun)))}</small>" if comun else ""}</h2>{renglones(ids, panel, nombres, comun)}{cola}</section>')
 
 
 def clave(rango=True):
     """Cómo se lee la regla, siempre a la vista."""
-    return ('<p class="clave"><span><i class="c-ultimo"></i>último dato</span> <span><i class="c-antes"></i>el anterior</span> <span><i class="c-franja"></i>ocho de cada diez datos de diez años</span>'
-            + (' <span><i class="c-corchete"></i>rango de Banxico</span>' if rango else "") + "</p>")
+    return ('<p class="clave"><span><i class="c-ultimo"></i>último dato</span> <span><i class="c-antes"></i>el anterior</span> <span><i class="c-franja"></i>lo común: ocho de cada diez datos en diez años</span>'
+            + (' <span><i class="c-oficial"></i>rango de Banxico</span>' if rango else "") + "</p>")

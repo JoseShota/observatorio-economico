@@ -158,7 +158,7 @@ def pagina(id, panel):
 <dl class="lectura">{fila("Qué mide", escape(s["mide"]))}{fila("Cómo se lee", escape(s["lee"]))}{fila("Con qué tener cuidado", escape(s["ojo"]))}</dl></div>
 {f'<p class="aviso">Aviso de datos: {escape("; ".join(s["avisos"]))}.</p>' if s["avisos"] else ""}{historia(s, a, S)}
 <div class="descarga"><a class="boton" href="/api/series/{id}?formato=csv" download="{id}.csv">Descargar CSV</a> <a class="boton" href="/tablero?agrega={id}">Vigilarla</a> {f'<a class="boton" href="/cruza?a={id}&amp;b={otra}">Cruzarla con otra</a> ' if otra else ""}<a href="/api/series/{id}">Para programas, en JSON</a></div>
-<div class="todas">{f'<section class="grupo"><h2>Conviene leerla con</h2>{r.renglones(junto, panel)}</section>' if junto else ""}{f'<section class="grupo"><h2>Otras de {escape(x.nombre)}</h2>{r.renglones(vecinas, panel)}</section>' if vecinas else ""}
+<div class="todas">{r.grupo("Conviene leerla con", junto, panel)}{r.grupo(f"Otras de {x.nombre}", vecinas, panel)}
 </div>
 <section class="origen"><h2>De dónde sale</h2><dl class="lectura">{fila("Fuente", f"{origen}: {liga(s['fuente'])}." if s["directa"] is not None else liga(s["fuente"]) + ".")}{fila("Clave", _formula(s["clave"], S))}{fila("Qué tipo de dato es", escape(fichas.clase(id)))}
 {fila("Cada cuándo", " ".join(y for y in ("Hay dato de cada día hábil; la serie guarda el promedio de cada mes." if a["hoy"] is not None else FRECUENCIA[s["frec"]], publicado,

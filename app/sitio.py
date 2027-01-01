@@ -1,4 +1,4 @@
-"""El marco de todas las páginas: la franja de arriba, el nombre con el buscador, las secciones, el tablero de salidas, el pie con autor y método, y lo que sale al compartir el enlace.
+"""El marco de todas las páginas: la franja de arriba, el nombre con el buscador, las secciones, el tablero de salidas de la portada, el pie con autor y método, y lo que sale al compartir el enlace.
 
 Cada página tiene su dirección y sale escrita del servidor: título, texto, cifras y reglas se leen sin JavaScript. El navegador solo agrega las gráficas
 que se recorren con el cursor y lo que se elige con un botón. Una página se arma así:
@@ -42,18 +42,27 @@ def json_seguro(x):
 def grafica(series, dice, corto=(), alto=300, anios=99, rangos=False, **opciones):
     """Una gráfica que se recorre con el cursor, el dedo o las flechas. Sale ya dibujada del servidor y web/js/graficas.js la cambia por la que se mueve.
     `series` son las del panel, de una a cuatro: la primera es la que importa. `dice` es lo que oye quien no la ve; `anios`, los que muestra al abrir (99 son todos);
-    `rangos` agrega los botones de 5 años, 10 años y Todo. Las demás opciones son las de `dibujo.lamina`."""
+    `rangos` agrega los botones de 5 años, 10 años y Todo. El nombre de cada línea (`corto`, o el de la serie) va junto a ella, y en una leyenda arriba solo si no cabe.
+    Las demás opciones son las de `dibujo.lamina`."""
     s = [{k: x[k] for k in ("id", "nombre", "unidad", "dec", "frec", "datos")} | ({"corto": corto[i]} if i < len(corto) else {}) for i, x in enumerate(series)]
-    return (f'<div class="g" data-grafica>{leyenda(corto) if len(series) > 1 else ""}{_botones(anios) if rangos else ""}{dibujo.lamina(series, anios=anios, alto=alto, dice=dice, **opciones)}'
+    nombres = [x.get("corto") or x["nombre"] for x in s] if len(s) > 1 else []
+    lamina = dibujo.lamina(series, anios=anios, alto=alto, dice=dice, nombres=nombres, **opciones)
+    return (f'<div class="g" data-grafica>{leyenda(nombres, "de-linea" in lamina) if nombres else ""}{_botones(anios) if rangos else ""}{lamina}'
             f'<script type="application/json">{json_seguro(dict(series=s, alto=alto, anios=anios, **opciones))}</script></div>')
+
+
+def titulos(que, *cifras):
+    """El encabezado de una lista de barras: qué es cada renglón y, sobre cada columna, qué es su cifra."""
+    return f'<li class="titulos-de" aria-hidden="true"><span>{que}</span><span class="riel"></span>' + "".join(f"<{e}>{x}</{e}>" for e, x in zip(("b", "small"), cifras)) + "</li>"
 
 
 def _botones(anios):
     return '<div class="seg" role="group" aria-label="Años a mostrar">' + "".join(f'<button data-anios="{v}" aria-pressed="{str(v == anios).lower()}">{n}</button>' for v, n in ((5, "5 años"), (10, "10 años"), (99, "Todo"))) + "</div>"
 
 
-def leyenda(nombres):
-    return '<div class="leyenda">' + "".join(f'<span><svg viewBox="0 0 22 8" aria-hidden="true"><path class="t{i}" fill="none" d="M0 4H22"/></svg>{escape(n)}</span>' for i, n in enumerate(nombres)) + "</div>"
+def leyenda(nombres, sobra=False):
+    """Qué línea es cuál. Sobra si cada nombre cupo junto a su línea, y queda escondida por si al cambiar de años ya no caben."""
+    return f'<div class="leyenda"{" hidden" if sobra else ""}>' + "".join(f'<span><svg viewBox="0 0 22 8" aria-hidden="true"><path class="t{i}" fill="none" d="M0 4H22"/></svg>{escape(n)}</span>' for i, n in enumerate(nombres)) + "</div>"
 
 
 def figura(titulo, medida, dibujo_, pie="", nivel=2):
@@ -87,14 +96,15 @@ def _pie(panel):
 </div></footer>'''
 
 
-def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, imagen=None, tipo="website", indexa=True, cabeza="", clase="", datos="", consulta="", sin=()):
+def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, imagen=None, tipo="website", indexa=True, cabeza="", clase="", datos="", consulta="", tablero=None):
     """Una página completa. `titulo`, `descripcion` y `ruta` son texto; `cuerpo` y `cabeza`, HTML ya escapado. `datos` son atributos para <main>.
     `imagen` es la que sale al compartir; sin ella, la de su dirección, con la cifra del día (ver app/compartir.py). `consulta` es lo elegido que cambia el título, como
-    ?producto=huevo: así, al compartirla, la dirección lleva a lo mismo. `sin` son las series que el tablero de arriba no repite."""
+    ?producto=huevo: así, al compartirla, la dirección lleva a lo mismo. `tablero` pone el de salidas y dice qué series no
+    repite; solo lo lleva la portada, porque en las demás páginas sus cifras ya están abajo y lo que se mueve distrae de leer."""
     menu, submenu = _menu(ruta)
     t, d, enlace = escape(titulo), escape(descripcion), SITIO + ruta.rstrip("/") + escape(consulta)
     viejas = f"<script>(m=>{{const r=m[location.hash.slice(1)];if(r&&r!==location.pathname)location.replace(r)}})({json_seguro(ANTES)})</script>\n" if ruta == "/" else ""
-    contenido = f'{submenu}{cotiza.salidas(panel, sin) if panel else ""}<main id="main"{" " + datos if datos else ""}>\n{cuerpo}\n</main>'
+    contenido = f'{submenu}{cotiza.salidas(panel, tablero) if panel and tablero is not None else ""}<main id="main"{" " + datos if datos else ""}>\n{cuerpo}\n</main>'
     # Con esto la página sabe de cuándo es y si la nueva dice algo distinto, sin contar la hora de la consulta (ver web/js/marco.js).
     huella = hashlib.md5(re.sub(r"<(\w+) data-al[^>]*>.*?</\1>", "", contenido).encode()).hexdigest()[:12]
     de_cuando = f' data-hecha="{panel["estado"]["actualizado"]}" data-huella="{huella}"' if panel else ""

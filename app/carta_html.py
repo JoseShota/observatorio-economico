@@ -74,7 +74,7 @@ class Dibujos:
         real = [[p, tasa[p] - v] for p, v in x[:-1] if p in tasa] + [[x[-1][0], u["tasa"] - x[-1][1]]]
         v, (a, b) = round(real[-1][1], 2), (neutral["de"], neutral["a"])
         donde = "Arriba" if v > b else "Abajo" if v < a else "Dentro"
-        return (f'<div class="dato"><h4>Tasa real esperada</h4><b>{num(v)}{N}%</b>{dibujo.regla(real, None, (a, b), 2)[0]}<p class="lugar"><strong>{donde} del rango neutral</strong>, el corchete, de {num(a, 1)} a {num(b, 1)}{N}%. '
+        return (f'<div class="dato"><h4>Tasa real esperada</h4><b>{num(v)}{N}%</b>{dibujo.regla(real, None, (a, b), 2, nombre="rango neutral")[0]}<p class="lugar"><strong>{donde} del rango neutral</strong>, el recuadro, de {num(a, 1)} a {num(b, 1)}{N}%. '
                 f'Se obtiene al restarle a la tasa la inflación que se espera a un año, según la encuesta de {t.periodo(x[-1][0])}. Cálculo propio con datos de Banxico.</p></div>')
 
     def explica_finanzas(self):
@@ -143,9 +143,11 @@ class Dibujos:
 
     def grande_banxico(self):
         r, u = self.tasa(99), self.d("us_tasa_fed")
-        return (sitio.leyenda(["Banco de México", "Reserva Federal, tope"]) + dibujo.lamina([dict(datos=r), dict(datos=u)], alto=330, notas=dibujo.extremos(self.ventana(r))[:1],
-                dice=f"Diez años de la tasa de Banxico, hoy en {num(r[-1][1])} %, y del tope de la Reserva Federal, hoy en {num(u[-1][1])} %."),
-                f"Tasa de cada banco central al cierre del mes, en %. {self.fuente('mx_tasa_objetivo', 'us_tasa_fed')}.")
+        nombres = ["Banxico", "Reserva Federal"]
+        lamina = dibujo.lamina([dict(datos=r), dict(datos=u)], alto=330, notas=dibujo.extremos(self.ventana(r))[:1], nombres=nombres,
+                               dice=f"Diez años de la tasa de Banxico, hoy en {num(r[-1][1])} %, y del tope de la Reserva Federal, hoy en {num(u[-1][1])} %.")
+        return (sitio.leyenda(nombres, "de-linea" in lamina) + lamina,
+                f"Tasa de cada banco central al cierre del mes, en %. La de la Reserva Federal es el tope de su rango. {self.fuente('mx_tasa_objetivo', 'us_tasa_fed')}.")
 
     def grande_dolar(self):
         m, h = self.d("usdmxn"), self.dolar_hoy
@@ -170,16 +172,24 @@ class Dibujos:
 SIGUE = dict(actividad=(("/produccion", "Industria, consumo e inversión"),), empleo=(("/estados", "Cómo está cada estado"),), precios=(("/camino", "Cuándo regresa a la meta"),), banxico=(("/junta", "Qué tasa pediría una regla"),),
              dolar=(("/serie/usdmxn", "El dólar en su historia"),), finanzas=(("/finanzas", "Ingresos, gasto y deuda desde 2000"),))
 
-# Qué hay en el detalle de cada parte: cómo se nombra en el botón que lo abre en el celular y con qué se reconoce. Lo que ese día no salió no se ofrece.
+# Qué hay en el detalle de cada parte: cómo se nombra en el botón que lo abre y con qué se reconoce. Lo que ese día no salió no se ofrece.
 DETALLE = dict(actividad=(("los sectores", 'class="mueven"'), ("el último mes", " en el mes."), ("la inversión", "La inversión ")), empleo=(("los informales", "personas informales de cada cien"), ("los puestos del IMSS", "en el IMSS")),
                precios=(("los productos", 'class="mueven"'), ("lo que se esperaba", "esperaba")), banxico=(("la votación", "La decisión fue unánime"), ("la votación", "votó por"), ("la votación", "votaron por"), ("la tasa real", "Tasa real"), ("la Reserva Federal", "Reserva Federal")),
                dolar=(("su gráfica", "<svg"),), finanzas=(("los ingresos", 'class="cuentas"'), ("el gasto", 'class="cuentas"'), ("los intereses", "Los intereses ")))
 
+A_LA_VISTA = ("los informales", "su gráfica")  # el dibujo pequeño de cada parte: en una pantalla grande sale sin abrir nada, así que ahí el botón no lo ofrece
+
 
 def _abre(parte, dentro):
-    """El botón del celular. No necesita JavaScript: la hoja de estilo esconde el detalle mientras está cerrado, y en una pantalla grande el detalle sale siempre."""
+    """El botón que abre el detalle. No necesita JavaScript: la hoja de estilo lo esconde mientras está cerrado, y al imprimir sale siempre."""
     hay = list(dict.fromkeys(nombre for nombre, marca in DETALLE.get(parte, ()) if marca in dentro)) or ["el detalle"] * bool(dentro)
-    return f'<details class="mas"><summary>Ver {carta._lista(hay)}</summary></details>' if hay else ""
+    grande = [x for x in hay if x not in A_LA_VISTA]
+    if not hay:
+        return ""
+    if grande == hay:
+        return f'<details class="mas"><summary>Ver {carta._lista(hay)}</summary></details>'
+    return (f'<details class="mas"><summary><span class="en-chico">Ver {carta._lista(hay)}</span><span class="en-grande">Ver {carta._lista(grande)}</span></summary></details>' if grande else
+            f'<details class="mas en-chico"><summary>Ver {carta._lista(hay)}</summary></details>')
 
 
 def _lectura(x, panel):
@@ -243,14 +253,16 @@ def pagina(panel, corte=None):
         return f'<h3 class="dice">{frase(x_)}</h3>' if x_ else ""
 
     dia, titulo, h1 = dt.date.fromisoformat(c["fecha"]), carta.llano(c["titular"]), x(c["titular"])
-    resumen = " ".join(frase(f) for f in c["resumen"])
+    cifras_5 = portada.cinco(c, panel)
+    # Las cinco cifras ya dicen lo que resume la Carta: el párrafo sale solo si ellas faltan. En el RSS, en la API y al compartir sale siempre.
+    resumen = "" if cifras_5 else f'<p class="entrada">{" ".join(frase(f) for f in c["resumen"])}</p>'
     grande = g.intenta("grande", c["tema"]) if c["puntos"] else None
     lamina = f'<figure class="grande">{grande[0]}<figcaption>{escape(grande[1])}</figcaption></figure>' if grande else ""
 
     def parte(p):
         """Su encabezado, el texto y la figura que lo explica. No se repite la oración que ya es título ni la gráfica que ya salió arriba en grande."""
         explica, chica = g.intenta("explica", p["id"]), None if grande and p["id"] == c["tema"] else g.intenta("chica", p["id"])
-        chica = None if explica and p["id"] in ("actividad", "precios") else chica
+        chica = None if explica and p["id"] == "precios" else chica  # la inflación ya tiene su figura: de dónde salen sus puntos
         junto = (explica or "") + (f'<figure class="chica">{chica[0]}<figcaption>{escape(chica[1])}</figcaption></figure>' if chica else "")
         encabeza, frases = cabeza(p), [f for f in p["frases"] if not f.get("ya") or not p["encabezado"]]
         texto, detalle = (" ".join(frase(f) for f in frases if ("detalle" in f) == cual) for cual in (False, True))
@@ -279,12 +291,12 @@ def pagina(panel, corte=None):
               '<a href="/acerca">Cómo se comprueba</a></p>\n') if c["vivo"] else ""
     pregunta_y_fechas = f'<div class="dos">{vigila}{pregunta}</div>' if vigila and pregunta else vigila + pregunta
     return sitio.marco(ruta="/" if c["vivo"] else f"/carta/{c['fecha']}", titulo=titulo, descripcion=carta.llano(" ".join(f["texto"] for f in c["resumen"])) or titulo, panel=panel, hojas=["hoy"], tipo="article", indexa=c["vivo"],
-                       sin=[i for i, _, _ in portada.CINCO] if c["vivo"] else (), cuerpo=f'''{que_es}<div class="abre"><div class="noticia"><p class="fecha">{DIAS[dia.weekday()]} {t.periodo(c["fecha"])}. {cuanto}. <em>En cursiva, lo que interpretamos.</em></p>
+                       tablero=[i for i, _, _ in portada.CINCO] if c["vivo"] else None, cuerpo=f'''{que_es}<div class="abre"><div class="noticia"><p class="fecha">{DIAS[dia.weekday()]} {t.periodo(c["fecha"])}. {cuanto}. <em>En cursiva, lo que interpretamos.</em></p>
 <h1>{h1}</h1>
-{aviso}<p class="entrada">{resumen}</p>{lamina}{_novedades(c, panel)}</div>{portada.cinco(c, panel)}</div>
+{aviso}{resumen}{lamina}{_novedades(c, panel)}</div>{cifras_5}</div>
 <div class="partes">{cuerpo}</div>
 {adelante}{pregunta_y_fechas}{_lectura(propia, panel) if propia else ""}{portada.puertas() if c["vivo"] else ""}
-<section class="pie"><details><summary>Cómo se lee la regla</summary><p>La línea junta los últimos diez años y la franja señala dónde cayeron ocho de cada diez datos. Sobre ella, la marca negra es el dato anterior y el punto, el último. El corchete, que aparece en la inflación, es el rango de Banxico, de 2 a 4 %. <a href="/temas">Todos los indicadores en su regla</a></p></details>
+<section class="pie"><details><summary>Cómo se lee la regla</summary><p>La línea junta los últimos diez años y la franja señala dónde cayeron ocho de cada diez datos, con sus dos límites escritos debajo. La marca negra es el dato anterior y el punto, el último. En la inflación, un recuadro con el rango de Banxico, de 2 a 4 %, ocupa el lugar de la franja, ya que con ese rango se compara. <a href="/temas">Todos los indicadores en su regla</a></p></details>
 <details><summary>De dónde sale cada una de las {len(cifras)} cifras</summary><div class="ancha"><table class="texto-tabla"><tbody>{tabla}</tbody></table></div></details>
 <details><summary>Cómo se escribe esta Carta</summary><p>La escriben reglas y no un modelo de lenguaje. Cada oración tiene una condición fija, y cada cifra se vuelve a leer de su fuente antes de publicarse, por lo que una oración que no coincide no sale. <a href="{sitio.REPO}/blob/main/docs/carta.md">Las reglas y sus umbrales</a> son públicos.</p></details>
 {f'<details><summary>Cartas de otros meses</summary><p class="otras">{" ".join(anteriores)}</p></details>' if anteriores else ""}</section>''')

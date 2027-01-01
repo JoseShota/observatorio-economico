@@ -145,12 +145,12 @@ def pagina(panel, elige={}):
     def fila(x, orden):
         s, a = x["serie"], x["ahora"]
         i, d, sin = s["id"], r.dec(s), r.sin_regla(s, a["datos"])
-        regla = r.tendencia(a["datos"], d) if sin else dibujo.regla(a["datos"], a["hoy"], [x["menos"], x["mas"]] if None not in (x["mas"], x["menos"]) and x["menos"] < x["mas"] else None, d)[0]
+        regla = dibujo.tendencia(a["datos"], d) if sin else dibujo.regla(a["datos"], a["hoy"], [x["menos"], x["mas"]] if None not in (x["mas"], x["menos"]) and x["menos"] < x["mas"] else None, d, nombre="rango que elegiste")[0]
         w = [v for _, v in r.ventana(a["datos"])]
         caja = lambda k, n, v: f'<label>{n}<input type="number" step="any" inputmode="decimal" id="{k}.{i}" name="{k}.{i}" value="{"" if v is None else f"{v:g}"}" placeholder="{num(dibujo.cuantil(w, .9 if k == "mas" else .1), min(d, 1)).replace(",", "").replace("−", "-")}"></label>'
         quita = direccion([y for y in L if y[0] != i])
         return (f'<li class="vigila{" cruzo" if x["lado"] else ""}"><div class="que"><h2><a href="/serie/{i}">{escape(r.corto(s))}</a></h2><small>{escape(r.cuando(s, a, panel))}</small></div>'
-                f'<b>{r.cifra(a["v"], s)}</b><span class="cambia">{dibujo.flecha(a["v"], a["antes"][1], d) if a["hoy"] is None else ""}</span>{regla}'
+                f'<b>{r.cifra(a["v"], s)}</b>{r.antes(s, a)}{regla}'
                 f'<div class="limites">{caja("mas", "Si pasa de", x["mas"])}{caja("menos", "Si baja de", x["menos"])}</div><a class="quita" href="{escape(quita)}" data-elige aria-label="Quitar {escape(r.corto(s))}">Quitar</a><p>{escape(frase(x))}</p></li>')
     feed = direccion(L, "/avisos.xml")
     return sitio.marco(RUTA, titulo(E), "Elige las series que quieres vigilar, ponles un límite y recibe un aviso cuando lo crucen.", panel=panel, hojas=["temas", "herramientas"], guion="tablero", consulta=direccion(L).removeprefix(RUTA) if propio else "", indexa=not propio, cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. Con el último dato de cada serie.</p>

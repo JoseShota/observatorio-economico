@@ -453,9 +453,9 @@
        "corte": "2026-11-30",
        "observado": null,
        "avance": {
-        "dias": 20,
-        "hasta": "2026-12-29",
-        "promedio": 19.8588
+        "dias": 22,
+        "hasta": "2026-12-31",
+        "promedio": 19.8735
        },
        "fallas": [
         0.039,
@@ -3754,7 +3754,7 @@
        "momento": "encuesta",
        "ronda": "2026-12",
        "periodo": "2026-Q4",
-       "corte": "2026-12-29",
+       "corte": "2026-12-31",
        "observado": null,
        "avance": null,
        "fallas": [

@@ -25,8 +25,7 @@ La portada contesta, en este orden, qué es esto, qué pasó, cómo está la eco
 |---|---|
 | Arriba de todo | Una línea que dice qué es el sitio, quién lo hace y cómo se comprueba. |
 | El titular | La noticia más fuerte, sea del tema que sea, con la gráfica grande de ese tema y diez años de historia. |
-| El resumen | Dos oraciones con la economía completa: el PIB y la desocupación en una; la inflación, la tasa y el dólar en la otra. |
-| La economía en cinco cifras | Crecimiento, desocupación, inflación, tasa de Banxico y dólar. Cada una con su periodo, su cambio, su regla de diez años (los cortes están en [`docs/diseno.md`](diseno.md)) y contra qué se compara. |
+| La economía en cinco cifras | Crecimiento, desocupación, inflación, tasa de Banxico y dólar. Cada una con su periodo, el dato anterior, su regla de diez años (los cortes están en [`docs/diseno.md`](diseno.md)) y contra qué se compara. |
 | Siete partes | Crecimiento, Empleo, Precios, El precio del dinero, El tipo de cambio, Finanzas públicas y Qué vigilar. |
 | Qué esperamos | Nuestros pronósticos junto a la encuesta de Banxico, con el error de los dos. |
 | Para pensar | Una pregunta que las reglas no contestan. |
@@ -36,7 +35,7 @@ La portada contesta, en este orden, qué es esto, qué pasó, cómo está la eco
 
 **Lo que se espera** de cada cifra sale del consenso guardado para ese dato. Si no hay, es lo que la encuesta de Banxico espera para el cierre del año; desde noviembre, para el del año siguiente. La desocupación lleva al lado la informalidad, porque sola engaña. En la Carta de otra fecha no se usa la encuesta, porque la guardada es la de hoy.
 
-**Cada parte** abre con un encabezado que la resume, dice lo esencial, sigue con el detalle y lleva al lado la figura que la explica. Lo esencial es qué pasó y lo que sostiene el encabezado; todo lo demás es detalle:
+**Cada parte** abre con un encabezado que la resume, dice lo esencial, guarda el detalle detrás de un botón y lleva la figura que la explica. Lo esencial es qué pasó y lo que sostiene el encabezado; todo lo demás es detalle:
 
 | Parte | Lo esencial | El detalle |
 |---|---|---|
@@ -47,7 +46,7 @@ La portada contesta, en este orden, qué es esto, qué pasó, cómo está la eco
 | El tipo de cambio | El precio, su cambio en tres meses y lo que cuestan cien dólares. | Su gráfica. |
 | Finanzas públicas | El déficit y la deuda. | El déficit sin intereses, los intereses, los ingresos y el gasto. |
 
-En una pantalla grande sale todo. **En el celular sale lo esencial**, y un botón abre el detalle y la figura de cada tema; su texto nombra lo que hay adentro ese día. Así la portada cabe en unas seis pantallas en vez de ocho. Funciona sin JavaScript, y en un navegador que no conoce la regla que lo esconde (`:has`) sale todo abierto. Cuando la noticia del día es la inflación, la figura que dice de dónde salen sus puntos queda a la vista. Una oración del detalle tiene que entenderse sola, porque se lee aparte de las esenciales.
+**Sale lo esencial**, y un botón abre el detalle de cada tema; su texto nombra lo que hay adentro ese día. En una pantalla grande los temas van en dos columnas, como en una primera plana, y el dibujo pequeño de cada uno está a la vista (`A_LA_VISTA`, en `app/carta_html.py`); en el celular también lo abre el botón. Hasta diciembre de 2026 la computadora enseñaba todo junto: 1,527 palabras y 206 cifras. Funciona sin JavaScript, y en un navegador que no conoce la regla que lo esconde (`:has`) sale todo abierto. Cuando la noticia del día es la inflación, la figura que dice de dónde salen sus puntos queda a la vista. Una oración del detalle tiene que entenderse sola, porque se lee aparte de las esenciales.
 
 Las figuras:
 
@@ -60,7 +59,7 @@ Las figuras:
 | El tipo de cambio | Los últimos dos años. |
 | Finanzas públicas | Ingresos, gasto, déficit y deuda contra un año antes, y diez años de déficit. |
 
-La portada no repite la oración que ya es encabezado ni la gráfica que ya salió en grande. El tablero que gira tampoco repite las cinco cifras.
+La portada no repite la oración que ya es encabezado ni la gráfica que ya salió en grande. El resumen de dos oraciones, con el PIB, la desocupación, la inflación, la tasa y el dólar, tampoco sale: es lo que dicen las cinco cifras. Se conserva en la API y al compartir, y sale en la portada solo si faltan ellas. El tablero que gira tampoco repite las cinco cifras.
 
 En un día sin cambios grandes no hay gráfica grande. Si en la semana no salió nada, la página lo dice y da la fecha del siguiente dato. Si las fuentes llevan más de dos días sin contestar, avisa de cuándo son las cifras.
 
@@ -128,7 +127,7 @@ Si las dos cifras publicadas son iguales, «se mantuvo». El cambio se calcula c
 **Qué vigilar**
 - «El alza será más general si la subyacente sigue subiendo» aparece cuando la inflación subió y la subyacente se movió menos de la mitad.
 - «Falta ver si baja del 4 %» aparece cuando la inflación bajó y sigue arriba del rango. Si no toca ninguna de las dos, el encabezado es la fecha del siguiente dato.
-- La tabla lleva las seis próximas fechas que mueven decisiones, una por dato, con lo que se espera de cada uno (`VIGILA`, en `app/portada.py`). Las demás están en `/agenda`.
+- La tabla lleva las cuatro próximas fechas que mueven decisiones, una por dato, con lo que se espera de cada uno (`VIGILA`, en `app/portada.py`). Las demás están en `/agenda`.
 
 **Qué esperamos**
 - El error es el promedio de los pronósticos rehechos con lo que se sabía en cada fecha, el nuestro y el de la encuesta en los mismos periodos. Se enseña también cuando la encuesta nos gana, como en el PIB.

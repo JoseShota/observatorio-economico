@@ -122,7 +122,7 @@ def pagina(q, panel):
     listas = "".join(f'<section class="recuadro"><h2>{t}</h2><ul class="hallados">{"".join(l[:40])}</ul>{f"<p class={chr(34)}ayuda{chr(34)}>Y {len(l) - 40} más.</p>" if len(l) > 40 else ""}</section>' for t, l in grupos.items())
     titulo = f"No encontré «{escape(q)}»" if not total else f"{total} resultado{'s' * (total > 1)} para «{escape(q)}»"
     nada = '<p class="entrada">Prueba con una palabra más corta o mira <a href="/consulta">todas las claves</a>.</p>' if not total else ""
-    lista = f'<section>{r.renglones(series, panel)}</section>' if series else ""
+    lista = f'<section>{r.renglones(series, panel, clave=True)}</section>' if series else ""
     return sitio.marco("/consulta", f"Buscar «{q}»", "Resultados del buscador.", f"<h1>{titulo}</h1>{nada}{lista}{listas}", panel=panel, hojas=["temas"], indexa=False)
 
 

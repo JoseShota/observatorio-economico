@@ -184,7 +184,8 @@
 {"fecha": "2027-10-07", "nombre": "Minuta de Banxico"},
 {"fecha": "2027-11-04", "nombre": "Decisión de Banxico"},
 {"fecha": "2027-11-17", "nombre": "Decisión de la Reserva Federal"},
-{"fecha": "2027-11-18", "nombre": "Minuta de Banxico"}
+{"fecha": "2027-11-18", "nombre": "Minuta de Banxico"},
+{"fecha": "2027-12-16", "nombre": "Decisión de Banxico"}
 ],
 "neutral":[
 {"desde": "2018-05-30", "de": 1.7, "a": 3.2, "fuente": "Banxico, Informe Trimestral de enero a marzo de 2018", "url": "https://www.banxico.org.mx/publicaciones-y-prensa/informes-trimestrales/{7E9CAB5E-DA3C-B3A8-7DB3-F517D6C69960}.pdf"},

@@ -1,5 +1,5 @@
 // Abre cada página en celular y en computadora y falla si algo no se puede leer:
-// un desborde a lo ancho, un texto con poco contraste o muy chico, un hueco como «undefined» o un error de JavaScript.
+// un desborde a lo ancho, un texto con poco contraste o muy chico, un hueco como «undefined», demasiadas letras o cifras distintas a la vez, o un error de JavaScript.
 //
 //     npm install --no-save playwright-core && node tests/pantallas.cjs     # usa el Chrome instalado
 //     node tests/pantallas.cjs --fotos carpeta                              # guarda además una imagen de cada una
@@ -9,7 +9,7 @@
 const {spawn} = require('child_process'), fs = require('fs');
 const {chromium} = (() => { try { return require('playwright-core'); } catch { return require('playwright'); } })();
 
-const PUERTO = 8123, SITIO = `http://127.0.0.1:${PUERTO}`, CONTRASTE = 4.5, GRANDE = 3, MINIMO = 13;
+const PUERTO = 8123, SITIO = `http://127.0.0.1:${PUERTO}`, CONTRASTE = 4.5, GRANDE = 3, MINIMO = 14, ESTILOS = 14, CIFRAS = 70;
 // tests/test_app.py comprueba que aquí estén todas las de app/paginas.py
 const TODAS = ['/', '/temas', '/precios', '/productos', '/tasas', '/produccion', '/empleo', '/estados', '/exterior', '/finanzas', '/bienestar', '/sectores', '/sectores?sector=hoteles&periodo=2020-Q2', '/serie/mx_balance', '/mundo', '/serie/mx_inflacion', '/serie/usdmxn', '/serie/mx_pobreza', '/estados?estado=ciudad-de-mexico&indicador=desocupacion', '/productos?producto=huevo&periodo=2026-11&horizonte=periodo', '/pronosticos', '/boletin', '/aprender', '/cuaderno', '/cuaderno/escribir', '/cuaderno/escribir?dato=mx_exportaciones', '/cuaderno/2026-11-30', '/datos', '/acerca', '/autor', '/carta/2020-06-30', '/no-existe'];
 TODAS.push('/pronosticos/dolar', '/pronosticos/dolar?precio=21', '/pronosticos/banxico', '/pronosticos/pib');
@@ -55,17 +55,38 @@ function revisa({CONTRASTE, GRANDE, MINIMO}) {
     if (hay < pide) fallas.push(`contraste de ${hay.toFixed(1)} a 1 en «${t.slice(0, 40)}»`);
     if (px < MINIMO) fallas.push(`letra de ${px} px en «${t.slice(0, 40)}»`);
   }
+  // dos letreros del mismo renglón, de la misma regla o de la misma gráfica, uno encima del otro
+  const cajas = e => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter(c => c.width > 1); };
+  for (const f of document.querySelectorAll('.lista :is(a, li:not(:has(a))), .renglon, .cinco li, .regla, .lienzo')) {
+    const hijos = [...f.children].filter(e => e.textContent.trim() && !e.matches('svg') && e.checkVisibility({opacityProperty: true, visibilityProperty: true})).map(e => [e.textContent.trim(), cajas(e)]);
+    for (const [i, [t, a]] of hijos.entries()) for (const [u, b] of hijos.slice(i + 1))
+      if (a.some(x => b.some(y => Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1.5 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 5))) fallas.push(`se enciman «${t.slice(0, 24)}» y «${u.slice(0, 24)}»`);
+  }
   if (!document.querySelector('h1')) fallas.push('no tiene título');
   return [...new Set(fallas)];
 }
 
-/** Una página mala a propósito: si la revisión no encuentra sus cinco fallas, no sirve de nada que las demás salgan limpias. */
+/** Lo que satura una página, según docs/diseno.md: demasiados estilos de letra (familia, tamaño, peso y cursiva) y demasiadas cifras antes de bajar. No cuentan los días de un calendario ni el tablero, que pasa de tres en tres. */
+function satura({ESTILOS, CIFRAS}) {
+  const main = document.querySelector('main'), estilos = new Set(), textos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let cifras = 0;
+  while (textos.nextNode()) {
+    const e = textos.currentNode.parentElement;
+    if (!textos.currentNode.data.trim() || e.closest('script, style, noscript, template, option, datalist, .hoja, .solari') || !e.checkVisibility({opacityProperty: true, visibilityProperty: true})) continue;
+    const s = getComputedStyle(e);
+    if (main.contains(e)) estilos.add([s.fontFamily.split(',')[0], s.fontSize, s.fontWeight, s.fontStyle].join(' '));
+    if (e.getBoundingClientRect().top + scrollY < innerHeight) cifras += (textos.currentNode.data.match(/\d[\d.,]*/g) || []).length;
+  }
+  return [estilos.size > ESTILOS && `satura: ${estilos.size} estilos de letra y el límite son ${ESTILOS}`, cifras > CIFRAS && `satura: ${cifras} cifras antes de bajar y el límite son ${CIFRAS}`].filter(Boolean);
+}
+
+/** Una página mala a propósito: si la revisión no encuentra sus seis fallas, no sirve de nada que las demás salgan limpias. */
 async function control(contexto) {
   const p = await contexto.newPage();
-  await p.setContent('<body style="background:#fff"><p style="width:3000px">ancho</p><p style="color:#aaa">pálido</p><p style="font-size:7px">chico</p><p>undefined</p>');
+  await p.setContent('<body style="background:#fff"><p style="width:3000px">ancho</p><p style="color:#aaa">pálido</p><p style="font-size:7px">chico</p><p>undefined</p><ul class="lista"><li><b style="position:absolute">uno</b><b style="position:absolute">dos</b></li></ul>');
   const fallas = (await p.evaluate(revisa, {CONTRASTE, GRANDE, MINIMO})).join('; ');
   await p.close();
-  for (const debe of ['se desborda', 'contraste de 2.3', 'letra de 7 px', 'hueco', 'no tiene título']) if (!fallas.includes(debe)) throw Error(`la revisión no detecta «${debe}»: ${fallas}`);
+  for (const debe of ['se desborda', 'contraste de 2.3', 'letra de 7 px', 'hueco', 'se enciman', 'no tiene título']) if (!fallas.includes(debe)) throw Error(`la revisión no detecta «${debe}»: ${fallas}`);
 }
 
 /** Una copia vieja sale al instante y luego se pone al día: si nada cambió corrige la hora, y si algo cambió avisa y espera a que la persona lo pida. */
@@ -119,21 +140,17 @@ async function tablero(navegador, {ancho}) {
   await p.close();
 }
 
-/** La portada enseña lo esencial de cada tema. En el celular, el botón abre su detalle; en una pantalla grande no hay botón y el detalle sale siempre. */
+/** La portada enseña lo esencial de cada tema y el botón abre su detalle. En una pantalla grande el dibujo pequeño de cada tema ya está a la vista; en el celular también espera. */
 async function detalle(navegador, {ancho}) {
   const p = await navegador.newPage({viewport: {width: ancho, height: 900}, reducedMotion: 'reduce'}), celular = ancho < 500;
   p.setDefaultTimeout(15000);
   await p.goto(SITIO);
   const mide = () => p.evaluate(() => { const ve = q => [...document.querySelectorAll(q)].filter(e => e.checkVisibility()).length; return {botones: ve('.mas summary'), detalles: ve('.detalle'), figuras: ve('.lado table, .lado svg'), alto: document.documentElement.scrollHeight}; });
   const antes = await mide();
-  if (!celular) {
-    if (antes.botones || antes.detalles < 6 || antes.figuras < 6) throw Error(`en una pantalla grande falta el detalle: ${JSON.stringify(antes)}`);
-    return p.close();
-  }
-  if (antes.botones < 7 || antes.detalles || antes.figuras) throw Error(`en el celular el detalle no sale cerrado: ${JSON.stringify(antes)}`);
-  for (const boton of await p.locator('.mas summary').all()) await boton.click();
+  if (antes.botones < (celular ? 7 : 6) || antes.detalles || (celular ? antes.figuras : antes.figuras < 4)) throw Error(`el detalle no sale cerrado: ${JSON.stringify(antes)}`);
+  for (const boton of await p.locator('.mas summary').all()) if (await boton.isVisible()) await boton.click();
   const luego = await mide(), fallas = await p.evaluate(revisa, {CONTRASTE, GRANDE, MINIMO});
-  if (luego.detalles < 6 || luego.figuras < 6 || luego.alto < antes.alto + 1000) throw Error(`el botón no abre el detalle: ${JSON.stringify([antes, luego])}`);
+  if (luego.detalles < 6 || luego.figuras < 6 || luego.alto < antes.alto + (celular ? 1000 : 400)) throw Error(`el botón no abre el detalle: ${JSON.stringify([antes, luego])}`);
   if (fallas.length) throw Error(`la portada abierta: ${fallas.join('; ')}`);
   await p.close();
 }
@@ -155,7 +172,7 @@ async function abre(contexto, ruta, {ancho}) {
     await p.goto(SITIO + ruta, {waitUntil: 'networkidle'});
     await p.evaluate(() => document.fonts.ready);
     if (carpeta) await p.screenshot({path: `${carpeta}/${ruta.replace(/[^\w-]+/g, '') || 'hoy'}-${ancho}.png`, fullPage: true});
-    return [...errores, ...await p.evaluate(revisa, {CONTRASTE, GRANDE, MINIMO})];
+    return [...errores, ...await p.evaluate(revisa, {CONTRASTE, GRANDE, MINIMO}), ...await p.evaluate(satura, {ESTILOS, CIFRAS})];
   } catch (e) {
     return [...errores, e.message.split('\n')[0]];
   } finally { await p.close(); }

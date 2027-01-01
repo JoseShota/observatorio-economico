@@ -251,7 +251,7 @@ def test_titulo_de_un_sector_y_de_los_tres_grupos(X):
 # ---------------------------------------------------------------- la página, la API y la imagen
 def test_la_pagina_de_sectores(api, X):
     x = api.get("/sectores").text
-    assert "De los 20 sectores, crecieron 16" in llano(x) and x.count("data-elige aria-current") == 1 and x.count('class="riel"') == 21
+    assert "De los 20 sectores, crecieron 16" in llano(x) and x.count("data-elige aria-current") == 1 and x.count('class="riel"') == 21 + 2  # los dos encabezados
     assert re.search(r"<h1>(.*?)</h1>", x)[1].replace(h.N, " ") == "El comercio al por mayor pone 1.2 de los 3.3 puntos que creció el PIB"
     x = llano(api.get("/sectores?sector=hoteles&periodo=2020-Q2").text)
     assert "Los hoteles y restaurantes producen 65.9 % menos que un año antes" in x and "Un año antes pesaba 2.5 % del PIB." in x and "Segundo trimestre de 2020, contra el mismo trimestre de 2019" in x

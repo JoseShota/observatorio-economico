@@ -1,7 +1,17 @@
-// Lo del encabezado: el tablero de salidas, la tecla / para ir al buscador y el aviso de que ya hay una versión más reciente.
+// Lo del encabezado: el parpadeo del ojo, el tablero de salidas, la tecla / para ir al buscador y el aviso de que ya hay una versión más reciente.
 import {$} from './util.js';
 
 const raiz = document.documentElement;
+
+// ---------- el ojo parpadea cada quince segundos
+// El parpadeo está en base.css y aquí solo vuelve a empezar: como animación sin fin, el navegador trabajaría sesenta veces por segundo aunque nada se moviera.
+const parpado = $('.parpado');
+setInterval(() => {
+  if (document.hidden || parpado.closest('a').matches(':hover')) return;
+  parpado.style.animation = 'none';
+  parpado.getBoundingClientRect(); // sin leer algo en medio, el navegador junta los dos cambios y no ve ninguno
+  parpado.style.animation = '';
+}, 15000);
 
 // ---------- el tablero de salidas
 // La lista que escribió el servidor se cambia por los renglones que quepan, con una ficha por letra. Cada siete segundos pasan los siguientes: cada ficha gira por unas

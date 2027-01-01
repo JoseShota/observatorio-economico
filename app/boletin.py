@@ -238,11 +238,13 @@ def cuerpo(e, vigente=(), rss=False):
     def hecho(n, h):
         puntos = [("La sorpresa.", "sorpresa"), ("Para Banxico.", "banxico")]
         con_titulo = lambda l: "".join(f"<p><b>{a}</b> {x(h[k])}</p>" for a, k in l)
+        # las cinco preguntas del primer tema, que es la noticia del mes, salen abiertas; en los demás las abre quien las quiera
+        abre, cierra = ("", "") if rss else (f'<details class="cinco"{" open" if n == 1 else ""}><summary>Las cinco preguntas</summary>', "</details>")
         return (f'<section class="tema" id="tema-{n}"><h2>{x(h["titulo"])}</h2><div class="relato"><p>{x(h["texto"])}</p></div>{grafica(h["grafica"], 330 if n == 1 else 290)}'
-                f'<div class="implica">{con_titulo(puntos)}</div><div class="preguntas">{con_titulo([(b, a) for a, b in PREGUNTAS])}</div></section>')
+                f'<div class="implica">{con_titulo(puntos)}</div>{abre}<div class="preguntas">{con_titulo([(b, a) for a, b in PREGUNTAS])}</div>{cierra}</section>')
 
     esp, con = e["esperado"], e["concepto"]
-    h = [f'<p class="fecha">Boletín de {periodo(e["edicion"])}. Datos al {periodo(e["cierre"])}. Lectura de {minutos(e)}.{"" if rss else " Cada cifra subrayada lleva a su origen."}</p><h1>{x(e["titulo"])}</h1><p class="entrada">{x(e["entrada"])}</p>']
+    h = [f'<p class="fecha">Boletín de {periodo(e["edicion"])}. Datos al {periodo(e["cierre"])}. Lectura de {minutos(e)}.{"" if rss else " Cada cifra lleva a su origen."}</p><h1>{x(e["titulo"])}</h1><p class="entrada">{x(e["entrada"])}</p>']
     if vigente:
         h.append('<div class="aviso">Después de que se publicó esta edición, la fuente corrigió algunas cifras: ' + "; ".join(f'{escape(c["descripcion"])}, decía {escape(c["escrito"])} y hoy es {escape(c["ahora"])}' for c in vigente) + ".</div>")
     if e.get("puntos"):

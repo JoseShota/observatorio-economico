@@ -17,9 +17,44 @@ const TRAZO = [['var(--trazo)', 2.1], ['var(--gris)', 1.7, '4 3'], ['var(--terce
 const trazo = ([c, w, d]) => `stroke="${c}" stroke-width="${w}"${d ? ` stroke-dasharray="${d}"` : ''}`;
 const muestra = l => `<svg viewBox="0 0 22 8" aria-hidden="true"><path d="M0 4H22" ${trazo(l)}/></svg>`;
 
+const ANCHO = 288, LETRA = 7.4, PAREJA = 40; // lo que mide una gráfica en un celular de 380, lo que ocupa una letra y lo más que sube o baja la línea junto a su nombre
+
+/** Lo más alto y lo más bajo por donde pasa una línea [[x, y]] entre a y b, o null si no pasa. */
+function entre(d, a, b) {
+  const ys = d.filter(([x]) => a <= x && x <= b).map(o => o[1]);
+  for (let i = 1; i < d.length; i++) for (const c of [a, b]) { const [[x0, y0], [x1, y1]] = [d[i - 1], d[i]]; if (x0 < c && c < x1) ys.push(y0 + (y1 - y0) * (c - x0) / (x1 - x0)); }
+  return ys.length ? [Math.min(...ys), Math.max(...ys)] : null;
+}
+
+/** Dónde va el nombre de cada línea, o null si alguno no cabe. Es la cuenta de `nombra`, en app/dibujo.py, para que al cambiar un dibujo por otro nada se mueva; tests/test_app.py compara las dos. */
+export function nombra(lineas, nombres, alto, ocupado = []) {
+  const cajas = [...ocupado], lugares = [];
+  for (const [i, d] of lineas.entries()) {
+    const w = nombres[i].length * LETRA + 6;
+    let mejor = null;
+    for (let k = 0; w < ANCHO - 8 && k <= Math.trunc((ANCHO - w - 8) / 6); k++) {
+      const x0 = 4 + k * 6, suya = entre(d, x0, x0 + w);
+      if (!suya || suya[1] - suya[0] > PAREJA) continue;
+      for (const abajo of [false, true]) {
+        const y0 = abajo ? suya[1] + 5 : suya[0] - 20;
+        if (y0 < 2 || y0 + 15 > alto - 2 || cajas.some(c => x0 < c[2] && x0 + w > c[0] && y0 < c[3] && y0 + 15 > c[1])) continue;
+        const libre = Math.min(40, ...lineas.filter((_, j) => j !== i).map(z => entre(z, x0, x0 + w)).filter(Boolean).map(o => Math.max(o[0] - y0 - 15, y0 - o[1])));
+        const puntos = libre - .8 * (suya[1] - suya[0]) + 4 * x0 / ANCHO;
+        if (libre >= 8 && (!mejor || puntos > mejor[0] + 1e-6)) mejor = [puntos, x0, y0, abajo ? suya[1] : suya[0], abajo];
+      }
+    }
+    if (!mejor) return null;
+    const [, x0, y0, y, abajo] = mejor;
+    cajas.push([x0, y0, x0 + w, y0 + 15]);
+    lugares.push([x0 + w / 2, y, abajo]);
+  }
+  return lugares;
+}
+
 /** series: [{nombre, corto, unidad, dec, frec, datos, color}]. opts: alto, anios, desde, hasta, refs, banda (horizontal) y su nombre, franja ([[periodo, bajo, alto]]),
-    notas ([{p, v, t}], letreros sobre un punto) y marca ({p, v}: un último dato más nuevo que la serie principal, como la quincena después del mes). */
-export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity, hasta = Infinity, refs = [], banda, nombre, franja = [], notas = [], marca} = {}) {
+    notas ([{p, v, t}], letreros sobre un punto) y marca ({p, v}: un último dato más nuevo que la serie principal, como la quincena después del mes).
+    Con `alNombrar`, el nombre de cada línea se escribe junto a ella, y la función recibe si cupieron todos: si no, hace falta la leyenda. */
+export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity, hasta = Infinity, refs = [], banda, nombre, franja = [], notas = [], marca, alNombrar} = {}) {
   if (marca) marca = {...marca, x: pos(marca.p)};
   const ser = series.map((s, i) => ({...s, linea: s.color ? [s.color, 2.2] : TRAZO[i % TRAZO.length]})).map(s => ({...s, color: s.linea[0]}));
   const tope = Math.max(...ser.map(s => pos(fin(s)[0])));
@@ -52,12 +87,12 @@ export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity
     if (banda) h += `<rect x="${izq}" width="${W - izq - der}" y="${Y(banda[1])}" height="${Y(banda[0]) - Y(banda[1])}" fill="var(--banda)" opacity=".8"/>`;
     if (cinta.length) h += `<path class="cinta" d="M${[...cinta.map(o => [o[0], o[2]]), ...cinta.map(o => [o[0], o[1]]).reverse()].map(([x, v]) => `${X(x).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}Z"/>`;
     h += tk.map(v => `<line x1="${izq}" x2="${W - der}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--linea)" stroke-dasharray="1 2"/>` + (altos.every(f => Math.abs(f.y - Y(v)) > 17) ? `<text x="${W - der + 8}" y="${Y(v) + 5}">${num(v, dt)}</text>` : '')).join('');
-    const cada = [1, 2, 5, 10].find(k => (b - a) / k * 52 < W - izq) || 10;
+    const cada = [1, 2, 5, 10].find(k => (b - a) / k * (W > 500 ? 90 : 52) < W - izq) || 10;
     for (let y = Math.ceil(a / cada) * cada; y <= b; y += cada)
       if (X(y) > izq + 14 && X(y) < W - 22) h += `<line x1="${X(y)}" x2="${X(y)}" y1="7" y2="${alto - 26}" stroke="var(--linea)" stroke-dasharray="1 3"/><text x="${X(y)}" y="${alto - 7}" text-anchor="middle">${y}</text>`;
     h += refs.map(r => `<line x1="${izq}" x2="${W - der}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="var(--gris)"/>` + (r.t ? `<text x="${izq + 6}" y="${Y(r.v) + 16}" ${halo}>${esc(r.t)}</text>` : '')).join('');
-    if (banda && nombre) { // del lado donde la línea pasa más lejos
-      const menor = lado => Math.min(...ser[0].d.filter(o => lado((o[0] - a) / (b - a))).map(o => o[1])), alFinal = menor(x => x > .55) > menor(x => x < .45);
+    const menor = lado => Math.min(...ser[0].d.filter(o => lado((o[0] - a) / (b - a))).map(o => o[1])), alFinal = menor(x => x > .55) > menor(x => x < .45); // del lado donde la línea pasa más lejos
+    if (banda && nombre) {
       h += `<text x="${alFinal ? W - der - 6 : izq + 6}" y="${Y(banda[0]) - 7}"${alFinal ? ' text-anchor="end"' : ''}>${esc(nombre)}</text>`;
     }
     for (const s of [...ser].reverse()) {
@@ -70,6 +105,15 @@ export function grafica(caja, series, {alto = 230, anios = 99, desde = -Infinity
     h += altos.map(f => `<circle cx="${X(f.x)}" cy="${Y(f.v)}" r="${f.i ? 3.5 : 5}" fill="${f.i ? ser[f.i].color : 'var(--hoy)'}" stroke="var(--fondo)" stroke-width="1.5"/>`
       + (f.i ? '' : `<rect data-fondo x="${W - der + 1}" y="${f.y - 12}" width="${der - 6}" height="24" fill="var(--hoy)"/>`) + `<text class="u${f.i}" x="${W - der + 8}" y="${f.y + 5}">${f.t}</text>`).join('');
     h += notas.map(n => ({...n, x: pos(n.p)})).filter(n => n.x >= a && X(n.x) < W - der - 40).map(n => `<text class="v" x="${Math.max(X(n.x), izq + n.t.length * 3.6)}" y="${Y(n.v) + (n.abajo ? 20 : -9)}" text-anchor="middle" ${halo}>${esc(n.t)}</text>`).join('');
+    if (alNombrar && ser.length > 1) { // en la pantalla más angosta, para que el nombre quede en el mismo lugar que en el dibujo del servidor
+      const chico = alNombrar.alto * .68 - 33, largo = W - izq - der, x100 = x => (X(x) - izq) / largo * ANCHO, y100 = v => (Y(v) - 7) / (alto - 33) * chico;
+      const caja = (x, y, n) => [x, y, x + n * LETRA, y + 15], fila = ser.map(s => s.corto || s.nombre);
+      const ocupado = [...notas.map(n => ({...n, x: pos(n.p)})).filter(n => n.x >= a && (n.x - a) / (b - a) < .84).map(n => caja(Math.max(x100(n.x), .14 * ANCHO) - n.t.length * LETRA / 2, y100(n.v) + (n.abajo ? 8 : -24), n.t.length)),
+        ...refs.filter(r => r.t).map(r => caja(8, y100(r.v) - 20, r.t.length)), ...(banda && nombre ? [caja(alFinal ? ANCHO - 8 - nombre.length * LETRA : 8, y100(banda[0]) - 20, nombre.length)] : [])];
+      const lugares = nombra(ser.map(s => s.d.map(o => [x100(o[0]), y100(o[1])])), fila, chico, ocupado);
+      h += (lugares || []).map(([x, y, abajo], i) => `<text class="n" x="${izq + x / ANCHO * largo}" y="${7 + y / chico * (alto - 33) + (abajo ? 17 : -8)}" text-anchor="middle" ${halo}>${esc(fila[i])}</text>`).join('');
+      alNombrar.avisa(!!lugares);
+    }
     svg.innerHTML = h + `<line class="cx" y1="8" y2="${alto - 26}" stroke="var(--gris)" visibility="hidden"/>`;
   }
 

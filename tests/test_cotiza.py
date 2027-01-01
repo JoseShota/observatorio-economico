@@ -60,12 +60,27 @@ def test_el_tablero_de_salidas(copia):
     assert "usdmxn" not in h and "/serie/mx_inflacion" in h  # sin una serie, ese dato no pasa y los demás sí
 
 
+def test_el_parpado_cierra_el_ojo():
+    assert len(marca.PASOS) == 4 and all({len(x) for x in p} == {36} and len(p) == 19 for p in marca.PASOS)
+    ve = [sum(x.count(c) for x in p for c in "WIMJPH") for p in marca.PASOS[:3]]
+    assert ve == sorted(ve, reverse=True) and len(set(ve)) == 3  # cada dibujo deja ver menos
+    assert not set("".join(marca.CERRADO)) & set("WMJPH")  # cerrado no se ve nada del ojo
+    # cada paso corre la tira un dibujo completo, y quien pidió menos movimiento lo ve siempre abierto
+    hoja = (RAIZ / "web/css/base.css").read_text(encoding="utf-8")
+    cuadros = [re.search(rf"@keyframes {n}\{{(.*?\}})\}}", hoja)[1] for n in ("parpadea", "vuelve")]
+    assert cuadros[0] == cuadros[1] and cuadros[0].endswith("to{transform:none}")
+    assert {int(x) for x in re.findall(r"translateX\((-?\d+)px\)", cuadros[0])} == {-36, -72, -108}
+    assert "animation:none!important" in re.search(r"@media\(prefers-reduced-motion:reduce\)(.*)", hoja)[1]
+
+
 def test_el_ojo_es_el_mismo_en_todas_partes():
     assert (RAIZ / "web/img/marca.svg").read_text(encoding="utf-8") == marca.icono()
-    assert {len(x) for x in marca.OJO} == {20} and {len(x) for x in marca.CHICO} == {16}
+    assert {len(x) for x in marca.OJO} == {36} and {len(x) for x in marca.CHICO} == {16}
     hoja = (RAIZ / "web/css/base.css").read_text(encoding="utf-8")
     color = dict(re.findall(r"--([\w-]+):(#\w+)", hoja))
-    assert [marca.COLOR[x] for x in "KWIJ"] == [color[x] for x in ("tinta", "papel", "iris", "iris-claro")]
+    assert [marca.COLOR[x] for x in "KWHIMJBVFCL"] == [color[x] for x in ("tinta", "papel", "papel", "iris-hondo", "iris", "iris-claro", "banda", "suave", "fondo", "media", "filete")]
+    pintados = dict(re.findall(r"\.o([A-Z])\b[^{]*\{fill:([^}]+)\}", hoja.replace(".oW,.oH{fill:var(--papel)}", ".oW{fill:var(--papel)}.oH{fill:var(--papel)}")))
+    assert set(pintados) == set(marca.COLOR) and pintados["P"] == marca.COLOR["P"]
     assert (compartir.FONDO, compartir.SUAVE, compartir.TINTA, compartir.GRIS, compartir.BANDA, compartir.HOY, compartir.MARINO) == tuple(color[x] for x in ("fondo", "suave", "tinta", "gris", "banda", "hoy", "marino"))
     assert "light-dark" not in "".join(p.read_text(encoding="utf-8") for p in (RAIZ / "web/css").glob("*.css"))  # un solo diseño
 

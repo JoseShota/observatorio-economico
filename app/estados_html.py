@@ -78,5 +78,5 @@ def pagina(panel, elige={}):
 <dl class="lectura">{f'<div><dt>Qué mide</dt><dd>{escape(ind["mide"])}</dd></div><div><dt>Cómo se lee</dt><dd>{escape(ind["lee"])}</dd></div>'}</dl></div>
 <section><h2>De {num(orden[-1][k][n], d)}{N}% en {escape(orden[-1]["nombre"])} a {num(tope, d)}{N}% en {escape(orden[0]["nombre"])}</h2>
 <p class="ayuda">La línea vertical es la tasa nacional, {num(w, d)}{N}%.{" La última columna es el cambio en un año, en puntos." if antes is not None else ""}</p>
-<ol class="lista de-estados">{"".join(map(fila, orden))}</ol></section></div>
+<ol class="lista de-estados">{sitio.titulos("Estado", "Tasa", *["Cambio"] * (antes is not None))}{"".join(map(fila, orden))}</ol></section></div>
 <p class="cierre">Calculado aquí con <a href="{escape(E["url"])}">{escape(E["fuente"])}</a>. <a href="/api/estados?formato=csv" download="estados.csv">Descargar los 32 estados en CSV</a>.</p>''')

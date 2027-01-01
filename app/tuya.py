@@ -170,7 +170,7 @@ def pagina(panel, elige={}):
 <p class="ayuda antes-de-mandos">Empieza con un hogar que se parezca al tuyo y luego cambia los números por lo que gastas al mes, en pesos.</p>
 {perfiles}
 {k.forma(f'<div class="campos">{campos}</div>', nombre="Lo que gastas al mes", boton="Calcular mi inflación")}
-<div class="par"><section><h2>Cuánto más pagas al mes por lo mismo</h2><p class="ayuda">Pesos más que hace un año y cuánto subió el precio de cada rubro.</p><ul class="lista de-gastos">{filas}</ul></section>
+<div class="par"><section><h2>Cuánto más pagas al mes por lo mismo</h2><p class="ayuda">Pesos más que hace un año y cuánto subió el precio de cada rubro.</p><ul class="lista de-gastos">{sitio.titulos("Rubro", "Pesos", "Precio")}{filas}</ul></section>
 <section><h2>{escape(titulo_deciles(d))}</h2><p class="ayuda">Inflación anual de los hogares, ordenados por ingreso en diez grupos del mismo tamaño. La línea vertical es la general, {num(general)}{N}%.</p>
 <ol class="lista de-diez">{deciles}</ol>
 <p class="explica">{escape(por_que(d, P))}</p><p class="ayuda">{atras}</p></section></div>
