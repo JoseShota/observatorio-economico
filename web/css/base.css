@@ -15,7 +15,7 @@
 @font-face{font-family:Signos;src:url(/letra/Signos-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{color-scheme:light;
   --fondo:#f0e6d2;--papel:#faf5ea;--suave:#e6d9bf;--banda:#d6c49d;--media:#a98f5c;--barra:#c9b588;--linea:#c3b38f;--filete:#8b7a56;--tecla:#ddcfb0;--filo-claro:#fdf9ef;--filo-oscuro:#8b7a56;
-  --tinta:#1e1912;--fuerte:#1e1912;--gris:#5a4f3f;--marino:#1f3557;--iris:#7a4a22;--iris-claro:#c0935a;--sobre:#faf5ea;--rotulo-tinta:#7a1c28;--enlace:#1b3d8c;
+  --tinta:#1e1912;--fuerte:#1e1912;--gris:#5a4f3f;--marino:#1f3557;--iris:#7a4a22;--iris-hondo:#522f14;--iris-claro:#c0935a;--sobre:#faf5ea;--rotulo-tinta:#7a1c28;--enlace:#1b3d8c;
   --trazo:#1f3f73;--hoy:#006b33;--sobre-hoy:#fff;--tercera:#a2460c;--cuarta:#4d7f93;--ocre:var(--tercera);--azul:var(--cuarta);
   --titulo:"Old Standard",Signos,"Times New Roman",Times,serif;--texto:Gelasio,Signos,Georgia,serif;--rotulo:"Libre Franklin",Signos,"Franklin Gothic Medium",Arial,sans-serif;--maquina:Cousine,"Courier New",monospace;--cifras:var(--rotulo);--nombre:38px;
   /* los únicos tamaños de letra: nota (lo secundario), dato (tablas y nombres), texto, entrada, título chico y grande, cifra que manda y titular. En el celular cambian al final de esta hoja. Donde se teclea (campo) no baja de 16, porque con menos el teléfono acerca la página */
@@ -39,8 +39,11 @@ header,.submenu,footer{font-family:var(--rotulo)}
 .franja-alta{background:var(--marino);color:var(--sobre);font-size:var(--t-nota)}.franja-alta a{color:inherit}.franja-alta>div{display:flex;justify-content:space-between;align-items:center;gap:4px 20px;min-height:30px}
 .cabeza{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 32px;padding-block:16px 12px}
 .nombre{display:flex;align-items:center;gap:12px;font:700 var(--nombre)/1 var(--titulo);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}.nombre,.nombre:hover{color:var(--fuerte)}
-.marca{width:60px;height:auto;flex:none}.oK{fill:var(--tinta)}.oW,.oH{fill:var(--papel)}.oI{fill:var(--iris)}.oJ{fill:var(--iris-claro)}.oP{fill:#0d0b08}
-@media(hover:hover){.nombre:hover .marca{animation:parpadea .28s steps(3) 2 alternate}}@keyframes parpadea{to{transform:scaleY(.14)}}
+.marca{width:72px;height:auto;flex:none;overflow:visible}.oK{fill:var(--tinta)}.oW,.oH{fill:var(--papel)}.oI{fill:var(--iris-hondo)}.oM{fill:var(--iris)}.oJ{fill:var(--iris-claro)}.oP{fill:#0d0b08}.oB{fill:var(--banda)}.oV{fill:var(--suave)}.oC{fill:var(--media)}.oL{fill:var(--filete)}
+/* el párpado baja y sube en seis pasos: dos veces al abrir una página y otra al pasar el cursor. Cada paso corre la tira 24 cuadros (ver app/marca.py) */
+.parpado{animation:parpadea 2.4s .9s 2 step-end}@media(hover:hover){.nombre:hover .parpado{animation:vuelve 2.4s step-end}}
+@keyframes parpadea{0%,11%{transform:translateX(-24px)}2%,8.5%{transform:translateX(-48px)}4%{transform:translateX(-72px)}14%,to{transform:none}}
+@keyframes vuelve{0%,11%{transform:translateX(-24px)}2%,8.5%{transform:translateX(-48px)}4%{transform:translateX(-72px)}14%,to{transform:none}}
 .consulta{font-size:var(--t-nota)}.consulta label{display:block;font-weight:700;margin-bottom:3px}.consulta div{display:flex;gap:4px}.consulta input{width:210px;min-width:0;min-height:32px;padding:2px 7px;font:var(--t-campo) var(--maquina)}.consulta .boton{min-height:32px;font-size:var(--t-nota)}
 .menu{display:flex;margin-inline:max(24px,calc(50% - 522px));border:solid var(--marino);border-width:1px 0}
 .menu a{flex:1 1 auto;padding:7px 10px;background:var(--marino);color:var(--sobre);font-size:var(--t-dato);font-weight:700;text-align:center;text-decoration:none;white-space:nowrap;border-left:1px solid #7d8aa0}.menu a:first-child{border-left:0}
@@ -153,13 +156,13 @@ label.elige{display:flex;align-items:center;gap:9px;font:700 var(--t-nota) var(-
 details{border-top:1px solid var(--linea)}details:last-of-type{border-bottom:1px solid var(--linea)}summary{cursor:pointer;padding:8px 0;font:700 var(--t-dato)/1.35 var(--rotulo);color:var(--enlace)}details>*:not(summary){margin-bottom:14px}
 
 @media(max-width:820px){
-  :root{--nombre:20px;--t-dato:15px;--t-texto:17px;--t-entrada:18px;--t-menor:20px;--t-mayor:22px;--t-grande:30px;--t-portada:30px}
+  :root{--nombre:min(20px,calc((100vw - 90px)/15));--t-dato:15px;--t-texto:17px;--t-entrada:18px;--t-menor:20px;--t-mayor:22px;--t-grande:30px;--t-portada:30px}
   body{display:flex;flex-direction:column}main{width:100%;min-width:0}
   .submenu{order:1;border-top:1px solid var(--linea);padding-block:6px}footer{order:2}.submenu a{padding-block:8px}
   .franja-alta>div,.cabeza,main,.submenu>div,footer>div{padding-inline:16px}
   .franja-alta>div{min-height:32px}.franja-alta .mas-ancho{display:none}
   .cabeza{padding-block:10px 8px}.cabeza .consulta{display:none}footer .consulta{display:block}.consulta input{flex:1}.consulta :is(input,.boton){min-height:44px}
-  .nombre{gap:8px}.marca{width:40px}
+  .nombre{gap:8px}.marca{width:48px}
   .menu{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.menu a{padding:9px 2px;font-size:var(--t-nota);letter-spacing:-.01em}.menu a:nth-child(4n+1){border-left:0}.menu a:nth-child(n+5){border-top:1px solid #7d8aa0}
   .solari{--ficha:min(12px,calc((100vw - 58px)/27))}.solari>div{gap:0 8px;padding:6px 9px;justify-content:space-between}
   main{padding-block:14px 44px}.fecha+h1{margin-top:5px}.entrada{margin-top:9px}

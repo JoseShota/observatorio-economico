@@ -73,7 +73,11 @@ Es la tira de los últimos datos y sale solo en la portada. En las demás págin
 
 ### El logotipo
 
-Un ojo dibujado con cuadros, como los íconos de las primeras computadoras. El iris es castaño con un anillo beige. Está en `app/marca.py`, una letra por cuadro; de ahí salen el del encabezado, el ícono de la pestaña y el de las imágenes al compartir.
+Un ojo dibujado con cuadros, como los íconos de las primeras computadoras. El iris es castaño, oscuro en el aro y claro abajo, y el párpado le deja una sombra. Está en `app/marca.py`, una letra por cuadro; de ahí salen el del encabezado, el ícono de la pestaña y el de las imágenes al compartir.
+
+Mide 24 cuadros de ancho, que en el encabezado son de 3 píxeles en una computadora y de 2 en un celular. Siempre son píxeles enteros: con una medida intermedia unos cuadros salen más anchos que otros.
+
+Parpadea dos veces al abrir una página y otra al pasar el cursor por el nombre. El párpado tiene tres dibujos, `PARPADO`, que se ponen encima del ojo abierto: baja, baja más y cierra, y luego regresa. Van en una tira que `parpadea`, en `base.css`, corre de uno en uno, sin JavaScript. A los cuatro segundos se queda quieto, porque lo que se mueve junto a un texto distrae de leerlo, y no se mueve si el equipo pide menos movimiento.
 
 ## Una página, por dentro
 
