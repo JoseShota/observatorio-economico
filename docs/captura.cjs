@@ -14,6 +14,7 @@ const SITIO = 'http://127.0.0.1:8125';
     await p.goto(SITIO, {waitUntil: 'networkidle'});
     await p.evaluate(() => document.fonts.ready);
     await p.locator('.pantalla a').first().waitFor();
+    await p.evaluate(() => document.querySelector('.parpado').getAnimations().forEach(x => x.cancel()));  // con el ojo abierto
     await p.screenshot({path: path.join(__dirname, 'portada.png')});
     await navegador.close();
   } finally { servidor.kill(); }
