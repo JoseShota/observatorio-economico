@@ -41,7 +41,7 @@ ${[...grupos].map(([g, l]) => `<details><summary>${esc(g)}</summary>${l.map(pon)
     f.inert = true;
     conClave(resultado, () => pide('/api/cuaderno/boletin/aprueba', manda()), x => {
       anota(null);
-      caja.innerHTML = `<p><b>Publicada.</b> La edición de ${esc(b.nombre)} sale en <a href="/boletin/${esc(b.edicion)}">su página</a> en unos dos minutos. <a href="${esc(x.enlace)}" target="_blank" rel="noopener">Ver el cambio</a></p>`;
+      caja.innerHTML = `<p><b>Publicada.</b> La edición de ${esc(b.nombre)} sale en <a href="/boletin/${esc(b.edicion)}">su página</a> en unos dos minutos. <a href="${esc(x.enlace)}" target="_blank" rel="noopener">Ver el cambio</a></p>${x.correo ? `<p>Su correo quedó como borrador en Buttondown y nadie lo ha recibido. Cuando la página ya esté en línea, <a href="${esc(x.correo)}" target="_blank" rel="noopener">revísalo y envíalo</a>.</p>` : x.correo === '' ? `<p class="aviso">Buttondown no aceptó el borrador del correo. <a href="/api/boletin/${esc(b.edicion)}/correo">Aquí estará el texto</a> para copiarlo.</p>` : ''}`;
     }, {espera: 'Publicando. Tarda unos segundos…'}).then(() => { f.inert = false; seguro(false); });
   });
 }

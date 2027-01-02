@@ -7,7 +7,7 @@ Lo que se aprueba es lo que se leyó: si el borrador cambió mientras tanto, no 
 """
 import json, re, time, tomllib
 
-from app import boletin, github, transforma as t
+from app import boletin, github, suscribe, transforma as t
 
 TEMA = dict(titulo="Título", texto="Qué pasó") | dict(boletin.PREGUNTAS) | dict(sorpresa="La sorpresa", banxico="Para Banxico")
 INTENTOS, ESPERA = 5, 2  # GitHub tarda unos segundos en revisar un borrador al que se le acaba de cambiar el texto
@@ -98,9 +98,9 @@ def prueba(edicion, version, cambios):
 
 
 def aprueba(edicion, version, cambios):
-    """Guarda los cambios del autor en el borrador y lo integra a main. Devuelve el enlace al commit."""
+    """Guarda los cambios del autor en el borrador y lo integra a main. Devuelve el enlace al commit y el del correo, que queda como borrador (ver suscribe.prepara)."""
     b = _mismo(edicion, version)
-    archivo, _ = _con(b, cambios)
+    archivo, e = _con(b, cambios)
     nombre = f"Boletín de {t.periodo(edicion)}"
     if archivo != b["archivo"]:
         version = github.guarda(f"boletin/{edicion}.toml", archivo, f"{nombre}: correcciones del autor", b["rama"], b["blob"])["sha"]
@@ -108,7 +108,7 @@ def aprueba(edicion, version, cambios):
         try:
             r = github.pide("PUT", f"pulls/{b['numero']}/merge", {k: "GitHub todavía no deja publicarlo. Tus cambios ya quedaron en el borrador: vuelve a cargar la página en un minuto y apruébalo otra vez." for k in (405, 409)},
                             sha=version, merge_method="squash", commit_title=f"{nombre} (#{b['numero']})", commit_message="Aprobado por su autor desde el sitio.")
-            return f"{github.REPOSITORIO}/commit/{r['sha']}"
+            return dict(enlace=f"{github.REPOSITORIO}/commit/{r['sha']}", correo=suscribe.prepara(*boletin.para_correo(e)))
         except github.NoSePudo as x:
             if x.estado not in (405, 409) or not falta:
                 raise

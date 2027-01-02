@@ -502,7 +502,7 @@ def api_prueba_borrador(x: Borrador, peticion: Request):
 def api_aprueba_borrador(x: Borrador, peticion: Request):
     """Publica la edición: integra su pull request a main, a nombre del dueño de la clave de GitHub."""
     _autor(peticion)
-    return _responde(lambda: dict(enlace=borrador.aprueba(x.edicion, x.version, x.cambios)))
+    return _responde(lambda: borrador.aprueba(x.edicion, x.version, x.cambios))
 
 
 def _edicion(id):
@@ -526,6 +526,11 @@ def api_boletin(edicion: str, respuesta: Response):
     r = boletin.consulta(_edicion(edicion))
     respuesta.headers["Cache-Control"] = CACHE
     return r
+
+
+@app.get("/api/boletin/{edicion}/correo", response_class=PlainTextResponse, summary="El correo que anuncia una edición, en Markdown. El primer renglón es el asunto")
+def api_correo(edicion: str):
+    return PlainTextResponse("\n\n".join(boletin.para_correo(boletin.lee(_edicion(edicion)))), headers={"Cache-Control": CACHE})
 
 
 @app.get("/boletin.xml", include_in_schema=False)

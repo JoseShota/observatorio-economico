@@ -69,11 +69,23 @@ def test_solo_cuenta_un_pull_request_que_agrega_una_edicion_y_nada_mas(hub):
 def test_aprobar_publica_lo_que_se_leyo(hub):
     x = b.muestra()
     assert x["nombre"] == "enero de 2027" and "Valoración" in x["html"] and x["textos"][0]["texto"] == guardado_en(hub)["valoracion"]
-    assert b.aprueba(EDICION, x["version"], {}).endswith("/commit/abc") and guardado(hub)["edicion"] == EDICION
+    assert b.aprueba(EDICION, x["version"], {})["enlace"].endswith("/commit/abc") and guardado(hub)["edicion"] == EDICION
     assert not [p for p in hub.pedidos if p[1].startswith("contents/") and p[0] == "PUT"]  # sin cambios no se escribe nada en el borrador
     metodo, ruta, cuerpo = hub.pedidos[-1]
     assert (metodo, ruta) == ("PUT", "pulls/7/merge") and cuerpo["sha"] == x["version"] and cuerpo["merge_method"] == "squash" and cuerpo["commit_title"] == "Boletín de enero de 2027 (#7)"
     assert b.muestra() is None
+
+
+def test_al_aprobar_queda_listo_su_correo(hub, monkeypatch):
+    """El correo se prepara con las palabras ya corregidas y solo si la edición de verdad se publicó."""
+    correos = []
+    monkeypatch.setattr(b.suscribe, "prepara", lambda asunto, texto: correos.append((asunto, texto, "main" in hub.ramas and bool(hub.ramas["main"]))) or "https://buttondown.com/emails")
+    v = b.muestra()["version"]
+    with pytest.raises(ValueError):
+        b.aprueba(EDICION, "otra", {})
+    assert not correos
+    assert b.aprueba(EDICION, v, dict(titulo="Otro título"))["correo"] == "https://buttondown.com/emails"
+    assert [(a, ya) for a, _, ya in correos] == [("Otro título", True)] and f"/boletin/{EDICION})" in correos[0][1]
 
 
 def guardado_en(h):

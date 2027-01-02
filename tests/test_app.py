@@ -288,7 +288,7 @@ def test_todas_las_paginas_tienen_direccion_y_se_revisan_en_pantalla(monkeypatch
     for ruta in ["/", "/boletin", *paginas.RUTAS]:
         r = api.get(ruta)
         assert r.status_code == 200 and r.text.count("<h1") == 1 and r.text.count("<title>") == 1 and "José Bustamante" in r.text and f"'{ruta}'" in revisadas, ruta
-        assert r.text.count('aria-current="page"') == (0 if ruta in ("/acerca", "/autor") else 2 if ruta in dict(sitio.TEMAS + sitio.PRONOSTICOS + sitio.HERRAMIENTAS) else 1), ruta
+        assert r.text.count('aria-current="page"') == (0 if ruta in ("/acerca", "/privacidad", "/autor") else 2 if ruta in dict(sitio.TEMAS + sitio.PRONOSTICOS + sitio.HERRAMIENTAS) else 1), ruta
         assert set(re.findall(r'href="#([^"]+)"', r.text)) <= set(re.findall(r"""\sid=['"]([^'"]+)""", r.text)), ruta  # ningún enlace a una parte que no está
 
 
