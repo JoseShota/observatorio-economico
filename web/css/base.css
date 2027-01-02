@@ -38,7 +38,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 header,.submenu,footer{font-family:var(--rotulo)}
 .franja-alta{background:var(--marino);color:var(--sobre);font-size:var(--t-nota)}.franja-alta a{color:inherit}.franja-alta>div{display:flex;justify-content:space-between;align-items:center;gap:4px 20px;min-height:30px}
 .cabeza{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 32px;padding-block:16px 12px}
-.nombre{display:flex;align-items:center;gap:12px;font:700 var(--nombre)/1 var(--titulo);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}.nombre,.nombre:hover{color:var(--fuerte)}
+.nombre{display:flex;align-items:center;gap:12px;font:700 var(--nombre)/1 var(--titulo);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}.nombre,.nombre:hover{color:var(--fuerte)}.nombre small{display:block;margin-top:5px;font:400 var(--t-dato)/1.2 var(--texto);letter-spacing:0;white-space:normal}
 .marca{width:72px;height:auto;flex:none}.oK{fill:var(--tinta)}.oW,.oH{fill:var(--papel)}.oI{fill:var(--iris-hondo)}.oM{fill:var(--iris)}.oJ{fill:var(--iris-claro)}.oP{fill:#0d0b08}.oV{fill:var(--suave)}.oF{fill:var(--fondo)}.oB{fill:var(--banda)}.oC{fill:var(--media)}.oL{fill:var(--filete)}
 /* el ojo parpadea al segundo de abrir la página y al pasar el cursor; web/js/marco.js lo repite cada quince segundos. Cada paso corre la tira 36 cuadros, un dibujo (ver app/marca.py) */
 .parpado{animation:parpadea .38s 1s step-end}@media(hover:hover){.nombre:hover .parpado{animation:parpadea .38s 1s step-end,vuelve .38s step-end}}
@@ -156,7 +156,7 @@ label.elige{display:flex;align-items:center;gap:9px;font:700 var(--t-nota) var(-
 details{border-top:1px solid var(--linea)}details:last-of-type{border-bottom:1px solid var(--linea)}summary{cursor:pointer;padding:8px 0;font:700 var(--t-dato)/1.35 var(--rotulo);color:var(--enlace)}details>*:not(summary){margin-bottom:14px}
 
 @media(max-width:820px){
-  :root{--nombre:min(20px,calc((100vw - 90px)/15));--t-dato:15px;--t-texto:17px;--t-entrada:18px;--t-menor:20px;--t-mayor:22px;--t-grande:30px;--t-portada:30px}
+  :root{--nombre:min(28px,calc((100vw - 90px)/9));--t-dato:15px;--t-texto:17px;--t-entrada:18px;--t-menor:20px;--t-mayor:22px;--t-grande:30px;--t-portada:30px}
   body{display:flex;flex-direction:column}main{width:100%;min-width:0}
   .submenu{order:1;border-top:1px solid var(--linea);padding-block:6px}footer{order:2}.submenu a{padding-block:8px}
   .franja-alta>div,.cabeza,main,.submenu>div,footer>div{padding-inline:16px}

@@ -22,7 +22,6 @@ ANCHO, ALTO, MARGEN, DOBLE = 1200, 630, 72, 2  # se dibuja al doble y se reduce:
 FONDO, SUAVE, TINTA, GRIS, LINEA, BANDA, HOY = "#f0e6d2", "#e6d9bf", "#1e1912", "#5a4f3f", "#8b7a56", "#d6c49d", "#006b33"  # los de web/css/base.css
 MARINO, CLARO = "#1f3557", "#faf5ea"  # la barra de arriba
 CAJA, HOJA, LETRA, CIFRA = "#3b3225", "#15110a", "#f0e2bf", "#ffd46b"  # el tablero de fichas de abajo
-NOMBRE = "Observatorio económico de México"
 USUAL = {"inusualmente alto": "muy arriba de lo usual en diez años", "alto": "arriba de lo usual en diez años", "normal": "en su nivel usual de diez años",
          "bajo": "abajo de lo usual en diez años", "inusualmente bajo": "muy abajo de lo usual en diez años"}
 UNIDAD = {"% anual": "Cambio en un año", "% mensual": "Cambio en el mes", "%": "Tasa de interés anual"}
@@ -320,8 +319,12 @@ def _marco(z, d):
     z.caja(0, 0, ANCHO, 76, SUAVE)
     z.caja(0, 76, ANCHO, 5, MARINO)
     _ojo(z, MARGEN, 19, 2)
-    z.texto(MARGEN + 86, 51, NOMBRE, 35, TINTA, True, familia="OldStandard")
-    z.texto(ANCHO - MARGEN, 49, d.get("arriba", ""), 24, GRIS, ancla="rs")
+    x = MARGEN + 86
+    z.texto(x, 51, marca.NOMBRE, 35, TINTA, True, familia="OldStandard")
+    x += z.ancho(marca.NOMBRE, 35, True, "OldStandard") + 20
+    if x + z.ancho(marca.LEMA, 24) + 24 <= ANCHO - MARGEN - z.ancho(d.get("arriba", ""), 24):  # en una Carta o un boletín de otra fecha puede no caber
+        z.texto(x, 50, marca.LEMA, 24, GRIS)
+    z.texto(ANCHO - MARGEN, 50, d.get("arriba", ""), 24, GRIS, ancla="rs")
     z.caja(0, ALTO - 54, ANCHO, 54, CAJA)
     x, ficha = MARGEN, 15.5
     for nombre, cifra in d["cinta"]:
