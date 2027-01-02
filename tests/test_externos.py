@@ -138,6 +138,14 @@ def test_las_ocho_series_tienen_su_lugar():
     assert "arancel efectivo" in glosario.liga("arancel")
 
 
+def test_el_titulo_y_la_grafica_dicen_el_mismo_mes():
+    """El arancel a México se lee 0.1 % en muchos meses de 2010 a 2018: el título nombra el más bajo de verdad, igual que el letrero de la gráfica."""
+    from app import dibujo, serie_html
+    s = next(s for s in FOTO if s["id"] == "us_arancel_mexico")
+    letrero = dibujo.extremos(s["datos"], 1)[1]
+    assert serie_html.titulo_historia(s, dict(datos=s["datos"], hoy=None)).endswith(t.periodo(letrero["p"]))
+
+
 @pytest.fixture
 def panel(monkeypatch):
     monkeypatch.setattr(carta, "hoy", lambda: DIA)
