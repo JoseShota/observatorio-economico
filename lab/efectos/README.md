@@ -20,13 +20,13 @@ python -m lab.efectos            # estima y escribe datos/efectos.json (alrededo
 
 **De dónde sale.** [Recuadro 5 del Informe Trimestral Abril–Junio 2024](https://www.banxico.org.mx/publicaciones-y-prensa/informes-trimestrales/recuadros/%7B6A8AD7AA-8778-B81A-7E5E-9567DE49D126%7D.pdf) de Banxico, modelo de coeficientes fijos. La [tabla](https://www.banxico.org.mx/TablasWeb/informes-trimestrales/abril-junio-2024/CFC5CE39-4D94-457B-9214-37537ECA3FA4.html) de su Gráfica 1 está copiada en `datos/banxico_traspaso.json`.
 
-**El modelo.** Un vector autorregresivo mensual con constante. Cuatro variables se explican entre sí con sus propios rezagos: la holgura de la economía (el indicador CP11 de Banxico), los Cetes a 28 días, el tipo de cambio y un índice de precios. Cuatro vienen de fuera y entran con su valor del mes: producción industrial, inflación y tasa de fondos federales de Estados Unidos, y el índice del Banco Mundial de materias primas sin energéticos. Todo va en variación anual, menos la holgura y las tasas. Se estima una vez por cada índice de precios: general, subyacente y no subyacente.
+**El modelo.** Un vector autorregresivo mensual, sin constante, como está escrita la ecuación de Banxico. Cuatro variables se explican entre sí con sus propios rezagos: la holgura de la economía (el indicador CP11 de Banxico), los Cetes a 28 días, el tipo de cambio y un índice de precios. Cuatro vienen de fuera y entran con su valor del mes: producción industrial, inflación y tasa de fondos federales de Estados Unidos, y el índice del Banco Mundial de materias primas sin energéticos. Todo va en variación anual, menos la holgura y las tasas. Se estima una vez por cada índice de precios: general, subyacente y no subyacente.
 
 **Rezagos.** Los que escoja el criterio de Schwarz entre 1 y 12, todos comparados con los mismos meses.
 
 **El choque.** Impulso-respuesta generalizado de Pesaran y Shin (1998) a un movimiento del tipo de cambio. No depende del orden de las variables.
 
-**La elasticidad.** El cambio del nivel de precios a los τ meses entre el cambio del nivel del tipo de cambio a los τ meses. La respuesta sale en variación anual, así que el nivel se arma sumando la respuesta del mes, la de doce meses antes, la de veinticuatro y así. Banxico no escribe este paso. Hay otra lectura posible, dividir las sumas corridas de las dos respuestas, que equivale a comparar el promedio de los últimos doce niveles. Se calculan las dos. Se usa la primera, y solo si la segunda reproduce mejor la tabla de Banxico se usa la segunda, para todo.
+**La elasticidad.** El cambio del nivel de precios a los τ meses entre el cambio del nivel del tipo de cambio a los τ meses. La respuesta sale en variación anual, así que el nivel se arma sumando la respuesta del mes, la de doce meses antes, la de veinticuatro y así. Banxico no escribe este paso. Hay otra lectura posible, dividir las sumas corridas de las dos respuestas, que equivale a comparar el promedio de los últimos doce niveles. Se calculan las dos. Se usa la primera, y solo si la segunda reproduce mejor la tabla de Banxico se usa la segunda, para todo. Fue la segunda.
 
 **Muestras.** Enero de 2007 a diciembre de 2019 y a mayo de 2024, como Banxico. La nuestra, de enero de 2007 al último mes de holgura publicado, que hoy es agosto de 2026. Como los primeros meses se gastan en rezagos, la estimación empieza unos meses después.
 
@@ -34,7 +34,7 @@ python -m lab.efectos            # estima y escribe datos/efectos.json (alrededo
 
 **Margen de error.** Mil muestras remuestreando los residuos, con las variables de fuera fijas y los mismos rezagos. Se reportan los percentiles 5 y 95.
 
-**Variantes.** La muestra hasta 2019; la muestra completa sin los meses de marzo de 2020 a febrero de 2021 entre los que se ajustan; y un método distinto, proyecciones locales (Jordà, 2005): el cambio de los precios en 12 meses contra el cambio del dólar en esos mismos meses, con el movimiento del dólar del primer mes como instrumento, y como controles dos rezagos del cambio mensual de precios, dólar y holgura, y las cuatro variables de fuera.
+**Variantes.** La muestra hasta 2019; con constante; la muestra completa sin los meses de marzo de 2020 a febrero de 2021 entre los que se ajustan; y un método distinto, proyecciones locales (Jordà, 2005): el cambio de los precios en 12 meses contra el cambio del dólar en esos mismos meses, con el movimiento del dólar del primer mes como instrumento, y como controles dos rezagos del cambio mensual de precios, dólar y holgura, y las cuatro variables de fuera.
 
 ## 2. Cuánto pesa Estados Unidos
 
@@ -74,7 +74,7 @@ python -m lab.efectos            # estima y escribe datos/efectos.json (alrededo
 
 **El modelo.** Vector autorregresivo mensual, en este orden: tasa de fondos federales, incertidumbre, tipo de cambio, IGAE, inversión fija bruta y Cetes a 28 días. Las tasas y la incertidumbre van en nivel y lo demás en variación anual. Rezagos por Schwarz entre 1 y 12. El choque se identifica con ese orden (Cholesky), como en Banxico. Falta un control que Banxico sí tiene, la inversión pública, porque no hay una serie mensual ajustada que se pueda consultar.
 
-**Muestra.** De enero de 2000 al último mes de inversión. Los meses de marzo de 2020 a febrero de 2022 no se ajustan, porque la variación anual de la inversión solo refleja el cierre y la reapertura.
+**Muestra.** De julio de 2000 al último mes de inversión. Los meses de marzo de 2020 a febrero de 2022 no se ajustan, porque la variación anual de la inversión solo refleja el cierre y la reapertura.
 
 **Lo que se reporta.** El efecto sobre la variación anual de la inversión a los 12 meses de un aumento de 10 puntos en la medida, y el mes en que pega más. Mil muestras remuestreando residuos; percentiles 5 y 95.
 
@@ -93,3 +93,7 @@ Un escenario fuera de lo que se ha visto en la muestra se marca: la página dice
 | Fecha | Cambio |
 |---|---|
 | 2027-01-02 | Primera versión, antes de estimar. |
+| 2027-01-02 | **El modelo del dólar va sin constante.** La primera versión de estas reglas la ponía, y con ella solo se reproducía la inflación subyacente: la general y la no subyacente salían al doble que en Banxico. La ecuación que Banxico escribe no tiene constante. Estimada tal como está escrita, las seis curvas coinciden y la prueba se cumple. Se decidió viendo únicamente la tabla de Banxico, antes de estimar la muestra hasta 2026 y las otras tres preguntas. La versión con constante se agrega como variante, porque es lo habitual y la respuesta cambia. |
+| 2027-01-02 | La elasticidad se calcula con las sumas corridas, la segunda lectura, que es la que reproduce la tabla de Banxico. |
+| 2027-01-02 | La muestra de la incertidumbre empieza en julio de 2000 y no en enero: es cuando empiezan los datos diarios de la Reserva Federal de Nueva York. |
+| 2027-01-02 | El BLS no levantó los precios de octubre de 2025, por el cierre del gobierno de Estados Unidos. Ese mes no se ajusta en el modelo del dólar, y nadie lo rellena. |
