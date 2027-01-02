@@ -17,6 +17,7 @@ from app.dibujo import mayus, num
 CARPETA = revisiones.RAIZ / "boletin"
 N = "\u00a0"  # espacio que no se corta entre la cifra y el signo
 SITIO = revisiones.SITIO
+GUID = "https://observatorio-economico-nine.vercel.app/boletin/"  # con lo que el RSS reconoce cada edición: es la primera dirección del sitio y no cambia, porque si cambiara saldrían todas como nuevas
 MESES, periodo = t.MESES, t.periodo
 LETRA = dict(enumerate("dos tres cuatro cinco seis siete ocho nueve diez".split(), 2))
 PREGUNTAS = [("encaja", "¿Dónde encaja?"), ("alto", "¿Es alto o es bajo?"), ("cambio", "¿Es el nivel o es el cambio?"), ("rumbo", "¿Hacia dónde va?"), ("real", "¿Es nominal o es real?")]
@@ -303,10 +304,10 @@ def rss():
     def item(id):
         r, e = resumen(id), lee(id)
         fecha = email.utils.format_datetime(dt.datetime.fromisoformat(e["cierre"]).replace(hour=18, tzinfo=dt.timezone.utc))  # mediodía en el centro de México
-        return (f'<item><title>{escape(r["titulo"])}</title><link>{r["enlace"]}</link><guid>{r["enlace"]}</guid><pubDate>{fecha}</pubDate><description>{escape(r["entrada"])}</description>'
+        return (f'<item><title>{escape(r["titulo"])}</title><link>{r["enlace"]}</link><guid isPermaLink="false">{GUID}{id}</guid><pubDate>{fecha}</pubDate><description>{escape(r["entrada"])}</description>'
                 f'<content:encoded>{escape(cuerpo(e, rss=True).replace('href="/', f'href="{SITIO}/'))}</content:encoded></item>')
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>'
-            f'<title>Boletín del Observatorio económico de México</title><link>{SITIO}/boletin</link><atom:link href="{SITIO}/boletin.xml" rel="self" type="application/rss+xml"/>'
+            f'<title>Boletín de {sitio.NOMBRE}</title><link>{SITIO}/boletin</link><atom:link href="{SITIO}/boletin.xml" rel="self" type="application/rss+xml"/>'
             '<description>Una edición al mes con tres hechos de la economía mexicana, y cada cifra anclada a su fuente.</description><language>es-mx</language>'
             + "".join(item(i) for i in ediciones()) + "</channel></rss>\n")
 

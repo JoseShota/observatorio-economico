@@ -14,7 +14,7 @@ from app.avisos import entrega
 
 RAIZ = Path(__file__).parent.parent
 SEMILLA, REGISTRO = RAIZ / "web" / "datos" / "panel.json", RAIZ / "datos" / "revisiones.csv"
-SITIO = os.environ.get("SITIO", "https://observatorio-economico-nine.vercel.app")
+SITIO = os.environ.get("SITIO", "https://www.ofertaymirada.com")  # con www: la corta redirige aquí, y un conector puede no seguir la redirección
 COLUMNAS = ["capturado", "serie", "periodo", "antes", "ahora"]
 
 
@@ -89,7 +89,7 @@ def falta_hoy(ahora):
 def main():
     import httpx  # aquí, para que --toca corra sin instalar nada
     ahora = dt.datetime.now(dt.timezone.utc)
-    r = httpx.get(f"{SITIO}/api/panel", params=dict(revision=int(ahora.timestamp())), timeout=290)
+    r = httpx.get(f"{SITIO}/api/panel", params=dict(revision=int(ahora.timestamp())), timeout=290, follow_redirects=True)
     r.raise_for_status()
     nuevo, viejo = r.json(), json.loads(SEMILLA.read_text())
     if len(nuevo["series"]) < len(viejo["series"]) * 0.9:

@@ -1,6 +1,6 @@
 # Guía para trabajar en este proyecto
 
-Observatorio económico de México: página, API y conector MCP con series oficiales en vivo y una sección para aprender a leerlas. En línea en https://observatorio-economico-nine.vercel.app
+Oferta y Mirada, observatorio de la economía mexicana: página, API y conector MCP con series oficiales en vivo y una sección para aprender a leerlas. En línea en https://www.ofertaymirada.com
 
 ## Principios
 
@@ -131,13 +131,14 @@ El sitio se ve como un diario financiero de los noventa, con un solo diseño en 
 - El verde (`--hoy`) es siempre el último dato y nada más: ▲ y ▼ no llevan color. Un solo eje, a la derecha. Todo debe leerse a 380 px.
 - La franja de la regla lleva escritos sus límites y, con un rango oficial, lo que sale es ese rango. Un renglón dice de dónde viene la cifra (`dibujo.antes`), la ficha de una serie también la resta (`dibujo.cambio`), y cada línea lleva su nombre al lado (`dibujo.nombra`, igual que en `web/js/grafica.js`). `docs/diseno.md` tiene los estudios de donde sale cada decisión.
 - Cada cosa se dice una vez, un renglón lleva una sola separación y solo van en negritas la cifra y lo que está fuera de lo común. Un grupo de series se escribe con `r.grupo`, que dice en su encabezado lo que comparten todas.
-- El logotipo es el ojo de `app/marca.py`, cuadro por cuadro: cuatro dibujos, del abierto al cerrado, y uno más simple para la pestaña. Si cambia, `python -m app.marca` y `python -m app.compartir` vuelven a escribir el ícono y la imagen general.
+- El nombre y el subtítulo (`NOMBRE` y `LEMA`) están en `app/marca.py` y van siempre juntos. El logotipo es el ojo de ese mismo archivo, cuadro por cuadro: cuatro dibujos, del abierto al cerrado, y uno más simple para la pestaña. Si cambia, `python -m app.marca` y `python -m app.compartir` vuelven a escribir el ícono y la imagen general.
 - Los textos que vienen de datos pasan por `escape()` en Python o por `esc()` en el navegador.
 - `tests/pantallas.cjs` falla si algo se desborda, se encima con otro letrero, tiene un contraste menor a 4.5, mide menos de 14 px, muestra un hueco, usa más de 14 estilos de letra o enseña más de 70 cifras antes de bajar. Una página nueva se agrega a su lista.
 
 ## Datos, autoría e imágenes al compartir
 
 - `app/datos.py` es `/datos` y `app/acerca.py`, `/acerca`. Una fuente nueva necesita su nombre en `FUENTES`. Si un cambio del registro no es una corrección de la fuente, se comprueba en la historia de git y se escribe en `MOTIVOS`.
+- La dirección del sitio es `SITIO`, en `app/revisiones.py`. Lleva `www` porque en Vercel esa es la principal y `ofertaymirada.com` redirige a ella; si eso cambia en Vercel, cambia aquí. La primera, observatorio-economico-nine.vercel.app, sigue abriendo: hay enlaces y conectores que la usan, y el RSS reconoce con ella cada edición (`GUID`, en `app/boletin.py`).
 - `app/compartir.py` dibuja la imagen de cada página cuando alguien la pide; `marco` pone su dirección. Una página nueva agrega su función a `PAGINAS`; sin ella sale `web/img/compartir.png`, que no lleva cifra. Una serie que casi siempre crece va en `CRECEN`, en `app/fichas.py`.
 - El README dice qué contesta el sitio y cómo se comprueba. Lo técnico va en `docs/metodo.md` y `docs/api.md`.
 

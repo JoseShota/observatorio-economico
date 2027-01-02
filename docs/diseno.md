@@ -71,9 +71,11 @@ Es la tira de los últimos datos y sale solo en la portada. En las demás págin
 
 `salidas`, en `app/cotiza.py`, escribe la lista completa con el largo exacto de cada renglón, y `web/js/marco.js` la convierte en fichas sueltas. Sin JavaScript, o si el equipo pide menos movimiento, queda la lista y se recorre con el dedo. Para agregar un dato basta ponerlo en `SALIDAS`, con un nombre de 13 letras como mucho.
 
-### El logotipo
+### El nombre y el logotipo
 
-Un ojo dibujado con cuadros, como los íconos de las primeras computadoras. El iris es castaño, oscuro en el aro y claro abajo, con un brillo; el párpado le deja una sombra y tiene su pliegue. Está en `app/marca.py`, una letra por cuadro; de ahí salen el del encabezado, el ícono de la pestaña y el de las imágenes al compartir.
+El sitio se llama Oferta y Mirada, un juego con «oferta y demanda». El nombre no dice por sí solo de qué trata, así que lleva siempre su subtítulo, «Observatorio de la economía mexicana», y el ojo. Los dos textos están en `app/marca.py` (`NOMBRE` y `LEMA`) y de ahí los toman el encabezado, el pie, la pestaña, las imágenes al compartir, el RSS, la API y el conector.
+
+El logotipo es un ojo dibujado con cuadros, como los íconos de las primeras computadoras. El iris es castaño, oscuro en el aro y claro abajo, con un brillo; el párpado le deja una sombra y tiene su pliegue. Está en `app/marca.py`, una letra por cuadro; de ahí salen el del encabezado, el ícono de la pestaña y el de las imágenes al compartir.
 
 Mide 36 cuadros de ancho, que en una computadora son de 2 píxeles. En un celular el ojo mide 48, para que cada cuadro ocupe 4 puntos justos en una pantalla de tres por píxel. El ícono de la pestaña tiene solo 16 cuadros y por eso lleva su propio dibujo, más simple.
 

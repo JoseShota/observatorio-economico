@@ -113,7 +113,7 @@ def _texto(x):
 
 def ics(panel):
     sello = dt.datetime.fromisoformat(panel["estado"]["actualizado"]).astimezone(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Observatorio economico de Mexico//Agenda//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Datos de la economía de México", "X-WR-TIMEZONE:America/Mexico_City", "X-PUBLISHED-TTL:PT12H", "REFRESH-INTERVAL;VALUE=DURATION:PT12H"]
+    L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Oferta y Mirada//Agenda//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Datos de la economía de México", "X-WR-TIMEZONE:America/Mexico_City", "X-PUBLISHED-TTL:PT12H", "REFRESH-INTERVAL;VALUE=DURATION:PT12H"]
     for f, datos in fichas_(panel):
         for x in datos:
             n = x["nombre"]

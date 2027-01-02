@@ -62,8 +62,8 @@ def por_sector(periodo=None):
 
 
 # ---------------------------------------------------------------- MCP
-mcp = MCPServer("Observatorio económico de México", instructions=(
-    "Series oficiales de la economía mexicana y de sus principales socios. Empieza por `panorama` o `catalogo`. "
+mcp = MCPServer(sitio.NOMBRE, instructions=(
+    f"{sitio.LEMA}. Series oficiales de la economía mexicana y de sus principales socios. Empieza por `panorama` o `catalogo`. "
     "Cita siempre el periodo y la fuente que acompañan a cada dato, y menciona los `avisos` de calidad si los hay."))
 
 
@@ -168,7 +168,7 @@ async def vida(_):
 
 
 # ---------------------------------------------------------------- API
-app = FastAPI(title="Observatorio económico de México", version="0.4", lifespan=vida,
+app = FastAPI(title=sitio.NOMBRE, version="0.4", lifespan=vida,
               description="Series económicas de fuentes oficiales, con ficha de lectura y avisos de calidad.")
 
 
@@ -605,7 +605,7 @@ async def no_existe(peticion: Request, error):
 @app.get("/llms.txt", response_class=PlainTextResponse, include_in_schema=False)
 def llms():
     filas = "\n".join(f"- {s['id']}: {s['nombre']} ({s['unidad']}), hasta {s['datos'][-1][0]}" for s in p.panel()["series"] if s["datos"])
-    return ("# Observatorio económico de México\n\nConector MCP: /mcp\nEsquema OpenAPI: /openapi.json\n"
+    return (f"# {sitio.NOMBRE}: {sitio.LEMA}\n\nConector MCP: /mcp\nEsquema OpenAPI: /openapi.json\n"
             "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\nEl PIB por sector: /api/sectores?periodo=2026-Q3&formato=csv\n"
             "Inflación por producto: /api/canasta?periodo=2026-11&horizonte=anual&formato=csv y /api/canasta/jitomate\n"
             "El resumen del día: /api/carta y /api/carta?fecha=2026-10-31\nLas conclusiones del autor y sus apuestas, que son opiniones: /api/cuaderno\nPronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n"

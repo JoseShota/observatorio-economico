@@ -26,7 +26,7 @@ FRED no se usa. [Sus términos](https://fred.stlouisfed.org/legal/) prohíben gu
 
 ## Cómo se comprueba
 
-**Antes de publicarse.** Cada serie se revisa sola: si está atrasada, si le faltan periodos o si trae un valor imposible. El aviso sale junto a la serie y en la [página de datos](https://observatorio-economico-nine.vercel.app/datos). Un hueco no se rellena.
+**Antes de publicarse.** Cada serie se revisa sola: si está atrasada, si le faltan periodos o si trae un valor imposible. El aviso sale junto a la serie y en la [página de datos](https://www.ofertaymirada.com/datos). Un hueco no se rellena.
 
 **Contra los boletines.** Todo cálculo propio lleva una prueba que lo compara con una cifra publicada:
 

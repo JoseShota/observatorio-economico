@@ -12,7 +12,7 @@ from html import escape
 
 from app import compartir, cotiza, dibujo, marca, revisiones
 
-SITIO, NOMBRE = revisiones.SITIO, "Observatorio económico de México"
+SITIO, NOMBRE, LEMA = revisiones.SITIO, marca.NOMBRE, marca.LEMA
 REPO = "https://github.com/JoseShota/observatorio-economico"
 MENU = [("/", "Hoy"), ("/temas", "Temas"), ("/pronosticos", "Pronósticos"), ("/boletin", "Boletín"), ("/herramientas", "Herramientas"), ("/cuaderno", "Cuaderno"), ("/aprender", "Aprender"), ("/datos", "Datos")]
 TEMAS = [("/precios", "Precios"), ("/productos", "Por producto"), ("/tasas", "Tasas y peso"), ("/produccion", "Producción"), ("/sectores", "Por sector"), ("/empleo", "Empleo"), ("/estados", "Por estado"),
@@ -90,7 +90,7 @@ def _alta(panel):
 def _pie(panel):
     cuando = f'<p data-al>Datos revisados el {revisado(panel)}, hora del centro de México.</p>' if panel else ""
     return f'''<footer><div>{cotiza.formulario("consulta-pie")}
-<div><p><b>{NOMBRE}</b></p><p>Laboratorio desarrollado por José Bustamante, economista mexicano. <a href="https://github.com/JoseShota">Su perfil</a>.</p></div>
+<div><p><b>{NOMBRE}</b><br>{LEMA}</p><p>Laboratorio desarrollado por José Bustamante, economista mexicano. <a href="https://github.com/JoseShota">Su perfil</a>.</p></div>
 <div><p><a href="/acerca">Quién lo hace y cómo se comprueba</a></p><p><a href="/cuaderno">El cuaderno: lecturas y apuestas</a></p><p><a href="{REPO}">El código en GitHub</a></p><p><a href="/consulta">Todas las claves</a></p><p><a href="/autor">Entrada del autor</a></p></div>
 <div>{cuando}<p><a href="/boletin.xml">RSS del boletín</a>, <a href="/docs">API</a> y <a href="/datos">fuentes</a>.</p></div>
 </div></footer>'''
@@ -119,13 +119,13 @@ def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, i
 <meta property="og:type" content="{tipo}"><meta property="og:locale" content="es_MX"><meta property="og:site_name" content="{NOMBRE}">
 <meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{enlace}"><meta property="og:image" content="{SITIO}{escape(imagen or compartir.enlace(ruta, panel))}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/marca.svg" type="image/svg+xml">
-<link rel="alternate" type="application/rss+xml" title="Boletín del {NOMBRE}" href="/boletin.xml">
+<link rel="alternate" type="application/rss+xml" title="Boletín de {NOMBRE}" href="/boletin.xml">
 <meta name="theme-color" content="#1f3557">
 <link rel="preload" href="/letra/OldStandard-Bold.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letra/Gelasio-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letra/LibreFranklin-Regular.woff2" as="font" type="font/woff2" crossorigin>
 {"".join(f'<link rel="stylesheet" href="/css/{h}.css">' + chr(10) for h in ("base", *hojas))}{cabeza}</head>
 <body{f' class="{clase}"' if clase else ""}>
 <a class="salta" href="#main">Ir al contenido</a>
-<header>{_alta(panel)}<div class="cabeza"><a class="nombre" href="/">{marca.svg()}<span>{NOMBRE}</span></a>{cotiza.formulario("consulta", panel)}</div>{menu}</header>
+<header>{_alta(panel)}<div class="cabeza"><a class="nombre" href="/">{marca.svg()}<span>{NOMBRE}<small>{LEMA}</small></span></a>{cotiza.formulario("consulta", panel)}</div>{menu}</header>
 {contenido}
 {_pie(panel)}
 <script type="module" src="/js/marco.js"></script>
