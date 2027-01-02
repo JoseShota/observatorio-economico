@@ -13,8 +13,9 @@ RAIZ = Path(__file__).parent.parent
 
 @pytest.fixture(scope="module")
 def copia():
-    """Las 87 series como estaban el 2 de enero de 2027. No se actualiza: la copia del sitio cambia a diario."""
-    return json.loads((Path(__file__).parent / "panel_2027-01-02.json").read_text())
+    """Las 95 series como estaban el 2 de enero de 2027: las 87 que había y las ocho de app/externos.py. No se actualiza: la copia del sitio cambia a diario."""
+    lee = lambda que: json.loads((Path(__file__).parent / f"{que}_2027-01-02.json").read_text())
+    return (x := lee("panel")) | dict(series=x["series"] + lee("externos"))
 
 
 @pytest.fixture(autouse=True)
@@ -93,7 +94,7 @@ def test_las_exportaciones_sin_temporada(copia):
     assert "En noviembre, las exportaciones crecieron 40.2 % en un año y las importaciones, 38.6 %, en dólares." in dice(carta.arma(copia)) and "fue de 40.2 % y el original, de 44.3 %" in (RAIZ / "docs/carta.md").read_text()
 
 
-# ---------------------------------------------------------------- las seis preguntas: cada umbral, de los dos lados
+# ---------------------------------------------------------------- las preguntas: cada umbral, de los dos lados
 def sigue(d, n, cambio, desde=12):
     """Los últimos `n` meses, con ese cambio porcentual contra un año antes."""
     return d | {q: d[t.corre(q, desde)] * (1 + cambio / 100) for q in list(d)[-n:]}
@@ -174,7 +175,7 @@ def test_que_es_un_extremo():
 
 def test_las_de_hoy(copia):
     R = carta.arma(copia)["raras"]
-    assert [(f["serie"], f["sube"], f["a_la_vista"]) for f in R["series"]] == [("us_imp_mexico", True, True), ("us_imp_china", False, False), ("us_imp_canada", False, False), ("mx_deuda", True, True)] and R["comparadas"] == 72
+    assert [(f["serie"], f["sube"], f["a_la_vista"]) for f in R["series"]] == [("us_imp_mexico", True, True), ("us_imp_china", False, False), ("us_imp_canada", False, False), ("mx_deuda", True, True)] and R["comparadas"] == 80
     assert [limpio(f["texto"]) for f in R["series"]][1:] == ["El peso de China en lo que importa Estados Unidos sigue en 7.8 % en octubre, lo más bajo desde al menos 2000.", "El peso de Canadá en lo que importa Estados Unidos bajó a 10.8 % en octubre, lo más bajo desde al menos 2000.",
                                                              "La deuda del sector público llegó a 51.0 % del PIB en octubre, lo más alto desde al menos 2000."]
     assert "la menor desde marzo de 2007" in dice(carta.arma(copia))  # la diferencia con la Reserva Federal también es rara, pero ya se dijo arriba
@@ -184,7 +185,7 @@ def test_cuantas_es_comun_que_haya(cartas):
     """La página dice que la mitad de los meses tuvo entre cuatro y nueve. Si cambia la regla o entran series, hay que volver a contar."""
     n = [len(x["raras"]["series"]) for x in cartas if x["fecha"] >= "2012"]
     a, _, b = statistics.quantiles(n, n=4)
-    assert len(n) == 179 and (a, b) == raras.COMUN and {x["raras"]["comparadas"] for x in cartas} <= set(range(60, 73))
+    assert len(n) == 179 and (a, b) == raras.COMUN and {x["raras"]["comparadas"] for x in cartas} <= set(range(64, 81))
 
 
 def test_las_cartas_de_dieciseis_anios_no_llevan_una_cifra_equivocada(cartas):
@@ -240,7 +241,7 @@ def test_la_portada_las_ensena(api, copia):
     s = h[h.index('<section class="raras">'):].split("</section>")[0]
     assert h.index('id="finanzas"') < h.index('class="raras"') < h.index('id="esperamos"')
     assert "Cuatro series están en su punto más alto o más bajo de diez años" in s and s.count('<div class="tendencia"') == 4 and s.count("class=detalle") == 2 and "<summary>Ver las otras dos</summary>" in s
-    assert '<a href="/serie/mx_deuda">La deuda del sector público</a> llegó a' in s and "Cada día se revisan 72 series. No es una alarma: desde 2012, la mitad de los meses tuvo entre cuatro y nueve así." in s
+    assert '<a href="/serie/mx_deuda">La deuda del sector público</a> llegó a' in s and "Cada día se revisan 80 series. No es una alarma: desde 2012, la mitad de los meses tuvo entre cuatro y nueve así." in s
     plana = copia | dict(series=[s for s in copia["series"] if not s["id"].startswith("us_imp") and s["id"] != "mx_deuda"])
     assert 'class="raras"' not in carta_html.pagina(plana)
     assert 'class="raras"' in api.get("/carta/2022-09-30").text
@@ -248,7 +249,7 @@ def test_la_portada_las_ensena(api, copia):
 
 def test_el_detalle_y_su_boton(api):
     h = api.get("/").text
-    for y in ("los sectores, el último mes, la inversión y las exportaciones", "los puestos del IMSS y quién necesita más horas", "la votación, la tasa real, la Reserva Federal y el crédito", "cuánto llega a los precios, las reservas y las remesas"):
+    for y in ("los sectores, el último mes, la inversión, las exportaciones y los aranceles", "los puestos del IMSS y quién necesita más horas", "la votación, la tasa real, la Reserva Federal y el crédito", "cuánto llega a los precios, las reservas y las remesas"):
         assert f"Ver {y}</" in h
     assert 'class="detalle">En <' not in h and re.search(r'<p class="detalle">Descontada la inflación, el crédito', h)  # lo de otra serie va en su propio párrafo
 
@@ -264,7 +265,7 @@ def test_el_sector_externo_lleva_lo_suyo(api):
 def test_la_api_las_da_con_su_cifra(copia):
     r = carta.consulta(copia)
     R = r["raras"]
-    assert R["comun"] == [4, 9] and R["comparadas"] == 72 and all("](" not in f["texto"] for f in R["series"]) and "aparte" not in json.dumps(r) and '"tema": "externo"' not in json.dumps(r)
+    assert R["comun"] == [4, 9] and R["comparadas"] == 80 and all("](" not in f["texto"] for f in R["series"]) and "aparte" not in json.dumps(r) and '"tema": "externo"' not in json.dumps(r)
     origen = {y["escrito"]: y["origen"] for y in r["cifras"]}
     assert "Reservas internacionales entre el promedio de doce meses de importaciones" in origen["3.7 meses"] and any("Remesas en pesos, sin inflación" in y["origen"] for y in r["cifras"])
     assert any(y["origen"].startswith("Última vez que estuvo igual o más abajo") for y in r["cifras"])

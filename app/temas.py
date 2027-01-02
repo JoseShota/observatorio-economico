@@ -247,11 +247,13 @@ TEMAS = [
         ("Cuánto gana", ["mx_minimo", "mx_minimo_real", "mx_salario_real", "mx_salario_nominal"]),
         ("Estados Unidos", ["us_desempleo", "us_nomina"])], partes=["empleo"], principal="mx_desempleo", omite="En México la desocupación ", idea="En México la desocupación casi siempre es baja, por lo que dice poco por sí sola. La señal está más bien en la informalidad, en las horas que se trabajan y en el salario real.",
          sigue='<a href="/estados">La desocupación y la informalidad de cada estado</a>'),
-    Tema("/exterior", "externo", "Sector externo", "Qué vende México, a quién y con qué lo compara Estados Unidos.", titulo_externo, figura_externo, [
+    Tema("/exterior", "externo", "Sector externo", "Qué vende México, a quién, cuánto arancel paga y qué tan incierto está el mundo.", titulo_externo, figura_externo, [
         ("Lo que México vende y compra", ["mx_exportaciones", "mx_importaciones", "mx_balanza"]),
         ("Su lugar en las compras de Estados Unidos", ["us_imp_mexico", "us_imp_china", "us_imp_canada"]),
+        ("Lo que cobra Estados Unidos por entrar", ["us_arancel_mexico", "us_arancel_canada", "us_arancel_china", "us_arancel"]),
         ("La inversión que llega de fuera", ["mx_ied", "mx_ied_nueva"]),
-        ("Remesas, viajeros y petróleo", ["mx_remesas_mes", "mx_viajeros", "petroleo_mexico", "petroleo_wti"])], partes=["externo"], principal="us_imp_mexico", idea="Alrededor de cuatro quintas partes de lo que México exporta va a Estados Unidos, por lo que aquí se siente cuando la industria de ese país se frena o se acelera.",
+        ("Remesas, viajeros y petróleo", ["mx_remesas_mes", "mx_viajeros", "petroleo_mexico", "petroleo_wti"]),
+        ("Incertidumbre, riesgo y condiciones financieras", ["mx_incertidumbre", "us_incertidumbre_comercial", "riesgo_geopolitico", "us_condiciones"])], partes=["externo"], principal="us_imp_mexico", idea="Alrededor de cuatro quintas partes de lo que México exporta va a Estados Unidos, por lo que aquí se siente cuando la industria de ese país se frena o se acelera.",
          sigue='<a href="/mundo">México frente a otras siete economías</a>'),
     Tema("/finanzas", "finanzas", "Finanzas públicas", "Cuánto recibe, cuánto gasta y cuánto debe el sector público de México, como parte del PIB.", titulo_finanzas, figura_finanzas, [
         ("Lo que entra y lo que sale", ["mx_balance", "mx_ingresos", "mx_tributarios", "mx_gasto"]),

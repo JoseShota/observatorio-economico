@@ -41,15 +41,38 @@ def _filas(z, contiene, columnas):
 def enoe(anio, trim):
     """Población de 15 años y más, con los criterios de INEGI para la tabla SDEM. Nacional y por entidad federativa."""
     z = _baja(f"{BASE}/enoe/15ymas/microdatos/enoe_{anio}_trim{trim}_csv.zip")
-    return tasas_enoe(_filas(z, "sdemt", ["r_def", "c_res", "eda", "clase1", "clase2", "emp_ppal", "sub_o", "fac_tri", ("cve_ent", "ent")]))
+    return tasas_enoe(_filas(z, "sdemt", ["r_def", "c_res", "eda", "clase1", "clase2", "emp_ppal", "sub_o", "fac_tri", ("cve_ent", "ent"), ("est_d_tri", "est_d"), "upm"]))
+
+
+CUENTAS = ("pob", "pea", "ocu", "des", "inf", "sub")
+
+
+def error(unidades, parte, todo):
+    """El error estándar de una tasa, en puntos, con el método de INEGI (linealización y conglomerado último): cuánto varía entre las unidades primarias de un mismo estrato.
+    `unidades` es {(estrato, unidad): cuentas}. Un estrato con una sola unidad no dice cuánto varía: se junta con el que sigue o, si es el último, con el de antes."""
+    Y, X = (sum(x[k] for x in unidades.values()) for k in (parte, todo))
+    estratos = {}
+    for (h, _), x in unidades.items():
+        estratos.setdefault(h, []).append((x[parte] - Y / X * x[todo]) / X)
+    orden = sorted(estratos, key=lambda h: (h[0], int(h[1])))
+    for n, h in enumerate(orden):
+        vecinos = [k for k in orden[n + 1:n + 2] + orden[:n][::-1][:1] if k[0] == h[0] and k in estratos]
+        if len(estratos[h]) == 1 and vecinos:
+            estratos[vecinos[0]] += estratos.pop(h)
+    return sum(len(z) / (len(z) - 1) * sum((v - sum(z) / len(z)) ** 2 for v in z) for z in estratos.values() if len(z) > 1) ** .5 * 100
 
 
 def tasas_enoe(filas):
-    ent = {}
-    for r_def, c_res, eda, c1, c2, emp, so, fac, e in filas:
-        if int(r_def or 9) != 0 or c_res not in ("1", "3") or not eda or not 15 <= int(eda) <= 98:
+    ent, unidades, personas = {}, {}, {}
+    for r_def, c_res, eda, c1, c2, emp, so, fac, e, estrato, upm in filas:
+        e, w = e.zfill(2), int(fac or 0)
+        u = unidades.setdefault(((e, estrato), upm), dict.fromkeys(CUENTAS, 0))  # también la unidad donde nadie cumple: cuenta como cero
+        if int(r_def or 9) != 0 or c_res not in ("1", "3"):
             continue
-        x, w = ent.setdefault(e.zfill(2), dict.fromkeys(("pob", "pea", "ocu", "des", "inf", "sub"), 0)), int(fac)
+        personas[e] = personas.get(e, 0) + w
+        if not eda or not 15 <= int(eda) <= 98:
+            continue
+        x = ent.setdefault(e, dict.fromkeys(CUENTAS, 0))
         x["pob"] += w
         if c1 == "1":
             x["pea"] += w
@@ -57,10 +80,13 @@ def tasas_enoe(filas):
             x["ocu"] += w; x["inf"] += w * (emp == "1"); x["sub"] += w * (so == "1")
         elif c2 == "2":
             x["des"] += w
-    t = {k: sum(x[k] for x in ent.values()) for k in ("pob", "pea", "ocu", "des", "inf", "sub")}
+        for k, suma in (("pea", c1 == "1"), ("ocu", c2 == "1"), ("des", c2 == "2"), ("inf", c2 == "1" and emp == "1")):
+            u[k] += w * suma
+    t = {k: sum(x[k] for x in ent.values()) for k in CUENTAS}
+    ee = lambda e: {f"ee_{n}": round(error({k: u for k, u in unidades.items() if e in (None, k[0][0])}, parte, todo), 4) for n, parte, todo in (("desocupacion", "des", "pea"), ("informalidad", "inf", "ocu"))}
     return dict(desocupacion=t["des"] / t["pea"] * 100, informalidad=t["inf"] / t["ocu"] * 100, subocupacion=t["sub"] / t["ocu"] * 100,
-                participacion=t["pea"] / t["pob"] * 100, ocupados=t["ocu"] / 1e6,
-                estados={e: dict(desocupacion=round(x["des"] / x["pea"] * 100, 4), informalidad=round(x["inf"] / x["ocu"] * 100, 4))
+                participacion=t["pea"] / t["pob"] * 100, ocupados=t["ocu"] / 1e6, personas=sum(personas.values()), **ee(None),
+                estados={e: dict(desocupacion=round(x["des"] / x["pea"] * 100, 4), informalidad=round(x["inf"] / x["ocu"] * 100, 4), personas=personas[e], **ee(e))
                          for e, x in sorted(ent.items())})
 
 

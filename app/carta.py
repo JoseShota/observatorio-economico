@@ -26,15 +26,15 @@ USA = ("mx_inflacion", "mx_subyacente", "mx_inflacion_mes", "mx_esperada_mes", "
        "us_tasa_fed", "dif_tasas", "usdmxn", "mx_igae", "mx_igae_indice", "mx_inversion", "mx_consumo", "mx_desempleo", "mx_informalidad",
        "mx_pib", "mx_imss", "mx_imss_puestos", "mx_balance", "mx_balance_primario", "mx_intereses", "mx_deuda", "mx_ingresos", "mx_gasto",
        "mx_exportaciones", "mx_importaciones", "mx_manufactura", "mx_immex", "mx_construccion", "mx_ied_nueva", "mx_subocupacion", "mx_credito", "mx_credito_empresas", "mx_credito_consumo", "mx_credito_vivienda",
-       "mx_reservas", "mx_remesas_mes")  # las que necesita el texto; lo que casi no se ve (app/raras.py) las revisa todas
+       "mx_reservas", "mx_remesas_mes", "us_arancel_mexico", "us_arancel")  # las que necesita el texto; lo que casi no se ve (app/raras.py) las revisa todas
 DEC = dict(mx_igae=1, mx_igae_indice=1, mx_inversion=1, mx_consumo=1, mx_desempleo=1, mx_informalidad=1, mx_pib=1, mx_imss=1, mx_balance=1, mx_balance_primario=1, mx_intereses=1, mx_deuda=1, mx_manufactura=1, mx_immex=1, mx_construccion=1,
-           mx_ied_nueva=1, mx_subocupacion=1, mx_credito=1, mx_credito_empresas=1, mx_credito_consumo=1, mx_credito_vivienda=1)  # con los que publica cada fuente
+           mx_ied_nueva=1, mx_subocupacion=1, mx_credito=1, mx_credito_empresas=1, mx_credito_consumo=1, mx_credito_vivienda=1, us_arancel_mexico=1, us_arancel=1)  # con los que publica cada fuente
 IMPORTA = dict(precios=3, banxico=3, dolar=2, actividad=2, empleo=1.5)  # peso de cada tema en el titular; finanzas públicas no propone porque cambia despacio
 PARTES = [("actividad", "Crecimiento"), ("empleo", "Empleo"), ("precios", "Precios"), ("banxico", "El precio del dinero"), ("dolar", "El tipo de cambio"), ("finanzas", "Finanzas públicas"), ("vigilar", "Qué vigilar")]
 QUINCENALES = dict(mx_inflacion_q="inpc", mx_subyacente_q="subyacente")
 SORPRESA, RARA = .13, .17  # de 120 sorpresas mensuales, de diciembre de 2016 a noviembre de 2026, solo la quinta y la décima parte las alcanzan
 PLANA = .5  # si el PIB cambió menos que esto en un año, «casi no crece»
-DOBLE, MUEVE, CREDITO, MESES = 2.2, .5, 1, 3  # las seis preguntas a otras series: docs/carta.md dice qué separa cada corte
+DOBLE, MUEVE, CREDITO, MESES = 2.2, .5, 1, 3  # las siete preguntas a otras series: docs/carta.md dice qué separa cada corte
 VOTOS = {1: "Un integrante votó", 2: "Dos integrantes votaron"}
 
 
@@ -313,7 +313,7 @@ class Borrador:
         self.partes[parte].append(dict(tipo=tipo, texto=texto, detalle=True))
 
     def agrega(self, parte, tipo, texto, tema=None):
-        """Una oración de las seis preguntas a otras series: también es detalle y va en su propio párrafo. `tema` es la página de tema que la lleva, además de la de su parte."""
+        """Una oración de las siete preguntas a otras series: también es detalle y va en su propio párrafo. `tema` es la página de tema que la lleva, además de la de su parte."""
         self.partes[parte].append(dict(tipo=tipo, texto=texto, detalle=True, aparte=True) | (dict(tema=tema) if tema else {}))
 
     def encabeza(self, parte, tipo, texto, ya=()):
@@ -630,7 +630,7 @@ def _finanzas(b, D, e):
         b.pon("finanzas", "dato", f"La deuda neta equivale a {fijo('mx_deuda', s.p)} del PIB.")
 
 
-# ---- seis preguntas que se contestan con otras series: siempre en el detalle, sin encabezado ni titular
+# ---- siete preguntas que se contestan con otras series: siempre en el detalle, sin encabezado ni titular
 def _lugar3(d):
     """La palabra de la regla para el promedio de los últimos tres meses, entre los de diez años."""
     v = list(t.suma_movil(d, 3).values())[-120:]
@@ -670,6 +670,15 @@ def _exportaciones(b, D, e):
     k = D.get("mx_immex")
     b.agrega("actividad", "dato", f"La producción de las fábricas {_paso(f.id, f.v, f.p)} en {b.en(f.p)}" + (f" y el empleo de la industria exportadora {_paso(k.id, k.v, k.p)}{'' if k.p == f.p else f' en {b.en(k.p)}'}" if k and k.ok else "") + ".", "externo")
     b.agrega("actividad", "lectura", f"{'Ese auge' if sube else 'Esa caída'} de las exportaciones {'también' if _lugar3(f.d).endswith('alto' if sube else 'bajo') else 'no'} se ve en lo que producen las fábricas.", "externo")
+
+
+def _arancel(b, D, e):
+    """¿Cuánto cobra Estados Unidos por lo que México le vende?"""
+    L = _hay(D, "us_arancel_mexico", "us_arancel")
+    if not L or L[0].p != L[1].p or t.corre(L[0].p, 12) not in L[0].d:
+        return
+    m, todos = L
+    b.agrega("actividad", "dato", f"Por cada cien dólares que compró en México en {b.en(m.p)}, Estados Unidos cobró {m.n(u='')} de arancel, contra {m.n(t.corre(m.p, 12), '')} un año antes. A todos los países juntos les cobró {todos.n(u='')}.", "externo")
 
 
 def _construccion(b, D, e):
@@ -849,7 +858,7 @@ def arma(panel, corte=None):
             omitidas.append(f"{regla.__name__}: {type(error).__name__}: {error}")
     i, s = intenta(_precios) or (None, None)
     intenta(_banxico, i)
-    for regla in (_dolar, _actividad, _empleo, _finanzas, _resumen, _exportaciones, _construccion, _subocupacion, _credito, _reservas, _remesas):
+    for regla in (_dolar, _actividad, _empleo, _finanzas, _resumen, _exportaciones, _arancel, _construccion, _subocupacion, _credito, _reservas, _remesas):
         intenta(regla)
     intenta(_vigilar, i, s)
 

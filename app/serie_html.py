@@ -58,8 +58,7 @@ def titulo_historia(s, a):
     """Lo que se ve en toda la serie: si hoy es su punto más alto o más bajo, o cuáles fueron."""
     D, d = a["datos"] + ([[a["p"], a["v"]]] if a["hoy"] is not None else []), r.dec(s)
     v = round(D[-1][1], d)
-    resto = [(p, round(x, d)) for p, x in D[:-1]]
-    alto, bajo = max(resto, key=lambda o: o[1]), min(resto, key=lambda o: o[1])
+    alto, bajo = ((p, round(x, d)) for p, x in (f(D[:-1], key=lambda o: o[1]) for f in (max, min)))  # el mes exacto, que es el que lleva letrero en la gráfica
     for (p, x), pasa, cual in ((alto, v >= alto[1], "alto"), (bajo, v <= bajo[1], "bajo")):
         if pasa:
             return f"Está en su punto más {cual} desde que empieza la serie, {_en(D[0][0])}" if v != x else f"Está en su punto más {cual}, igual que {_en(p)}"

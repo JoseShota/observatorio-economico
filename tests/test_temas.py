@@ -228,7 +228,7 @@ def test_titulo_de_un_estado():
     assert f("desocupacion", "Ciudad de México", 4.3, 2.9) == "En la Ciudad de México, la desocupación es de 4.3 %, 1.4 puntos más que en el país"
     assert f("desocupacion", "Estado de México", 1.9, 2.9) == "En el Estado de México, la desocupación es de 1.9 %, 1.0 punto menos que en el país" and f("desocupacion", "Jalisco", 2.94, 2.91).endswith("igual que en el país")
     v = [float(x) for x in range(32)]
-    assert estados_html.lugar(v, 31) == "la más alta de los 32 estados" and estados_html.lugar(v, 0) == "la más baja de los 32 estados" and estados_html.lugar(v, 29) == "el lugar 3 de 32, de mayor a menor"
+    assert estados_html.lugar(v, 31) == "la cifra más alta de los 32 estados" and estados_html.lugar(v, 0) == "la cifra más baja de los 32 estados" and estados_html.lugar(v, 29) == "el lugar 3 de 32, de mayor a menor"
 
 
 def test_el_estado_elegido_va_en_la_direccion(api):

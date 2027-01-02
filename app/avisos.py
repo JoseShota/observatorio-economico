@@ -16,7 +16,8 @@ TITULO = "Algo de Oferta y Mirada necesita atención"
 # El identificador de cada paso en su archivo de .github/workflows/ y qué decir si se detuvo antes de terminar.
 PASOS = dict(
     datos=dict(microdatos="No se pudieron leer las encuestas de INEGI (ENOE y ENIGH)", canasta="No se pudieron actualizar los productos del INPC", componentes="No se pudieron actualizar los componentes del INPC",
-               decisiones="No se pudieron actualizar las decisiones de Banxico", imss="No se pudo actualizar el empleo del IMSS", variables="No se pudo actualizar lo que usan los pronósticos del dólar, Banxico y el PIB",
+               decisiones="No se pudieron actualizar las decisiones de Banxico", imss="No se pudo actualizar el empleo del IMSS",
+               estados="No se pudieron actualizar las remesas y el crédito por estado", externos="No se pudieron actualizar los aranceles ni los índices de incertidumbre, riesgo y condiciones financieras", variables="No se pudo actualizar lo que usan los pronósticos del dólar, Banxico y el PIB",
                boletines="No se pudieron leer los boletines de INEGI que usa el pronóstico del IGAE",
                datos="No se pudieron copiar las series del sitio ni anotar sus cambios", pruebas="Los datos de hoy no pasaron las pruebas, así que no se guardaron", guardar="No se pudieron guardar los datos en el repositorio",
                lanzar="No se pudieron lanzar los pronósticos"),

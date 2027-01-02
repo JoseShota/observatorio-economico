@@ -27,7 +27,7 @@ Es la portada: el resumen de dos minutos, en `/`. La de otra fecha está en `/ca
 - Lo esencial va primero (`b.pon`) y lo demás es detalle (`b.detalla`), que sale al abrir cada parte, así que se tiene que entender solo. El botón nombra lo que abre (`DETALLE` y `A_LA_VISTA`, en `app/carta_html.py`).
 - Una regla nueva o un umbral distinto se explica primero en `docs/carta.md`.
 - `app/raras.py` revisa todas las series cada día y nombra las que están en su punto más alto o más bajo de diez años. Una unidad nueva necesita sus palabras en `UNIDAD`, y si entran varias series hay que volver a contar `COMUN`, cuántas es común que haya, con una copia nueva del panel en `tests/test_raras.py`.
-- Seis preguntas se contestan con otras series (`b.agrega`, en `app/carta.py`): exportaciones, construcción, subocupación, crédito, reservas y remesas. Van en el detalle, en su propio párrafo. Con `tema="externo"` salen también en `/exterior`.
+- Siete preguntas se contestan con otras series (`b.agrega`, en `app/carta.py`): exportaciones, aranceles, construcción, subocupación, crédito, reservas y remesas. Van en el detalle, en su propio párrafo. Con `tema="externo"` salen también en `/exterior`.
 - Toda cifra lleva su ancla, igual que en el boletín, y `valor` la vuelve a leer. Una oración que no coincide no sale y el trabajo diario avisa.
 - Cada oración es `dato`, `lectura` o `pronostico`. Una lectura necesita un umbral escrito.
 - La conclusión no la escriben las reglas ni un modelo: es del autor, la escribe en `/cuaderno/escribir` y vive en `lecturas/AAAA-MM-DD.md`. No la redactes por él.
@@ -73,6 +73,13 @@ Si INEGI cambia la canasta, `python -m app.canasta` conserva la última copia y 
 - `FISCALES` son acumulados desde enero: `t.desacumula` y la suma de doce meses los vuelven anuales, y `t.en_pib` los divide entre cuatro trimestres completos del PIB nominal.
 - `tests/sie_2026-12-29.json` y `tests/sie_2027-01-02.json` son copias textuales del SIE y de INEGI para comparar con los boletines. No se actualizan.
 
+## Por estado y lo que viene de fuera
+
+- `/estados` tiene cuatro indicadores (`ESTATALES`, en `app/catalogo.py`). Uno que sale de una encuesta lleva `muestra=True` y su error estándar en `ee`; `app/microdatos.py` lo calcula como INEGI y `tests/enoe_errores.csv` lo comprueba. Cada mapa dice su margen de error o que no lo tiene, y «no se distingue» pide 95 % de confianza (`distinto`, en `app/estados_html.py`).
+- `app/por_estado.py` lee a diario los cuadros CE100 y CF829 de Banxico y los guarda en `datos/estados.json`. El mapa, `datos/mapa_estados.json`, lo dibuja `docs/mapa.py` con el Marco Geoestadístico de INEGI y necesita shapely.
+- `app/externos.py` guarda en `datos/externos.json` el arancel efectivo de Estados Unidos, tres índices de prensa y las condiciones financieras. El archivo del Censo pesa 240 megas y se lee por pedazos; su sitio a veces contesta que no existe un archivo que sí está. Los índices piden citar a sus autores: las citas están en `docs/metodo.md`.
+- Las pruebas usan fotos del 2 de enero de 2027 (`tests/estados_2027-01-02.json` y `tests/externos_2027-01-02.json`), porque Banxico y los autores corrigen sus cifras.
+
 ## Herramientas
 
 `/herramientas` y diez páginas que contestan una pregunta y dejan mover los supuestos: `app/camino.py`, `tuya.py`, `junta.py`, `efectos.py`, `cruza.py`, `parecidos.py`, `calor.py`, `bolsillo.py`, `agenda.py` y `tablero.py`. `app/herramientas.py` las junta con su API y sus funciones del conector. `docs/herramientas.md` explica cada cuenta, cada umbral y cómo agregar otra.
@@ -94,6 +101,8 @@ node tests/pantallas.cjs    # abre todas las páginas a 380 y 1440 px; antes, np
 python -m app.panel         # arma el panel y actualiza la copia inicial
 python -m app.canasta       # guarda los índices nuevos de los 292 productos del INPC
 python -m app.imss          # guarda los puestos del último informe del IMSS; necesita pypdf
+python -m app.por_estado    # guarda las remesas y el crédito de cada estado; --todo, desde 2003
+python -m app.externos      # guarda los aranceles de Estados Unidos y los índices de fuera; necesita xlrd
 python -m app.claves        # comprueba las claves sin mostrarlas
 python -m app.microdatos    # busca trimestres nuevos de la ENOE y años nuevos de la ENIGH
 python -m app.revisiones    # compara el sitio con la última copia y anota los cambios
@@ -164,4 +173,4 @@ El sitio se ve como un diario financiero de los noventa, con un solo diseño en 
 
 ## Lo que sigue
 
-1. Más datos por estado. Ya están desocupación e informalidad, con los microdatos de la ENOE (`estados()` en `app/catalogo.py`); falta su error de muestreo y otros temas con la API de INEGI.
+1. Más datos por estado. Ya están informalidad, desocupación, remesas y crédito (`estados()` en `app/catalogo.py`); falta la actividad económica de cada uno, que Banxico dejó de reproducir en 2024 y hay que leer de INEGI.

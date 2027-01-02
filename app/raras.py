@@ -13,7 +13,8 @@ A_LA_VISTA = 4
 # La unidad dentro de una oración. Una cifra que no sea la del dato no cabe aquí, porque no tendría de dónde volver a leerse.
 UNIDAD = {"% anual": "", "%": "", "% mensual": "", "% de la PEA": "", "% de la fuerza laboral": "", "% de los ocupados": "", "% de 15 años y más": "", "% del total, 12 meses": "", "% del PIB, 12 meses": " del PIB", "% del PIB": " del PIB", "puntos porcentuales": " puntos", "puntos": " puntos",
           "índice, 100 = tendencia": " puntos", "índice, 1990 = 100": " puntos", "pesos por dólar": " pesos", "dólares por barril": " dólares por barril", "millones de dólares": " millones de dólares",
-          "miles de millones de dólares, 12 meses": " mil millones de dólares"}
+          "miles de millones de dólares, 12 meses": " mil millones de dólares", "% del valor": "", "índice, 100 = 1996 a 2016": " puntos", "índice, 100 = 1 de cada 100 notas": " puntos",
+          "índice, 100 = 1985 a 2019": " puntos", "puntos de crecimiento en un año": " puntos"}
 
 
 def mide(id, d):

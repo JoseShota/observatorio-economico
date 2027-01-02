@@ -89,6 +89,16 @@ def peso_en_eua(pais):
               lambda: t.razon(t.suma_movil(f.census_importaciones(pais)), t.suma_movil(f.census_importaciones("0015"))))]
 
 
+def arancel_en_eua(pais):
+    """El arancel efectivo: lo que se calculó de impuestos de importación, entre el valor de lo que entró para consumo."""
+    return [O("census_arancel", "Census Bureau", f"IMDB, IMP_CTY, CAL_DUT_MO / CON_VAL_MO, {pais}", "https://www.census.gov/foreign-trade/data/IMDB.html",
+              lambda: {p: x[pais][1] / x[pais][0] * 100 for p, x in f.externos("arancel").items()})]
+
+
+def indice_de_prensa(campo, etiqueta, clave, url):
+    return [O("baker_bloom_davis" if campo == "incertidumbre" else "caldara_iacoviello", etiqueta, clave, url, lambda: f.externos(campo))]
+
+
 anual = lambda d: t.variacion(d, 12)
 
 # Lo que Banxico reproduce de INEGI y de Hacienda en su Sistema de Información Económica, con la clave de cada serie. INEGI no da el PIB por sector en sus archivos abiertos.
@@ -464,6 +474,42 @@ SERIES = [
       "Lo que gastan en México quienes viven en otro país y vienen de visita, aunque sea por unas horas.",
       "Es dinero que entra al país, igual que el de una exportación, y se queda en hoteles, restaurantes y comercios.",
       "Tiene temporada alta y baja, por lo que se compara con el mismo mes de otro año.", dec=0),
+    S("us_arancel_mexico", "externo", "Arancel de Estados Unidos a México", "% del valor", "M", arancel_en_eua("mexico"),
+      "Por cada cien dólares de mercancías mexicanas que entran a Estados Unidos, cuántos se cobran de arancel, que es el impuesto a lo importado. Se le llama arancel efectivo.",
+      "Es un promedio entre lo que no paga, porque cumple con el tratado comercial, y lo que sí. Sube si hay aranceles nuevos o si menos productos entran con el tratado.",
+      "Es lo que se declara al entrar y no descuenta devoluciones. Además, lo que deja de venderse por un arancel muy alto ya no cuenta en el promedio, así que puede bajar sin que nadie haya quitado nada.", pais="US", dec=1),
+    S("us_arancel_canada", "externo", "Arancel de Estados Unidos a Canadá", "% del valor", "M", arancel_en_eua("canada"),
+      "Por cada cien dólares de mercancías canadienses que entran a Estados Unidos, cuántos se cobran de arancel.",
+      "Sirve de contraste, pues Canadá está en el mismo tratado comercial que México.",
+      "Depende de qué vende cada país: no es lo mismo petróleo que autos o aluminio.", pais="US", dec=1),
+    S("us_arancel_china", "externo", "Arancel de Estados Unidos a China", "% del valor", "M", arancel_en_eua("china"),
+      "Por cada cien dólares de mercancías chinas que entran a Estados Unidos, cuántos se cobran de arancel.",
+      "Cuanto mayor es la distancia con el de México, más ventaja de precio tiene lo que se vende desde aquí.",
+      "No cuenta lo chino que se ensambla en otro país antes de entrar.", pais="US", dec=1),
+    S("us_arancel", "externo", "Arancel de Estados Unidos a todos los países", "% del valor", "M", arancel_en_eua("todos"),
+      "Por cada cien dólares de mercancías que entran a Estados Unidos desde cualquier país, cuántos se cobran de arancel.",
+      "Si el de México es menor, lo mexicano entra con ventaja. Lo que cuenta para vender es esa diferencia, y no solo el nivel.",
+      "Es el impuesto que se declara al entrar, que no siempre es el que se paga al final.", pais="US", dec=1),
+    S("mx_incertidumbre", "externo", "Incertidumbre económica, México", "índice, 100 = 1996 a 2016", "M",
+      indice_de_prensa("incertidumbre", "Baker, Bloom y Davis, Economic Policy Uncertainty", "Mexico_Policy_Uncertainty_Data.xlsx", "https://www.policyuncertainty.com/mexico_monthly.html"),
+      "Qué tanto hablan El Norte, Reforma y Mural, en una misma nota, de economía, de decisiones de gobierno y de incertidumbre. En 100 está igual que en el promedio de 1996 a 2016.",
+      "Cuando no se sabe qué reglas habrá, muchas empresas esperan antes de invertir. Por ello conviene leerla junto con la inversión.",
+      "Cuenta palabras en la prensa y no hechos. Además, brinca mucho de un mes a otro, así que se juzga el promedio de tres meses.", dec=0),
+    S("us_incertidumbre_comercial", "externo", "Incertidumbre comercial, Estados Unidos", "índice, 100 = 1 de cada 100 notas", "M",
+      indice_de_prensa("comercio", "Caldara, Iacoviello, Molligo, Prestipino y Raffo (2020)", "tpu_web_latest.xlsx, TPU", "https://www.matteoiacoviello.com/tpu.htm"),
+      "Qué parte de las notas de siete periódicos, casi todos de Estados Unidos, habla de incertidumbre sobre aranceles y comercio. Vale 100 cuando es una de cada cien.",
+      "Para México es la que más de cerca toca, pues alrededor de cuatro quintas partes de lo que exporta va a ese país.",
+      "Mide cuánto se habla del tema, no cuánto se cobra: puede subir meses antes de que un arancel exista, o sin que llegue a existir.", pais="US", dec=0),
+    S("riesgo_geopolitico", "externo", "Riesgo geopolítico", "índice, 100 = 1985 a 2019", "M",
+      indice_de_prensa("riesgo", "Caldara e Iacoviello (2022)", "data_gpr_export.xls, GPR", "https://www.matteoiacoviello.com/gpr.htm"),
+      "Qué parte de las notas de diez periódicos en inglés habla de guerras, terrorismo y tensiones entre países. En 100 está igual que en el promedio de 1985 a 2019.",
+      "Un salto suele llegar a México por el precio del petróleo y por el dólar, al que muchos inversionistas acuden cuando hay miedo.",
+      "Mide lo que preocupa a la prensa de Estados Unidos, Canadá y Reino Unido, así que un conflicto lejano para ella casi no aparece.", pais="MUNDO", dec=0),
+    S("us_condiciones", "externo", "Condiciones financieras, Estados Unidos", "puntos de crecimiento en un año", "M",
+      [O("fed", "Junta de la Reserva Federal", "FCI-G, tres años", "https://www.federalreserve.gov/econres/notes/feds-notes/a-new-index-to-measure-us-financial-conditions-20230630.html", lambda: f.externos("condiciones"))],
+      "Cuánto le quitan al crecimiento de Estados Unidos en un año los cambios en las tasas de interés, la bolsa, las casas y el dólar. Si es negativo, se lo dan.",
+      "Arriba de cero, el crédito caro frena a la economía de Estados Unidos y, con ella, lo que México le vende. Debajo de cero, la empuja.",
+      "Es una regla aproximada y no un pronóstico: supone que cada variable pega siempre igual y deja fuera, por ejemplo, qué tan exigentes son los bancos para prestar.", pais="US"),
     S("petroleo_mexico", "externo", "Mezcla mexicana de petróleo", "dólares por barril", "M",
       [O("banxico", "Banco de México con datos de Pemex", "SI744", SIE_URL, lambda: t.mensual(f.banxico("SI744")), False)],
       "El precio promedio del petróleo que exporta Pemex, que es una mezcla de varios tipos.",
@@ -554,20 +600,31 @@ DERIVADAS = {
     "mx_salario_real": lambda d: t.deflacta(d["mx_salario_nominal"], d["mx_inflacion"]),
 }
 
-# Indicadores de las 32 entidades, calculados con los microdatos de la ENOE. La clave es la del catálogo de entidades de INEGI; 00 es el país.
+# Cuatro indicadores de las 32 entidades. Los dos primeros se calculan con los microdatos de la ENOE, que es una encuesta, y llevan su margen de error (`muestra`).
+# Los otros dos son lo que reportan todas las empresas y todos los bancos: no tienen margen, y su página lo dice. La clave es la del catálogo de INEGI; 00 es el país.
 ENTIDADES = {f"{i:02d}": n for i, n in enumerate((
     "Nacional", "Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Coahuila", "Colima", "Chiapas", "Chihuahua", "Ciudad de México",
     "Durango", "Guanajuato", "Guerrero", "Hidalgo", "Jalisco", "Estado de México", "Michoacán", "Morelos", "Nayarit", "Nuevo León", "Oaxaca", "Puebla",
     "Querétaro", "Quintana Roo", "San Luis Potosí", "Sinaloa", "Sonora", "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz", "Yucatán", "Zacatecas"))}
+SIE_CUADRO = "https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?sector={}&accion=consultarCuadro&idCuadro={}&locale=es"
+DE_ENOE = dict(fuente="INEGI, microdatos de la ENOE", url="https://www.inegi.org.mx/programas/enoe/15ymas/")
 ESTATALES = [
-    dict(id="informalidad", nombre="Informalidad laboral", unidad="% de los ocupados", dec=1,
+    dict(id="informalidad", nombre="Informalidad laboral", unidad="% de los ocupados", dec=1, muestra=True, **DE_ENOE,
          mide="Ocupados sin la protección de la ley laboral o sin seguridad social, como parte de todos los ocupados del estado.",
          lee="Se compara con la tasa nacional y con el pasado del propio estado, pues las distancias entre unos y otros son enormes y cambian despacio.",
-         ojo="Sale de una encuesta, por lo que unas décimas de diferencia entre dos estados pueden ser solo azar de la muestra. Son datos originales, sin ajuste estacional."),
-    dict(id="desocupacion", nombre="Desocupación", unidad="% de la PEA", dec=1,
+         ojo="Sale de una encuesta, así que cada tasa tiene un margen de error. Son datos originales, sin ajuste estacional."),
+    dict(id="desocupacion", nombre="Desocupación", unidad="% de la PEA", dec=1, muestra=True, **DE_ENOE,
          mide="Personas de 15 años y más que no trabajaron y buscaron empleo, como parte de la población económicamente activa del estado.",
          lee="Una tasa baja no siempre es buena noticia, pues en varios estados convive con una informalidad muy alta. Por ello conviene mirar las dos juntas.",
          ojo="En cada estado la muestra capta pocos desocupados, así que la tasa brinca de un trimestre a otro. Además, es dato original y no se compara con la tasa mensual del tema Empleo, que lleva ajuste estacional."),
+    dict(id="remesas", nombre="Remesas", unidad="dólares por habitante, en cuatro trimestres", dec=0, muestra=False, fuente="Banco de México, cuadro CE100; los habitantes, de la ENOE de INEGI", url=SIE_CUADRO.format(1, "CE100"),
+         mide="El dinero que llegó al estado desde otros países en los últimos cuatro trimestres, entre todos sus habitantes, los que reciben y los que no.",
+         lee="Se divide entre los habitantes para comparar a un estado grande con uno chico. Cuanto más alta es la cifra, más depende su consumo de lo que pase con el empleo de los migrantes en Estados Unidos.",
+         ojo="Es lo que reportan las empresas que las pagan, y sus cifras son preliminares. El cuadro de Banxico no aclara si el estado es donde se cobró el dinero o donde vive quien lo recibe."),
+    dict(id="credito", nombre="Crédito a empresas", unidad="% anual, sin inflación", dec=1, muestra=False, fuente="Banco de México, cuadro CF829, sin la inflación de INEGI", url=SIE_CUADRO.format(19, "CF829"),
+         mide="Cuánto cambió en un año, sin inflación, lo que los bancos comerciales tienen prestado a empresas del campo, la industria y los servicios del estado.",
+         lee="Si crece, las empresas del estado deben más que hace un año, para invertir o para aguantar. Se lee junto con la parte que no se paga a tiempo.",
+         ojo="En un estado chico basta el préstamo de una sola empresa para mover la cifra. El cuadro no aclara si el estado es el de la sede de la empresa o donde usa el dinero, y los tres últimos trimestres son preliminares."),
 ]
 
 # Avisos que INEGI publicó sobre un estado y un trimestre en particular.
@@ -577,13 +634,37 @@ NOTAS_ESTATALES = [
 ]
 
 
-def estados():
-    """Desocupación e informalidad por entidad y trimestre. La primera fila es el país."""
-    enoe = f.microdatos("enoe", "estados")
-    pais = {i["id"]: f.microdatos("enoe", i["id"]) for i in ESTATALES}
-    return dict(fuente="INEGI, microdatos de la ENOE", url="https://www.inegi.org.mx/programas/enoe/15ymas/", periodos=list(enoe), indicadores=ESTATALES, notas=NOTAS_ESTATALES,
-                filas=[dict(clave=k, nombre=n, **{i["id"]: [round(pais[i["id"]][p] if k == "00" else enoe[p][k][i["id"]], 4) for p in enoe] for i in ESTATALES})
-                       for k, n in ENTIDADES.items()])
+def por_habitante(remesas, personas):
+    """Dólares de cuatro trimestres por habitante. `remesas` viene en millones de dólares."""
+    return {p: sum(x) * 1e6 / personas[p] for p in personas if all((x := [remesas.get(t.corre(p, n), 0) for n in range(4)]))}
+
+
+def credito_real(saldo, inflacion):
+    """Cambio en un año de un saldo al cierre del trimestre, sin la inflación de su último mes."""
+    return t.deflacta(t.variacion(saldo, 4), {f"{p[:4]}-Q{int(p[5:]) // 3}": v for p, v in inflacion.items() if int(p[5:]) % 3 == 0})
+
+
+def estados(inflacion=None):
+    """Informalidad, desocupación, remesas y crédito por entidad y trimestre. La primera fila es el país. `ee` es el error estándar de lo que sale de una encuesta y
+    `vencido`, la parte del crédito que no se paga a tiempo. Un trimestre que todavía no está va vacío."""
+    enoe, pais = f.microdatos("enoe", "estados"), {k: f.microdatos("enoe", k) for k in ("informalidad", "desocupacion", "personas", "ee_informalidad", "ee_desocupacion")}
+    banxico = f.por_estado()
+    try:
+        inflacion = f.inegi("INPCA_M_O") if inflacion is None else inflacion
+    except Exception:  # sin la inflación no hay cifra real, y los otros tres indicadores salen igual
+        inflacion = {}
+    suma = lambda que: {p: sum(x[p] for e, x in banxico[que].items()) for p in banxico[que]["01"]}
+    for que in ("credito", "vencido"):
+        banxico[que]["00"] = suma(que)
+    fila = lambda d, n=4: [None if d.get(p) is None else round(d[p], n) for p in enoe]
+    filas = []
+    for k, nombre in ENTIDADES.items():
+        de = lambda campo: pais[campo] if k == "00" else {p: enoe[p][k][campo] for p in enoe}
+        saldo, vencido = banxico["credito"][k], banxico["vencido"][k]
+        filas.append(dict(clave=k, nombre=nombre, informalidad=fila(de("informalidad")), desocupacion=fila(de("desocupacion")), remesas=fila(por_habitante(banxico["remesas"][k], de("personas")), 1),
+                          credito=fila(credito_real(saldo, inflacion), 2), ee=dict(informalidad=fila(de("ee_informalidad")), desocupacion=fila(de("ee_desocupacion"))),
+                          vencido=fila({p: vencido[p] / saldo[p] * 100 for p in vencido}, 2), millones=fila(t.suma_movil(banxico["remesas"][k], 4), 1)))
+    return dict(**DE_ENOE, periodos=list(enoe), indicadores=ESTATALES, notas=NOTAS_ESTATALES, filas=filas)
 
 
 # El PIB por sector, con cifras originales a precios de 2018 (cuadro CR373 del SIE): las que INEGI pone en su boletín por sector y las únicas que suman exacto.
