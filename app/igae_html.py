@@ -60,8 +60,8 @@ def titulo_movio(pasos, abierta):
     _, nombre, plural, _ = PASOS[x["paso"]]
     if abs(x["cambio"]) < .05:
         return "Hasta ahora casi nada lo ha movido" if abierta else "Casi nada lo movió"
-    verbo = ("han movido" if plural else "ha movido") if abierta else "movieron" if plural else "movió"
-    return f"Lo que más lo {'ha movido' if abierta else 'movió'} {'son' if plural and abierta else 'es' if abierta else 'fueron' if plural else 'fue'} {nombre}: {num(abs(x['cambio']), 1)} puntos hacia {'arriba' if x['cambio'] > 0 else 'abajo'}"
+    es = ("son" if plural else "es") if abierta else ("fueron" if plural else "fue")
+    return f"Lo que más lo {'ha movido' if abierta else 'movió'} {es} {nombre}: {num(abs(x['cambio']), 1)} puntos hacia {'arriba' if x['cambio'] > 0 else 'abajo'}"
 
 
 def _dato(x):
