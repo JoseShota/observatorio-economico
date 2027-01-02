@@ -21,7 +21,7 @@ Casi siempre alguna de las veinte fuentes tarda en responder, y se arregla sola.
 - lleva dos días seguidos;
 - esperar no la arregla o sale caro: los datos no pasaron las pruebas o no se pudieron guardar, INEGI cambió la canasta, una cifra de la Carta no coincidió, no se pudo sellar un pronóstico o tu clave de GitHub vence en menos de 30 días.
 
-El aviso es uno solo: [*Algo del observatorio necesita atención*](https://github.com/JoseShota/observatorio-economico/issues), asignado a ti. Se corrige con lo que haya cada día y se cierra solo cuando todo vuelve a funcionar. `/autor` dice lo mismo. Para resolverlo, pídele a Claude en el proyecto que lo revise.
+El aviso es uno solo: [*Algo de Oferta y Mirada necesita atención*](https://github.com/JoseShota/observatorio-economico/issues), asignado a ti. Se corrige con lo que haya cada día y se cierra solo cuando todo vuelve a funcionar. `/autor` dice lo mismo. Para resolverlo, pídele a Claude que lo revise.
 
 Mientras tanto el sitio sigue en línea con la última copia buena de cada dato. Cada paso del trabajo diario va por su lado, así que se guarda lo que sí salió. Antes de guardar corren las pruebas: si alguna falla, los datos de ese día no se publican y se vuelve a intentar en el siguiente horario.
 

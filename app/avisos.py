@@ -12,7 +12,7 @@ from pathlib import Path
 
 CARPETA = Path(__file__).parent.parent / "datos" / "avisos"
 DURA = 2  # días seguidos fallando
-TITULO = "Algo del observatorio necesita atención"
+TITULO = "Algo de Oferta y Mirada necesita atención"
 # El identificador de cada paso en su archivo de .github/workflows/ y qué decir si se detuvo antes de terminar.
 PASOS = dict(
     datos=dict(microdatos="No se pudieron leer las encuestas de INEGI (ENOE y ENIGH)", canasta="No se pudieron actualizar los productos del INPC", componentes="No se pudieron actualizar los componentes del INPC",
@@ -81,7 +81,7 @@ def _renglon(a):
 def cuerpo(lista, corrida):
     from app.revisiones import SITIO
     return "\n".join(["Algo de lo que corre solo lleva días fallando o no se va a arreglar solo:", "", *map(_renglon, lista), "",
-                      "**Qué hacer:** pídele a Claude, en el proyecto del observatorio, que revise este aviso. Mientras tanto el sitio sigue en línea con la última copia buena de cada dato.", "",
+                      "**Qué hacer:** pídele a Claude que revise este aviso. Mientras tanto el sitio sigue en línea con la última copia buena de cada dato.", "",
                       f"[La corrida que lo encontró]({corrida}) · [La mesa del autor]({SITIO}/autor)", "", "Este aviso se corrige y se cierra solo cuando todo vuelve a funcionar.", "",
                       f"<!-- claves: {json.dumps([a['clave'] for a in lista], ensure_ascii=False)} -->"])
 

@@ -4,7 +4,7 @@ import datetime as dt, json, re, subprocess, sys
 import httpx, pytest
 from fastapi.testclient import TestClient
 
-from app import autor_html, avisos as a, carta, datos, fuentes, github, main, microdatos, revisiones
+from app import autor_html, avisos as a, carta, datos, fuentes, github, main, marca, microdatos, revisiones
 
 HOY = dt.date(2027, 1, 1)
 DIA = lambda n: HOY + dt.timedelta(n)
@@ -63,6 +63,7 @@ def test_hay_un_solo_aviso_que_se_corrige_y_se_cierra(monkeypatch):
     uno, dos = dict(clave="datos/x", desde="2027-01-01", texto="INEGI, series abiertas: HTTP 503"), dict(clave="datos/y", desde="2027-01-02", texto="OCDE: HTTP 500.")
     a.avisa([], "corrida"); assert len(b.issues) == 1
     a.avisa([uno], "corrida")
+    assert marca.NOMBRE in a.TITULO and f"{revisiones.SITIO}/autor" in b.issues[1]["body"]
     assert b.issues[1]["assignees"] == ["JoseShota"] and "- INEGI, series abiertas: HTTP 503. Desde el 1 de enero de 2027." in b.issues[1]["body"]
     a.avisa([uno], "otra corrida"); assert not b.comentarios and "otra corrida" in b.issues[1]["body"] and len(b.issues) == 2  # lo mismo no vuelve a mandar correo
     a.avisa([uno, dos], "corrida"); assert len(b.comentarios) == 1 and "OCDE: HTTP 500. Desde" in b.comentarios[0] and "INEGI" not in b.comentarios[0]
