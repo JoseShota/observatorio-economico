@@ -775,7 +775,7 @@ def _vigilar(b, D, e, i, s):
 def _nombre(n):
     """Un nombre del calendario dentro de una oración, con su artículo."""
     return {"Inflación quincenal": "la inflación de la quincena", "Inflación del mes": "la inflación del mes", "Actividad económica (IGAE)": "la actividad económica", "PIB, estimación oportuna": "la primera estimación del PIB",
-            "PIB trimestral": "el PIB del trimestre", "Actividad industrial": "la actividad industrial", "Empleo (ENOE)": "el empleo", "Confianza del consumidor": "la confianza del consumidor", "Inversión fija": "la inversión",
+            "PIB trimestral": "el PIB del trimestre", "Oferta y demanda": "la oferta y la demanda del trimestre", "Actividad industrial": "la actividad industrial", "Empleo (ENOE)": "el empleo", "Confianza del consumidor": "la confianza del consumidor", "Inversión fija": "la inversión",
             "Consumo privado": "el consumo", "Ventas al menudeo": "las ventas al menudeo", "Empleo IMMEX": "el empleo en la industria exportadora", "Minuta de Banxico": "la minuta de Banxico",
             "Decisión de Banxico": "la decisión de Banxico", "Decisión de la Reserva Federal": "la decisión de la Reserva Federal"}.get(n, n)
 

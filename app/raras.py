@@ -7,12 +7,12 @@ from app import dibujo, fichas, transforma as t
 N = "\u00a0"
 MINIMO = 40  # datos en diez años, es decir, todos los trimestres: con menos, ser el más alto no es raro
 FUERA = {"mx_salario_nominal", "mx_salario_real",  # el salto de 2021 y 2022 sigue sin explicación
-         "mx_igae_indice", "mx_imss_puestos"}  # su cambio en un año ya es otra serie: mx_igae y mx_imss
-COMUN = (3, 7)  # de 2012 a 2026, la mitad de los meses tuvo entre tres y siete; una prueba lo vuelve a contar
+         "mx_igae_indice", "mx_imss_puestos", "mx_minimo"}  # su cambio en un año ya es otra serie: mx_igae, mx_imss y mx_minimo_real
+COMUN = (4, 9)  # de 2012 a 2026, la mitad de los meses tuvo entre cuatro y nueve; una prueba lo vuelve a contar
 A_LA_VISTA = 4
 # La unidad dentro de una oración. Una cifra que no sea la del dato no cabe aquí, porque no tendría de dónde volver a leerse.
 UNIDAD = {"% anual": "", "%": "", "% mensual": "", "% de la PEA": "", "% de la fuerza laboral": "", "% de los ocupados": "", "% de 15 años y más": "", "% del total, 12 meses": "", "% del PIB, 12 meses": " del PIB", "% del PIB": " del PIB", "puntos porcentuales": " puntos", "puntos": " puntos",
-          "índice, 100 = tendencia": " puntos", "pesos por dólar": " pesos", "dólares por barril": " dólares por barril", "millones de dólares": " millones de dólares",
+          "índice, 100 = tendencia": " puntos", "índice, 1990 = 100": " puntos", "pesos por dólar": " pesos", "dólares por barril": " dólares por barril", "millones de dólares": " millones de dólares",
           "miles de millones de dólares, 12 meses": " mil millones de dólares"}
 
 

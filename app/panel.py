@@ -79,7 +79,7 @@ def construye():
     simples = [s for s in c.SERIES if s["id"] not in c.DERIVADAS]
     with ThreadPoolExecutor(8) as hilos:
         diarios = {k: hilos.submit(_diaria, v) for k, v in c.DIARIAS.items()}
-        aparte = {k: hilos.submit(v) for k, v in dict(calendario=_calendario, expectativas=c.expectativas, estados=c.estados, sectores=c.sectores,
+        aparte = {k: hilos.submit(v) for k, v in dict(calendario=_calendario, expectativas=c.expectativas, estados=c.estados, sectores=c.sectores, demanda=c.demanda, curva=c.curva,
                                                       decisiones=lambda: decisiones.junta(f.banxico_anuncios())[-8:]).items()}
         hilos.submit(f.bis_tasa, "CN")  # medio millón de filas que usa la comparación entre países: que se vayan leyendo
         leidas = dict(zip([s["id"] for s in simples], hilos.map(_lee, simples)))

@@ -30,7 +30,7 @@ PARTES = [("mx_tasa_real", "mx_tasa_objetivo"), ("mx_tasa_real", "mx_inflacion")
           ("mx_inflacion", "mx_inflacion_alimentos"), ("mx_inflacion", "mx_inflacion_mes"), ("mx_balanza", "mx_exportaciones"), ("mx_balanza", "mx_importaciones"),
           ("mx_construccion", "mx_industria"), ("mx_construccion", "mx_igae"), ("mx_construccion", "mx_igae_indice"), ("mx_construccion", "mx_inversion"), ("mx_imss", "mx_imss_puestos"), ("mx_credito", "mx_credito_empresas"),
           ("mx_credito", "mx_credito_consumo"), ("mx_credito", "mx_credito_vivienda"), ("mx_balance", "mx_ingresos"), ("mx_balance", "mx_gasto"), ("mx_balance", "mx_balance_primario"), ("mx_balance_primario", "mx_intereses"),
-          ("mx_balance_primario", "mx_ingresos"), ("mx_balance_primario", "mx_gasto"), ("mx_ingresos", "mx_tributarios"), ("mx_gasto", "mx_intereses")]
+          ("mx_balance_primario", "mx_ingresos"), ("mx_balance_primario", "mx_gasto"), ("mx_ingresos", "mx_tributarios"), ("mx_gasto", "mx_intereses"), ("mx_implicita", "mx_bono10"), ("mx_implicita", "mx_udi10"), ("mx_minimo", "mx_minimo_real")]
 
 
 def mensuales(S):

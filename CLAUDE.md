@@ -56,12 +56,13 @@ Donde el autor escribe sus encabezados: `/cuaderno`, `/cuaderno/escribir` y `/cu
 
 Si INEGI cambia la canasta, `python -m app.canasta` conserva la última copia y avisa. Hay que hacer un CSV nuevo con los ponderadores del documento metodológico y el nombre de cada producto dentro de una oración (`texto`), mover `EMPALME` y volver a comparar con los boletines. Nunca se suman incidencias de dos canastas distintas.
 
-## PIB por sector, IMSS y finanzas públicas
+## PIB por sector y por quién lo compra, curva de tasas, IMSS y finanzas públicas
 
 - `SECTORES`, en `app/catalogo.py`, tiene los veinte sectores con su clave del SIE. Van en el panel como `sectores`, en pesos de 2018 y sin ajuste estacional, que es como suman exacto; `app/sectores_html.py` hace la cuenta y escribe `/sectores`. Si INEGI cambia de año base, cambian las claves.
+- `demanda`, también en `app/catalogo.py`, es el PIB por quién lo compra (cuadro CR364 del SIE), y `app/demanda_html.py`, la lista de `/produccion`. `curva` es la última subasta de cada plazo (`SUBASTAS` y `CURVA`) y `app/curva_html.py`, la gráfica de `/tasas`. Los dos son bloques del panel aparte de las series: sin clave quedan vacíos y esa pieza no sale. `VECES`, en `app/curva_html.py`, cuenta qué siguió a cada distancia hasta 2025, y una prueba lo vuelve a contar.
 - `app/imss.py` lee el cuadro de puestos del PDF mensual y lo guarda en `datos/imss.json`. Si un total no suma o falta un mes, conserva la última copia y avisa.
 - `FISCALES` son acumulados desde enero: `t.desacumula` y la suma de doce meses los vuelven anuales, y `t.en_pib` los divide entre cuatro trimestres completos del PIB nominal.
-- `tests/sie_2026-12-29.json` es una copia textual del SIE y de INEGI para comparar con los boletines. No se actualiza.
+- `tests/sie_2026-12-29.json` y `tests/sie_2027-01-02.json` son copias textuales del SIE y de INEGI para comparar con los boletines. No se actualizan.
 
 ## Herramientas
 

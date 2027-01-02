@@ -21,8 +21,10 @@
 
 /* lo que esperan los especialistas */
 .esperan{max-width:760px}.esperan table{margin-top:12px}.esperan tbody th{font-weight:400}.esperan td{font-weight:700;white-space:nowrap}.esperan details{margin-top:10px}
-/* los sectores que más mueven el PIB */
-.mueven{max-width:760px}
+/* la curva de tasas: la línea es la de las demás gráficas y el letrero de la tasa de Banxico va debajo de su raya */
+.plazos{max-width:760px}.plazos .leyenda{margin-top:10px}.plazos .ayuda{margin-top:10px}.plazos details{margin-top:10px}.curva .dentro.abajo{margin-top:5px;transform:none}
+/* los sectores que más mueven el PIB y quién lo compra */
+.mueven{max-width:760px}.mueven>.ayuda{margin-top:10px}
 /* los diez grupos de hogares */
 .deciles{margin-top:14px;max-width:760px;font-family:var(--rotulo)}.deciles div{display:grid;grid-template-columns:7em minmax(0,1fr) 3.4em;gap:12px;align-items:center;padding:3px 0;font-size:var(--t-dato)}
 .deciles i{display:block;height:17px;background:var(--banda);border:1px solid var(--gris)}.deciles b{text-align:right;font:400 var(--t-dato) var(--cifras)}.deciles .orilla,.deciles .orilla b{font-weight:700}.deciles .orilla i{background:var(--trazo);border-color:var(--trazo)}
@@ -44,12 +46,12 @@ h1.de-serie{font-size:var(--t-grande)}
 /* una barra por renglón. El verde es solo para el último dato de una serie */
 .lista{list-style:none;padding:0;margin-top:10px;font-family:var(--rotulo)}.lista :is(a,li:not(:has(a))){display:grid;gap:0 12px;align-items:center}.lista b{text-align:right;font:700 var(--t-dato) var(--cifras);color:var(--fuerte);white-space:nowrap}.lista small{font:var(--t-nota) var(--cifras);color:var(--gris);text-align:right;white-space:nowrap}
 .lista span:first-child{line-height:1.2;text-wrap:pretty}
-.riel{position:relative;height:14px}.riel i{position:absolute;inset-block:0;min-width:1px;background:var(--banda);border:1px solid var(--gris)}.riel u{position:absolute;inset-block:-6px;width:2px;background:var(--fuerte)}
+.riel{position:relative;height:14px}.riel i{position:absolute;inset-block:0;min-width:1px;background:var(--banda);border:1px solid var(--gris)}.riel .resta{background:none}.riel u{position:absolute;inset-block:-6px;width:2px;background:var(--fuerte)}
 .lista :is([aria-current],.mx) :is(b,span:first-child){font-weight:700}.lista [aria-current]>span:first-child{color:var(--fuerte)}.lista :is([aria-current],.mx) .riel i{background:var(--trazo);border-color:var(--trazo)}
 /* el encabezado de una lista de barras: qué es cada columna */
 .lista .titulos-de{border:0;border-bottom:1px solid var(--filete);padding:0 0 3px;line-height:1.3}.lista .titulos-de :is(span,b,small){font:700 var(--t-nota)/1.3 var(--rotulo);color:var(--gris);text-align:right}.lista .titulos-de span:first-child{text-align:left}.titulos-de+li a{border-top:0!important}
 .de-estados :is(a,.titulos-de){grid-template-columns:10.4em minmax(0,1fr) 2.8em 3.6em;font-size:var(--t-dato)}.de-estados a{padding:2px 0}.de-estados .riel{height:11px}.de-estados .riel u{inset-block:-8px}
-.de-productos :is(a,.titulos-de){grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.8em 4.4em;font-size:var(--t-dato)}.de-productos a{padding:6px 0;border-top:1px solid var(--linea)}
+.lista li:has(.sin-liga){display:block}.sin-liga{display:grid;gap:0 12px;align-items:center}.de-productos :is(a,.titulos-de,.sin-liga){grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.8em 4.4em;font-size:var(--t-dato)}.de-productos :is(a,.sin-liga){padding:6px 0;border-top:1px solid var(--linea)}
 .de-grupos li{grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.8em;padding:6px 0;font-size:var(--t-dato)}
 .de-paises li{grid-template-columns:7.4em minmax(0,1fr) 3.8em;padding:4px 0;font-size:var(--t-dato)}.lista.de-paises small{grid-column:1/-1;text-align:left;font:var(--t-nota)/1.25 var(--rotulo)}
 .cuatro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}.cuatro section{margin-top:32px}.cuatro h2{font-size:var(--t-menor)}.cuatro section>h2+*{margin-top:2px}
@@ -68,8 +70,8 @@ h1.de-serie{font-size:var(--t-grande)}
   .par,.par.iguales,.cuatro,.en-tres{grid-template-columns:minmax(0,1fr);gap:0}.par>section{margin-top:26px}.cuatro section{margin-top:18px}.cuatro .lista{margin-top:5px}.de-paises li{padding:2px 0;line-height:1.2}.ancla .par .lectura{margin-top:18px}
   .controles{gap:8px 14px;margin-top:12px}.controles :is(form,.elige:has(input)){width:100%}.controles form .elige{flex:1;min-width:0}.controles input[type=search]{flex:1;min-width:0}
   .de-estados :is(a,.titulos-de){grid-template-columns:8.8em minmax(0,1fr) 2.8em 3.6em;gap:0 8px;font-size:var(--t-nota)}
-  .de-productos :is(a,.titulos-de){grid-template-columns:minmax(0,1fr) 3.6em 4.4em;gap:3px 8px}.de-productos .titulos-de .riel{display:none}
-  .de-productos a{position:relative;padding:7px 0 11px;border-top:0!important}.de-productos .riel{position:absolute;inset:auto 0 0;height:5px;border-bottom:1px solid var(--linea)}
+  .de-productos :is(a,.titulos-de,.sin-liga){grid-template-columns:minmax(0,1fr) 3.6em 4.4em;gap:3px 8px}.de-productos .titulos-de .riel{display:none}
+  .de-productos :is(a,.sin-liga){position:relative;padding:7px 0 11px;border-top:0!important}.de-productos .riel{position:absolute;inset:auto 0 0;height:5px;border-bottom:1px solid var(--linea)}
   .datos.productos{max-height:420px}.de-grupos li{grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.6em}.hallados{columns:1}.claves-todas :is(th,td):nth-child(5){display:none}
 }
 .sigue a{display:inline-block;margin-right:18px}

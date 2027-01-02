@@ -11,7 +11,7 @@ const {chromium} = (() => { try { return require('playwright-core'); } catch { r
 
 const PUERTO = 8123, SITIO = `http://127.0.0.1:${PUERTO}`, CONTRASTE = 4.5, GRANDE = 3, MINIMO = 14, ESTILOS = 14, CIFRAS = 70;
 // tests/test_app.py comprueba que aquí estén todas las de app/paginas.py
-const TODAS = ['/', '/temas', '/precios', '/productos', '/tasas', '/produccion', '/empleo', '/estados', '/exterior', '/finanzas', '/bienestar', '/sectores', '/sectores?sector=hoteles&periodo=2020-Q2', '/serie/mx_balance', '/mundo', '/serie/mx_inflacion', '/serie/usdmxn', '/serie/mx_pobreza', '/estados?estado=ciudad-de-mexico&indicador=desocupacion', '/productos?producto=huevo&periodo=2026-11&horizonte=periodo', '/pronosticos', '/boletin', '/aprender', '/cuaderno', '/cuaderno/escribir', '/cuaderno/escribir?dato=mx_exportaciones', '/cuaderno/2026-11-30', '/datos', '/acerca', '/autor', '/carta/2020-06-30', '/no-existe'];
+const TODAS = ['/', '/temas', '/precios', '/productos', '/tasas', '/produccion', '/empleo', '/estados', '/exterior', '/finanzas', '/bienestar', '/sectores', '/sectores?sector=hoteles&periodo=2020-Q2', '/serie/mx_balance', '/mundo', '/serie/mx_inflacion', '/serie/usdmxn', '/serie/mx_pobreza', '/serie/mx_implicita', '/serie/mx_viajeros', '/estados?estado=ciudad-de-mexico&indicador=desocupacion', '/productos?producto=huevo&periodo=2026-11&horizonte=periodo', '/pronosticos', '/boletin', '/aprender', '/cuaderno', '/cuaderno/escribir', '/cuaderno/escribir?dato=mx_exportaciones', '/cuaderno/2026-11-30', '/datos', '/acerca', '/autor', '/carta/2020-06-30', '/no-existe'];
 TODAS.push('/pronosticos/dolar', '/pronosticos/dolar?precio=21', '/pronosticos/banxico', '/pronosticos/pib');
 TODAS.push('/consulta', '/consulta?q=salario', '/aprender/ejemplos', '/aprender/inflacion', '/aprender/tasa-de-banxico', '/aprender/dolar', '/aprender/actividad', '/aprender/desocupacion', '/aprender/consumo', '/aprender/inversion',
   '/aprender/fabricas', '/aprender/salario', '/aprender/petroleo', '/aprender/tasa-de-la-fed', '/aprender/industria-de-eua');
@@ -92,12 +92,12 @@ async function control(contexto) {
 /** Una copia vieja sale al instante y luego se pone al día: si nada cambió corrige la hora, y si algo cambió avisa y espera a que la persona lo pida. */
 async function alDia(contexto) {
   for (const cambio of [false, true]) {
-    const p = await contexto.newPage(), ahora = new Date().toISOString();
+    const p = await contexto.newPage(), ahora = new Date().toISOString(), vieja = new Date(Date.now() - 36e5).toISOString(); // la copia guardada puede tener menos de diez minutos, y esa no se revisa
     let al = 0;
     await p.route('**/api/estado', r => { al++; return r.fulfill({json: {actualizado: ahora}}); });
     await p.route(SITIO + '/precios', async r => {
-      if (r.request().resourceType() === 'document' && !al) return r.continue();
       const h = await (await r.fetch()).text();
+      if (r.request().resourceType() === 'document' && !al) return r.fulfill({contentType: 'text/html', body: h.replace(/data-hecha="[^"]+"/, `data-hecha="${vieja}"`)});
       return r.fulfill({contentType: 'text/html', body: h.replace(/data-hecha="[^"]+"/, `data-hecha="${ahora}"`).replace(/data-huella="[^"]+"/, m => cambio ? 'data-huella="otra"' : m).replace(/<span data-al>Datos al [^<]+/, '<span data-al>Datos al día de hoy')});
     });
     await p.goto(SITIO + '/precios');
