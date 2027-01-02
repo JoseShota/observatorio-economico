@@ -1,6 +1,6 @@
 # La mesa del autor
 
-[`/autor`](https://ofertaymirada.com/autor) es la página desde la que el autor lleva el sitio, sin abrir GitHub. Ahí aprueba el boletín, entra a su cuaderno y ve si lo que corre solo va al día. Cualquiera puede abrirla, pero solo entra quien tiene la clave.
+[`/autor`](https://www.ofertaymirada.com/autor) es la página desde la que el autor lleva el sitio, sin abrir GitHub. Ahí aprueba el boletín, entra a su cuaderno y ve si lo que corre solo va al día. Cualquiera puede abrirla, pero solo entra quien tiene la clave.
 
 ## Qué corre solo y qué espera al autor
 

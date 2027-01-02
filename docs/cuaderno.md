@@ -1,6 +1,6 @@
 # Cómo funciona el cuaderno
 
-La Carta la escriben reglas. El cuaderno es para la otra parte: qué concluye una persona de un dato y qué cree que sigue. Está en [`/cuaderno`](https://ofertaymirada.com/cuaderno) y se escribe en `/cuaderno/escribir`. Es un ejercicio para entrenar la intuición, así que el sitio da el dato, pregunta y califica, pero no sugiere la conclusión.
+La Carta la escriben reglas. El cuaderno es para la otra parte: qué concluye una persona de un dato y qué cree que sigue. Está en [`/cuaderno`](https://www.ofertaymirada.com/cuaderno) y se escribe en `/cuaderno/escribir`. Es un ejercicio para entrenar la intuición, así que el sitio da el dato, pregunta y califica, pero no sugiere la conclusión.
 
 ## El recorrido
 

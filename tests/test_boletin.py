@@ -159,13 +159,13 @@ def test_rutas_del_boletin():
 
 def test_la_pagina_se_lee_sin_javascript_y_se_puede_compartir():
     h = main.pagina_boletin("2026-12").body.decode()
-    assert '<link rel="canonical" href="https://ofertaymirada.com/boletin/2026-12">' in h and '<meta property="og:title" content="El jitomate llevó la inflación a 4.68 %">' in h
+    assert '<link rel="canonical" href="https://www.ofertaymirada.com/boletin/2026-12">' in h and '<meta property="og:title" content="El jitomate llevó la inflación a 4.68 %">' in h
     assert "Un solo producto explica la mitad" in h and h.count("<title>") == 1 and h.count("<h1") == 1 and h.count('class="lienzo"') == 3
 
 
 def test_rss_valido():
     items = list(ET.fromstring(b.rss()).iter("item"))
-    assert items[-1].findtext("link") == "https://ofertaymirada.com/boletin/2026-12"
+    assert items[-1].findtext("link") == "https://www.ofertaymirada.com/boletin/2026-12"
     assert items[-1].findtext("guid") == "https://observatorio-economico-nine.vercel.app/boletin/2026-12"  # el de siempre: con otro, la edición saldría como nueva
     assert len(items) == len(TODAS) and items[0].findtext("link").endswith(f"/boletin/{TODAS[0]}")
     contenido = items[0].findtext("{http://purl.org/rss/1.0/modules/content/}encoded")

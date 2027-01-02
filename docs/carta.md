@@ -169,7 +169,7 @@ La inflación quincenal en datos abiertos empieza en 2024 y tiene huecos. Lo que
 
 `tests/test_carta.py` arma una Carta por mes desde 2010 y falla si se omite una sola oración. También compara la no subyacente con el boletín de INEGI (7.76 % y 1.775 puntos en la primera quincena de diciembre de 2026), los sectores con el cuadro 2 del PIB, y la votación y las tasas con los comunicados. Y prueba que la Carta salga aunque falte una fuente. Al escribir las reglas se revisaron 611 fechas y 13,136 cifras, sin ninguna equivocada.
 
-Que la cifra coincida no garantiza que la frase sea la mejor lectura. Para eso conviene leer Cartas de meses conocidos: [abril de 2020](https://ofertaymirada.com/carta/2020-06-30), [el pico de inflación de 2022](https://ofertaymirada.com/carta/2022-09-30) o [la caída del peso de junio de 2024](https://ofertaymirada.com/carta/2024-06-30).
+Que la cifra coincida no garantiza que la frase sea la mejor lectura. Para eso conviene leer Cartas de meses conocidos: [abril de 2020](https://www.ofertaymirada.com/carta/2020-06-30), [el pico de inflación de 2022](https://www.ofertaymirada.com/carta/2022-09-30) o [la caída del peso de junio de 2024](https://www.ofertaymirada.com/carta/2024-06-30).
 
 ## Cambiar una regla
 

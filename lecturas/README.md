@@ -2,7 +2,7 @@
 
 La Carta la escriben reglas. La conclusión la escribe el autor del observatorio, como ejercicio para entrenar su intuición: qué significa el dato y qué cree que sigue.
 
-Se escriben en [`/cuaderno/escribir`](https://ofertaymirada.com/cuaderno/escribir) y cada una es un archivo con su fecha, `AAAA-MM-DD.md`. Al guardarse, el sitio se publica solo: la lectura aparece debajo de la Carta de ese día y en [`/cuaderno`](https://ofertaymirada.com/cuaderno).
+Se escriben en [`/cuaderno/escribir`](https://www.ofertaymirada.com/cuaderno/escribir) y cada una es un archivo con su fecha, `AAAA-MM-DD.md`. Al guardarse, el sitio se publica solo: la lectura aparece debajo de la Carta de ese día y en [`/cuaderno`](https://www.ofertaymirada.com/cuaderno).
 
 | Título | Qué va |
 |---|---|
