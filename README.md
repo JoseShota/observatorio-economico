@@ -1,6 +1,6 @@
 # Observatorio económico de México
 
-¿Cómo va la economía de México, qué la mueve y qué tan común es un dato frente a su propia historia? Este sitio responde todos los días con cifras oficiales, pues lo hice como una herramienta para quien tiene que tomar una decisión con ellas y también para quien quiere aprender a leerlas. El fin último de este laboratorio económico es practicar diariamente cómo leer la economía, hasta que se vuelva un medio común en nuestro comunicar de las ideas.
+¿Cómo va la economía de México, qué la mueve y qué tan común es un dato frente a su propia historia? Este sitio responde todos los días con cifras oficiales, pues lo hice como una herramienta para quien tiene que tomar una decisión con ellas y también para quien quiere aprender a leerlas. El fin último de este laboratorio de economía es practicar diariamente cómo leer la economía, hasta que se vuelva un medio común en nuestro comunicar de las ideas.
 
 **[Abrir el observatorio](https://observatorio-economico-nine.vercel.app)** · [Los pronósticos y sus errores](https://observatorio-economico-nine.vercel.app/pronosticos) · [In English](#in-english)
 
