@@ -306,7 +306,7 @@ def rss():
         return (f'<item><title>{escape(r["titulo"])}</title><link>{r["enlace"]}</link><guid>{r["enlace"]}</guid><pubDate>{fecha}</pubDate><description>{escape(r["entrada"])}</description>'
                 f'<content:encoded>{escape(cuerpo(e, rss=True).replace('href="/', f'href="{SITIO}/'))}</content:encoded></item>')
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>'
-            f'<title>Boletín del Observatorio económico de México</title><link>{SITIO}/boletin</link><atom:link href="{SITIO}/boletin.xml" rel="self" type="application/rss+xml"/>'
+            f'<title>Boletín de {sitio.NOMBRE}</title><link>{SITIO}/boletin</link><atom:link href="{SITIO}/boletin.xml" rel="self" type="application/rss+xml"/>'
             '<description>Una edición al mes con tres hechos de la economía mexicana, y cada cifra anclada a su fuente.</description><language>es-mx</language>'
             + "".join(item(i) for i in ediciones()) + "</channel></rss>\n")
 

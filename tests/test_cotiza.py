@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app import catalogo, compartir, cotiza, dibujo, fichas, main, marca, panel as p, revisiones, sitio
+from app import boletin, catalogo, compartir, cotiza, dibujo, fichas, main, marca, panel as p, revisiones, sitio
 
 RAIZ = Path(__file__).parent.parent
 
@@ -83,6 +83,16 @@ def test_el_ojo_es_el_mismo_en_todas_partes():
     assert set(pintados) == set(marca.COLOR) and pintados["P"] == marca.COLOR["P"]
     assert (compartir.FONDO, compartir.SUAVE, compartir.TINTA, compartir.GRIS, compartir.BANDA, compartir.HOY, compartir.MARINO) == tuple(color[x] for x in ("fondo", "suave", "tinta", "gris", "banda", "hoy", "marino"))
     assert "light-dark" not in "".join(p.read_text(encoding="utf-8") for p in (RAIZ / "web/css").glob("*.css"))  # un solo diseño
+
+
+def test_el_nombre_va_con_su_subtitulo():
+    h = sitio.marco("/precios", "Precios", "Prueba.", "")
+    assert f"<span>{marca.NOMBRE}<small>{marca.LEMA}</small></span>" in h and f"<b>{marca.NOMBRE}</b><br>{marca.LEMA}" in h
+    assert f"<title>Precios | {marca.NOMBRE}</title>" in h and f'og:site_name" content="{marca.NOMBRE}"' in h
+    assert f"<title>Boletín de {marca.NOMBRE}</title>" in boletin.rss() and main.mcp.name == main.app.title == marca.NOMBRE
+    assert (RAIZ / "README.md").read_text(encoding="utf-8").startswith(f"# {marca.NOMBRE}\n\n**{marca.LEMA}**\n")
+    sueltos = [p.name for p in (RAIZ / "app").glob("*.py") if p.name != "marca.py" and re.search(rf'"{marca.NOMBRE}"|{marca.LEMA}"', p.read_text(encoding="utf-8"))]
+    assert not sueltos  # un solo lugar donde cambiarlo
 
 
 def test_la_flecha_dice_el_cambio_que_se_ve():

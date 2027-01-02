@@ -1,4 +1,4 @@
-"""El logotipo: un ojo dibujado con cuadros, como los íconos de las primeras computadoras, con un párpado que lo cierra.
+"""La marca: el nombre, el subtítulo y el logotipo, un ojo dibujado con cuadros, como los íconos de las primeras computadoras, con un párpado que lo cierra.
 
     svg()                   el ojo dentro de una página; sus colores y el parpadeo están en web/css/base.css
     cuadros(OJO)            cada cuadro con su columna, su renglón y su letra, para dibujarlo en una imagen
@@ -8,6 +8,8 @@ Una letra por cuadro. K es la línea de las pestañas, W lo blanco, I el aro del
 y el lagrimal, P la pupila y H el brillo. V es el párpado, F su luz, B su sombra, C el pliegue y L el borde de abajo.
 """
 from pathlib import Path
+
+NOMBRE, LEMA = "Oferta y Mirada", "Observatorio de la economía mexicana"  # van siempre juntos y solo se cambian aquí
 
 OJO = """
 ..............CCCCCCC...............
