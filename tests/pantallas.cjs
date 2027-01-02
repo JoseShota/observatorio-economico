@@ -92,12 +92,12 @@ async function control(contexto) {
 /** Una copia vieja sale al instante y luego se pone al día: si nada cambió corrige la hora, y si algo cambió avisa y espera a que la persona lo pida. */
 async function alDia(contexto) {
   for (const cambio of [false, true]) {
-    const p = await contexto.newPage(), ahora = new Date().toISOString();
+    const p = await contexto.newPage(), ahora = new Date().toISOString(), vieja = new Date(Date.now() - 36e5).toISOString(); // la copia guardada puede tener menos de diez minutos, y esa no se revisa
     let al = 0;
     await p.route('**/api/estado', r => { al++; return r.fulfill({json: {actualizado: ahora}}); });
     await p.route(SITIO + '/precios', async r => {
-      if (r.request().resourceType() === 'document' && !al) return r.continue();
       const h = await (await r.fetch()).text();
+      if (r.request().resourceType() === 'document' && !al) return r.fulfill({contentType: 'text/html', body: h.replace(/data-hecha="[^"]+"/, `data-hecha="${vieja}"`)});
       return r.fulfill({contentType: 'text/html', body: h.replace(/data-hecha="[^"]+"/, `data-hecha="${ahora}"`).replace(/data-huella="[^"]+"/, m => cambio ? 'data-huella="otra"' : m).replace(/<span data-al>Datos al [^<]+/, '<span data-al>Datos al día de hoy')});
     });
     await p.goto(SITIO + '/precios');
