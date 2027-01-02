@@ -6,13 +6,11 @@ note. El formato está en lecturas/README.md.
 
     python -m app.lecturas        # comprueba que cada archivo se entiende y que ninguna apuesta cambió desde que se guardó
 """
-import base64, datetime as dt, os, re, subprocess, sys
+import datetime as dt, re, subprocess, sys
 from pathlib import Path
 from urllib.parse import urlencode
 
-import httpx
-
-from app import apuestas, pronosticos, transforma as t
+from app import apuestas, github, transforma as t
 
 CARPETA = Path(__file__).parent.parent / "lecturas"
 CAMPOS = {"Dato": "dato", "Pregunta": "pregunta", "Mis respuestas": "respuestas", "Mi lectura": "lectura", "Qué me haría cambiar de opinión": "cambio", "Mi apuesta": "apuesta", "Cómo se califica": "regla",
@@ -21,7 +19,6 @@ TITULOS = {v: k for k, v in CAMPOS.items()}
 SELLADOS = ("apuesta", "regla", "probabilidad", "habitual", "comprueba")  # lo que no puede cambiar después de guardarse
 PALABRAS = 80
 LARGO = 7500  # una dirección más larga que esto GitHub la rechaza
-RAMA = "main"
 
 
 # ---------------------------------------------------------------- leer
@@ -142,49 +139,27 @@ def existe(fecha):
 
 def enlace(fecha, texto):
     """La página de GitHub que guarda el archivo ya escrito con un botón. None si no cabe en una dirección: entonces se copia y se pega."""
-    x = f"{pronosticos.REPOSITORIO}/new/{RAMA}?" + urlencode(dict(filename=archivo(fecha), value=texto, message=f"Lectura del {t.periodo(fecha)}"))
+    x = f"{github.REPOSITORIO}/new/{github.RAMA}?" + urlencode(dict(filename=archivo(fecha), value=texto, message=f"Lectura del {t.periodo(fecha)}"))
     return x if len(x) <= LARGO else None
 
 
 def edita(fecha):
-    return f"{pronosticos.REPOSITORIO}/edit/{RAMA}/{archivo(fecha)}"
+    return f"{github.REPOSITORIO}/edit/{github.RAMA}/{archivo(fecha)}"
 
 
 # ---------------------------------------------------------------- guardar en GitHub sin salir del sitio
-class NoSePudo(Exception):
-    """GitHub no aceptó el cambio. El mensaje es para quien escribe."""
-
-
-def _github(metodo, fecha, **cuerpo):
-    direccion = pronosticos.REPOSITORIO.replace("https://github.com/", "https://api.github.com/repos/") + "/contents/" + archivo(fecha)
-    try:
-        r = httpx.request(metodo, direccion, params=dict(ref=RAMA) if metodo == "GET" else None, json=cuerpo or None, timeout=20,
-                          headers={"Authorization": f"Bearer {os.environ['CUADERNO_GITHUB'].strip()}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
-    except httpx.HTTPError:
-        raise NoSePudo("GitHub no respondió. Tu texto sigue en este dispositivo; inténtalo en un minuto.")
-    if r.status_code in (401, 403):
-        raise NoSePudo("GitHub no aceptó la clave del sitio: venció o no tiene permiso para escribir en el repositorio.")
-    if r.status_code in (409, 422):
-        raise NoSePudo("Ya hay una lectura guardada con esta fecha.")
-    if r.status_code == 404:
-        raise NoSePudo("GitHub no encontró esa lectura." if metodo == "GET" else "La clave del sitio no alcanza a ver el repositorio.")
-    if r.is_error:
-        raise NoSePudo(f"GitHub contestó con un error ({r.status_code}). Inténtalo en un minuto.")
-    return r.json()
+YA_HAY = dict.fromkeys((409, 422), "Ya hay una lectura guardada con esta fecha.")
 
 
 def guarda(fecha, texto):
     """Un archivo nuevo. Si ya hay uno de ese día GitHub lo rechaza, porque no se le manda la versión que reemplazaría."""
-    r = _github("PUT", fecha, message=f"Lectura del {t.periodo(fecha)}", branch=RAMA, content=base64.b64encode(texto.encode()).decode())
-    return r["commit"]["html_url"]
+    return github.guarda(archivo(fecha), texto, f"Lectura del {t.periodo(fecha)}", dice=YA_HAY)["html_url"]
 
 
 def aprende(fecha, aprendi, cumplio=None):
     """Agrega la lección a una lectura ya guardada, leyendo de GitHub la versión vigente."""
-    hoy = _github("GET", fecha)
-    texto = con_leccion(base64.b64decode(hoy["content"]).decode(), fecha, aprendi, cumplio)
-    r = _github("PUT", fecha, message=f"Qué aprendí de la lectura del {t.periodo(fecha)}", branch=RAMA, sha=hoy["sha"], content=base64.b64encode(texto.encode()).decode())
-    return r["commit"]["html_url"]
+    texto, version = github.lee(archivo(fecha), dice={404: "GitHub no encontró esa lectura."})
+    return github.guarda(archivo(fecha), con_leccion(texto, fecha, aprendi, cumplio), f"Qué aprendí de la lectura del {t.periodo(fecha)}", version=version, dice=YA_HAY)["html_url"]
 
 
 # ---------------------------------------------------------------- vigilar que ninguna apuesta cambie

@@ -1,5 +1,6 @@
 // La página de escribir una lectura. El borrador se guarda solo en este navegador; el servidor arma el archivo, dice con qué compararlo y, si es el autor, lo publica.
 import {$, esc} from './util.js';
+import {pide, conClave} from './clave.js';
 import './graficas.js';
 
 const hoja = $('#hoja'), todos = (s, r = document) => [...r.querySelectorAll(s)];
@@ -11,12 +12,6 @@ function escribe(x) { try { localStorage.setItem(LLAVE, JSON.stringify(x)); retu
 const soyAutor = si => { try { if (si) localStorage.setItem(AUTOR, '1'); return !!localStorage.getItem(AUTOR); } catch { return !!si; } };
 const clave = `${hoja.dataset.fecha} ${hoja.dataset.dato}`;
 const palabras = t => t.trim() ? t.trim().split(/\s+/).length : 0;
-const pide = async (ruta, cuerpo) => {
-  const r = await fetch(ruta, cuerpo && {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cuerpo)});
-  const x = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(Error([].concat(x.detail ?? 'No hubo respuesta. Tu texto sigue guardado aquí.').map(e => e.msg ?? e).join(' ')), {estado: r.status});
-  return x;
-};
 // El servidor vuelve a pedir los datos si los suyos tienen más de diez minutos, y eso tarda. Se le avisa al abrir y al volver a escribir después de una pausa, para que al terminar ya los tenga.
 let avisado = 0;
 function prepara() {
@@ -205,22 +200,6 @@ function publica(r, solo) {
   });
   if (!solo) { manda_(); return; }
   caja.innerHTML = '';
-}
-
-/** Hace algo que pide clave. Si no la hay, la pide ahí mismo y vuelve a intentarlo. */
-async function conClave(caja, haz, listo) {
-  caja.textContent = 'Guardando…';
-  try { listo(await haz()); } catch (e) {
-    if (e.estado !== 401) { caja.innerHTML = `<p class="aviso">${esc(e.message)}</p>`; return; }
-    caja.innerHTML = '<form class="clave"><label class="campo">Tu clave del cuaderno <input type="password" name="clave" autocomplete="current-password" required></label> <button class="boton principal">Entrar y publicar</button><p class="aviso" hidden></p></form>';
-    const f = $('form', caja);
-    f.clave.focus();
-    f.onsubmit = async ev => {
-      ev.preventDefault();
-      try { await pide('/api/cuaderno/entra', {clave: f.clave.value}); } catch (x) { const a = $('.aviso', f); a.hidden = false; a.textContent = x.message; return; }
-      conClave(caja, haz, listo);
-    };
-  }
 }
 
 // ---------- lo que se aprendió

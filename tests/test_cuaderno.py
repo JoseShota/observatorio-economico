@@ -1,12 +1,12 @@
 """El cuaderno: que una apuesta se califique bien y no se pueda cambiar, que la página no sugiera la conclusión y que solo el autor publique."""
-import copy, datetime as dt, json, re, subprocess
+import base64, copy, datetime as dt, json, re, subprocess
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import apuestas, carta, compartir, cuaderno, cuaderno_html, lecturas, main, panel as p, renglones as r, revisiones, transforma as t
+from app import apuestas, carta, compartir, cuaderno, cuaderno_html, github, lecturas, main, panel as p, renglones as r, revisiones, transforma as t
 
 DIA = dt.date(2026, 12, 28)
 CLAVE = "una clave larga de prueba"
@@ -313,16 +313,16 @@ def test_lo_que_se_le_manda_a_github(monkeypatch):
             self.status_code, self.is_error, self.json = estado, estado >= 400, lambda: cuerpo
     def pide(metodo, url, **x):
         pedidos.append((metodo, url, x["json"]))
-        return Respuesta(200, dict(content=lecturas.base64.b64encode(b"## Mi lectura\n\nTexto.\n").decode(), sha="abc")) if metodo == "GET" else Respuesta(contesta["estado"], dict(commit=dict(html_url="https://github.com/x")))
-    monkeypatch.setattr(lecturas.httpx, "request", pide)
+        return Respuesta(200, dict(content=base64.b64encode(b"## Mi lectura\n\nTexto.\n").decode(), sha="abc")) if metodo == "GET" else Respuesta(contesta["estado"], dict(commit=dict(html_url="https://github.com/x")))
+    monkeypatch.setattr(github.httpx, "request", pide)
     monkeypatch.setenv("CUADERNO_GITHUB", "secreto")
     assert lecturas.guarda("2026-12-28", "Texto") == "https://github.com/x"
     metodo, url, x = pedidos[0]
     assert (metodo, url) == ("PUT", "https://api.github.com/repos/JoseShota/observatorio-economico/contents/lecturas/2026-12-28.md") and x["branch"] == "main" and "sha" not in x  # sin versión que reemplazar, GitHub no pisa nada
     lecturas.aprende("2026-12-28", "Algo.")
-    assert [m for m, _, _ in pedidos[1:]] == ["GET", "PUT"] and pedidos[2][2]["sha"] == "abc" and lecturas.base64.b64decode(pedidos[2][2]["content"]).decode().endswith("## Qué aprendí\n\nAlgo.\n")
+    assert [m for m, _, _ in pedidos[1:]] == ["GET", "PUT"] and pedidos[2][2]["sha"] == "abc" and base64.b64decode(pedidos[2][2]["content"]).decode().endswith("## Qué aprendí\n\nAlgo.\n")
     for estado, dice in ((401, "venció"), (404, "no alcanza"), (422, "Ya hay una lectura"), (500, "error")):
         contesta["estado"] = estado
-        with pytest.raises(lecturas.NoSePudo, match=dice) as e:
+        with pytest.raises(github.NoSePudo, match=dice) as e:
             lecturas.guarda("2026-12-28", "Texto")
         assert "secreto" not in str(e.value)

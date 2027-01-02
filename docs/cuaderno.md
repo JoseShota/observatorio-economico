@@ -76,17 +76,6 @@ Lo del autor se publica en [`lecturas/`](../lecturas/README.md), un archivo por 
 Hay dos maneras de publicar:
 
 1. **Sin configurar nada.** El botón abre GitHub con el archivo ya escrito; falta pulsar *Commit changes*.
-2. **Con un botón, sin salir del sitio.** Necesita dos variables en Vercel. Sin las dos, el sitio usa la primera manera.
+2. **Con un botón, sin salir del sitio.** Necesita las dos claves que explica [la mesa del autor](autor.md#las-dos-claves), y son las mismas con que se aprueba el boletín. Sin ellas, el sitio usa la primera manera.
 
-| Variable | Qué es |
-|---|---|
-| `CUADERNO_GITHUB` | Una [clave de GitHub](https://github.com/settings/personal-access-tokens/new?name=Cuaderno+del+observatorio&target_name=JoseShota&expires_in=366&contents=write) que solo alcanza este repositorio, con permiso de *Contents: Read and write*. |
-| `CUADERNO_CLAVE` | Una clave inventada, de 16 letras o más. Es la que pide el sitio al publicar. |
-
-Paso a paso, unos cinco minutos:
-
-1. Abre [la clave de GitHub](https://github.com/settings/personal-access-tokens/new?name=Cuaderno+del+observatorio&target_name=JoseShota&expires_in=366&contents=write). En *Repository access* elige *Only select repositories* y marca `observatorio-economico`. Revisa que en *Permissions* diga *Contents: Read and write*, pulsa *Generate token* y cópiala. Dura un año.
-2. En [Vercel](https://vercel.com/dashboard) abre el proyecto, *Settings*, *Environment Variables*. Agrega `CUADERNO_GITHUB` con esa clave y `CUADERNO_CLAVE` con la que inventes. Pulsa *Save*.
-3. En *Deployments*, en el más reciente, abre el menú *⋯* y pulsa *Redeploy*.
-
-La clave se escribe una vez por navegador y dura 180 días en una galleta firmada que el código de la página no puede leer. Cambiar `CUADERNO_CLAVE` cierra todas las sesiones. Desde el sitio solo se crean archivos nuevos en `lecturas/` y se agrega la lección a uno que ya existe: nunca se reemplaza una lectura.
+Desde el sitio solo se crean archivos nuevos en `lecturas/` y se agrega la lección a uno que ya existe: nunca se reemplaza una lectura.
