@@ -91,7 +91,7 @@ def _pie(panel):
     cuando = f'<p data-al>Datos revisados el {revisado(panel)}, hora del centro de México.</p>' if panel else ""
     return f'''<footer><div>{cotiza.formulario("consulta-pie")}
 <div><p><b>{NOMBRE}</b></p><p>Lo hace José Bustamante, maestro en economía por el CIDE. <a href="https://github.com/JoseShota">Su perfil</a>.</p></div>
-<div><p><a href="/acerca">Quién lo hace y cómo se comprueba</a></p><p><a href="/cuaderno">El cuaderno: lecturas y apuestas</a></p><p><a href="{REPO}">El código en GitHub</a></p><p><a href="/consulta">Todas las claves</a></p></div>
+<div><p><a href="/acerca">Quién lo hace y cómo se comprueba</a></p><p><a href="/cuaderno">El cuaderno: lecturas y apuestas</a></p><p><a href="{REPO}">El código en GitHub</a></p><p><a href="/consulta">Todas las claves</a></p><p><a href="/autor">Entrada del autor</a></p></div>
 <div>{cuando}<p><a href="/boletin.xml">RSS del boletín</a>, <a href="/docs">API</a> y <a href="/datos">fuentes</a>.</p></div>
 </div></footer>'''
 

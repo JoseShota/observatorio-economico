@@ -1,6 +1,6 @@
 """Servidor: página web, API para programas y conector MCP para modelos de lenguaje."""
 import contextlib, csv, datetime as dt, hashlib, hmac, inspect, io, os, time, unicodedata
-from typing import Literal
+from typing import Annotated, Literal
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, cuaderno, cuaderno_html, herramientas, lecturas, paginas, panel as p, revisiones as registro, sectores_html, serie_html, sitio, transforma as t, variables
+from app import boletin, borrador, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, cuaderno, cuaderno_html, github, herramientas, lecturas, paginas, panel as p, revisiones as registro, sectores_html, serie_html, sitio, transforma as t, variables
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -385,10 +385,11 @@ def api_entra(x: Clave, peticion: Request):
     return r
 
 
-def _publica(funcion, *x):
+def _responde(funcion):
+    """Lo que GitHub contestó, o por qué no se pudo."""
     try:
-        return JSONResponse(dict(enlace=funcion(*x)), headers={"Cache-Control": "no-store"})
-    except lecturas.NoSePudo as e:
+        return JSONResponse(funcion(), headers={"Cache-Control": "no-store"})
+    except github.NoSePudo as e:
         raise HTTPException(502, str(e))
     except ValueError as e:
         raise HTTPException(422, [str(e)])
@@ -401,14 +402,43 @@ def api_publica(x: Lectura, peticion: Request):
     _, h, texto = _termina(x)
     if x.fecha != h.fecha:
         raise HTTPException(422, ["Cambió el día mientras escribías. Pulsa otra vez «Terminar y comparar»."])
-    return _publica(lecturas.guarda, h.fecha, texto)
+    return _responde(lambda: dict(enlace=lecturas.guarda(h.fecha, texto)))
 
 
 @app.post("/api/cuaderno/aprende", include_in_schema=False)
 def api_aprende(x: Leccion, peticion: Request):
     """Agrega lo que se aprendió a una lectura que ya se resolvió."""
     _autor(peticion)
-    return _publica(lecturas.aprende, x.fecha.isoformat(), x.aprendi, x.cumplio)
+    return _responde(lambda: dict(enlace=lecturas.aprende(x.fecha.isoformat(), x.aprendi, x.cumplio)))
+
+
+# ---------------------------------------------------------------- el boletín por aprobar
+class Borrador(BaseModel):
+    edicion: str = Field(pattern=r"^\d{4}-\d\d$")
+    version: str = Field(max_length=64)
+    cambios: dict[str, Annotated[str, Field(max_length=3000)]] = Field({}, max_length=100)
+
+
+@app.get("/api/cuaderno/boletin", include_in_schema=False)
+def api_borrador(peticion: Request):
+    """La edición que espera al autor, como va a salir."""
+    if not _con_clave():
+        return dict(pendiente=None, falta=True)
+    _autor(peticion)
+    return _responde(lambda: dict(pendiente=borrador.muestra()))
+
+
+@app.post("/api/cuaderno/boletin/prueba", include_in_schema=False)
+def api_prueba_borrador(x: Borrador, peticion: Request):
+    _autor(peticion)
+    return _responde(lambda: dict(html=borrador.prueba(x.edicion, x.version, x.cambios)))
+
+
+@app.post("/api/cuaderno/boletin/aprueba", include_in_schema=False)
+def api_aprueba_borrador(x: Borrador, peticion: Request):
+    """Publica la edición: integra su pull request a main, a nombre del dueño de la clave de GitHub."""
+    _autor(peticion)
+    return _responde(lambda: dict(enlace=borrador.aprueba(x.edicion, x.version, x.cambios)))
 
 
 def _edicion(id):
