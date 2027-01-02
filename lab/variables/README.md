@@ -1,6 +1,6 @@
-# El dólar, Banxico y el PIB
+# El dólar, Banxico, el PIB y el IGAE
 
-Pronósticos de tres cosas que no son la inflación: el promedio mensual del dólar, la próxima decisión de Banxico y el crecimiento del PIB en el trimestre en curso. Las reglas generales son las de [`lab/README.md`](../README.md): lo que se sabía en cada fecha, una regla simple que hay que superar, la encuesta de Banxico como rival y el promedio de los modelos propios como pronóstico oficial.
+Pronósticos de cuatro cosas que no son la inflación: el promedio mensual del dólar, la próxima decisión de Banxico, el crecimiento del PIB en el trimestre en curso y el del IGAE antes de que se publique. Las reglas generales son las de [`lab/README.md`](../README.md): lo que se sabía en cada fecha, una regla simple que hay que superar, la encuesta de Banxico como rival y el promedio de los modelos propios como pronóstico oficial.
 
 ## La especificación, fijada el 29 de diciembre de 2026
 
@@ -86,6 +86,52 @@ Un cambio se anota al final, con fecha y motivo.
 
 - **Qué cuenta como mejor.** La prueba de Diebold y Mariano con la corrección de Harvey, Leybourne y Newbold, igual que en la inflación: sobre el error al cuadrado en el dólar y el PIB, y sobre el RPS en las decisiones. Con p menor que 0.05 la diferencia es difícil de atribuir al azar.
 - **La encuesta y los modelos no saben lo mismo.** Los especialistas contestan en la segunda mitad del mes y los modelos del dólar usan el último día. Eso favorece a los modelos. Para medir cuánto, se repite la regla simple del dólar con el FIX del día 20 y se reporta en su ficha; no compite.
+
+## La actividad antes de que salga: la especificación, fijada el 2 de enero de 2027
+
+El IGAE sale casi dos meses después del mes que mide. Aquí se pronostica esa primera cifra, se dice qué dato movió el pronóstico y se califica contra una regla simple y contra el indicador que INEGI publica con el mismo propósito, el IOAE.
+
+Esto se escribió antes de calcular el error de cualquier modelo propio y antes de mirar qué tanto se parece cada dato al IGAE. Lo que se vio antes fue lo necesario para elegir los datos: qué boletines existen, desde cuándo, qué día salió cada uno y cómo están redactados. Del rival sí se conocía el error que INEGI reporta en su [nota sobre estos métodos](https://intranet.inegi.org.mx/docs/notas/2026/coloquio/Métodos_de_nowcasting_en_el_INEGI.pdf).
+
+**Por qué ahora sí.** La especificación de diciembre dejó fuera al IGAE porque no había encontrado copias públicas de cómo se veía en cada fecha. Las hay: INEGI conserva el boletín con que publicó cada mes desde enero de 2014, y ahí está la primera cifra.
+
+**Qué se pronostica.** Cuánto cambia el IGAE frente al mes anterior, con ajuste estacional, en la primera cifra que publica INEGI. Se usa el cambio mensual y no el anual porque el anual arrastra lo que pasó hace un año, que ya se conoce: un pronóstico del cambio anual puede acertar solo por el efecto base. La página también dice a cuánto equivale en un año.
+
+**Cuándo.** En dos momentos. *Un mes antes*, el primer día del segundo mes que sigue al que se mide: ya salieron el IGAE del mes anterior, las exportaciones y la industria de Estados Unidos. Y *en la víspera*, un día antes de la publicación: ya salió la industria de México y, a veces, el comercio y los servicios.
+
+**Los datos.** Todos en cambio mensual, con ajuste estacional y en su primera cifra:
+
+| Dato | De dónde | Cuándo sale |
+|---|---|---|
+| IGAE del mes anterior | Boletín de INEGI | Alrededor del día 23 del mes siguiente |
+| Industria de Estados Unidos | La primera edición de la OCDE que trae el mes, con datos de la Reserva Federal | A mediados del mes siguiente |
+| Exportaciones totales, en dólares | Boletín de INEGI, cifras oportunas | A fines del mes siguiente |
+| Actividad industrial | Boletín de INEGI | Alrededor del día 11 del segundo mes |
+| Comercio al por mayor y al por menor | Boletín de INEGI | Alrededor del día 20 del segundo mes |
+| Servicios privados no financieros | Boletín de INEGI | El mismo día que el comercio |
+
+- **Solo cuenta lo que ya había salido.** El comercio y los servicios salieron el mismo día que el IGAE o después en una tercera parte de los meses. En esos no se usan, aunque hoy se conozcan. La fecha es la que trae impresa cada boletín.
+- **Por qué la primera cifra también para estimar.** Koenig, Dolmas y Piger ([2003](https://ideas.repec.org/a/tpr/restat/v85y2003i3p618-628.html)) muestran que las ecuaciones se deben estimar con lo que se publicó en cada fecha y no con la serie ya corregida, porque lo que se quiere traducir es la primera cifra de un dato en la primera cifra de otro.
+
+| Competidor | Qué hace |
+|---|---|
+| Lo normal (la regla simple) | El cambio mensual mediano de los últimos diez años. Es la mediana y no el promedio porque un solo mes, abril de 2020, mueve el promedio más que varios años de crecimiento |
+| Indicador oportuno de INEGI | Su estimación más nueva para ese mes, entre las que ya había publicado. El cambio mensual lo publica desde junio de 2021 |
+| Puente | El IGAE contra la industria, el comercio y los servicios que ya salieron. Mientras no sale la industria, la completa otra ecuación con las exportaciones, la industria de Estados Unidos y la industria del mes anterior |
+| Factor común | Lo que tienen en común los datos del mes que ya salieron: su primer componente principal. El IGAE se estima contra él. Es la idea del IOAE y de Corona, González-Farías y López-Pérez ([2021](https://arxiv.org/abs/2101.10383)) |
+| Todos los datos | Una regresión con todos los datos que ya salieron, más el IGAE y la industria del mes anterior, que encoge los coeficientes hacia cero (ridge) |
+| Promedio | El de los tres modelos propios, y es el pronóstico oficial |
+
+- **Ventana de diez años,** con al menos cinco. Los boletines empiezan en enero de 2014, así que el primer mes que se puede pronosticar es noviembre de 2018.
+- **Los meses extremos no estiman.** La misma vara que en el PIB: un mes no entra en una ecuación si alguno de sus datos está a más de seis rangos intercuartílicos de la mediana de su ventana.
+- **Cuánto se encogen los coeficientes** lo decide, en cada mes, el error de dejar fuera un dato a la vez dentro de la ventana, entre siete castigos fijos: 1, 3, 10, 30, 100, 300 y 1000, con las variables estandarizadas.
+- **La banda** sale de los errores propios de los últimos 60 meses y pide al menos 24.
+
+**Qué dato lo movió.** El pronóstico oficial se vuelve a calcular cada vez que sale un dato, con el mismo método, y lo que cambia se le atribuye a ese dato. El punto de partida es la regla simple y el orden, el de publicación: IGAE e industria del mes anterior, industria de Estados Unidos, exportaciones, industria, y comercio con servicios. La suma de los cambios es exactamente la diferencia entre la regla simple y el pronóstico. Es la idea de separar las noticias de Bańbura y Modugno ([2014](https://ideas.repec.org/p/ecb/ecbwps/20101189.html)), pero recalculando en lugar de despejar. Con todo el historial se reporta cuánto mueve cada dato en promedio y cuánto baja el error después de cada uno, también si no baja.
+
+**Muestras.** Desde noviembre de 2018; esos mismos meses sin 2020 ni 2021; desde 2022; y, para comparar con INEGI, solo los meses en que publicó su estimación mensual.
+
+**Qué se espera encontrar.** La industria es casi un tercio del IGAE, así que en la víspera debería ganarse con claridad a la regla simple. Un mes antes, poco. Ganarle a INEGI sería una sorpresa: su modelo usa muchos más datos.
 
 ## Fichas
 
@@ -217,3 +263,4 @@ La raíz del error cuadrático medio, en puntos, contra la primera cifra publica
 |---|---|
 | 2026-12-29 | Primera versión, antes de calcular errores |
 | 2026-12-29 | Todavía sin calcular errores: la encuesta sobre la tasa cuenta si se contestó después de la decisión anterior. Antes se pedía que fuera de un mes posterior, y eso quitaba tres de cada cuatro sin razón |
+| 2027-01-02 | Se agrega el IGAE, con su propia especificación, antes de calcular errores. La de diciembre decía que no había copias públicas de sus primeras cifras; están en los boletines de INEGI. Los modelos del PIB no cambian |
