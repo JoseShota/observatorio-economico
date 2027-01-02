@@ -9,7 +9,8 @@ python -m lab.califica                        # recalcula las calificaciones
 python -m lab.versiones mx_pib 2024-10-01     # qué se sabía del PIB ese día
 python -m lab.inflacion.datos                 # baja las quincenas nuevas del INPC, sus subcomponentes y sus clases
 python -m lab.variables.datos                 # baja lo nuevo del FIX, los Cetes, las encuestas y las ediciones del PIB
-python -m lab.variables.motor                 # recalcula los resultados del dólar, Banxico y el PIB (un minuto)
+python -m lab.variables.boletines             # lee los boletines nuevos de INEGI, con la primera cifra de cada dato; necesita pypdf
+python -m lab.variables.motor                 # recalcula los resultados del dólar, Banxico, el PIB y el IGAE (poco más de un minuto)
 ```
 
 Necesita `pip install -r requirements.txt -r requirements-lab.txt`. La página no usa nada de esta carpeta. Calificar tarda dos o tres minutos, porque los modelos se vuelven a estimar en cada mes desde 2005.

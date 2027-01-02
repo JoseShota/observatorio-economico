@@ -197,17 +197,31 @@ def movio(datos, ronda, momento):
     return r
 
 
+def recorrido(datos):
+    """[(mes, qué movió el pronóstico de la víspera, primera cifra)] de todo el historial."""
+    return [(m, movio(datos, m, "encuesta"), observado(datos, m)) for m in rondas(datos, "encuesta") if observado(datos, m) is not None]
+
+
 def resumen_movio(datos):
-    """En todo el historial de la víspera: cuánto mueve cada dato, cuántas veces fue el que más movió y el error del pronóstico con lo que se sabía después de él."""
-    filas = [(m, movio(datos, m, "encuesta"), observado(datos, m)) for m in rondas(datos, "encuesta") if observado(datos, m) is not None]
-    muestras = []
+    """Cuánto mueve cada dato en promedio, cuántas veces fue el que más movió y cuánto falla el pronóstico con lo que se sabía después de él. También, cuánto se
+    ha corregido la primera cifra de los meses que ya tienen un año."""
+    filas, orden, muestras = recorrido(datos), ("normal", *PASOS), []
     for s in MUESTRAS[:3]:
-        f = [x for x in filas if s["dentro"](x[0])]
-        pasos = []
-        for paso in ("normal", *PASOS):
-            hay = [next(y for y in x if y["paso"] == paso) for _, x, _ in f if any(y["paso"] == paso for y in x)]
-            hasta = lambda x: [y for y in x if list(("normal", *PASOS)).index(y["paso"]) <= list(("normal", *PASOS)).index(paso)][-1]["valor"]
-            mayor = sum(max(x[1:], key=lambda y: abs(y["cambio"]))["paso"] == paso for _, x, _ in f)
-            pasos.append(dict(paso=paso, n=len(hay), medio=round(sum(abs(y["cambio"]) for y in hay) / len(hay), 4) if hay else None, mayor=mayor, recm=round(math.sqrt(sum((o - hasta(x)) ** 2 for _, x, o in f) / len(f)), 4)))
+        f, pasos = [(x, o) for m, x, o in filas if s["dentro"](m)], []
+        for i, paso in enumerate(orden):
+            movidas = [abs(y["cambio"]) for x, _ in f for y in x if y["paso"] == paso]
+            errores = [o - [y for y in x if orden.index(y["paso"]) <= i][-1]["valor"] for x, o in f]
+            pasos.append(dict(paso=paso, n=len(movidas), medio=round(sum(movidas) / len(movidas), 4), mayor=sum(max(x[1:], key=lambda y: abs(y["cambio"]))["paso"] == paso for x, _ in f), recm=round(math.sqrt(sum(e * e for e in errores) / len(f)), 4)))
         muestras.append(dict(muestra=s["id"], nombre=s["nombre"], n=len(f), pasos=pasos))
-    return dict(muestras=muestras, meses=[dict(periodo=m, observado=o, pasos={y["paso"]: y["cambio"] if y["paso"] != "normal" else y["valor"] for y in x}) for m, x, o in filas])
+    hoy, primera = t.variacion(datos["mx_igae_indice"], 1), datos["boletines"]["igae"]
+    pares = [(v[0], hoy[p]) for p, v in primera.items() if p in hoy and p <= t.corre(datos["hoy"][:7], 14)]
+    return dict(muestras=muestras, correccion=dict(n=len(pares), mediana=round(statistics.median(abs(a - b) for a, b in pares), 4), signo=sum(round(a, 1) * round(b, 1) < 0 for a, b in pares)))
+
+
+def en_csv(datos):
+    """Mes por mes: la regla simple, lo que movió cada dato y el pronóstico al que se llegó. Vacío si ese dato no salió a tiempo."""
+    filas = ["periodo,normal," + ",".join(PASOS) + ",pronostico,observado"]
+    for m, x, o in recorrido(datos):
+        d = {y["paso"]: y["cambio"] for y in x}
+        filas.append(",".join(map(str, [m, x[0]["valor"], *(d.get(k, "") for k in PASOS), x[-1]["valor"], o])))
+    return "\n".join(filas) + "\n"

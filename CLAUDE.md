@@ -96,7 +96,8 @@ python -m lab.sello         # vista previa de los pronósticos que toca sellar; 
 python -m lab.califica      # recalcula las calificaciones de pronosticos/ (dos o tres minutos)
 python -m lab.inflacion.datos   # guarda las quincenas nuevas de los subcomponentes y las clases del INPC
 python -m lab.variables.datos   # guarda lo nuevo del FIX, los Cetes, las encuestas y las ediciones del PIB
-python -m lab.variables.motor   # recalcula los resultados del dólar, Banxico y el PIB (un minuto)
+python -m lab.variables.boletines   # guarda la primera cifra de los boletines nuevos de INEGI; necesita pypdf
+python -m lab.variables.motor   # recalcula los resultados del dólar, Banxico, el PIB y el IGAE (poco más de un minuto)
 node docs/captura.cjs       # vuelve a tomar la foto de la portada que enseña el README
 uvicorn app.main:app --reload
 ```
@@ -107,9 +108,11 @@ Las reglas están en `lab/README.md` y se fijan antes de ver resultados; un camb
 
 Los modelos propios están en `lab/inflacion/`. Su especificación se escribe y se guarda en un commit antes de calcular sus errores. Si INEGI cambia la canasta, `lab.inflacion.datos` avisa y hay que agregar los pesos nuevos en `PESOS`. Ese archivo corre a diario sin `requirements-lab.txt`: no debe importar numpy ni lo demás.
 
-El dólar, Banxico y el PIB están en `lab/variables/`, con su especificación y sus fichas en el `README.md` de esa carpeta. Cada tema es un archivo con sus `OBJETIVOS`, sus `ventanas` y su `corte`; `motor.py` hace lo demás. Las fotos de `datos/pib_fotos.json` no se corrigen ni se vuelven a tomar: son lo que se sabía. `lab/variables/datos.py` también corre a diario sin `requirements-lab.txt`.
+El dólar, Banxico, el PIB y el IGAE están en `lab/variables/`, con su especificación y sus fichas en el `README.md` de esa carpeta. Cada tema es un archivo con sus `OBJETIVOS`, sus `ventanas` y su `corte`; `motor.py` hace lo demás. Las fotos de `datos/pib_fotos.json` no se corrigen ni se vuelven a tomar: son lo que se sabía. `lab/variables/datos.py` también corre a diario sin `requirements-lab.txt`, igual que `lab/variables/boletines.py`.
 
-La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/` nunca importa `lab/`. La página la escribe `app/pronosticos_html.py`; sus títulos y avisos salen de reglas, explicadas al principio del archivo, y cada una tiene su prueba. Un modelo nuevo necesita su nombre corto en `CORTO` y su ficha en `FICHAS`, los dos en ese archivo, además de la larga en `lab/inflacion/README.md`. Los del dólar, Banxico y el PIB se leen con `app/variables.py`, sus páginas las escribe `app/variables_html.py` y ahí están su `CORTO`, sus `FICHAS` y las reglas de cada título.
+El IGAE se estima con primeras cifras, que `boletines.py` toma del boletín con que INEGI publicó cada una y guarda en `datos/boletines.json`. Una cifra guardada no se reemplaza. Cada boletín se lee de dos maneras y, si no coinciden, no se guarda y se avisa: si INEGI cambia la redacción, se agrega una lectura en `lecturas` y un fragmento en `tests/boletines_igae.json`. Su página es `app/igae_html.py`, y cada dato nuevo del modelo necesita su renglón en `PASOS`, ahí y en `lab/variables/igae.py`.
+
+La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/` nunca importa `lab/`. La página la escribe `app/pronosticos_html.py`; sus títulos y avisos salen de reglas, explicadas al principio del archivo, y cada una tiene su prueba. Un modelo nuevo necesita su nombre corto en `CORTO` y su ficha en `FICHAS`, los dos en ese archivo, además de la larga en `lab/inflacion/README.md`. Los del dólar, Banxico, el PIB y el IGAE se leen con `app/variables.py`; las páginas de los tres primeros las escribe `app/variables_html.py` y ahí están su `CORTO`, sus `FICHAS` y las reglas de cada título.
 
 ## Despliegue
 

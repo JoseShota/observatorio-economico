@@ -5,7 +5,7 @@
     python -m lab.sello --repite pronosticos/sellados/2026-12/inflacion_mes--encuesta.json   # vuelve a calcularlo con el código y los datos de entonces
 
 La inflación tiene dos ventanas al mes. La primera va del INPC del mes anterior a la primera quincena; la segunda, de la encuesta
-de Banxico al INPC del mes. Las del dólar, Banxico y el PIB están en lab/variables/. Una ventana que se pasó no se sella después: queda el hueco.
+de Banxico al INPC del mes. Las del dólar, Banxico, el PIB y el IGAE están en lab/variables/. Una ventana que se pasó no se sella después: queda el hueco.
 """
 import datetime as dt, json, os, re, subprocess, sys, tempfile, traceback
 from pathlib import Path
@@ -120,7 +120,7 @@ def repite(x, raiz=revisiones.RAIZ):
     """El mismo pronóstico, recalculado con la copia de los datos que había en el commit que lo selló."""
     copia = lambda ruta, **k: subprocess.run(["git", "-C", str(raiz), "show", f"{x['codigo']}:{ruta}"], capture_output=True, text=True, **k).stdout
     if x["objetivo"] not in rivales.OBJETIVOS:
-        archivos = {k: copia(f"datos/{a}.json", check=True) for k, a in dict(variables="variables", fotos="pib_fotos", decisiones="decisiones").items()}
+        archivos = {k: copia(f"datos/{a}.json", check=True) for k, a in dict(variables="variables", fotos="pib_fotos", decisiones="decisiones", boletines="boletines").items()}
         return _motor().arma(json.loads(copia("web/datos/panel.json", check=True)), dt.datetime.fromisoformat(x["sellado"]), **archivos)[nombre(x)]
     # Los sellos anteriores a cada modelo no tenían su archivo y no lo usan.
     vacio = '{"periodos":[],"indices":{}}'
@@ -173,7 +173,7 @@ def main():
     en_actions = env.get("GITHUB_ACTIONS") == "true" and env.get("GITHUB_REF") == "refs/heads/main"
     corrida = f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}" if en_actions else None
     panel, ahora, sellos, fallas = versiones.panel(), dt.datetime.now(dt.timezone.utc), {}, []
-    for que, f in (("inflación", arma), ("dólar, Banxico y PIB", _motor().arma)):
+    for que, f in (("inflación", arma), ("dólar, Banxico, PIB e IGAE", _motor().arma)):
         try:
             sellos |= f(panel, ahora, env.get("GITHUB_SHA") if en_actions else None, corrida)
         except Exception as e:  # una falla en unos no debe dejar sin sello a los otros: la ventana puede cerrarse mañana

@@ -1,4 +1,4 @@
-"""El dólar, la próxima decisión de Banxico y el PIB: datos, modelos, sello y páginas. Los sellos de estas pruebas son inventados y viven en una carpeta temporal."""
+"""El dólar, la próxima decisión de Banxico y el PIB (el IGAE está en test_igae.py): datos, modelos, sello y páginas. Los sellos de estas pruebas son inventados y viven en una carpeta temporal."""
 import copy, csv, datetime as dt, io, json, math, re, shutil, types
 from pathlib import Path
 
@@ -199,6 +199,8 @@ def test_el_historial_reproduce_las_calificaciones():
 # ---------------------------------------------------------------- el sello
 @pytest.fixture
 def congela(monkeypatch):
+    """Los datos de un día. El sello del IGAE se prueba en test_igae.py."""
+    monkeypatch.setattr(motor, "TEMAS", {k: m for k, m in motor.TEMAS.items() if k != "igae"})
     monkeypatch.setattr(motor, "carga", lambda panel, hoy=None, **k: dict(D) | dict(hoy=hoy))
 
 
@@ -253,7 +255,7 @@ def test_una_falla_no_deja_sin_sello_a_los_demas(monkeypatch, tmp_path, capsys):
 @pytest.fixture
 def carpeta(monkeypatch, tmp_path):
     """Los resultados reales y ningún sello."""
-    for a in ("calificaciones.json", "historico.csv", "variables.json", "historico_dolar.csv", "historico_banxico.csv", "historico_pib.csv"):
+    for a in ("calificaciones.json", "historico.csv", "variables.json", "historico_dolar.csv", "historico_banxico.csv", "historico_pib.csv", "historico_igae.csv"):
         shutil.copy(lab.CARPETA / a, tmp_path / a)
     monkeypatch.setattr(lab, "CARPETA", tmp_path)
     return tmp_path
@@ -364,7 +366,7 @@ def test_los_titulos_del_historial_salen_de_las_comparaciones():
 
 
 def test_cada_modelo_tiene_su_nombre_y_su_ficha():
-    for o in v.consulta()["objetivos"]:
+    for o in (o for tema in ("dolar", "banxico", "pib") for o in v.consulta(tema=tema)["objetivos"]):
         assert set(o["rivales"]) <= set(h.CORTO) and set(o["rivales"]) - {"promedio", "encuesta", o["regla"]} <= set(h.FICHAS) and o["regla"] in h.REGLA
         for g in o["reconstruidos"]:
             assert not (set(v.de(g)["insumos"]) - set(h.INSUMOS))
@@ -373,7 +375,7 @@ def test_cada_modelo_tiene_su_nombre_y_su_ficha():
 def test_api_y_conector():
     api = TestClient(main.app)
     r = api.get("/api/pronosticos").json()
-    assert set(r["otros"]) == {"dolar_mes", "dolar_12m", "decision", "pib_trimestre"} and len(r["objetivos"]) == 3
+    assert set(r["otros"]) == {"dolar_mes", "dolar_12m", "decision", "pib_trimestre", "igae_mes"} and len(r["objetivos"]) == 3
     x = api.get("/api/pronosticos?objetivo=decision").json()["objetivos"][0]
     assert set(x["reconstruidos"][0]["pronosticos"][0]["valor"]) == {"baja", "igual", "alza"} and x["calificacion_sellados"]
     assert "pib_trimestre" in api.get("/api/pronosticos?objetivo=pib").json()["detail"]
@@ -381,10 +383,10 @@ def test_api_y_conector():
     assert len(h_) > 500 and {"prob_baja", "observado", "rps"} <= set(h_[0])
     assert api.get("/api/pronosticos/historia?objetivo=dolar_12m&formato=csv").text.startswith("objetivo,momento,competidor,ronda")
     assert api.get("/api/pronosticos/historia?objetivo=dolar_mes&momento=antes").status_code == 404
-    for tema in ("dolar", "banxico", "pib"):
+    for tema in ("dolar", "banxico", "pib", "igae"):
         assert api.get(f"/pronosticos/{tema}").status_code == 200 and api.get(f"/compartir/pronosticos/{tema}.png").headers["content-type"] == "image/png"
     s = api.get("/pronosticos").text
-    assert all(f'href="/pronosticos/{x}"' in s for x in ("dolar", "banxico", "pib"))
+    assert all(f'href="/pronosticos/{x}"' in s for x in ("dolar", "banxico", "pib", "igae"))
 
 
 def test_el_cuaderno_compara_la_apuesta_sobre_banxico(carpeta):

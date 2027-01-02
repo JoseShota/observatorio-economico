@@ -33,13 +33,14 @@ def rondas(objetivo, observado, orden):
                                                                observado=observado.get(x["periodo"]), datos_hasta=None, pronosticos=[]))
         if x["rival"] == OFICIAL:
             g["datos_hasta"] = x["insumos"].get("q_inpc", {}).get("ultimo")  # la última quincena que conocía
+            g |= {k: x[k] for k in ("movio",) if k in x}  # el IGAE dice además cuánto lo movió cada dato
         g["pronosticos"].append(dict(rival=x["rival"], nombre=objetivo["rivales"].get(x["rival"], x["rival"]), valor=x["valor"], bandas=x["bandas"], sellado=x["sellado"], insumos=x["insumos"],
                                      archivo=f"{REPOSITORIO}/blob/main/pronosticos/sellados/{a.parent.name}/{a.name}", corrida=x["corrida"]))
     lista = list(objetivo["rivales"])
     for g in grupos.values():
         oficial = next((x["sellado"] for x in g["pronosticos"] if x["rival"] == OFICIAL), None)
         g["sellado"] = oficial or max(x["sellado"] for x in g["pronosticos"])
-        g["promedia"] = [r for r in lista if r not in (OFICIAL, "encuesta", objetivo["regla"]) and any(x["rival"] == r and x["sellado"] <= (oficial or "") for x in g["pronosticos"])]
+        g["promedia"] = [r for r in lista if r not in (OFICIAL, objetivo.get("contra", "encuesta"), objetivo["regla"]) and any(x["rival"] == r and x["sellado"] <= (oficial or "") for x in g["pronosticos"])]
         g["pronosticos"].sort(key=lambda x: (x["rival"] != OFICIAL, lista.index(x["rival"]) if x["rival"] in lista else len(lista)))
     return sorted(grupos.values(), key=orden, reverse=True)
 

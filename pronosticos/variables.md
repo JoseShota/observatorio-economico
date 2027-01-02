@@ -1,8 +1,8 @@
-# El dólar, Banxico y el PIB
+# El dólar, Banxico, el PIB y el IGAE
 
 Este archivo lo escribe `python -m lab.variables.motor`; no se edita a mano. Las reglas y la ficha de cada modelo están en [lab/variables/README.md](../lab/variables/README.md).
 
-- **RECM**: raíz del error cuadrático medio, en % para el dólar y en puntos para el PIB. Menos es mejor.
+- **RECM**: raíz del error cuadrático medio, en % para el dólar y en puntos para el PIB y el IGAE. Menos es mejor.
 - **RPS**: la calificación de las probabilidades, de 0 a 1. Menos es mejor.
 - **Sesgo**: positivo si el dato salió, en promedio, más alto que lo pronosticado.
 - **Cobertura**: de cada cien datos, cuántos cayeron en la banda de 80 %. Lo ideal es 80.
@@ -167,3 +167,64 @@ Cálculo propio con datos de Banco de México, INEGI, la Reserva Federal y la OC
 
 - Al empezar el trimestre: ninguno todavía.
 - Al cerrar el trimestre: 6, a la espera del dato.
+
+## El IGAE del mes, antes de que salga
+
+### Un mes antes
+
+| Muestra | Competidor | Casos | RECM | Sesgo | Cobertura | Frente a la regla simple | Frente a INEGI |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Desde 2019 | Promedio de los modelos propios | 94 | 2.278 | -0.080 | 90 de 100 | +3 % (p = 0.61) | — |
+| Desde 2019 | Lo normal: el cambio mediano de diez años | 94 | 2.212 | -0.106 | 89 de 100 | — | — |
+| Desde 2019 | Puente | 94 | 2.429 | -0.042 | 90 de 100 | +10 % (p = 0.23) | — |
+| Desde 2019 | Factor común | 94 | 2.070 | -0.082 | 90 de 100 | −6 % (p = 0.18) | — |
+| Desde 2019 | Todos los datos | 94 | 2.391 | -0.116 | 91 de 100 | +8 % (p = 0.36) | — |
+| Desde 2019, sin 2020 ni 2021 | Promedio de los modelos propios | 70 | 0.499 | -0.032 | 90 de 100 | **−6 % (p = 0.004)** | — |
+| Desde 2019, sin 2020 ni 2021 | Lo normal: el cambio mediano de diez años | 70 | 0.533 | -0.066 | 90 de 100 | — | — |
+| Desde 2019, sin 2020 ni 2021 | Puente | 70 | 0.529 | -0.009 | 88 de 100 | −1 % (p = 0.75) | — |
+| Desde 2019, sin 2020 ni 2021 | Factor común | 70 | 0.493 | -0.035 | 91 de 100 | −7 % (p = 0.05) | — |
+| Desde 2019, sin 2020 ni 2021 | Todos los datos | 70 | 0.501 | -0.051 | 90 de 100 | **−6 % (p = 0.01)** | — |
+| Desde 2022 | Promedio de los modelos propios | 58 | 0.530 | -0.011 | 90 de 100 | **−6 % (p = 0.005)** | −6 % (p = 0.16) |
+| Desde 2022 | Indicador oportuno de INEGI | 58 | 0.564 | +0.038 | 79 de 100 | 0 % (p = 0.94) | — |
+| Desde 2022 | Lo normal: el cambio mediano de diez años | 58 | 0.566 | -0.043 | 90 de 100 | — | — |
+| Desde 2022 | Puente | 58 | 0.561 | +0.015 | 88 de 100 | −1 % (p = 0.71) | 0 % (p = 0.90) |
+| Desde 2022 | Factor común | 58 | 0.525 | -0.021 | 91 de 100 | −7 % (p = 0.07) | −7 % (p = 0.19) |
+| Desde 2022 | Todos los datos | 58 | 0.530 | -0.026 | 90 de 100 | **−6 % (p = 0.006)** | −6 % (p = 0.19) |
+| Solo cuando también lo estimó INEGI | Promedio de los modelos propios | 66 | 0.570 | -0.048 | 91 de 100 | **−6 % (p = 0.010)** | −4 % (p = 0.24) |
+| Solo cuando también lo estimó INEGI | Indicador oportuno de INEGI | 66 | 0.596 | -0.015 | 79 de 100 | −2 % (p = 0.73) | — |
+| Solo cuando también lo estimó INEGI | Lo normal: el cambio mediano de diez años | 66 | 0.605 | -0.075 | 89 de 100 | — | — |
+| Solo cuando también lo estimó INEGI | Puente | 66 | 0.593 | -0.020 | 89 de 100 | −2 % (p = 0.39) | −1 % (p = 0.88) |
+| Solo cuando también lo estimó INEGI | Factor común | 66 | 0.567 | -0.057 | 91 de 100 | −6 % (p = 0.08) | −5 % (p = 0.27) |
+| Solo cuando también lo estimó INEGI | Todos los datos | 66 | 0.575 | -0.068 | 91 de 100 | **−5 % (p = 0.04)** | −4 % (p = 0.42) |
+
+### En la víspera
+
+| Muestra | Competidor | Casos | RECM | Sesgo | Cobertura | Frente a la regla simple | Frente a INEGI |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Desde 2019 | Promedio de los modelos propios | 94 | 1.193 | -0.115 | 87 de 100 | −46 % (p = 0.15) | — |
+| Desde 2019 | Lo normal: el cambio mediano de diez años | 94 | 2.212 | -0.106 | 89 de 100 | — | — |
+| Desde 2019 | Puente | 94 | 0.826 | -0.059 | 87 de 100 | −63 % (p = 0.16) | — |
+| Desde 2019 | Factor común | 94 | 1.794 | -0.178 | 90 de 100 | −19 % (p = 0.08) | — |
+| Desde 2019 | Todos los datos | 94 | 1.123 | -0.107 | 94 de 100 | −49 % (p = 0.21) | — |
+| Desde 2019, sin 2020 ni 2021 | Promedio de los modelos propios | 70 | 0.356 | -0.019 | 88 de 100 | **−33 % (p < 0.001)** | — |
+| Desde 2019, sin 2020 ni 2021 | Lo normal: el cambio mediano de diez años | 70 | 0.533 | -0.066 | 90 de 100 | — | — |
+| Desde 2019, sin 2020 ni 2021 | Puente | 70 | 0.397 | +0.002 | 90 de 100 | **−25 % (p = 0.002)** | — |
+| Desde 2019, sin 2020 ni 2021 | Factor común | 70 | 0.405 | -0.015 | 90 de 100 | **−24 % (p = 0.001)** | — |
+| Desde 2019, sin 2020 ni 2021 | Todos los datos | 70 | 0.349 | -0.043 | 97 de 100 | **−34 % (p < 0.001)** | — |
+| Desde 2022 | Promedio de los modelos propios | 58 | 0.365 | +0.010 | 88 de 100 | **−35 % (p < 0.001)** | −3 % (p = 0.74) |
+| Desde 2022 | Indicador oportuno de INEGI | 58 | 0.375 | -0.000 | 91 de 100 | **−34 % (p < 0.001)** | — |
+| Desde 2022 | Lo normal: el cambio mediano de diez años | 58 | 0.566 | -0.043 | 90 de 100 | — | — |
+| Desde 2022 | Puente | 58 | 0.400 | +0.029 | 90 de 100 | **−29 % (p < 0.001)** | +7 % (p = 0.47) |
+| Desde 2022 | Factor común | 58 | 0.423 | +0.010 | 90 de 100 | **−25 % (p = 0.001)** | +13 % (p = 0.18) |
+| Desde 2022 | Todos los datos | 58 | 0.341 | -0.009 | 97 de 100 | **−40 % (p < 0.001)** | −9 % (p = 0.23) |
+| Solo cuando también lo estimó INEGI | Promedio de los modelos propios | 67 | 0.404 | -0.031 | 88 de 100 | **−33 % (p < 0.001)** | −13 % (p = 0.05) |
+| Solo cuando también lo estimó INEGI | Indicador oportuno de INEGI | 67 | 0.467 | -0.092 | 91 de 100 | **−23 % (p = 0.003)** | — |
+| Solo cuando también lo estimó INEGI | Lo normal: el cambio mediano de diez años | 67 | 0.602 | -0.080 | 90 de 100 | — | — |
+| Solo cuando también lo estimó INEGI | Puente | 67 | 0.440 | -0.010 | 88 de 100 | **−27 % (p < 0.001)** | −6 % (p = 0.42) |
+| Solo cuando también lo estimó INEGI | Factor común | 67 | 0.446 | -0.029 | 91 de 100 | **−26 % (p < 0.001)** | −4 % (p = 0.59) |
+| Solo cuando también lo estimó INEGI | Todos los datos | 67 | 0.392 | -0.054 | 96 de 100 | **−35 % (p < 0.001)** | **−16 % (p = 0.01)** |
+
+### Sellados antes del dato
+
+- Un mes antes: ninguno todavía.
+- En la víspera: ninguno todavía.

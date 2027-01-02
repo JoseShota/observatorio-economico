@@ -40,11 +40,12 @@ gh attestation verify pronosticos/sellados/2026-12/inflacion_mes--promedio.json 
 
 También hay un historial reconstruido desde 2005, aunque no equivale a haberlo guardado entonces. En esos 263 meses el error típico (RECM) es de 0.094 puntos para el pronóstico propio, 0.097 para la encuesta y 0.271 para la regla simple; la ventaja sobre la encuesta es tan chica que puede ser azar. Las [calificaciones completas](pronosticos/README.md) están en este repositorio, al igual que las [reglas](lab/README.md), que se fijaron antes de ver los resultados.
 
-Con las mismas reglas se pronostican otras tres variables, y sus resultados están [en una tabla](pronosticos/variables.md), incluso los malos.
+Con las mismas reglas se pronostican otras cuatro variables, y sus resultados están [en una tabla](pronosticos/variables.md), incluso los malos.
 
 - **[El dólar](https://www.ofertaymirada.com/pronosticos/dolar).** Nadie le ha ganado con claridad a suponer que no cambia, por lo que la página enseña sobre todo cuánto podría moverse.
 - **[La próxima decisión de Banxico](https://www.ofertaymirada.com/pronosticos/banxico).** Aquí el pronóstico es una probabilidad para cada salida, es decir, que la tasa baje, siga igual o suba.
 - **[El PIB del trimestre](https://www.ofertaymirada.com/pronosticos/pib).** Al cerrar el trimestre, el modelo se equivoca 17 % menos que una regla simple, si bien esa cuenta deja fuera 2020 y 2021.
+- **[La actividad del mes, antes de que salga](https://www.ofertaymirada.com/pronosticos/igae).** Un día antes del dato, el modelo se equivoca 33 % menos que una regla simple y casi lo mismo que la estimación de INEGI, también sin 2020 ni 2021. La página dice qué dato movió el pronóstico.
 
 ## Cómo se comprueba lo demás
 

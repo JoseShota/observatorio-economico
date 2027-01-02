@@ -144,7 +144,8 @@ def productos(producto: str | None = None, periodo: str | None = None, horizonte
 def pronosticos(objetivo: str | None = None) -> dict:
     """Pronósticos del observatorio y de sus rivales, guardados antes de que saliera el dato, con sus bandas de 50 y 80 % y sus errores.
     objetivo: inflacion_mes (mes en curso), inflacion_mes_siguiente, inflacion_12m (anual, a 12 meses), dolar_mes (promedio del mes siguiente), dolar_12m,
-    decision (probabilidad de que Banxico baje, deje igual o suba su tasa) o pib_trimestre (cambio trimestral, primera cifra); sin él, los tres de inflación.
+    decision (probabilidad de que Banxico baje, deje igual o suba su tasa) pib_trimestre (cambio trimestral, primera cifra)
+    o igae_mes (cambio mensual, primera cifra, con lo que movió cada dato); sin él, los tres de inflación.
     En `sellados` el primero es el vigente; `promedio` es el pronóstico oficial y `promedia`, los modelos que entraron en él. `historial` trae el error de cada competidor (recm, o rps en decision) y sus comparaciones.
     En el dólar, Banxico y el PIB, `reconstruidos` son los últimos rehechos con lo que se sabía: si usas uno, di que no está sellado.
     Da siempre la banda o las tres probabilidades junto con el pronóstico, y no llames mejor a uno si su comparación dice distinguible=false."""
@@ -648,7 +649,7 @@ def llms():
             "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\nEl PIB por sector: /api/sectores?periodo=2026-Q3&formato=csv\nQuién compra lo que se produce: /api/demanda?periodo=2026-Q3&formato=csv\nLa curva de tasas: /api/curva?periodo=2026-12&formato=csv\n"
             "Inflación por producto: /api/canasta?periodo=2026-11&horizonte=anual&formato=csv y /api/canasta/jitomate\n"
             "El resumen del día: /api/carta y /api/carta?fecha=2026-10-31\nLas conclusiones del autor y sus apuestas, que son opiniones: /api/cuaderno\nPronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n"
-            "Del dólar, de la próxima decisión de Banxico y del PIB: /api/pronosticos?objetivo=dolar_mes, dolar_12m, decision o pib_trimestre\n"
+            "Del dólar, de la próxima decisión de Banxico, del PIB y del IGAE: /api/pronosticos?objetivo=dolar_mes, dolar_12m, decision, pib_trimestre o igae_mes\n"
             "Cuentas: /api/camino?ritmo=3, /api/tu-inflacion, /api/junta?inflacion=subyacente, /api/cruza?a=us_industria&b=mx_manufactura, /api/parecidos, /api/calor, /api/pesos?monto=1000&desde=2016-11 y /api/agenda\n\n## Series\n" + filas + "\n")
 
 

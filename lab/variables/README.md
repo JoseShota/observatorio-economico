@@ -77,7 +77,7 @@ Un cambio se anota al final, con fecha y motivo.
 - **Los meses que faltan** de un trimestre se completan con la inercia de cada serie: su cambio mensual contra los anteriores, de cero a seis, con BIC.
 - **Ventana de diez años,** con al menos cinco. Un trimestre no entra en la estimación si alguno de sus datos está a más de seis rangos intercuartílicos de la mediana de su ventana. Es la misma vara con que el modelo de factores de inflación recorta valores extremos, y en la práctica deja fuera el cierre de 2020.
 - **Por qué.** Gálvez-Soriano ([2020](https://ideas.repec.org/a/emx/esteco/v35y2020i2p213-265.html)) compara modelos para el PIB trimestral de México y ganan las ecuaciones puente, por encima de los de factores y de la encuesta de Banxico, en 12 trimestres. Caruso ([2018](https://ideas.repec.org/a/eee/ecmode/v69y2018icp160-168.html)) encuentra que los datos de Estados Unidos ayudan.
-- **Lo que no está.** El IGAE, que casi determina el PIB, y la confianza del consumidor. No hay copias públicas de cómo se veían en cada fecha, y usarlos con sus cifras de hoy sería hacer trampa.
+- **Lo que no está.** El IGAE, que casi determina el PIB, y la confianza del consumidor. No se encontraron copias públicas de cómo se veían en cada fecha, y usarlos con sus cifras de hoy sería hacer trampa. Las del IGAE aparecieron después, en los boletines de INEGI, y se usan en su propio pronóstico; los modelos del PIB no cambiaron.
 - **La banda** sale de los errores propios de los últimos 40 trimestres y pide al menos 20.
 
 **Muestras.** Desde el segundo trimestre de 2014, cuando empieza la encuesta con ajuste estacional; sin 2020 ni 2021; y desde 2022.
@@ -135,7 +135,7 @@ Esto se escribió antes de calcular el error de cualquier modelo propio y antes 
 
 ## Fichas
 
-La tabla completa y al día está en [`pronosticos/variables.md`](../../pronosticos/variables.md); estas cifras son del 29 de diciembre de 2026. Todo es historial reconstruido: qué habría dicho cada modelo con lo que se sabía entonces. Lo sellado se cuenta aparte.
+La tabla completa y al día está en [`pronosticos/variables.md`](../../pronosticos/variables.md); estas cifras son del 29 de diciembre de 2026 y, las del IGAE, del 2 de enero de 2027. Todo es historial reconstruido: qué habría dicho cada modelo con lo que se sabía entonces. Lo sellado se cuenta aparte.
 
 ### El dólar
 
@@ -243,11 +243,67 @@ La raíz del error cuadrático medio, en puntos, contra la primera cifra publica
 - **Para qué sirve.** Es el pronóstico oficial.
 - **Cuándo no usarlo.** Cuando se sabe de un hecho que todavía no llega a los datos, como un cierre o un desastre. Ahí conviene más la encuesta.
 
+### El IGAE del mes, antes de que salga
+
+La raíz del error cuadrático medio, en puntos, contra la primera cifra publicada.
+
+| Muestra y momento | Lo normal | INEGI | Puente | Factor común | Todos los datos | Promedio |
+|---|---:|---:|---:|---:|---:|---:|
+| Sin 2020 ni 2021, un mes antes (70) | 0.533 | — | 0.529 | 0.493 | 0.501 | 0.499 |
+| Sin 2020 ni 2021, en la víspera (70) | 0.533 | — | 0.397 | 0.405 | 0.349 | 0.356 |
+| Todo desde 2019, en la víspera (94) | 2.212 | — | 0.826 | 1.794 | 1.123 | 1.193 |
+| Cuando también lo estimó INEGI, en la víspera (67) | 0.602 | 0.467 | 0.440 | 0.446 | 0.392 | 0.404 |
+
+- **En la víspera se sabe bastante.** El promedio se equivoca 33 % menos que la regla simple, y es difícil atribuirlo al azar.
+- **Un mes antes, muy poco.** La ventaja es de 6 %. Se distingue del azar, pero no alcanza para decidir nada con ella.
+- **Con INEGI es casi un empate.** El promedio se equivoca 13 % menos en 67 meses, aunque puede ser azar (p = 0.05), y desde 2022 la diferencia es de 3 %. Además la comparación nos favorece: INEGI publica su estimación unos cuatro días antes, y en cuatro de cada cinco meses todavía no salían el comercio ni los servicios.
+- **Con la pandemia, la ventaja es grande y no prueba nada.** El error baja 46 %, pero la mayor parte viene de unos cuantos meses y por eso la prueba no lo distingue del azar. Para abril de 2020, que cayó 17.3 %, el promedio esperaba −7.7 %.
+- **La banda de 80 %**, sin 2020 ni 2021, ha contenido 88 de cada 100 datos: es algo más ancha de lo necesario.
+- **Lo que quedó pendiente.** «Todos los datos» le gana al promedio en la víspera y sí se distingue de INEGI. No se cambia el pronóstico oficial por haberlo visto.
+
+Cuánto enseña cada dato, en la víspera y sin 2020 ni 2021. El mes por mes está en [`pronosticos/igae_pasos.csv`](../../pronosticos/igae_pasos.csv).
+
+| Después de conocer | Error | Cuánto mueve el pronóstico | Fue el que más movió |
+|---|---:|---:|---:|
+| Ningún dato del mes | 0.533 | — | — |
+| El mes anterior | 0.525 | 0.06 puntos | 7 de 70 |
+| La industria de Estados Unidos | 0.525 | 0.02 puntos | 1 de 70 |
+| Las exportaciones | 0.499 | 0.06 puntos | 2 de 70 |
+| La industria de México | 0.378 | 0.23 puntos | 44 de 70 |
+| El comercio y los servicios | 0.356 | 0.18 puntos | 16 de 70 |
+
+- **Hay que esperar a la industria.** Antes de ella el error casi no baja. Después, baja una cuarta parte de golpe.
+- **El orden cuenta.** Lo que se atribuye a un dato depende de lo que ya se sabía cuando salió. Si el comercio saliera primero, se llevaría parte de lo que hoy se lleva la industria.
+
+**Puente**
+
+- **Para qué sirve.** Es el que mejor aguantó 2020, porque traduce la caída de la industria tal cual y no la modera.
+- **Datos.** La industria, el comercio y los servicios de México. Mientras no sale la industria, la calcula con las exportaciones y la industria de Estados Unidos.
+- **Cuándo no usarlo.** Un mes antes: ahí no mejora a la regla simple.
+
+**Factor común**
+
+- **Para qué sirve.** Da un pronóstico aunque falten datos, y un mes antes es el que menos se equivoca, si bien por poco.
+- **Datos.** Exportaciones, industria de México y de Estados Unidos, comercio y servicios.
+- **Cuándo no usarlo.** Solo, en la víspera: es el que más se equivoca de los tres.
+
+**Todos los datos**
+
+- **Para qué sirve.** Es el mejor en la víspera.
+- **Datos.** Los del factor común, más el IGAE y la industria del mes anterior.
+- **Cuándo no usarlo.** Con pocos meses de historia, o si cambia la relación entre los datos.
+
+**Promedio**
+
+- **Para qué sirve.** Es el pronóstico oficial.
+- **Cuándo no usarlo.** Un mes antes, para decidir algo. Y en un cierre o un desastre que pega más en los servicios que en la industria.
+
 ### Contra qué se comprobó
 
 - **La encuesta del dólar.** Capistrán y López-Moctezuma ([Banco de México, 2008-11](https://ideas.repec.org/p/bdm/wpaper/2008-11.html), cuadro 4) reportan un error de 0.169 pesos a un mes, de enero de 2002 a abril de 2008. En los mismos 76 meses aquí sale 0.171. No es idéntico porque ellos usan el promedio de los especialistas y este sitio la mediana.
 - **El promedio mensual del FIX**, calculado con los datos diarios, coincide con el que publica Banxico.
 - **El logit ordenado** llega al mismo máximo que un método de cálculo distinto, que no usa derivadas.
+- **Las primeras cifras del IGAE.** Cada boletín se lee de dos maneras, en su cuadro y en su oración, y si no coinciden no se guarda. Además, el cambio de la industria es igual al de «Actividades secundarias» que trae el boletín del IGAE en los 142 meses que se pudieron comparar. Veinte fragmentos textuales están en `tests/boletines_igae.json`.
 - **Ningún modelo ve el futuro.** Una prueba cambia todos los datos posteriores a un corte por valores absurdos y comprueba que el pronóstico no se mueve.
 
 ### Límites
@@ -256,6 +312,9 @@ La raíz del error cuadrático medio, en puntos, contra la primera cifra publica
 - **Tres primeras cifras llegaron tarde a la OCDE.** Las del tercer trimestre de 2023, el segundo de 2025 y el cuarto de 2025 se tomaron de una edición uno o varios meses posterior, porque las anteriores no existen o no las traen. Pueden incluir ya una corrección.
 - **El INPC, la subyacente y el IPC de Estados Unidos** se usan como están hoy. No llevan ajuste estacional, así que rara vez se corrigen.
 - **La encuesta de una decisión** habla del cierre del trimestre. Cuando en él caben dos reuniones, sus probabilidades son de las dos juntas.
+- **La primera cifra del IGAE se corrige.** En la mitad de los meses el cambio que hoy se ve difiere en más de 0.3 puntos del que se publicó primero, casi lo mismo que se equivoca el pronóstico en la víspera. Acertar la primera cifra no es saber cuánto creció la economía.
+- **El IGAE de junio de 2023** se tomó del Centro de Estudios de las Finanzas Públicas de la Cámara de Diputados, porque INEGI ya no tiene ese boletín en su página.
+- **Las fechas de la industria de Estados Unidos.** La OCDE guarda una edición por mes y no el día. Se cuenta como conocida desde el primer día del mes de su edición. No adelanta nada, pues la Reserva Federal publica ese dato a mediados del mes anterior. Desde 2027 se anota el día en que apareció.
 
 ## Cambios
 

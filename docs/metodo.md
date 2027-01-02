@@ -96,7 +96,7 @@ app/sitio.py        el marco de todas las páginas; app/dibujo.py, sus gráficas
 app/cotiza.py       el tablero de salidas, las claves cortas y el buscador
 app/temas.py        Temas y sus siete páginas; app/renglones.py, una serie en un renglón
 app/serie_html.py   la página de cada serie; productos_html.py, sectores_html.py, estados_html.py y mundo_html.py, las suyas; curva_html.py y demanda_html.py, dos piezas de Tasas y Producción
-app/pronosticos_html.py  la página de Pronósticos; variables_html.py, las del dólar, Banxico y el PIB
+app/pronosticos_html.py  la página de Pronósticos; variables_html.py, las del dólar, Banxico y el PIB; igae_html.py, la del IGAE
 app/aprender.py     las cinco preguntas, el mapa y los ejemplos; app/glosario.py, las palabras
 app/herramientas.py la sección Herramientas: portada, API y conector; cada una en su archivo (camino, tuya, junta, cruza, parecidos, calor, bolsillo, agenda, tablero)
 app/indice.py       el INPC como índice; app/estadistica.py, las cuentas; app/controles.py, los deslizadores y las listas
@@ -108,7 +108,7 @@ datos/notas.json    consenso y análisis con fecha; se escriben a mano
 lecturas/           las conclusiones del autor y sus apuestas; las escribe él en /cuaderno/escribir
 lab/                banco de pruebas: qué se sabía en cada fecha, sello, métricas y calificación
 lab/inflacion/      modelos propios de inflación, sus insumos y sus fichas
-lab/variables/      lo mismo para el dólar, las decisiones de Banxico y el PIB
+lab/variables/      lo mismo para el dólar, las decisiones de Banxico, el PIB y el IGAE
 pronosticos/        pronósticos sellados y sus resultados; los escribe GitHub Actions
 ```
 
