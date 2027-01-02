@@ -6,7 +6,7 @@ Cada edición son dos archivos: `AAAA-MM.toml`, el texto, y `AAAA-MM.json`, los 
 2. Pon junto a cada número de dónde sale: `[4.68 %](mx_inflacion_q@2026-12-q1)`.
 3. Corre `python -m app.boletin AAAA-MM`. Compara cada cifra con los datos y, si todo coincide, guarda el `.json`. Mientras sea borrador, `--rehacer` lo repite con los datos de hoy.
 4. Corre `python -m pytest` y abre un pull request que **solo agregue esos dos archivos**, desde una rama de este repositorio. Si lleva cualquier otra cosa, `/autor` no lo enseña.
-5. El autor lo lee en [`/autor`](https://observatorio-economico-nine.vercel.app/autor), escribe su valoración y lo aprueba. Integrarlo es publicar la edición en la página y en el RSS, así que nadie más lo integra. Los pasos están en [`docs/autor.md`](../docs/autor.md).
+5. El autor lo lee en [`/autor`](https://ofertaymirada.com/autor), escribe su valoración y lo aprueba. Integrarlo es publicar la edición en la página y en el RSS, así que nadie más lo integra. Los pasos están en [`docs/autor.md`](../docs/autor.md).
 
 El borrador se escribe el día 1, con los datos del mes que terminó. Cada texto va entre comillas dobles y en un solo renglón, para que se pueda corregir desde `/autor`.
 

@@ -4,9 +4,9 @@
 
 ¿Cómo va la economía de México, qué la mueve y qué tan común es un dato frente a su propia historia? Este sitio responde todos los días con cifras oficiales, pues lo hice como una herramienta para quien tiene que tomar una decisión con ellas y también para quien quiere aprender a leerlas. El fin último de este laboratorio de economía es practicar diariamente cómo leer la economía, hasta que se vuelva un medio común en nuestro comunicar de las ideas.
 
-**[Abrir el observatorio](https://observatorio-economico-nine.vercel.app)** · [Los pronósticos y sus errores](https://observatorio-economico-nine.vercel.app/pronosticos) · [In English](#in-english)
+**[Abrir el observatorio](https://ofertaymirada.com)** · [Los pronósticos y sus errores](https://ofertaymirada.com/pronosticos) · [In English](#in-english)
 
-<a href="https://observatorio-economico-nine.vercel.app"><img src="docs/portada.png" alt="La portada del 1 de enero de 2027, en beige, con un ojo pixelado como logotipo y un tablero de fichas: «El jitomate saca a la inflación del rango de Banxico», con la gráfica de diez años de inflación, su último dato, 4.68 %, y la economía en cinco cifras: crecimiento, desocupación, inflación, tasa de Banxico y dólar."></a>
+<a href="https://ofertaymirada.com"><img src="docs/portada.png" alt="La portada del 1 de enero de 2027, en beige, con un ojo pixelado como logotipo y un tablero de fichas: «El jitomate saca a la inflación del rango de Banxico», con la gráfica de diez años de inflación, su último dato, 4.68 %, y la economía en cinco cifras: crecimiento, desocupación, inflación, tasa de Banxico y dólar."></a>
 
 La portada del 1 de enero de 2027, con datos de INEGI. Laboratorio desarrollado por [José Bustamante](https://github.com/JoseShota), economista mexicano.
 
@@ -16,22 +16,22 @@ El sitio se ve como un diario financiero de los noventa, con papel beige, letra 
 
 | Si te preguntas | La respuesta |
 |---|---|
-| Qué pasó esta semana en la economía | [La Carta](https://observatorio-economico-nine.vercel.app), que está en la portada, se lee en dos minutos y se escribe sola con los datos del día. |
-| Si 4.68 % de inflación es mucho | En [Precios](https://observatorio-economico-nine.vercel.app/precios) cada cifra aparece sobre una regla con sus últimos diez años. |
-| Qué productos empujan la inflación | [Por producto](https://observatorio-economico-nine.vercel.app/productos) desglosa lo que aporta cada uno de los 292 de la canasta. |
-| Qué sectores empujan a la economía | [El PIB por sector](https://observatorio-economico-nine.vercel.app/sectores) muestra cuántos puntos puso o quitó cada uno de los veinte. |
-| Si el gobierno gasta más de lo que recibe | [Finanzas públicas](https://observatorio-economico-nine.vercel.app/finanzas) compara ingresos, gasto, déficit, intereses y deuda con el tamaño del PIB. |
-| Cómo está el empleo en tu estado | La desocupación y la informalidad están [por estado](https://observatorio-economico-nine.vercel.app/estados), cada trimestre desde 2023. |
-| Cuándo regresa la inflación a la meta, qué tasa pediría una regla o si te alcanzó el aumento | Las [herramientas](https://observatorio-economico-nine.vercel.app/herramientas) contestan nueve preguntas como estas y dejan sus supuestos a la vista para que los muevas. |
-| Qué se sabía cuando se tomó una decisión | Las fuentes corrigen sus cifras con el tiempo, así que [Qué cambió](https://observatorio-economico-nine.vercel.app/datos#cambios) anota cada corrección con su fecha. |
-| Si tu intuición sobre la economía acierta | En [el cuaderno](https://observatorio-economico-nine.vercel.app/cuaderno) lees un dato, escribes qué concluyes y apuestas a lo que sigue; cuando sale, se califica. |
-| Cómo leer un dato económico | [Aprender](https://observatorio-economico-nine.vercel.app/aprender) parte de cinco preguntas que sirven para cualquier dato y las acompaña con ejemplos y un glosario. |
+| Qué pasó esta semana en la economía | [La Carta](https://ofertaymirada.com), que está en la portada, se lee en dos minutos y se escribe sola con los datos del día. |
+| Si 4.68 % de inflación es mucho | En [Precios](https://ofertaymirada.com/precios) cada cifra aparece sobre una regla con sus últimos diez años. |
+| Qué productos empujan la inflación | [Por producto](https://ofertaymirada.com/productos) desglosa lo que aporta cada uno de los 292 de la canasta. |
+| Qué sectores empujan a la economía | [El PIB por sector](https://ofertaymirada.com/sectores) muestra cuántos puntos puso o quitó cada uno de los veinte. |
+| Si el gobierno gasta más de lo que recibe | [Finanzas públicas](https://ofertaymirada.com/finanzas) compara ingresos, gasto, déficit, intereses y deuda con el tamaño del PIB. |
+| Cómo está el empleo en tu estado | La desocupación y la informalidad están [por estado](https://ofertaymirada.com/estados), cada trimestre desde 2023. |
+| Cuándo regresa la inflación a la meta, qué tasa pediría una regla o si te alcanzó el aumento | Las [herramientas](https://ofertaymirada.com/herramientas) contestan nueve preguntas como estas y dejan sus supuestos a la vista para que los muevas. |
+| Qué se sabía cuando se tomó una decisión | Las fuentes corrigen sus cifras con el tiempo, así que [Qué cambió](https://ofertaymirada.com/datos#cambios) anota cada corrección con su fecha. |
+| Si tu intuición sobre la economía acierta | En [el cuaderno](https://ofertaymirada.com/cuaderno) lees un dato, escribes qué concluyes y apuestas a lo que sigue; cuando sale, se califica. |
+| Cómo leer un dato económico | [Aprender](https://ofertaymirada.com/aprender) parte de cinco preguntas que sirven para cualquier dato y las acompaña con ejemplos y un glosario. |
 
 ## Los pronósticos se guardan antes de que salga el dato
 
 Un pronóstico que se enseña cuando el dato ya salió no prueba nada. Por ello, GitHub Actions guarda y firma cada uno con anticipación, y una revisión falla si alguien cambia el archivo después. Cuando INEGI publica, el pronóstico se califica junto a la encuesta de Banxico y a una regla simple, que es el promedio del mismo mes en los cinco años previos.
 
-El primero fue el de la inflación de diciembre de 2026, que se guardó el día 28, diez días antes de la fecha del dato. Dice que los precios suben 0.46 % en el mes, mientras que la encuesta esperaba 0.41 %. [Así le fue](https://observatorio-economico-nine.vercel.app/pronosticos). Cualquiera puede comprobar la firma:
+El primero fue el de la inflación de diciembre de 2026, que se guardó el día 28, diez días antes de la fecha del dato. Dice que los precios suben 0.46 % en el mes, mientras que la encuesta esperaba 0.41 %. [Así le fue](https://ofertaymirada.com/pronosticos). Cualquiera puede comprobar la firma:
 
 ```bash
 gh attestation verify pronosticos/sellados/2026-12/inflacion_mes--promedio.json --repo JoseShota/observatorio-economico
@@ -41,9 +41,9 @@ También hay un historial reconstruido desde 2005, aunque no equivale a haberlo 
 
 Con las mismas reglas se pronostican otras tres variables, y sus resultados están [en una tabla](pronosticos/variables.md), incluso los malos.
 
-- **[El dólar](https://observatorio-economico-nine.vercel.app/pronosticos/dolar).** Nadie le ha ganado con claridad a suponer que no cambia, por lo que la página enseña sobre todo cuánto podría moverse.
-- **[La próxima decisión de Banxico](https://observatorio-economico-nine.vercel.app/pronosticos/banxico).** Aquí el pronóstico es una probabilidad para cada salida, es decir, que la tasa baje, siga igual o suba.
-- **[El PIB del trimestre](https://observatorio-economico-nine.vercel.app/pronosticos/pib).** Al cerrar el trimestre, el modelo se equivoca 17 % menos que una regla simple, si bien esa cuenta deja fuera 2020 y 2021.
+- **[El dólar](https://ofertaymirada.com/pronosticos/dolar).** Nadie le ha ganado con claridad a suponer que no cambia, por lo que la página enseña sobre todo cuánto podría moverse.
+- **[La próxima decisión de Banxico](https://ofertaymirada.com/pronosticos/banxico).** Aquí el pronóstico es una probabilidad para cada salida, es decir, que la tasa baje, siga igual o suba.
+- **[El PIB del trimestre](https://ofertaymirada.com/pronosticos/pib).** Al cerrar el trimestre, el modelo se equivoca 17 % menos que una regla simple, si bien esa cuenta deja fuera 2020 y 2021.
 
 ## Cómo se comprueba lo demás
 
@@ -67,7 +67,7 @@ Yo decido qué se mide, cómo se explica y qué se publica, y apruebo cada cambi
 
 ## Úsalo o córrelo
 
-Los datos también salen por una [API pública](docs/api.md), que no pide clave, y por un conector para modelos de lenguaje: `https://observatorio-economico-nine.vercel.app/mcp`.
+Los datos también salen por una [API pública](docs/api.md), que no pide clave, y por un conector para modelos de lenguaje: `https://ofertaymirada.com/mcp`.
 
 ```bash
 git clone https://github.com/JoseShota/observatorio-economico.git

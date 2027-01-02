@@ -1,6 +1,6 @@
 # Usar los datos desde un programa o un modelo
 
-La API es pública y no pide clave. Las direcciones van después de `https://observatorio-economico-nine.vercel.app`, y [`/docs`](https://observatorio-economico-nine.vercel.app/docs) deja probarlas en el navegador.
+La API es pública y no pide clave. Las direcciones van después de `https://ofertaymirada.com`, y [`/docs`](https://ofertaymirada.com/docs) deja probarlas en el navegador.
 
 | Dirección | Qué da |
 |---|---|
@@ -32,6 +32,6 @@ La API es pública y no pide clave. Las direcciones van después de `https://obs
 
 ## El conector para modelos
 
-`https://observatorio-economico-nine.vercel.app/mcp` es un servidor MCP sin cuenta ni contraseña. Tiene las herramientas `carta`, `panorama`, `catalogo`, `serie`, `estados`, `sectores`, `productos`, `pronosticos`, `revisiones` y `lecturas_del_autor`, y las de [Herramientas](herramientas.md): `camino_de_la_inflacion`, `inflacion_por_ingreso`, `regla_de_tasa`, `cruza_series`, `meses_parecidos`, `pesos_de_hoy` y `agenda_de_datos`.
+`https://ofertaymirada.com/mcp` es un servidor MCP sin cuenta ni contraseña. Tiene las herramientas `carta`, `panorama`, `catalogo`, `serie`, `estados`, `sectores`, `productos`, `pronosticos`, `revisiones` y `lecturas_del_autor`, y las de [Herramientas](herramientas.md): `camino_de_la_inflacion`, `inflacion_por_ingreso`, `regla_de_tasa`, `cruza_series`, `meses_parecidos`, `pesos_de_hoy` y `agenda_de_datos`.
 
 En Claude se agrega como conector personalizado con esa dirección. [La ayuda de Claude](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) tiene los pasos.

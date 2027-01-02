@@ -12,7 +12,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).parent.parent
 SEMILLA, REGISTRO = RAIZ / "web" / "datos" / "panel.json", RAIZ / "datos" / "revisiones.csv"
-SITIO = os.environ.get("SITIO", "https://observatorio-economico-nine.vercel.app")
+SITIO = os.environ.get("SITIO", "https://ofertaymirada.com")
 COLUMNAS = ["capturado", "serie", "periodo", "antes", "ahora"]
 
 
