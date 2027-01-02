@@ -1,6 +1,6 @@
 # Guía para trabajar en este proyecto
 
-Oferta y Mirada, observatorio de la economía mexicana: página, API y conector MCP con series oficiales en vivo y una sección para aprender a leerlas. En línea en https://observatorio-economico-nine.vercel.app
+Oferta y Mirada, observatorio de la economía mexicana: página, API y conector MCP con series oficiales en vivo y una sección para aprender a leerlas. En línea en https://www.ofertaymirada.com
 
 ## Principios
 
@@ -133,6 +133,7 @@ El sitio se ve como un diario financiero de los noventa, con un solo diseño en 
 ## Datos, autoría e imágenes al compartir
 
 - `app/datos.py` es `/datos` y `app/acerca.py`, `/acerca`. Una fuente nueva necesita su nombre en `FUENTES`. Si un cambio del registro no es una corrección de la fuente, se comprueba en la historia de git y se escribe en `MOTIVOS`.
+- La dirección del sitio es `SITIO`, en `app/revisiones.py`. Lleva `www` porque en Vercel esa es la principal y `ofertaymirada.com` redirige a ella; si eso cambia en Vercel, cambia aquí. La primera, observatorio-economico-nine.vercel.app, sigue abriendo: hay enlaces y conectores que la usan, y el RSS reconoce con ella cada edición (`GUID`, en `app/boletin.py`).
 - `app/compartir.py` dibuja la imagen de cada página cuando alguien la pide; `marco` pone su dirección. Una página nueva agrega su función a `PAGINAS`; sin ella sale `web/img/compartir.png`, que no lleva cifra. Una serie que casi siempre crece va en `CRECEN`, en `app/fichas.py`.
 - El README dice qué contesta el sitio y cómo se comprueba. Lo técnico va en `docs/metodo.md` y `docs/api.md`.
 

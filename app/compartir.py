@@ -252,7 +252,7 @@ def _cinta(panel):
 def tarjeta(pagina, panel):
     """Lo que dice la imagen de una página. KeyError si la página no existe."""
     d = PAGINAS[pagina.split("/")[0]](pagina, panel, {s["id"]: s for s in panel["series"] if s["datos"]})
-    return d | dict(cinta=[("observatorio-economico-nine.vercel.app", "")] if d.get("arriba") else _cinta(panel))  # una edición de otra fecha no lleva los datos de hoy
+    return d | dict(cinta=[("ofertaymirada.com", "")] if d.get("arriba") else _cinta(panel))  # una edición de otra fecha no lleva los datos de hoy
 
 
 # ---------------------------------------------------------------- el dibujo
@@ -431,4 +431,4 @@ def imagen(pagina, panel):
 
 if __name__ == "__main__":  # vuelve a dibujar la que no lleva cifra
     (Path(__file__).parent.parent / "web" / GENERAL.strip("/")).write_bytes(dibuja(dict(
-        titulo="Cómo va la economía mexicana, en dos minutos", firma=["Datos oficiales, en vivo, frente a su propia historia", "Pronósticos guardados antes del dato y código abierto"], cinta=[("observatorio-economico-nine.vercel.app", "")])))
+        titulo="Cómo va la economía mexicana, en dos minutos", firma=["Datos oficiales, en vivo, frente a su propia historia", "Pronósticos guardados antes del dato y código abierto"], cinta=[("ofertaymirada.com", "")])))
