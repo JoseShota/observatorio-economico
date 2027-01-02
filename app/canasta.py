@@ -11,13 +11,14 @@ de precios de INEGI, sin clave. La incidencia sigue el método de INEGI (documen
 El empalme es la segunda quincena de julio de 2024, cuando entró la canasta vigente. La incidencia solo se calcula si el
 inicio y el final caen en esa canasta; antes queda el hueco, porque la suma ya no daría la inflación.
 """
-import csv, datetime as dt, functools, json, os, re, unicodedata
+import csv, datetime as dt, functools, json, re, unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import httpx
 
 from app import transforma as t
+from app.avisos import entrega
 
 DATOS = Path(__file__).parent.parent / "datos"
 CATALOGO, SALIDA = DATOS / "inpc_canasta_2024.csv", DATOS / "inpc_canasta.json"
@@ -318,9 +319,7 @@ def main():
     if (dt.date.today() - dt.date(int(ultimo[:4]), int(ultimo[5:7]), 15 if ultimo.endswith("1") else 28)).days > 45:
         avisos.append(f"productos del INPC: el último dato es {ultimo}")
     print("Hasta", ultimo, *avisos, sep="\n  ")
-    if "GITHUB_OUTPUT" in os.environ:
-        with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
-            fh.write("avisos=" + " | ".join(" ".join(a.split()) for a in avisos) + "\n")
+    entrega(avisos)
 
 
 if __name__ == "__main__":

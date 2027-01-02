@@ -12,7 +12,20 @@
 | Boletín | El borrador llega el día 1 de cada mes | El autor, en `/autor` |
 | Cuaderno | Cuando el autor quiere | El autor, en `/cuaderno/escribir` |
 
-Si la copia de los datos lleva más de dos días sin renovarse, la página lo dice.
+El trabajo diario lo lanza el reloj de Vercel entre las 6:25 y las 11:40 de la mañana, hora del centro de México, si ese día no ha corrido (`vercel.json` y `/api/reloj`). Los horarios de GitHub quedan de respaldo, porque llegan con horas de retraso.
+
+## Cuando algo falla
+
+Casi siempre alguna de las veinte fuentes tarda en responder, y se arregla sola. Por eso una falla se anota con su fecha en `datos/avisos/` y solo te avisa en dos casos:
+
+- lleva dos días seguidos;
+- esperar no la arregla o sale caro: los datos no pasaron las pruebas o no se pudieron guardar, INEGI cambió la canasta, una cifra de la Carta no coincidió, no se pudo sellar un pronóstico o tu clave de GitHub vence en menos de 30 días.
+
+El aviso es uno solo: [*Algo del observatorio necesita atención*](https://github.com/JoseShota/observatorio-economico/issues), asignado a ti. Se corrige con lo que haya cada día y se cierra solo cuando todo vuelve a funcionar. `/autor` dice lo mismo. Para resolverlo, pídele a Claude en el proyecto que lo revise.
+
+Mientras tanto el sitio sigue en línea con la última copia buena de cada dato. Cada paso del trabajo diario va por su lado, así que se guarda lo que sí salió. Antes de guardar corren las pruebas: si alguna falla, los datos de ese día no se publican y se vuelve a intentar en el siguiente horario.
+
+Para que GitHub te mande el correo, en [*Notification settings*](https://github.com/settings/notifications) debe estar encendido *Email* en *Participating, @mentions and custom*.
 
 ## Aprobar el boletín
 
@@ -46,6 +59,6 @@ Unos cinco minutos:
 3. En *Deployments*, en el más reciente, abre el menú *⋯* y pulsa *Redeploy*. Las claves nuevas valen desde ese despliegue.
 4. Entra a `/autor` y escribe la clave que inventaste. Si dice «No hay ninguna edición por aprobar», quedó.
 
-La clave se escribe una vez por navegador y dura 180 días en una galleta firmada que el código de la página no puede leer. Cambiar `CUADERNO_CLAVE` cierra todas las sesiones. La de GitHub vence al año: el sitio avisa cuando deja de servir y se repiten los pasos 1 a 3.
+La clave se escribe una vez por navegador y dura 180 días en una galleta firmada que el código de la página no puede leer. Cambiar `CUADERNO_CLAVE` cierra todas las sesiones. La de GitHub vence al año: el sitio avisa 30 días antes y se repiten los pasos 1 a 3.
 
 Con las claves, desde el sitio solo se pueden crear lecturas nuevas en `lecturas/`, agregar la lección a una que ya existe y publicar una edición del boletín.

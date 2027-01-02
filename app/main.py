@@ -184,6 +184,31 @@ def api_estado():
     return p.panel()["estado"]
 
 
+_reloj = _clave_vista = 0.0
+_de_la_clave = None
+
+
+@app.get("/api/reloj", include_in_schema=False)
+def api_reloj():
+    """Lanza el trabajo diario si hoy no ha corrido. Lo llama el reloj de Vercel (vercel.json), porque GitHub lanza los suyos con horas de retraso.
+    No pide clave: llamarlo de más no hace nada, pues solo lanza si falta el dato de hoy, una vez cada diez minutos, y el trabajo vuelve a comprobarlo."""
+    global _reloj
+    lanza = bool(os.environ.get("CUADERNO_GITHUB")) and registro.falta_hoy(dt.datetime.now(dt.timezone.utc)) and time.time() - _reloj > 600
+    if lanza:
+        _reloj = time.time()
+        _responde(lambda: github.pide("POST", "dispatches", event_type="datos"))
+    return JSONResponse(dict(lanzado=lanza), headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/vigila", include_in_schema=False)
+def api_vigila():
+    """Lo que solo el sitio puede revisar de sí mismo: si su clave de GitHub sirve y cuánto le queda. Lo lee el trabajo diario. Se pregunta una vez por hora."""
+    global _clave_vista, _de_la_clave
+    if time.time() - _clave_vista > 3600:
+        _de_la_clave, _clave_vista = github.aviso_de_la_clave(cartas.hoy()), time.time()
+    return JSONResponse(dict(avisos=[_de_la_clave] if _de_la_clave else []), headers={"Cache-Control": "no-store"})
+
+
 @app.get("/api/series", summary="Catálogo con la ficha de cada serie")
 def api_series(tema: str | None = None):
     return catalogo(tema)

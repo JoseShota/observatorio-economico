@@ -3,16 +3,19 @@
 Los microdatos de un periodo no cambian, así que el resultado se guarda en datos/microdatos.json
 y solo se descargan los periodos nuevos: python -m app.microdatos
 """
-import csv, io, json, tempfile, time, zipfile
+import csv, datetime as dt, io, json, tempfile, time, zipfile
 from pathlib import Path
 
 import httpx
+
+from app.avisos import entrega
 
 BASE = "https://www.inegi.org.mx/contenidos/programas"
 SALIDA = Path(__file__).parent.parent / "datos" / "microdatos.json"
 HOY = time.gmtime()
 ENOE = [(a, q) for a in range(2023, HOY.tm_year + 1) for q in (1, 2, 3, 4) if (a, q * 3) < (HOY.tm_year, HOY.tm_mon)]  # trimestres ya terminados
 ENIGH = list(range(2016, HOY.tm_year, 2))
+TARDA = 120  # días después de que termina un trimestre en que la ENOE ya debería estar
 
 
 def _baja(url):
@@ -108,7 +111,7 @@ def gasto_por_decil(filas):
 
 
 def main():
-    r = json.loads(SALIDA.read_text()) if SALIDA.exists() else dict(enoe={}, enigh={})
+    avisos, r = [], json.loads(SALIDA.read_text()) if SALIDA.exists() else dict(enoe={}, enigh={})
     r.setdefault("gasto", {})
     for grupo, claves, calcula in (("enigh", [(a,) for a in ENIGH], enigh), ("gasto", [(ENIGH[-1],)], gasto), ("enoe", ENOE, enoe)):
         for c in claves:
@@ -121,8 +124,16 @@ def main():
             except (httpx.HTTPError, zipfile.BadZipFile):
                 print(grupo, k, "todavía no se publica", flush=True)
                 continue
+            except Exception as e:  # cambió una columna o el nombre del archivo: se conserva lo guardado y los demás siguen
+                avisos.append(f"microdatos, {grupo} {k}: {type(e).__name__}: {e}")
+                continue
             r[grupo] = dict(sorted(r[grupo].items()))
             SALIDA.write_text(json.dumps(r, indent=1))
+    ultimo = max(r["enoe"])
+    if (dt.date.today() - dt.date(int(ultimo[:4]), int(ultimo[-1]) * 3, 28)).days > 90 + TARDA:
+        avisos.append(f"microdatos, enoe: el último trimestre es {ultimo}")
+    print(*avisos, sep="\n")
+    entrega(avisos)
 
 
 if __name__ == "__main__":

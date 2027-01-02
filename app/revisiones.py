@@ -10,6 +10,8 @@ cambio en datos/revisiones.csv. Lo corre cada día .github/workflows/datos.yml.
 import csv, datetime as dt, json, os, sys
 from pathlib import Path
 
+from app.avisos import entrega
+
 RAIZ = Path(__file__).parent.parent
 SEMILLA, REGISTRO = RAIZ / "web" / "datos" / "panel.json", RAIZ / "datos" / "revisiones.csv"
 SITIO = os.environ.get("SITIO", "https://observatorio-economico-nine.vercel.app")
@@ -56,11 +58,12 @@ def escribe(panel):
 
 
 def problemas(panel, ahora):
-    """Lo que amerita avisar al dueño del sitio."""
+    """Lo que no salió bien al leer las fuentes. app/avisos.py decide si ya hay que avisar."""
+    from app.datos import FUENTES  # esa página usa este módulo
     edad = (ahora - dt.datetime.fromisoformat(panel["estado"]["actualizado"])).total_seconds() / 60
     lista = [f"el sitio entregó datos de hace {edad:.0f} minutos"] if edad > 30 else []
-    lista += [f"{k}: {v['error']}" for k, v in panel["estado"]["fuentes"].items() if v["ok"] is False and k != "bls"]  # BLS sin clave agota su límite a menudo
-    lista += [f"{s['id']}: {a}" for s in panel["series"] for a in s["avisos"] if a.startswith("atrasada")]
+    lista += [f"{FUENTES.get(k, (k,))[0]}: {v['error']}" for k, v in panel["estado"]["fuentes"].items() if v["ok"] is False]
+    lista += [f"{s['nombre']}: {a}" for s in panel["series"] for a in s["avisos"] if a.startswith("atrasada")]
     return lista
 
 
@@ -77,6 +80,10 @@ def toca(actualizado, ahora):
     """¿Falta guardar los datos de hoy? INEGI publica a las 6:00 del centro de México, 12:00 UTC: antes no hay nada nuevo, y después basta con una vez."""
     sale = ahora.replace(hour=12, minute=5, second=0, microsecond=0)
     return ahora >= sale > dt.datetime.fromisoformat(actualizado)
+
+
+def falta_hoy(ahora):
+    return toca(json.loads(SEMILLA.read_text())["estado"]["actualizado"], ahora)
 
 
 def main():
@@ -100,15 +107,17 @@ def main():
     for f in filas[:40]:
         print("  ", *f[1:3], f[3] if f[3] != "" else "nuevo", "->", f[4])
     avisos = problemas(nuevo, ahora) + de_la_carta(nuevo)
+    try:
+        avisos += httpx.get(f"{SITIO}/api/vigila", params=dict(revision=int(ahora.timestamp())), timeout=60).raise_for_status().json()["avisos"]
+    except (httpx.HTTPError, ValueError, KeyError) as e:
+        avisos.append(f"el sitio no dijo cómo está su clave: {type(e).__name__}")
     if avisos:
         print("Revisar:", *avisos, sep="\n  ")
-    if "GITHUB_OUTPUT" in os.environ:
-        with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
-            fh.write("avisos=" + " | ".join(avisos) + "\n")
+    entrega(avisos)
 
 
 if __name__ == "__main__":
     if "--toca" in sys.argv:
-        print("si" if toca(json.loads(SEMILLA.read_text())["estado"]["actualizado"], dt.datetime.now(dt.timezone.utc)) else "no")
+        print("si" if falta_hoy(dt.datetime.now(dt.timezone.utc)) else "no")
     else:
         main()

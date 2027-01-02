@@ -13,7 +13,7 @@ TEMAS = [("precios", "/precios", "Precios"), ("monetaria", "/tasas", "Tasas y pe
 FRECUENCIA = dict(Q="quincenal", M="mensual", T="trimestral", A="anual")
 FUENTES = dict(
     inegi=("INEGI, series abiertas", "Precios, producción, empleo, balanza y calendario"), inegi_microdatos=("INEGI, encuestas", "Informalidad, datos por estado, desigualdad e ingreso, calculados con la ENOE y la ENIGH"),
-    banxico=("Banco de México", "Tasa, dólar, Cetes, crédito, remesas, inversión extranjera, encuesta de especialistas, PIB por sector y finanzas públicas"), banxico_anuncios=("Banco de México, comunicados", "Cada decisión de tasa y cómo votó la Junta"),
+    banxico=("Banco de México", "Tasa, dólar, Cetes, bono a diez años, crédito, remesas, inversión extranjera, encuesta de especialistas, PIB por sector y finanzas públicas"), banxico_anuncios=("Banco de México, comunicados", "Cada decisión de tasa y cómo votó la Junta"),
     imss=("IMSS, informe mensual", "Puestos de trabajo registrados"),
     bls=("EUA, Oficina de Estadísticas Laborales", "Inflación, desempleo y nómina"), bea=("EUA, Oficina de Análisis Económico", "PIB"), ny_fed=("Reserva Federal de Nueva York", "Tasa de la Reserva Federal"),
     tesoro=("EUA, Departamento del Tesoro", "Bono a diez años, cada día"), census=("EUA, Oficina del Censo", "Lo que Estados Unidos importa de cada país"), eia=("EUA, Administración de Información Energética", "Petróleo"),
@@ -22,6 +22,8 @@ FUENTES = dict(
     banco_mundial=("Banco Mundial", "Pobreza, producto por habitante y esperanza de vida"))
 # Cambios que no son una corrección de la fuente. Se escriben a mano, después de comprobar qué pasó.
 MOTIVOS = {("2026-12-26", "usdmxn"): "ese día la serie dejó de leerse del respaldo, el Banco Central Europeo, y pasó a Banco de México. No es una corrección"}
+# Series cuya fuente no corrige, así que una cifra vieja solo cambia si se lee de otro lado.
+SIN_CORRECCION = dict(mx_bono10="el resultado de una subasta no se corrige. Cambió de dónde se lee, entre Banco de México y su respaldo, la OCDE")
 DIAS = 8
 LETRA = "cero una dos tres cuatro cinco seis siete ocho nueve diez".split()
 
@@ -64,12 +66,17 @@ def _series(series):
 
 
 # ---------------------------------------------------------------- qué cambió
+def motivo(r):
+    """Por qué cambió una cifra, si no fue una corrección de su fuente."""
+    return MOTIVOS.get((r["capturado"], r["serie"])) or (SIN_CORRECCION.get(r["serie"]) if r["antes"] is not None else None)
+
+
 def cambios(filas):
     """El historial por día, del más nuevo al más viejo: qué dato es nuevo, qué corrigió su fuente y qué cambió por otro motivo.
     Una serie sale una vez en cada grupo, con su periodo más reciente y en cuántos periodos cambió. Puede traer un dato nuevo y corregir los anteriores el mismo día."""
     dias = {}
     for r in filas:
-        grupo = "otros" if (r["capturado"], r["serie"]) in MOTIVOS else "nuevos" if r["antes"] is None else "corregidos"
+        grupo = "otros" if motivo(r) else "nuevos" if r["antes"] is None else "corregidos"
         de = dias.setdefault(r["capturado"], dict(fecha=r["capturado"], nuevos={}, corregidos={}, otros={}))[grupo]
         previo = de.get(r["serie"])
         de[r["serie"]] = dict(max(previo or r, r, key=lambda x: x["periodo"]), periodos=(previo["periodos"] if previo else 0) + 1)
@@ -81,9 +88,9 @@ def _cambio(S, r):
     if not s:
         return ""
     nombre, de = f'<a href="/serie/{s["id"]}">{escape(s["nombre"])}</a>', f'de {cifra(s, r["antes"])} a {cifra(s, r["ahora"])}'
-    motivo = MOTIVOS.get((r["capturado"], r["serie"]))
+    porque = motivo(r)
     cuantos = f'cambió en {r["periodos"]} periodos. El más reciente, {t.periodo(r["periodo"])}, pasó {de}' if r["periodos"] > 1 else f'{t.periodo(r["periodo"])} pasó {de}'
-    return f"<li>{nombre}: {cuantos}{'. ' + mayus(motivo) if motivo else ''}.</li>"
+    return f"<li>{nombre}: {cuantos}{'. ' + mayus(porque) if porque else ''}.</li>"
 
 
 def _que_cambio(S, filas):

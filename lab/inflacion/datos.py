@@ -7,12 +7,13 @@ si deja de cuadrar, INEGI cambió la canasta, se conserva la última copia y se 
 
 Las clases son las de la clasificación por objeto del gasto que tienen índice en todas las quincenas desde 2000. La lista está en el propio archivo.
 """
-import datetime as dt, json, os, time
+import datetime as dt, json, time
 import xml.etree.ElementTree as ET
 
 import httpx
 
 from app import canasta, transforma as t
+from app.avisos import entrega
 
 SALIDA = canasta.DATOS / "inpc_componentes.json"
 CLASES = canasta.DATOS / "inpc_clases.json"
@@ -148,9 +149,7 @@ def main():
         if (dt.date.today() - dt.date(int(ultimo[:4]), int(ultimo[5:7]), 15 if ultimo.endswith("1") else 28)).days > 45:
             avisos.append(f"{que} del INPC: el último dato es {ultimo}")
     print(*avisos, sep="\n")
-    if "GITHUB_OUTPUT" in os.environ:
-        with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
-            fh.write("avisos=" + " | ".join(" ".join(a.split()) for a in avisos) + "\n")
+    entrega(avisos)
 
 
 if __name__ == "__main__":
