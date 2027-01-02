@@ -153,6 +153,7 @@ hoja.addEventListener('submit', async ev => {
   ev.preventDefault();
   const boton = $('.principal', hoja), decia = boton.textContent;
   avisa(''); boton.disabled = true; boton.textContent = 'Comparando…';
+  $('#final').hidden = true; // mientras llega la comparación nueva, la de antes no se puede copiar ni publicar
   try {
     const r = await pide('/api/cuaderno/termina', manda(junta()));
     guarda({texto: r.texto, terminada: true, regla: r.apuesta, oracion: r.oracion, comprueba: r.comprueba});
