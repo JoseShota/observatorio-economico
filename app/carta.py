@@ -17,20 +17,24 @@ errores que evitan están explicados en docs/carta.md.
 """
 import datetime as dt, functools, json, re, sys
 
-from app import boletin, canasta, decisiones, dibujo, fichas, pronosticos as lab, revisiones, transforma as t
+from app import boletin, canasta, decisiones, dibujo, fichas, indice, pronosticos as lab, raras, revisiones, transforma as t
 
 N = "\u00a0"  # espacio que no se corta entre la cifra y el signo
 PRIMERA = dt.date(2010, 1, 1)
 MEXICO = dt.timezone(dt.timedelta(hours=-6))
 USA = ("mx_inflacion", "mx_subyacente", "mx_inflacion_mes", "mx_esperada_mes", "mx_inflacion_q", "mx_subyacente_q", "mx_esperada_12m", "mx_tasa_objetivo",
        "us_tasa_fed", "dif_tasas", "usdmxn", "mx_igae", "mx_igae_indice", "mx_inversion", "mx_consumo", "mx_desempleo", "mx_informalidad",
-       "mx_pib", "mx_imss", "mx_imss_puestos", "mx_balance", "mx_balance_primario", "mx_intereses", "mx_deuda", "mx_ingresos", "mx_gasto")
-DEC = dict(mx_igae=1, mx_igae_indice=1, mx_inversion=1, mx_consumo=1, mx_desempleo=1, mx_informalidad=1, mx_pib=1, mx_imss=1, mx_balance=1, mx_balance_primario=1, mx_intereses=1, mx_deuda=1)  # con los que publica cada fuente
+       "mx_pib", "mx_imss", "mx_imss_puestos", "mx_balance", "mx_balance_primario", "mx_intereses", "mx_deuda", "mx_ingresos", "mx_gasto",
+       "mx_exportaciones", "mx_importaciones", "mx_manufactura", "mx_immex", "mx_construccion", "mx_ied_nueva", "mx_subocupacion", "mx_credito", "mx_credito_empresas", "mx_credito_consumo", "mx_credito_vivienda",
+       "mx_reservas", "mx_remesas_mes")  # las que necesita el texto; lo que casi no se ve (app/raras.py) las revisa todas
+DEC = dict(mx_igae=1, mx_igae_indice=1, mx_inversion=1, mx_consumo=1, mx_desempleo=1, mx_informalidad=1, mx_pib=1, mx_imss=1, mx_balance=1, mx_balance_primario=1, mx_intereses=1, mx_deuda=1, mx_manufactura=1, mx_immex=1, mx_construccion=1,
+           mx_ied_nueva=1, mx_subocupacion=1, mx_credito=1, mx_credito_empresas=1, mx_credito_consumo=1, mx_credito_vivienda=1)  # con los que publica cada fuente
 IMPORTA = dict(precios=3, banxico=3, dolar=2, actividad=2, empleo=1.5)  # peso de cada tema en el titular; finanzas públicas no propone porque cambia despacio
 PARTES = [("actividad", "Crecimiento"), ("empleo", "Empleo"), ("precios", "Precios"), ("banxico", "El precio del dinero"), ("dolar", "El tipo de cambio"), ("finanzas", "Finanzas públicas"), ("vigilar", "Qué vigilar")]
 QUINCENALES = dict(mx_inflacion_q="inpc", mx_subyacente_q="subyacente")
 SORPRESA, RARA = .13, .17  # de 120 sorpresas mensuales, de diciembre de 2016 a noviembre de 2026, solo la quinta y la décima parte las alcanzan
 PLANA = .5  # si el PIB cambió menos que esto en un año, «casi no crece»
+DOBLE, MUEVE, CREDITO, MESES = 2.2, .5, 1, 3  # las seis preguntas a otras series: docs/carta.md dice qué separa cada corte
 VOTOS = {1: "Un integrante votó", 2: "Dos integrantes votaron"}
 
 
@@ -48,13 +52,13 @@ def fin(p):
 
 # ---------------------------------------------------------------- 1. lo que se sabía ese día
 def conocidas(panel, corte, vivo):
-    """Las series de la Carta como estaban en `corte`. En vivo son las del panel, sin el mes que todavía no termina en los promedios.
+    """Las series como estaban en `corte`. En vivo son las del panel, sin el mes que todavía no termina en los promedios.
     Hacia atrás se quita lo que aún no salía, con el plazo habitual de cada una, y se deshacen las correcciones que quedaron anotadas."""
     series, dudosa, cambios = {}, False, [] if vivo else [r for r in revisiones.lee() if r["capturado"] > corte.isoformat()]
     for s in panel["series"]:
-        if s["id"] not in USA:
-            continue
         d, f = dict(map(tuple, s["datos"])), fichas.FICHAS[s["id"]]
+        if f["tarda"] is None and (not vivo or f["resume"] == fichas.PROMEDIO):  # no se sabe cuándo salió cada dato
+            continue
         if s["id"] in QUINCENALES:  # INEGI solo da en abierto la inflación quincenal desde 2024, y con huecos; lo que falta se calcula con sus índices
             d = dict(sorted((_quincenas(QUINCENALES[s["id"]], 24) | d).items()))
         for r in cambios:
@@ -64,7 +68,7 @@ def conocidas(panel, corte, vivo):
             d = {p: v for p, v in d.items() if fin(p) + dt.timedelta(max(f["tarda"], 0)) <= corte}
         if s["id"] == "us_tasa_fed" and not vivo and dict(map(tuple, s["datos"])).get(f"{corte:%Y-%m}") != list(d.values())[-1]:
             dudosa = True  # cambió en el mes de la fecha y la serie no dice qué día
-        series[s["id"]] = dict(id=s["id"], nombre=s["nombre"], fuente=s["fuente"], url=s["url"], publicado=s.get("publicado") if vivo else None, datos=[[p, v] for p, v in d.items()])
+        series[s["id"]] = {k: s[k] for k in ("id", "nombre", "fuente", "url", "unidad", "tema", "dec")} | dict(avisos=s["avisos"] if vivo else [], publicado=s.get("publicado") if vivo else None, datos=[[p, v] for p, v in d.items()])
     return series, dudosa
 
 
@@ -179,6 +183,24 @@ def valor(ancla, e):
                 d = next(f["datos"] for f in L if f["id"] == id[0])
                 return (d[hoy_] - d[antes]) / X["total"][antes] * 100
             return len(L) if que == "todos" else sum(round((f["datos"][hoy_] / f["datos"][antes] - 1) * 100, 1) * (1 if que == "crecen" else -1) > 0 for f in L)
+        case ["cobertura", p]:  # meses de importaciones, sumando uno por uno los doce
+            d, q, total = dict(e["datos"]["series"]["mx_importaciones"]["datos"]), p, 0
+            for _ in range(12):
+                total, q = total + d[q], t.corre(q, 1)
+            return 12 * dict(e["datos"]["series"]["mx_reservas"]["datos"])[p] / total
+        case ["remesas_reales", p]:  # con el cambio de cada una de sus tres partes
+            razon = lambda d: d[p] / d[t.corre(p, 12)]
+            S = e["datos"]["series"]
+            return (razon(dict(S["mx_remesas_mes"]["datos"])) * razon(dict(S["usdmxn"]["datos"])) / razon(indice.meses()) - 1) * 100
+        case ["record", cual, x]:  # la última vez que estuvo igual o más lejos, o el año en que empieza la serie
+            id, p = x.split("@")
+            s, signo = e["datos"]["series"][id], 1 if cual == "alto" else -1
+            y = {q: signo * round(v, raras.decimales(s)) for q, v in raras.mide(id, dict(s["datos"])).items()}
+            distinta = max(q for q in y if y[q] != y[p])
+            lejos = max((q for q in y if q <= distinta and y[q] >= y[p]), default=None)
+            if p != max(y) or lejos and dibujo.pos(p) - dibujo.pos(lejos) < 9.99:
+                raise ValueError(f"{id} no está en su extremo de diez años")
+            return lejos or min(y)[:4]
         case ["pronostico", p, *banda]:
             x = e["pronostico"]
             if x["periodo"] != p:
@@ -220,6 +242,13 @@ def describe(ancla, e):
         case ["sectores", q, que, *id]:
             texto = {"crecen": "Cuántos sectores crecieron en un año", "caen": "Cuántos sectores cayeron en un año", "todos": "Sectores del PIB"}.get(que) or f"Puntos del PIB, {next(f['nombre'] for f in e['sectores']['filas'] if f['id'] == id[0])}"
             return f"{texto}, {t.periodo(q)} (cálculo propio con cifras originales de INEGI)"
+        case ["cobertura", p]:
+            return f"Reservas internacionales entre el promedio de doce meses de importaciones, {t.periodo(p)} (cálculo propio con datos de {e['datos']['series']['mx_reservas']['fuente']} y {e['datos']['series']['mx_importaciones']['fuente']})"
+        case ["remesas_reales", p]:
+            return f"Remesas en pesos, sin inflación, cambio contra un año antes, {t.periodo(p)} (cálculo propio con datos de Banco de México e INEGI)"
+        case ["record", cual, x]:
+            id, p = x.split("@")
+            return f"Última vez que estuvo igual o más {'arriba' if cual == 'alto' else 'abajo'} antes de {t.periodo(p)}, o el año en que empieza: {e['datos']['series'][id]['nombre']} ({e['datos']['series'][id]['fuente']})"
         case ["pronostico", p, *_]:
             return f"Pronóstico sellado del Laboratorio para {t.periodo(p)}, guardado el {t.periodo(e['pronostico']['sellado'][:10])}"
     return boletin.describe(ancla, e)
@@ -272,6 +301,10 @@ class Borrador:
     def detalla(self, parte, tipo, texto):
         """Una oración del detalle: se lee después de las esenciales y en el celular sale al abrir la parte. Tiene que entenderse sola."""
         self.partes[parte].append(dict(tipo=tipo, texto=texto, detalle=True))
+
+    def agrega(self, parte, tipo, texto, tema=None):
+        """Una oración de las seis preguntas a otras series: también es detalle y va en su propio párrafo. `tema` es la página de tema que la lleva, además de la de su parte."""
+        self.partes[parte].append(dict(tipo=tipo, texto=texto, detalle=True, aparte=True) | (dict(tema=tema) if tema else {}))
 
     def encabeza(self, parte, tipo, texto, ya=()):
         """Lo que encabeza una parte. `ya` es cómo empiezan las oraciones que la portada no repite, porque lo dicen esta o la figura de al lado."""
@@ -579,6 +612,124 @@ def _finanzas(b, D, e):
         b.pon("finanzas", "dato", f"La deuda neta equivale a {fijo('mx_deuda', s.p)} del PIB.")
 
 
+# ---- seis preguntas que se contestan con otras series: siempre en el detalle, sin encabezado ni titular
+def _lugar3(d):
+    """La palabra de la regla para el promedio de los últimos tres meses, entre los de diez años."""
+    v = list(t.suma_movil(d, 3).values())[-120:]
+    return dibujo.lugar(v, v[-1])
+
+
+def _paso(id, v, p, tr="", varias=False, dec=1):
+    """Creció o cayó, con su cifra."""
+    if not round(v, dec):
+        return "no cambiaron" if varias else "no cambió"
+    return f"{('crecieron' if varias else 'creció') if v > 0 else 'cayeron' if varias else 'cayó'} [{abs(v):.{dec}f}{N}%]({'' if v > 0 else 'menos '}{id}@{p}{tr})"
+
+
+def _sin_repetir(cada):
+    """«creció 6.8 %», «7.5 %», «cayó 0.5 %»: el verbo se dice solo cuando cambia. Lleva la coma de cuando no está."""
+    return [", ".join(["", x.split(" ", 1)[1]]) if antes and x.split(" ")[0] == antes.split(" ")[0] != "no" else f" {x}" for antes, x in zip([None] + cada, cada)]
+
+
+def _hay(D, *ids):
+    """Las series que pide una pregunta, o None si alguna no tiene historia ese día."""
+    L = [D.get(i) for i in ids]
+    return L if all(x and x.ok for x in L) else None
+
+
+def _exportaciones(b, D, e):
+    """¿El auge de las exportaciones llega a las fábricas?"""
+    L = _hay(D, "mx_exportaciones", "mx_importaciones", "mx_manufactura")
+    if not L:
+        return
+    X, M, f = L
+    x, m = t.variacion(X.d, 12), t.variacion(M.d, 12)
+    donde, sube = _lugar3(x), x[X.p] > 0
+    if donde != f"inusualmente {'alto' if sube else 'bajo'}" or X.p not in m:
+        return
+    suben, tambien = _sin_repetir([_paso(X.id, x[X.p], X.p, "/variacion_anual", True), _paso(M.id, m[X.p], X.p, "/variacion_anual", True)])
+    b.agrega("actividad", "dato", f"En {b.en(X.p)}, las exportaciones{suben} en un año y las importaciones{tambien}, en dólares.", "externo")
+    k = D.get("mx_immex")
+    b.agrega("actividad", "dato", f"La producción de las fábricas {_paso(f.id, f.v, f.p)} en {b.en(f.p)}" + (f" y el empleo de la industria exportadora {_paso(k.id, k.v, k.p)}{'' if k.p == f.p else f' en {b.en(k.p)}'}" if k and k.ok else "") + ".", "externo")
+    b.agrega("actividad", "lectura", f"{'Ese auge' if sube else 'Esa caída'} de las exportaciones {'también' if _lugar3(f.d).endswith('alto' if sube else 'bajo') else 'no'} se ve en lo que producen las fábricas.", "externo")
+
+
+def _construccion(b, D, e):
+    """¿Quién está construyendo?"""
+    k, n = D.get("mx_construccion"), D.get("mx_ied_nueva")
+    if not k or not k.ok or _lugar3(k.d) != f"inusualmente {'alto' if k.v > 0 else 'bajo'}":
+        return
+    b.agrega("actividad", "dato", f"La construcción {_paso(k.id, k.v, k.p)} en un año en {b.en(k.p)}.")
+    antes = n and n.ok and n.d.get(t.corre(n.p, 4))
+    if k.v > 0 and antes and min(n.v, antes) > 0:
+        b.agrega("actividad", "dato", f"La inversión extranjera nueva sumó {n.cifra(f'{n.v:.1f}')} mil millones de dólares en los cuatro trimestres que terminaron en el {b.en(n.p)}, contra {n.cifra(f'{antes:.1f}', t.corre(n.p, 4))} un año antes.", "externo")
+        if dibujo.lugar([v for _, v in dibujo.ventana(list(n.d.items()))], n.v).endswith("bajo"):
+            b.agrega("actividad", "lectura", "El impulso de la construcción no parece venir de dinero nuevo de fuera.")
+
+
+def _subocupacion(b, D, e):
+    """¿Queda gente por emplear?"""
+    s, w = D.get("mx_subocupacion"), D.get("mx_desempleo")
+    antes = s and s.ok and s.d.get(t.corre(s.p, 4))
+    if not antes:
+        return
+    u = [w.d.get(f"{s.p[:4]}-{3 * int(s.p[-1]) - i:02d}") if w else None for i in range(3)]
+    veces = s.v * (1 - sum(u) / 300) / (sum(u) / 3) if all(u) else 0  # una es parte de los ocupados y la otra, de los que trabajan o buscan trabajo
+    b.agrega("empleo", "dato", f"En el {b.en(s.p)}, {s.n()} de quienes trabajan necesitaban y podían trabajar más horas, contra {s.n(t.corre(s.p, 4))} un año antes" + ("; son más del doble que los desocupados." if veces >= DOBLE else "."))
+
+
+def _credito(b, D, e):
+    """¿Cómo responde el crédito a la tasa?"""
+    L, r = _hay(D, "mx_credito", "mx_credito_empresas", "mx_credito_consumo", "mx_credito_vivienda"), D.get("mx_tasa_objetivo")
+    if not L or len({x.p for x in L}) > 1:
+        return
+    c, *partes = L
+    hace = t.corre(c.p, 12)
+    if hace not in c.d:
+        return
+    b.agrega("banxico", "dato", f"Descontada la inflación, el crédito de los bancos {_paso(c.id, c.v, c.p)} en el año que terminó en {b.en(c.p)}; un año antes {_paso(c.id, c.d[hace], hace).replace('creció', 'crecía').replace('cayó', 'caía').replace('cambió', 'cambiaba')}.")
+    b.agrega("banxico", "dato", "Por destino, el crédito a empresas{}; el de consumo{}, y el de vivienda{}.".format(*_sin_repetir([_paso(x.id, x.v, x.p) for x in partes])))
+    if r and c.p in r.d and hace in r.d and abs(tasa := round(r.d[c.p] - r.d[hace], 2)) >= MUEVE:
+        mas = round(c.v, 1) - round(c.d[hace], 1)
+        b.agrega("banxico", "lectura", f"Con la tasa de Banxico [{abs(tasa):g} {'punto' if abs(tasa) == 1 else 'puntos'}](resta {r.id}@{c.p if tasa > 0 else hace} | {r.id}@{hace if tasa > 0 else c.p}) {'más alta' if tasa > 0 else 'más baja'} que un año antes, el crédito crece "
+                  + ("casi igual." if abs(mas) < CREDITO else "más." if mas > 0 else "menos."))
+
+
+def _reservas(b, D, e):
+    """¿Alcanza el colchón externo?"""
+    L = _hay(D, "mx_reservas", "mx_importaciones")
+    if not L:
+        return
+    R, M = L
+    doce = t.suma_movil(M.d, 12)
+    p = max((q for q in R.d if q in doce), default=None)
+    hace = p and t.corre(p, 12)
+    if not p or hace not in doce or hace not in R.d:
+        return
+    v, antes, crece = 12 * R.d[p] / doce[p], 12 * R.d[hace] / doce[hace], (R.d[p] / R.d[hace] - 1) * 100
+    menos = round(v, 1) < round(antes, 1)
+    b.agrega("dolar", "dato", f"Las reservas internacionales pagan [{v:.1f} meses](cobertura {p}) de importaciones en {b.en(p)}, contra [{antes:.1f}](cobertura {hace}) un año antes" + (f", aunque en dólares {_paso(R.id, crece, p, '/variacion_anual', True)}" if menos and round(crece, 1) > 0 else "") + ".", "externo")
+    b.agrega("dolar", "lectura", f"Las reservas alcanzan para {'más' if v >= MESES else 'menos'} de los tres meses de importaciones que suelen usarse como mínimo.", "externo")
+
+
+def _remesas(b, D, e):
+    """¿Cuánto compran aquí las remesas?"""
+    L = _hay(D, "mx_remesas_mes", "usdmxn")
+    if not L:
+        return
+    R, f = L
+    I = indice.meses()
+    usd, real = t.variacion(R.d, 12), t.variacion({p: v * f.d[p] / I[p] for p, v in R.d.items() if p in f.d and p in I}, 12)
+    p = R.p
+    if p not in real:
+        return
+    u, v = round(usd[p], 1), round(real[p], 1)
+    en_pesos = f"[{abs(v):.1f}{N}%]({'' if v > 0 else 'menos '}remesas_reales {p})"
+    b.agrega("dolar", "dato", f"Las remesas {_paso(R.id, usd[p], p, '/variacion_anual', True)} en dólares en un año en {b.en(p)}; en pesos y sin inflación, {f'{'crecieron' if v > 0 else 'cayeron'} {en_pesos}' if v else 'no cambiaron'}.", "externo")
+    if u * v < 0:
+        b.agrega("dolar", "lectura", f"Llegan {'más' if u > 0 else 'menos'} dólares de remesas que hace un año, pero aquí compran {'menos' if u > 0 else 'más'}.", "externo")
+
+
 def _resumen(b, D, e):
     """La economía completa en dos oraciones, para quien llega por primera vez."""
     pib, w, d, f = D.get("mx_pib"), D.get("mx_desempleo"), e["decisiones"][-1], D.get("usdmxn")
@@ -680,7 +831,7 @@ def arma(panel, corte=None):
             omitidas.append(f"{regla.__name__}: {type(error).__name__}: {error}")
     i, s = intenta(_precios) or (None, None)
     intenta(_banxico, i)
-    for regla in (_dolar, _actividad, _empleo, _finanzas, _resumen):
+    for regla in (_dolar, _actividad, _empleo, _finanzas, _resumen, _exportaciones, _construccion, _subocupacion, _credito, _reservas, _remesas):
         intenta(regla)
     intenta(_vigilar, i, s)
 
@@ -698,7 +849,14 @@ def arma(panel, corte=None):
     e["pregunta"] = lambda de: _pregunta(b, de, D, e, i)  # la de cualquier parte, para el cuaderno
     novedades = sorted(((x.sale.isoformat(), "la actividad económica" if k == "mx_igae" else fichas.FICHAS[k]["texto"]) for k, x in D.items() if x.ok and k in ("mx_inflacion_q", "mx_inflacion", "mx_pib", "mx_igae", "mx_inversion", "mx_consumo", "mx_desempleo")
                         and 0 <= (corte - x.sale).days <= 7), reverse=True)
-    return dict(fecha=dia, vivo=vivo, tema=tema, puntos=round(puntos, 1), titular=titular, resumen=[x for x in b.resumen if sirve(x["texto"])], partes=[p for p in partes if p["frases"]], pregunta=pregunta if not fallas(pregunta["texto"], e) else None,
+    ya = set(re.findall(r"(?:mayor|menor)_desde (\w+)@", " ".join([titular] + [f["texto"] for p in partes for f in p["frases"]])))  # lo que la Carta ya dice desde cuándo no se veía
+    try:
+        raro = raras.busca(series.values(), b.en, ya)
+        raro["series"] = [f for f in raro["series"] if sirve(f["texto"])]
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError, ZeroDivisionError) as error:
+        omitidas.append(f"raras: {type(error).__name__}: {error}")
+        raro = dict(comparadas=0, comun=list(raras.COMUN), series=[])
+    return dict(fecha=dia, vivo=vivo, tema=tema, puntos=round(puntos, 1), titular=titular, resumen=[x for x in b.resumen if sirve(x["texto"])], partes=[p for p in partes if p["frases"]], raras=raro, pregunta=pregunta if not fallas(pregunta["texto"], e) else None,
                 novedades=[dict(fecha=f, que=q) for f, q in novedades], quincena=bool(i) and i.id == "mx_inflacion_q", omitidas=omitidas, _e=e)
 
 
@@ -710,10 +868,11 @@ def consulta(panel, corte=None):
     """La Carta para programas: el texto, y cada cifra con su valor y su origen."""
     c = arma(panel, corte)
     e = c.pop("_e")
-    textos = [c["titular"]] + [f["texto"] for f in c["resumen"]] + [f["texto"] for p in c["partes"] for f in [p["encabezado"]] * bool(p["encabezado"]) + p["frases"]]
-    limpia = lambda f: f and {k: llano(v) if k == "texto" else v for k, v in f.items() if k != "ya"}
+    textos = [c["titular"]] + [f["texto"] for f in c["resumen"]] + [f["texto"] for p in c["partes"] for f in [p["encabezado"]] * bool(p["encabezado"]) + p["frases"]] + [f["texto"] for f in c["raras"]["series"]]
+    limpia = lambda f: f and {k: llano(v) if k == "texto" else v for k, v in f.items() if k not in ("ya", "tema", "aparte")}
     return c | dict(titular=llano(c["titular"]), pregunta=c["pregunta"] and c["pregunta"] | dict(texto=llano(c["pregunta"]["texto"])),
                     resumen=[limpia(f) for f in c["resumen"]], partes=[p | dict(encabezado=limpia(p["encabezado"]), frases=[limpia(f) for f in p["frases"]]) for p in c["partes"]],
+                    raras=c["raras"] | dict(series=[limpia(f) for f in c["raras"]["series"]]),
                     cifras=[dict(escrito=a.replace(N, " "), valor=v if isinstance(v := valor(k, e), str) else round(v, 4), origen=describe(k, e)) for x in textos for a, k in boletin.ANCLA.findall(x)],
                     nota="La escriben reglas, no un modelo de lenguaje. Las frases de tipo dato vienen de la fuente; las de tipo lectura son nuestra interpretación."
                          + ("" if c["vivo"] else " Reconstruida: los plazos de publicación son aproximados y las cifras pueden traer correcciones posteriores."))
@@ -724,6 +883,8 @@ def main():
     print(f"{t.periodo(c['fecha'])}\n\n{llano(c['titular'])}\n\n{' '.join(llano(f['texto']) for f in c['resumen'])}\n")
     for p in c["partes"]:
         print(f"{p['titulo'].upper()}: {llano(p['encabezado']['texto']) if p['encabezado'] else ''}\n" + " ".join(llano(f["texto"]) for f in p["frases"]) + "\n")
+    if c["raras"]["series"]:
+        print(f"LO QUE CASI NO SE VE: {raras.titulo(len(c['raras']['series']))}\n" + "\n".join(llano(f["texto"]) for f in c["raras"]["series"]) + "\n")
     if c["pregunta"]:
         print("Pregunta:", llano(c["pregunta"]["texto"]), c["pregunta"]["fecha"] or "")
     if c["omitidas"]:

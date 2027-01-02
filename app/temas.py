@@ -228,7 +228,7 @@ TEMAS = [
         ("La tasa, descontada la inflación", ["mx_tasa_real_ex", "mx_tasa_real"]),
         ("Lo que se paga por prestarle al gobierno", ["mx_cetes28", "mx_bono10", "us_bono10"]),
         ("El crédito de los bancos, sin inflación", ["mx_credito", "mx_credito_empresas", "mx_credito_consumo", "mx_credito_vivienda"]),
-        ("El peso", ["usdmxn", "mx_reservas"])], partes=["banxico", "dolar"], principal="mx_tasa_objetivo", omite="La diferencia |Con ello, la diferencia |La decisión se tomó antes |Así, comprar cien ", extra=expectativas, sigue='<a href="/junta">Qué tasa pediría una regla</a>'),
+        ("El peso", ["usdmxn", "mx_reservas"])], partes=["banxico", "dolar"], principal="mx_tasa_objetivo", omite="La diferencia |Con ello, la diferencia |La decisión se tomó antes |Así, comprar cien |Las remesas |Llegan ", extra=expectativas, sigue='<a href="/junta">Qué tasa pediría una regla</a>'),
     Tema("/produccion", "produccion", "Producción", "Cuánto produce México: el PIB y sus sectores, la actividad de cada mes, la industria, el consumo y la inversión.", titulo_produccion, figura_produccion, [
         ("El PIB y sus tres grandes partes", ["mx_pib", "mx_pib_primarias", "mx_pib_secundarias", "mx_pib_terciarias"]),
         ("Toda la economía, mes por mes", ["mx_igae", "mx_igae_indice", "mx_adelantado"]),
@@ -245,7 +245,7 @@ TEMAS = [
         ("Lo que México vende y compra", ["mx_exportaciones", "mx_importaciones", "mx_balanza"]),
         ("Su lugar en las compras de Estados Unidos", ["us_imp_mexico", "us_imp_china", "us_imp_canada"]),
         ("La inversión que llega de fuera", ["mx_ied", "mx_ied_nueva"]),
-        ("Remesas y petróleo", ["mx_remesas_mes", "petroleo_wti"])], principal="us_imp_mexico", idea="Alrededor de cuatro quintas partes de lo que México exporta va a Estados Unidos, por lo que aquí se siente cuando la industria de ese país se frena o se acelera.",
+        ("Remesas y petróleo", ["mx_remesas_mes", "petroleo_wti"])], partes=["externo"], principal="us_imp_mexico", idea="Alrededor de cuatro quintas partes de lo que México exporta va a Estados Unidos, por lo que aquí se siente cuando la industria de ese país se frena o se acelera.",
          sigue='<a href="/mundo">México frente a otras siete economías</a>'),
     Tema("/finanzas", "finanzas", "Finanzas públicas", "Cuánto recibe, cuánto gasta y cuánto debe el sector público de México, como parte del PIB.", titulo_finanzas, figura_finanzas, [
         ("Lo que entra y lo que sale", ["mx_balance", "mx_ingresos", "mx_tributarios", "mx_gasto"]),
@@ -267,18 +267,21 @@ def intenta(funcion, *x):
         return None
 
 
-def parrafos(panel, partes, omite=None):
-    """Lo que dice la Carta de este tema, sin las oraciones que aquí ya dice un título (`omite`, cómo empiezan). En cursiva, lo que interpretamos."""
-    P = {p["id"]: p for p in carta.arma(panel)["partes"]}
+def parrafos(panel, partes, omite=None, tema=None):
+    """Lo que dice la Carta de este tema, sin las oraciones que aquí ya dice un título (`omite`, cómo empiezan). En cursiva, lo que interpretamos.
+    `tema` junta las oraciones que la Carta pone en otras partes y son de este: un párrafo por parte. Las de otras series (`aparte`) también llevan el suyo."""
+    C = carta.arma(panel)["partes"]
+    P = {p["id"]: [f"<b>{escape(p['titulo'])}.</b> " if len(partes) > 1 else ""] + [[f for f in p["frases"] if ("aparte" in f) == cual] for cual in (False, True)] for p in C} | {tema: [""] + [[f for f in p["frases"] if f.get("tema") == tema] for p in C]}
     frase = lambda f: f'<em>{escape(carta.llano(f["texto"]))}</em>' if f["tipo"] == "lectura" else escape(carta.llano(f["texto"]))
-    return "".join(f'<p>{f"<b>{escape(P[k]["titulo"])}.</b> " if len(partes) > 1 else ""}{" ".join(frase(f) for f in P[k]["frases"] if not (omite and re.match(omite, f["texto"])))}</p>' for k in partes if k in P)
+    salen = [(P[k][0] if not n else "", [frase(f) for f in L if not (omite and re.match(omite, f["texto"]))]) for k in partes if k in P for n, L in enumerate(P[k][1:])]
+    return "".join(f"<p>{nombre}{' '.join(L)}</p>" for nombre, L in salen if L)
 
 
 def pagina(x, panel):
     from app import serie_html  # aquí, porque también usa los temas
     S = r.series(panel)
     titulo, figura, extra = intenta(x.titulo, S, panel) or x.nombre, intenta(x.figura, S, panel) or "", x.extra and intenta(x.extra, S, panel) or ""
-    texto = intenta(parrafos, panel, x.partes, x.omite) or "" if x.partes else ""
+    texto = intenta(parrafos, panel, x.partes, x.omite, x.id) or "" if x.partes else ""
     idea = f"<p>{escape(x.idea)}</p>" if x.idea else ""
     con_rango = any((S.get(i) or {}).get("id") in ("mx_inflacion", "mx_subyacente") for _, ids in x.grupos for i in ids)
     grupos = "".join(r.grupo(n, ids, panel, r.CORTO) for n, ids in x.grupos)

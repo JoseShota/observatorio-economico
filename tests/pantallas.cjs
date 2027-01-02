@@ -55,9 +55,9 @@ function revisa({CONTRASTE, GRANDE, MINIMO}) {
     if (hay < pide) fallas.push(`contraste de ${hay.toFixed(1)} a 1 en «${t.slice(0, 40)}»`);
     if (px < MINIMO) fallas.push(`letra de ${px} px en «${t.slice(0, 40)}»`);
   }
-  // dos letreros del mismo renglón, de la misma regla o de la misma gráfica, uno encima del otro
+  // dos letreros del mismo renglón, de la misma regla o de la misma gráfica, o dos tablas que van juntas, uno encima del otro
   const cajas = e => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter(c => c.width > 1); };
-  for (const f of document.querySelectorAll('.lista :is(a, li:not(:has(a))), .renglon, .cinco li, .regla, .lienzo')) {
+  for (const f of document.querySelectorAll('.lista :is(a, li:not(:has(a))), .renglon, .cinco li, .regla, .lienzo, .mueven>div')) {
     const hijos = [...f.children].filter(e => e.textContent.trim() && !e.matches('svg') && e.checkVisibility({opacityProperty: true, visibilityProperty: true})).map(e => [e.textContent.trim(), cajas(e)]);
     for (const [i, [t, a]] of hijos.entries()) for (const [u, b] of hijos.slice(i + 1))
       if (a.some(x => b.some(y => Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1.5 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 5))) fallas.push(`se enciman «${t.slice(0, 24)}» y «${u.slice(0, 24)}»`);
