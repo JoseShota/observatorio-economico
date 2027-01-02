@@ -2,7 +2,7 @@
 # - En cada cambio: falla si alguien modificó o borró un pronóstico ya sellado, o una apuesta del cuaderno.
 # - Cada día, cuando «Datos diarios» termina de guardar y lo lanza: si hay una ronda abierta la sella antes de que salga el dato, y califica
 #   lo que ya se conoce. El horario de abajo es por si aquel falla.
-#   Son los pronósticos de inflación, del dólar, de la próxima decisión de Banxico y del PIB. Si uno falla, los demás se guardan y GitHub avisa por correo.
+#   Son los pronósticos de inflación, del dólar, de la próxima decisión de Banxico y del PIB. Si uno falla, los demás se guardan y se abre un aviso (app/avisos.py).
 #   La atestación es una firma con fecha en un registro público ajeno al repositorio; no caduca, a diferencia de la bitácora de la corrida.
 name: Pronósticos
 on:
@@ -38,6 +38,7 @@ jobs:
       contents: write
       id-token: write
       attestations: write
+      issues: write  # para el aviso
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,28 +50,36 @@ jobs:
       - run: pip install -r requirements.txt -r requirements-lab.txt
       - id: sello
         run: python -m lab.sello
-      - run: python -m lab.sello --revisa
-      - run: python -m lab.califica
+      - id: intactos  # si un sello cambió, aquí se detiene todo y no se guarda nada
+        run: python -m lab.sello --revisa
+      - id: califica
+        run: python -m lab.califica
+        continue-on-error: true  # si falla, lo sellado se guarda igual y el último paso avisa
       - id: variables
         run: python -m lab.variables.motor
-        continue-on-error: true  # si falla, lo sellado se guarda igual y el último paso avisa
-      - name: Guardar cambios
+        continue-on-error: true
+      - name: Anotar lo que falló
+        env:
+          PASOS: ${{ toJSON(steps) }}
+        run: python -m app.avisos pronosticos
+      - id: guardar
+        name: Guardar cambios
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pronosticos
+          git add pronosticos datos/avisos/pronosticos.json
           git diff --cached --quiet || git commit -m "Pronósticos del $(date -u +%F)"
           git pull --rebase origin main
           git push origin HEAD:main
-      - name: Firmar los sellos nuevos
+      - id: firma
+        name: Firmar los sellos nuevos
         if: steps.sello.outputs.nuevos != ''
         uses: actions/attest@v4
         with:
           subject-path: ${{ steps.sello.outputs.nuevos }}
-      - name: Avisar si algo falló
-        if: steps.sello.outputs.avisos != '' || steps.variables.outcome == 'failure'
+      - name: Avisar si algo necesita atención
+        if: always()
         env:
-          AVISOS: ${{ steps.sello.outputs.avisos }} ${{ steps.variables.outcome == 'failure' && 'No se pudieron calificar el dólar, Banxico y el PIB' || '' }}
-        run: |
-          echo "::error::$AVISOS"
-          exit 1
+          PASOS: ${{ toJSON(steps) }}
+          CUADERNO_GITHUB: ${{ github.token }}  # la clave de esta corrida, no la del sitio
+        run: python -m app.avisos pronosticos --avisa

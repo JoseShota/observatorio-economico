@@ -342,10 +342,13 @@ def test_rutas_de_la_carta(api):
     assert r.status_code == 307 and r.headers["location"] == "/cuaderno/escribir?autor=1"
 
 
-def test_la_lectura_sale_con_su_carta(api, tmp_path):
+def test_la_lectura_sale_con_su_carta(api, tmp_path, monkeypatch):
+    monkeypatch.setattr(carta, "hoy", lambda: DIA)
     (tmp_path / "2026-12-28.md").write_text("# Lectura\n\n<!-- nota --> \n## Pregunta\n\n¿Sube?\n\n## Mi lectura\n\nEs <b>ruido</b>.\n\n## Mi apuesta\n\nBaja en enero.\n\n## Probabilidad\n\n70 %\n\n## Se comprueba el\n\n2027-01-07\n")
     h = api.get("/carta/2026-12-28").text.replace(carta.N, " ")
     assert "Es &lt;b&gt;ruido&lt;/b&gt;." in h and "Probabilidad: 70 %. Se comprueba el 7 de enero de 2027." in h and "Lectura de José" not in api.get("/carta/2026-11-30").text
+    monkeypatch.setattr(carta, "hoy", lambda: dt.date(2027, 1, 8))
+    assert "Probabilidad: 70 %. Ya se puede comprobar desde el 7 de enero de 2027." in api.get("/carta/2026-12-28").text.replace(carta.N, " ")
 
 
 def test_formato_de_las_lecturas():

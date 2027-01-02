@@ -169,11 +169,20 @@ def ny_fed():
 
 
 def tesoro_10():
-    """Curva diaria del Tesoro de EUA, año en curso."""
-    anio = time.gmtime().tm_year
-    texto = _traer("tesoro", "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
-                             f"{anio}/all?type=daily_treasury_yield_curve&field_tdr_date_value={anio}&page&_format=csv").decode()
-    return dict(sorted((f"{x['Date'][6:]}-{x['Date'][:2]}-{x['Date'][3:5]}", float(x["10 Yr"])) for x in csv.DictReader(io.StringIO(texto)) if x["10 Yr"]))
+    """Curva diaria del Tesoro de EUA, año en curso. El archivo de un año aparece con su primer día hábil: en enero, mientras no está, sirve el del anterior."""
+    hoy = time.gmtime()
+    for anio in (hoy.tm_year, hoy.tm_year - 1)[:2 if hoy.tm_mon == 1 else 1]:
+        try:
+            texto = _traer("tesoro", "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
+                                     f"{anio}/all?type=daily_treasury_yield_curve&field_tdr_date_value={anio}&page&_format=csv").decode()
+        except RuntimeError:
+            if hoy.tm_mon > 1 or anio < hoy.tm_year:
+                raise
+            continue
+        d = {f"{x['Date'][6:]}-{x['Date'][:2]}-{x['Date'][3:5]}": float(x["10 Yr"]) for x in csv.DictReader(io.StringIO(texto)) if x["10 Yr"]}
+        if d:
+            return dict(sorted(d.items()))
+    return {}
 
 
 _census = (None, {})

@@ -5,15 +5,20 @@
 # 4. guarda los puestos de trabajo del último informe del IMSS;
 # 5. guarda lo que usan los pronósticos del dólar, de Banxico y del PIB, y una foto de cómo se ven hoy las series que se corrigen;
 # 6. compara el sitio en línea con la última copia, anota los datos nuevos o corregidos y revisa la Carta de hoy;
-# 7. lanza «Pronósticos», que sella y califica con lo recién guardado;
-# 8. falla, y GitHub avisa por correo, si una fuente dejó de responder, cambió la canasta del INPC o una cifra de la Carta no coincidió.
+# 7. corre las pruebas con lo recién leído: si alguna falla, no guarda nada y lo vuelve a intentar en el siguiente horario;
+# 8. lanza «Pronósticos», que sella y califica con lo recién guardado;
+# 9. anota lo que falló y, si dura dos días o no se va a arreglar solo, abre un aviso y termina en rojo (app/avisos.py).
+# Cada paso va por su lado: si uno se cae, los demás siguen y se guarda lo que sí salió.
 #
-# GitHub lanza los trabajos con horario cuando puede: en diciembre de 2026 este llegó con cinco y hasta diez horas de retraso. Por eso tiene
-# varios horarios. Trabaja el primero que llega después de las 6:00 y los demás ven que ya está hecho y terminan.
+# GitHub lanza los trabajos con horario cuando puede: en diciembre de 2026 este llegó con cinco y hasta diez horas de retraso. Por eso lo lanza también
+# el reloj de Vercel (vercel.json y /api/reloj), y aquí quedan varios horarios de respaldo. Trabaja el primero que llega después de las 6:00 y los demás
+# ven que ya está hecho y terminan.
 name: Datos diarios
 on:
   schedule:
     - cron: "23 4,7,9,11,12,13,14,16,18,20 * * *"
+  repository_dispatch:
+    types: [datos]
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,6 +38,7 @@ jobs:
     permissions:
       contents: write
       actions: write  # para lanzar «Pronósticos»
+      issues: write  # para el aviso
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -42,35 +48,58 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt pypdf==7.4.2
-      - run: python -m app.microdatos
+      - id: microdatos
+        run: python -m app.microdatos
+        continue-on-error: true
       - id: canasta
         run: python -m app.canasta
+        continue-on-error: true
       - id: componentes
         run: python -m lab.inflacion.datos
+        continue-on-error: true
       - id: decisiones
         run: python -m app.decisiones
+        continue-on-error: true
       - id: imss
         run: python -m app.imss
+        continue-on-error: true
       - id: variables
         run: python -m lab.variables.datos
+        continue-on-error: true
       - id: datos
         run: python -m app.revisiones
-      - name: Guardar cambios
+        continue-on-error: true
+      - id: pruebas  # las de los modelos van en «Pruebas»: comparan con calificaciones que todavía no se recalculan con el dato de hoy
+        run: |
+          pip install -q -r requirements-lab.txt pytest
+          env -u GITHUB_OUTPUT python -m pytest -q --ignore=tests/test_lab.py --ignore=tests/test_inflacion.py --ignore=tests/test_variables.py
+        continue-on-error: true
+      - name: Anotar lo que falló
+        env:
+          PASOS: ${{ toJSON(steps) }}
+        run: python -m app.avisos datos
+      - id: guardar
+        name: Guardar cambios
+        env:
+          PASARON: ${{ steps.pruebas.outcome }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add datos web/datos
+          git add datos/avisos
+          if [ "$PASARON" = success ]; then git add datos web/datos; fi
           git diff --cached --quiet || git commit -m "Datos del $(date -u +%F)"
+          git checkout -- .
           git pull --rebase origin main
           git push origin HEAD:main
-      - name: Lanzar los pronósticos con lo recién guardado
+      - id: lanzar
+        name: Lanzar los pronósticos con lo recién guardado
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pronosticos.yml --ref main
-      - name: Avisar si algo falló
-        if: steps.datos.outputs.avisos != '' || steps.canasta.outputs.avisos != '' || steps.componentes.outputs.avisos != '' || steps.decisiones.outputs.avisos != '' || steps.imss.outputs.avisos != '' || steps.variables.outputs.avisos != ''
+      - name: Avisar si algo necesita atención
+        if: always()
         env:
-          AVISOS: ${{ steps.datos.outputs.avisos }} ${{ steps.canasta.outputs.avisos }} ${{ steps.componentes.outputs.avisos }} ${{ steps.decisiones.outputs.avisos }} ${{ steps.imss.outputs.avisos }} ${{ steps.variables.outputs.avisos }}
-        run: |
-          echo "::error::$AVISOS"
-          exit 1
+          PASOS: ${{ toJSON(steps) }}
+          CUADERNO_GITHUB: ${{ github.token }}  # la clave de esta corrida, no la del sitio
+        run: python -m app.avisos datos --avisa

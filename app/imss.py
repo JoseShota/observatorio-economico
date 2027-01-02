@@ -6,12 +6,13 @@ Aquí se lee ese cuadro y se guarda en datos/imss.json; cada informe corrige lo 
     python -m app.imss              busca un informe nuevo
     python -m app.imss --desde 2010 vuelve a leer la historia con los informes que hagan falta. Necesita pypdf
 """
-import calendar, datetime as dt, io, json, os, re, sys
+import calendar, datetime as dt, io, json, re, sys
 from pathlib import Path
 
 import httpx
 
 from app import transforma as t
+from app.avisos import entrega
 
 RUTA = Path(__file__).parent.parent / "datos" / "imss.json"
 SITIO = "https://www.imss.gob.mx"
@@ -125,9 +126,7 @@ def main():
     if not p or (hoy() - dt.date(int(p[:4]), int(p[5:]), 28)).days > 30 + TARDA:
         avisos.append(f"IMSS: el último dato es {p}")
     print("IMSS hasta", p, *notas, *avisos, sep="\n  ")
-    if "GITHUB_OUTPUT" in os.environ:
-        with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
-            fh.write("avisos=" + " | ".join(" ".join(a.split()) for a in avisos) + "\n")
+    entrega(avisos)
 
 
 if __name__ == "__main__":

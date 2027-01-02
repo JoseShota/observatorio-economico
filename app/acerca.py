@@ -46,7 +46,7 @@ def _cambio(S):
             for r in d[k]:
                 if r["serie"] in S:
                     s = S[r["serie"]]
-                    motivo = datos.MOTIVOS.get((d["fecha"], r["serie"]))
+                    motivo = datos.motivo(r)
                     return (f'<p class="grande-dato"><b class="abierta">{datos.cifra(s, r["antes"])}</b> <span>pasó a {datos.cifra(s, r["ahora"])}</span></p><p>{escape(s["nombre"])}, {t.periodo(r["periodo"])}. '
                             f'Se detectó el {t.periodo(d["fecha"])}{": " + motivo if motivo else ""}. <a href="/datos#cambios">Todos los cambios</a></p>')
     return '<p>Todavía no se ha corregido ninguna. <a href="/datos#cambios">El registro</a> se revisa cada día.</p>'

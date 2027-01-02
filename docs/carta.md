@@ -15,7 +15,7 @@ La conclusión no la escriben las reglas. La escribe el autor, a mano, en [el cu
 | 5. Se vuelve a leer cada cifra | Una segunda función busca el número en su origen. Si no coincide, esa oración no sale. | `valor` y `fallas` |
 | 6. Se dibuja | Es la portada, y se lee sin JavaScript. | `app/carta_html.py`, `app/portada.py` y `app/dibujo.py` |
 
-El trabajo diario de GitHub avisa por correo si una oración se quedó fuera.
+Si una oración se quedó fuera, el trabajo diario abre un [aviso](autor.md#cuando-algo-falla) ese mismo día.
 
 ## La estructura
 

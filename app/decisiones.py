@@ -8,10 +8,12 @@ Banxico lo cambia en un informe trimestral.
     pip install pypdf
     python -m app.decisiones     # guarda las votaciones y las fechas nuevas
 """
-import datetime as dt, functools, html, io, json, os, re
+import datetime as dt, functools, html, io, json, re
 from pathlib import Path
 
 import httpx
+
+from app.avisos import entrega
 
 RUTA = Path(__file__).parent.parent / "datos" / "decisiones.json"
 PRONOSTICOS = RUTA.with_name("banxico_pronosticos.json")
@@ -201,9 +203,7 @@ def main():
     lineas = lambda k: f'"{k}":[\n' + ",\n".join(json.dumps(x, ensure_ascii=False) for x in d[k]) + "\n]"
     RUTA.write_text("{" + ",\n".join(lineas(k) for k in ("banxico", "proximas", "neutral")) + "}\n")
     print(len(d["banxico"]), "decisiones,", sum(bool(x["votos"]) for x in d["banxico"]), "con votación;", len(d["proximas"]), "fechas próximas", *avisos, sep="\n  ")
-    if "GITHUB_OUTPUT" in os.environ:
-        with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
-            fh.write("avisos=" + " | ".join(" ".join(a.split()) for a in avisos) + "\n")
+    entrega(avisos)
 
 
 if __name__ == "__main__":

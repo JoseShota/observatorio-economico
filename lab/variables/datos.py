@@ -11,11 +11,12 @@ la OCDE; las nuevas las toma este programa cuando se abre la ventana. Una foto n
 
 Corre sin requirements-lab.txt: no debe importar numpy ni lo demás.
 """
-import csv, datetime as dt, html, io, json, os, re, sys
+import csv, datetime as dt, html, io, json, re, sys
 
 import httpx
 
 from app import canasta, fuentes as f, transforma as t
+from app.avisos import entrega
 
 SALIDA, FOTOS = canasta.DATOS / "variables.json", canasta.DATOS / "pib_fotos.json"
 SIE = "https://www.banxico.org.mx/SieInternet/consultasieiqy?series={}&locale=es"
@@ -228,9 +229,7 @@ def main():
     print(f"{sum(map(len, guardado.values())) - antes} datos nuevos; FIX hasta {max(guardado['fix'])}; {len(fotos['fotos'])} fotos del PIB, la última {max(fotos['fotos'])}", *avisos, sep="\n")
     if (dt.date.today() - dt.date.fromisoformat(max(guardado["fix"]))).days > 10:
         avisos.append(f"el último FIX es del {max(guardado['fix'])}")
-    if "GITHUB_OUTPUT" in os.environ:
-        with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
-            fh.write("avisos=" + " | ".join(" ".join(a.split()) for a in avisos) + "\n")
+    entrega(avisos)
 
 
 if __name__ == "__main__":

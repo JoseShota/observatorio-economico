@@ -46,7 +46,7 @@ Donde el autor escribe sus encabezados: `/cuaderno`, `/cuaderno/escribir` y `/cu
 `/autor` es donde el autor aprueba el boletín y entra a su cuaderno sin abrir GitHub, y dice en qué va lo que corre solo. `app/borrador.py` busca, corrige y publica la edición, `app/autor_html.py` y `web/js/autor.js` son la página, `app/github.py` habla con GitHub y `docs/autor.md` lo explica.
 
 - Una edición del boletín llega en un pull request que solo agrega `boletin/AAAA-MM.toml` y `.json`. La aprueba el autor en `/autor`: no la integres por él. La valoración del borrador es una propuesta.
-- Desde el sitio solo se escribe en `lecturas/` y en `boletin/`. Una función nueva que guarde algo pasa por `_autor`, en `app/main.py`, y lleva su prueba de que sin clave no entra.
+- Desde el sitio solo se escribe en `lecturas/` y en `boletin/`. Una función nueva que guarde algo pasa por `_autor`, en `app/main.py`, y lleva su prueba de que sin clave no entra. `/api/reloj` no pide clave porque no guarda nada: solo lanza el trabajo diario, y solo si falta el de hoy.
 
 ## Inflación por producto
 
@@ -110,7 +110,12 @@ La página los lee con `app/pronosticos.py`, que solo abre `pronosticos/`: `app/
 
 ## Despliegue
 
-Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y guarda datos nuevos y revisiones: tiene varios horarios porque GitHub los lanza con horas de retraso, y trabaja solo el primero que llega después de las 6:00 de México. Al terminar lanza `pronosticos.yml`, que revisa si toca sellar o calificar y también guarda en `main`; `pruebas.yml` corre con cada cambio, con las pruebas y la revisión de pantallas.
+Cada cambio en `main` se despliega solo en Vercel. `datos.yml` corre a diario y guarda datos nuevos y revisiones. Lo lanza el reloj de Vercel (`vercel.json` y `/api/reloj`) y quedan de respaldo varios horarios de GitHub, que llegan con horas de retraso; trabaja solo el primero que llega después de las 6:00 de México. Al terminar lanza `pronosticos.yml`, que revisa si toca sellar o calificar y también guarda en `main`; `pruebas.yml` corre con cada cambio, con las pruebas y la revisión de pantallas.
+
+Cada paso de `datos.yml` va por su lado (`continue-on-error`) y deja lo que falló con `avisos.entrega`. `app/avisos.py` anota desde cuándo falla cada cosa en `datos/avisos/` y abre un solo aviso en GitHub, que se corrige y se cierra solo, si dura dos días o no se va a arreglar esperando (`URGENTES` y `URGE`). `docs/autor.md` lo explica.
+
+- Un paso nuevo lleva su `id`, su frase en `PASOS` y `continue-on-error`; una prueba lo vigila.
+- Antes de guardar corren las pruebas con los datos de hoy. Una prueba que dependa de la fecha o del último dato fija el día (`carta.hoy`) o usa una copia de `tests/`: si no, un día cualquiera detiene los datos.
 
 ## Interfaz
 
