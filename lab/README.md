@@ -24,6 +24,7 @@ Necesita `pip install -r requirements.txt -r requirements-lab.txt`. La página n
 | `califica.py` | Compara con el dato y escribe los resultados |
 | `inflacion/` | Los modelos propios de inflación, sus insumos y la [ficha de cada uno](inflacion/README.md) |
 | `variables/` | Lo mismo para el [dólar, Banxico y el PIB](variables/README.md). `datos.py` baja los insumos, cada tema tiene su archivo y `motor.py` los recorre, los califica y arma sus sellos |
+| `efectos/` | Cuánto llega del dólar a los precios, cuánto pesa Estados Unidos, cómo reacciona Banxico y cuánto frena la incertidumbre. Son estimaciones, no pronósticos, y tienen [sus propias reglas](efectos/README.md) |
 
 ## Reglas, fijadas el 27 de diciembre de 2026
 
