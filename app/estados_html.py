@@ -68,7 +68,10 @@ def pagina(panel, elige={}):
                 f'<span class="riel"><i style="width:{x[k][n] / tope * 100:.1f}%"></i><u style="left:{w / tope * 100:.1f}%"></u></span><b>{num(x[k][n], d)}</b>{cambio}</a></li>')
     opciones = "".join(f'<option value="{llave(x["nombre"])}"{" selected" if x is f else ""}>{escape(x["nombre"])}</option>' for x in sorted(filas, key=lambda x: canasta._llano(x["nombre"])))
     indicadores = "".join(f'<a href="{direccion(i["id"], f["nombre"])}" data-elige{" aria-current=" + chr(34) + "true" + chr(34) if i is ind else ""}>{escape(i["nombre"])}</a>' for i in E["indicadores"])
-    return sitio.marco("/estados", h1, f"{ind['nombre']} en los 32 estados de México, {t.periodo(q)}.", panel=panel, hojas=["temas"], guion="elige", consulta=direccion(k, f["nombre"]).removeprefix("/estados") if pedido and not aviso else "", cuerpo=f'''<p class="fecha"><a href="/empleo">Empleo</a>. {mayus(t.periodo(q))}.</p>
+    propia = pedido and not aviso
+    descripcion = (f"{ind['nombre']} en {ARTICULO.get(f['nombre'], f['nombre'])} en el {t.periodo(q)}: {num(v, 1)}{N}%, {lugar([x[k][n] for x in filas], v)}. La del país es de {num(w, 1)}{N}%. Con su historia desde {E['periodos'][0][:4]} y datos de INEGI."
+                   if propia else f"{ind['nombre']} en los 32 estados de México, {t.periodo(q)}.")
+    return sitio.marco("/estados", h1, descripcion, panel=panel, hojas=["temas"], guion="elige", consulta=direccion(k, f["nombre"]).removeprefix("/estados") if propia else "", cuerpo=f'''<p class="fecha"><a href="/empleo">Empleo</a>. {mayus(t.periodo(q))}.</p>
 <h1 id="estado">{escape(h1)}</h1>
 <div class="relato"><p>{relato}</p></div>{aviso}
 <form class="controles" action="/estados" data-elige><input type="hidden" name="indicador" value="{k}"><label class="elige">Estado <select name="estado" id="cual">{opciones}</select></label>

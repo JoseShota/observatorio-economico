@@ -5,7 +5,7 @@ No pide que le crean: cada forma de comprobar lleva al lado un ejemplo de hoy, c
 import datetime as dt
 from html import escape
 
-from app import datos, dibujo, pronosticos, revisiones, sitio, transforma as t
+from app import buscadores, datos, dibujo, pronosticos, revisiones, sitio, transforma as t
 from app.dibujo import mayus, num
 
 N = "\u00a0"
@@ -75,4 +75,4 @@ def pagina(panel):
 <p>El texto diario de la portada no lo escribe un modelo, sino <a href="{repo}/blob/main/docs/carta.md">reglas públicas</a> que vuelven a leer cada cifra de su fuente antes de que salga. Cuando una Carta lleva conclusión, la escribimos en el laboratorio, pues es una manera de evaluar nuestro entendimiento de la economía.</p></section>
 <section class="prosa" lang="en"><h2>In English</h2>
 <p>I am José Bustamante, an economist trained at CIDE, and this is my live observatory of the Mexican economy. It reads official statistics straight from the agencies that produce them, shows each figure against its own ten-year history, and explains it in plain Spanish. Inflation forecasts are sealed before each release and scored in public. The daily text is written by published rules, not by a language model. <a href="{repo}#in-english">More on GitHub</a></p></section>''',
-                       panel, hojas=["datos"])
+                       panel, hojas=["datos"], cabeza=buscadores.del_autor())

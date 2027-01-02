@@ -29,6 +29,7 @@ La API es pública y no pide clave. Las direcciones van después de `https://www
 | `/api/revisiones?serie=mx_igae` | Datos nuevos y cifras corregidas, con su fecha |
 | `/api/estado` | Hora de la última actualización y estado de cada fuente |
 | `/llms.txt` | Resumen para modelos de lenguaje |
+| `/sitemap.xml` y `/robots.txt` | Las páginas del sitio, con la fecha de su último cambio, y qué puede recorrer un buscador |
 
 ## El conector para modelos
 

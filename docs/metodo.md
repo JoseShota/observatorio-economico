@@ -98,6 +98,7 @@ app/herramientas.py la sección Herramientas: portada, API y conector; cada una 
 app/indice.py       el INPC como índice; app/estadistica.py, las cuentas; app/controles.py, los deslizadores y las listas
 app/datos.py        la página de datos; app/acerca.py, la de quién lo hace
 app/compartir.py    la imagen que sale al compartir cada página
+app/buscadores.py   lo que leen los buscadores: el mapa del sitio, qué no recorrer y de qué trata cada página
 app/main.py         páginas, API y MCP
 web/                hojas de estilo, letras y módulos de JavaScript, sin dependencias
 datos/notas.json    consenso y análisis con fecha; se escriben a mano
@@ -109,6 +110,10 @@ pronosticos/        pronósticos sellados y sus resultados; los escribe GitHub A
 ```
 
 **La imagen al compartir.** `/compartir/precios.png` dibuja la cifra del día de esa página sobre su regla de diez años, con los mismos datos y la misma función que la página. Se hace al pedirla y la red de Vercel la guarda diez minutos, así que no hay archivos diarios en el repositorio. Si falta la serie o algo falla, sale `web/img/compartir.png`, que no lleva cifra.
+
+**Los buscadores.** `/sitemap.xml` lista cada página que contesta una pregunta distinta: temas, series, estados, sectores, los 292 productos y las ediciones del boletín. Lleva la fecha de su último cambio solo cuando el registro de revisiones la sabe; Google deja de creer en una fecha que no se cumple. `/robots.txt` cierra las combinaciones de supuestos de las herramientas: sin él, abrir 600 páginas descubría más de 2,100 direcciones y seguían saliendo, y cada una gasta el tiempo de servidor gratuito de Vercel. Con él, seguir todos los enlaces termina en unas 700. Las redes sociales sí pueden leer cualquier enlace, para enseñar su título y su imagen.
+
+El encabezado de cada serie lleva una ficha con el vocabulario de [schema.org](https://schema.org/Dataset) que dice qué mide, quién la produce, de cuándo a cuándo va y dónde se descarga. Es lo que lee Google Dataset Search. La portada, `/acerca` y cada boletín llevan la suya.
 
 **Las fotos del README** se vuelven a tomar con `node docs/captura.cjs`.
 
