@@ -11,7 +11,8 @@ La conclusión no la escriben las reglas. La escribe el autor, a mano, en [el cu
 | 1. Entra la serie | Se lee de la fuente oficial y se valida. | `app/panel.py` |
 | 2. Se junta con su ficha | Cómo se llama en una oración, si está desestacionalizada, si es real o nominal, qué rango la juzga, cuánto tarda en publicarse. No cambia cuando llega un dato. | `app/fichas.py` |
 | 3. Se calcula lo que cambió | El cambio, qué tan raro es y desde cuándo no se veía algo así. | `Dato`, en `app/carta.py` |
-| 4. Se aplican las reglas | Cada parte tiene las suyas, escribe su encabezado y propone un titular. | `_actividad`, `_empleo`, `_precios`, `_banxico`, `_dolar`, `_finanzas`, `_vigilar`, `_resumen` |
+| 4. Se aplican las reglas | Cada parte tiene las suyas, escribe su encabezado y propone un titular. | `_actividad`, `_empleo`, `_precios`, `_banxico`, `_dolar`, `_finanzas`, `_vigilar`, `_resumen`, y las seis de «[Lo que dicen otras series](#lo-que-dicen-otras-series)» |
+| 4b. Se revisan todas las series | Cuáles están en su punto más alto o más bajo de diez años. | `app/raras.py` |
 | 5. Se vuelve a leer cada cifra | Una segunda función busca el número en su origen. Si no coincide, esa oración no sale. | `valor` y `fallas` |
 | 6. Se dibuja | Es la portada, y se lee sin JavaScript. | `app/carta_html.py`, `app/portada.py` y `app/dibujo.py` |
 
@@ -27,6 +28,7 @@ La portada contesta, en este orden, qué es esto, qué pasó, cómo está la eco
 | El titular | La noticia más fuerte, sea del tema que sea, con la gráfica grande de ese tema y diez años de historia. |
 | La economía en cinco cifras | Crecimiento, desocupación, inflación, tasa de Banxico y dólar. Cada una con su periodo, el dato anterior, su regla de diez años (los cortes están en [`docs/diseno.md`](diseno.md)) y contra qué se compara. |
 | Siete partes | Crecimiento, Empleo, Precios, El precio del dinero, El tipo de cambio, Finanzas públicas y Qué vigilar. |
+| Lo que casi no se ve | Las series que están en su punto más alto o más bajo de diez años, sean del tema que sean. |
 | Qué esperamos | Nuestros pronósticos junto a la encuesta de Banxico, con el error de los dos. |
 | Para pensar | Una pregunta que las reglas no contestan. |
 | Qué más puedes hacer aquí | Cuatro puertas al resto del sitio, y al final de dónde sale cada cifra. |
@@ -39,11 +41,11 @@ La portada contesta, en este orden, qué es esto, qué pasó, cómo está la eco
 
 | Parte | Lo esencial | El detalle |
 |---|---|---|
-| Crecimiento | El PIB del último trimestre, cuántos sectores crecieron y cuál pesó más. | El dato del mes, la distancia al nivel más alto y la inversión. Si el mes contradice al trimestre, o si no hay PIB, el mes es esencial. |
-| Empleo | La desocupación y cuántos ocupados son informales. | Los puestos del IMSS y el aviso de que la desocupación casi siempre es baja. |
+| Crecimiento | El PIB del último trimestre, cuántos sectores crecieron y cuál pesó más. | El dato del mes, la distancia al nivel más alto y la inversión. Las exportaciones y la construcción, si se salen de lo común. Si el mes contradice al trimestre, o si no hay PIB, el mes es esencial. |
+| Empleo | La desocupación y cuántos ocupados son informales. | Los puestos del IMSS, quién necesita más horas y el aviso de que la desocupación casi siempre es baja. |
 | Precios | La inflación, el producto que más pesó, la subyacente y la no subyacente. | Lo que se esperaba, la sorpresa y el cambio de la quincena o del mes. |
-| El precio del dinero | La última decisión, la tasa real y el rango neutral. | La votación, qué no se sabía ese día y la Reserva Federal. |
-| El tipo de cambio | El precio, su cambio en tres meses y lo que cuestan cien dólares. | Su gráfica. |
+| El precio del dinero | La última decisión, la tasa real y el rango neutral. | La votación, qué no se sabía ese día, la Reserva Federal y el crédito. |
+| El tipo de cambio | El precio, su cambio en tres meses y lo que cuestan cien dólares. | Su gráfica, las reservas y las remesas. |
 | Finanzas públicas | El déficit y la deuda. | El déficit sin intereses, los intereses, los ingresos y el gasto. |
 
 **Sale lo esencial**, y un botón abre el detalle de cada tema; su texto nombra lo que hay adentro ese día. En una pantalla grande los temas van en dos columnas, como en una primera plana, y el dibujo pequeño de cada uno está a la vista (`A_LA_VISTA`, en `app/carta_html.py`); en el celular también lo abre el botón. Hasta diciembre de 2026 la computadora enseñaba todo junto: 1,527 palabras y 206 cifras. Funciona sin JavaScript, y en un navegador que no conoce la regla que lo esconde (`:has`) sale todo abierto. Cuando la noticia del día es la inflación, la figura que dice de dónde salen sus puntos queda a la vista. Una oración del detalle tiene que entenderse sola, porque se lee aparte de las esenciales.
@@ -124,6 +126,29 @@ Si las dos cifras publicadas son iguales, «se mantuvo». El cambio se calcula c
 - Todo va en doce meses y como parte del PIB; la deuda, al cierre del mes. Los intereses y lo que quedaría sin ellos van juntos en una oración.
 - El encabezado compara el déficit con el de un año antes, redondeados a una décima: mayor, menor o igual.
 
+**Lo que dicen otras series**
+
+Son seis preguntas que se contestan con series que el sitio ya tenía y la Carta no usaba. Van siempre en el detalle, no cambian el encabezado de su parte y no proponen titular. «Fuera de lo común» es aquí lo mismo que en [Temas](temas.md): más alto, o más bajo, que nueve de cada diez datos de los últimos diez años.
+
+| Pregunta | Qué se dice y cuándo | La lectura |
+|---|---|---|
+| ¿El auge de las exportaciones llega a las fábricas? | Su cambio en un año y el de las importaciones, en dólares, solo si el promedio de tres meses está fuera de lo común y el último mes va en el mismo sentido. Después, lo que producen las fábricas y el empleo de la industria exportadora. | «También se ve en lo que producen las fábricas» si el promedio de tres meses de las manufacturas está, para el mismo lado, más lejos que siete de cada diez datos. Si no, «no se ve». |
+| ¿Quién está construyendo? | El cambio de la construcción en un año, con la misma condición, y la inversión extranjera nueva de cuatro trimestres contra la de un año antes. | Si la construcción crece fuera de lo común y la inversión extranjera nueva está entre las tres décimas partes más bajas de diez años, «el impulso no parece venir de dinero nuevo de fuera». |
+| ¿Queda gente por emplear? | Siempre: cuántos ocupados necesitan y pueden trabajar más horas, contra un año antes. | No hay. Se dice, como cuenta, si son más del doble que los desocupados: 2.2 veces o más, para que la diferencia entre una cifra original y una desestacionalizada no la cambie. |
+| ¿Cómo responde el crédito a la tasa? | Siempre: el crédito de los bancos sin inflación, hoy y un año antes, y por destino. | Solo si la tasa cambió medio punto o más en ese año. El crédito crece más, o menos, si cambió un punto o más; si no, casi igual. Es una comparación y no una causa: en diez años las dos cosas casi no van juntas. |
+| ¿Alcanza el colchón externo? | Siempre: cuántos meses de importaciones pagan las reservas, hoy y un año antes, con el promedio de doce meses. Si alcanzan para menos aunque hayan crecido, se dice. | Más, o menos, de los tres meses que suelen usarse como mínimo. Es la regla tradicional que describe el [Fondo Monetario Internacional](https://www.imf.org/en/news/articles/2015/09/28/04/53/sopol040711b), pensada sobre todo para países de bajos ingresos. |
+| ¿Cuánto compran aquí las remesas? | Siempre: su cambio en un año en dólares, y en pesos sin inflación. | Solo si van en sentidos contrarios: llegan más dólares y compran menos, o al revés. |
+
+Las series van con su último dato, que no siempre es del mismo mes, y cada oración dice de cuándo es. Las exportaciones van sin efectos de temporada, así que su cambio no es el de los titulares de prensa: en noviembre de 2026 fue de 40.2 % y el original, de 44.3 %.
+
+**Lo que casi no se ve**
+- Todos los días se revisan todas las series. Entra la que está en su punto más alto o más bajo de diez años, con los decimales con que se escribe. Los periodos seguidos con la misma cifra cuentan como uno, porque una tasa se queda meses en el mismo lugar.
+- Las que casi siempre crecen (`CRECEN`) se juzgan por su cambio en un año.
+- Hacen falta 40 datos en diez años, es decir, todos los trimestres: con menos, ser el más alto no es raro. Por eso no entran las anuales ni las que salen de la ENOE. Tampoco entran los salarios de la OCDE, por su salto sin explicar, ni una serie atrasada.
+- No se repite la que ya lo dice en otra parte de la Carta.
+- Va primero la que lleva más tiempo sin estar así. Sale una por grupo de su tema, hasta cuatro; las demás se abren con un botón.
+- **No es una alarma.** Muchas series tienen tendencia, así que siempre hay alguna en su máximo: de 2012 a 2026, la mitad de los meses tuvo entre tres y ocho. La página lo dice al lado.
+
 **Qué vigilar**
 - «El alza será más general si la subyacente sigue subiendo» aparece cuando la inflación subió y la subyacente se movió menos de la mitad.
 - «Falta ver si baja del 4 %» aparece cuando la inflación bajó y sigue arriba del rango. Si no toca ninguna de las dos, el encabezado es la fecha del siguiente dato.
@@ -153,6 +178,7 @@ Cada parte propone uno. Gana el de más puntos:
 | Comparar un mes incompleto | Los promedios mensuales solo cuentan cuando termina el mes. |
 | Llamar noticia al azar de una encuesta | La desocupación se juzga con promedios de tres meses. |
 | Presentar un pronóstico viejo | Se omite si se selló sin conocer la última quincena. |
+| Creer que si se revisan muchas series, una en su máximo es noticia | Se dice cuántas son lo común, y ninguna propone titular. |
 | Usar una serie con un comportamiento sin explicar | El salario nominal de la OCDE salta entre 15 y 24 % anual de julio de 2021 a junio de 2022. Hasta saber por qué, no entra. |
 
 ## Cartas de otras fechas
