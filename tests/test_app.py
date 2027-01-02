@@ -112,6 +112,18 @@ def test_una_serie_caida_conserva_su_copia(sin_red):
     assert len(ahora["series"]) >= 40 and "última copia" in inflacion["avisos"][-1] and ahora["calendario"] == antes["calendario"]
 
 
+def test_una_serie_calculada_tampoco_desaparece(sin_red):
+    """El 2 de enero de 2027 Banxico no dio su encuesta y dos páginas dejaron de existir, aunque el mapa del sitio las anunciaba."""
+    def cae(*a, **k):
+        raise f.httpx.ConnectError("sin red")
+    sin_red.setattr(f.httpx, "get", cae)
+    sin_red.setattr(f.httpx, "post", cae)
+    sin_red.setenv("BANXICO_TOKEN", "X")
+    ahora = {s["id"]: s for s in p.construye()["series"]}
+    for i in ("mx_sorpresa", "mx_tasa_real_ex"):
+        assert "última copia" in ahora[i]["avisos"][-1] and ahora[i]["datos"]
+
+
 def test_las_claves_no_quedan_guardadas(sin_red):
     sin_red.setenv("EIA_KEY", "SECRETO")
     sin_red.setattr(f.httpx, "get", lambda *a, **k: Respuesta(b'{"response": {"data": []}}'))
