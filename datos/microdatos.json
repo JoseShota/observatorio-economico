@@ -6,134 +6,233 @@
    "subocupacion": 7.27460137113156,
    "participacion": 60.24143328180922,
    "ocupados": 58.492126,
+   "personas": 129035733,
+   "ee_desocupacion": 0.0621,
+   "ee_informalidad": 0.2448,
    "estados": {
     "01": {
      "desocupacion": 3.0196,
-     "informalidad": 40.9003
+     "informalidad": 40.9003,
+     "personas": 1473274,
+     "ee_desocupacion": 0.2702,
+     "ee_informalidad": 0.9227
     },
     "02": {
      "desocupacion": 1.7122,
-     "informalidad": 37.7548
+     "informalidad": 37.7548,
+     "personas": 3795873,
+     "ee_desocupacion": 0.1833,
+     "ee_informalidad": 0.8513
     },
     "03": {
      "desocupacion": 2.7594,
-     "informalidad": 37.7618
+     "informalidad": 37.7618,
+     "personas": 837232,
+     "ee_desocupacion": 0.323,
+     "ee_informalidad": 1.3297
     },
     "04": {
      "desocupacion": 1.7624,
-     "informalidad": 61.565
+     "informalidad": 61.565,
+     "personas": 940504,
+     "ee_desocupacion": 0.162,
+     "ee_informalidad": 0.9489
     },
     "05": {
      "desocupacion": 3.6283,
-     "informalidad": 34.573
+     "informalidad": 34.573,
+     "personas": 3286969,
+     "ee_desocupacion": 0.2737,
+     "ee_informalidad": 0.7885
     },
     "06": {
      "desocupacion": 2.1348,
-     "informalidad": 48.578
+     "informalidad": 48.578,
+     "personas": 763227,
+     "ee_desocupacion": 0.2395,
+     "ee_informalidad": 1.0676
     },
     "07": {
      "desocupacion": 2.488,
-     "informalidad": 73.8927
+     "informalidad": 73.8927,
+     "personas": 5683657,
+     "ee_desocupacion": 0.2519,
+     "ee_informalidad": 1.2931
     },
     "08": {
      "desocupacion": 2.7844,
-     "informalidad": 34.0615
+     "informalidad": 34.0615,
+     "personas": 3843869,
+     "ee_desocupacion": 0.2444,
+     "ee_informalidad": 0.8964
     },
     "09": {
      "desocupacion": 3.7526,
-     "informalidad": 46.2311
+     "informalidad": 46.2311,
+     "personas": 9325320,
+     "ee_desocupacion": 0.3032,
+     "ee_informalidad": 1.0232
     },
     "10": {
      "desocupacion": 2.9874,
-     "informalidad": 50.4162
+     "informalidad": 50.4162,
+     "personas": 1892209,
+     "ee_desocupacion": 0.2415,
+     "ee_informalidad": 1.0523
     },
     "11": {
      "desocupacion": 2.8961,
-     "informalidad": 56.3951
+     "informalidad": 56.3951,
+     "personas": 6321725,
+     "ee_desocupacion": 0.3454,
+     "ee_informalidad": 1.2218
     },
     "12": {
      "desocupacion": 1.7972,
-     "informalidad": 79.2824
+     "informalidad": 79.2824,
+     "personas": 3592236,
+     "ee_desocupacion": 0.2416,
+     "ee_informalidad": 0.9289
     },
     "13": {
      "desocupacion": 2.5106,
-     "informalidad": 71.051
+     "informalidad": 71.051,
+     "personas": 3201846,
+     "ee_desocupacion": 0.2922,
+     "ee_informalidad": 1.6849
     },
     "14": {
      "desocupacion": 2.1536,
-     "informalidad": 46.9058
+     "informalidad": 46.9058,
+     "personas": 8633339,
+     "ee_desocupacion": 0.2003,
+     "ee_informalidad": 1.1244
     },
     "15": {
      "desocupacion": 3.3704,
-     "informalidad": 56.3004
+     "informalidad": 56.3004,
+     "personas": 17401804,
+     "ee_desocupacion": 0.2843,
+     "ee_informalidad": 0.9702
     },
     "16": {
      "desocupacion": 1.6612,
-     "informalidad": 67.1314
+     "informalidad": 67.1314,
+     "personas": 4937286,
+     "ee_desocupacion": 0.2007,
+     "ee_informalidad": 1.0461
     },
     "17": {
      "desocupacion": 1.4576,
-     "informalidad": 64.6767
+     "informalidad": 64.6767,
+     "personas": 1983684,
+     "ee_desocupacion": 0.1987,
+     "ee_informalidad": 1.0588
     },
     "18": {
      "desocupacion": 1.9011,
-     "informalidad": 58.9123
+     "informalidad": 58.9123,
+     "personas": 1247591,
+     "ee_desocupacion": 0.2223,
+     "ee_informalidad": 1.1353
     },
     "19": {
      "desocupacion": 3.1237,
-     "informalidad": 36.6769
+     "informalidad": 36.6769,
+     "personas": 6006432,
+     "ee_desocupacion": 0.2374,
+     "ee_informalidad": 0.7851
     },
     "20": {
      "desocupacion": 1.3527,
-     "informalidad": 79.9929
+     "informalidad": 79.9929,
+     "personas": 4220951,
+     "ee_desocupacion": 0.1909,
+     "ee_informalidad": 0.8539
     },
     "21": {
      "desocupacion": 2.1502,
-     "informalidad": 69.8446
+     "informalidad": 69.8446,
+     "personas": 6665994,
+     "ee_desocupacion": 0.1937,
+     "ee_informalidad": 1.0321
     },
     "22": {
      "desocupacion": 2.4838,
-     "informalidad": 43.129
+     "informalidad": 43.129,
+     "personas": 2463183,
+     "ee_desocupacion": 0.2396,
+     "ee_informalidad": 1.1703
     },
     "23": {
      "desocupacion": 2.5306,
-     "informalidad": 46.8436
+     "informalidad": 46.8436,
+     "personas": 1946040,
+     "ee_desocupacion": 0.2677,
+     "ee_informalidad": 1.0485
     },
     "24": {
      "desocupacion": 2.0048,
-     "informalidad": 53.2707
+     "informalidad": 53.2707,
+     "personas": 2851353,
+     "ee_desocupacion": 0.2052,
+     "ee_informalidad": 1.1981
     },
     "25": {
      "desocupacion": 2.0087,
-     "informalidad": 46.7668
+     "informalidad": 46.7668,
+     "personas": 3068127,
+     "ee_desocupacion": 0.2478,
+     "ee_informalidad": 1.0987
     },
     "26": {
      "desocupacion": 2.8623,
-     "informalidad": 41.7082
+     "informalidad": 41.7082,
+     "personas": 3006462,
+     "ee_desocupacion": 0.2987,
+     "ee_informalidad": 1.0011
     },
     "27": {
      "desocupacion": 3.8291,
-     "informalidad": 62.1178
+     "informalidad": 62.1178,
+     "personas": 2478538,
+     "ee_desocupacion": 0.3593,
+     "ee_informalidad": 0.9278
     },
     "28": {
      "desocupacion": 2.7685,
-     "informalidad": 44.1197
+     "informalidad": 44.1197,
+     "personas": 3597723,
+     "ee_desocupacion": 0.232,
+     "ee_informalidad": 1.1265
     },
     "29": {
      "desocupacion": 3.2464,
-     "informalidad": 70.2132
+     "informalidad": 70.2132,
+     "personas": 1415005,
+     "ee_desocupacion": 0.314,
+     "ee_informalidad": 0.9012
     },
     "30": {
      "desocupacion": 2.4166,
-     "informalidad": 68.4463
+     "informalidad": 68.4463,
+     "personas": 8147596,
+     "ee_desocupacion": 0.3192,
+     "ee_informalidad": 1.1962
     },
     "31": {
      "desocupacion": 1.9465,
-     "informalidad": 61.0347
+     "informalidad": 61.0347,
+     "personas": 2370924,
+     "ee_desocupacion": 0.1849,
+     "ee_informalidad": 0.9513
     },
     "32": {
      "desocupacion": 3.3693,
-     "informalidad": 60.3396
+     "informalidad": 60.3396,
+     "personas": 1635760,
+     "ee_desocupacion": 0.3537,
+     "ee_informalidad": 1.1956
     }
    }
   },
@@ -143,134 +242,233 @@
    "subocupacion": 8.02696046392134,
    "participacion": 60.18586781074967,
    "ocupados": 58.52199,
+   "personas": 129202482,
+   "ee_desocupacion": 0.0654,
+   "ee_informalidad": 0.2529,
    "estados": {
     "01": {
      "desocupacion": 3.198,
-     "informalidad": 40.8613
+     "informalidad": 40.8613,
+     "personas": 1475736,
+     "ee_desocupacion": 0.2698,
+     "ee_informalidad": 0.9925
     },
     "02": {
      "desocupacion": 2.3074,
-     "informalidad": 37.5146
+     "informalidad": 37.5146,
+     "personas": 3803821,
+     "ee_desocupacion": 0.2048,
+     "ee_informalidad": 0.8748
     },
     "03": {
      "desocupacion": 2.7007,
-     "informalidad": 37.6772
+     "informalidad": 37.6772,
+     "personas": 866661,
+     "ee_desocupacion": 0.3186,
+     "ee_informalidad": 1.19
     },
     "04": {
      "desocupacion": 1.759,
-     "informalidad": 61.789
+     "informalidad": 61.789,
+     "personas": 941412,
+     "ee_desocupacion": 0.1875,
+     "ee_informalidad": 1.0208
     },
     "05": {
      "desocupacion": 3.7027,
-     "informalidad": 35.0188
+     "informalidad": 35.0188,
+     "personas": 3314657,
+     "ee_desocupacion": 0.2939,
+     "ee_informalidad": 0.7472
     },
     "06": {
      "desocupacion": 2.2066,
-     "informalidad": 48.1796
+     "informalidad": 48.1796,
+     "personas": 751738,
+     "ee_desocupacion": 0.215,
+     "ee_informalidad": 1.1015
     },
     "07": {
      "desocupacion": 1.8391,
-     "informalidad": 75.9561
+     "informalidad": 75.9561,
+     "personas": 5690779,
+     "ee_desocupacion": 0.1793,
+     "ee_informalidad": 1.285
     },
     "08": {
      "desocupacion": 2.4785,
-     "informalidad": 35.121
+     "informalidad": 35.121,
+     "personas": 3849572,
+     "ee_desocupacion": 0.2263,
+     "ee_informalidad": 0.9638
     },
     "09": {
      "desocupacion": 4.3695,
-     "informalidad": 46.2819
+     "informalidad": 46.2819,
+     "personas": 9329899,
+     "ee_desocupacion": 0.3509,
+     "ee_informalidad": 1.0337
     },
     "10": {
      "desocupacion": 2.872,
-     "informalidad": 51.5691
+     "informalidad": 51.5691,
+     "personas": 1896140,
+     "ee_desocupacion": 0.2267,
+     "ee_informalidad": 1.1242
     },
     "11": {
      "desocupacion": 3.4081,
-     "informalidad": 52.8898
+     "informalidad": 52.8898,
+     "personas": 6311590,
+     "ee_desocupacion": 0.3453,
+     "ee_informalidad": 1.3324
     },
     "12": {
      "desocupacion": 0.9491,
-     "informalidad": 78.0753
+     "informalidad": 78.0753,
+     "personas": 3593330,
+     "ee_desocupacion": 0.1599,
+     "ee_informalidad": 0.9462
     },
     "13": {
      "desocupacion": 2.7417,
-     "informalidad": 71.7297
+     "informalidad": 71.7297,
+     "personas": 3208574,
+     "ee_desocupacion": 0.4941,
+     "ee_informalidad": 1.5242
     },
     "14": {
      "desocupacion": 2.4555,
-     "informalidad": 46.7489
+     "informalidad": 46.7489,
+     "personas": 8651233,
+     "ee_desocupacion": 0.2086,
+     "ee_informalidad": 1.2036
     },
     "15": {
      "desocupacion": 3.6444,
-     "informalidad": 56.2685
+     "informalidad": 56.2685,
+     "personas": 17448285,
+     "ee_desocupacion": 0.3018,
+     "ee_informalidad": 0.9867
     },
     "16": {
      "desocupacion": 1.9952,
-     "informalidad": 67.2459
+     "informalidad": 67.2459,
+     "personas": 4942489,
+     "ee_desocupacion": 0.2249,
+     "ee_informalidad": 1.2334
     },
     "17": {
      "desocupacion": 1.8108,
-     "informalidad": 64.9264
+     "informalidad": 64.9264,
+     "personas": 1985017,
+     "ee_desocupacion": 0.2398,
+     "ee_informalidad": 1.1777
     },
     "18": {
      "desocupacion": 2.1495,
-     "informalidad": 58.1974
+     "informalidad": 58.1974,
+     "personas": 1248873,
+     "ee_desocupacion": 0.2421,
+     "ee_informalidad": 1.2284
     },
     "19": {
      "desocupacion": 3.3742,
-     "informalidad": 36.1219
+     "informalidad": 36.1219,
+     "personas": 6017578,
+     "ee_desocupacion": 0.2495,
+     "ee_informalidad": 0.857
     },
     "20": {
      "desocupacion": 1.2209,
-     "informalidad": 80.3135
+     "informalidad": 80.3135,
+     "personas": 4223522,
+     "ee_desocupacion": 0.1902,
+     "ee_informalidad": 0.8808
     },
     "21": {
      "desocupacion": 2.2419,
-     "informalidad": 70.4434
+     "informalidad": 70.4434,
+     "personas": 6650039,
+     "ee_desocupacion": 0.2444,
+     "ee_informalidad": 0.9953
     },
     "22": {
      "desocupacion": 3.2732,
-     "informalidad": 44.0126
+     "informalidad": 44.0126,
+     "personas": 2469111,
+     "ee_desocupacion": 0.2853,
+     "ee_informalidad": 1.1165
     },
     "23": {
      "desocupacion": 2.4018,
-     "informalidad": 45.9693
+     "informalidad": 45.9693,
+     "personas": 1954809,
+     "ee_desocupacion": 0.2575,
+     "ee_informalidad": 1.0692
     },
     "24": {
      "desocupacion": 2.8123,
-     "informalidad": 54.7487
+     "informalidad": 54.7487,
+     "personas": 2853129,
+     "ee_desocupacion": 0.2363,
+     "ee_informalidad": 1.3499
     },
     "25": {
      "desocupacion": 2.2265,
-     "informalidad": 48.3101
+     "informalidad": 48.3101,
+     "personas": 3070061,
+     "ee_desocupacion": 0.2363,
+     "ee_informalidad": 1.1392
     },
     "26": {
      "desocupacion": 2.5887,
-     "informalidad": 43.2784
+     "informalidad": 43.2784,
+     "personas": 3009990,
+     "ee_desocupacion": 0.2704,
+     "ee_informalidad": 1.0382
     },
     "27": {
      "desocupacion": 4.0539,
-     "informalidad": 63.3626
+     "informalidad": 63.3626,
+     "personas": 2482566,
+     "ee_desocupacion": 0.3776,
+     "ee_informalidad": 1.2263
     },
     "28": {
      "desocupacion": 3.1517,
-     "informalidad": 44.8537
+     "informalidad": 44.8537,
+     "personas": 3589309,
+     "ee_desocupacion": 0.2579,
+     "ee_informalidad": 1.1375
     },
     "29": {
      "desocupacion": 3.4059,
-     "informalidad": 70.5098
+     "informalidad": 70.5098,
+     "personas": 1419771,
+     "ee_desocupacion": 0.2815,
+     "ee_informalidad": 0.9494
     },
     "30": {
      "desocupacion": 2.1384,
-     "informalidad": 69.557
+     "informalidad": 69.557,
+     "personas": 8150087,
+     "ee_desocupacion": 0.2564,
+     "ee_informalidad": 1.2176
     },
     "31": {
      "desocupacion": 1.5768,
-     "informalidad": 61.6941
+     "informalidad": 61.6941,
+     "personas": 2362608,
+     "ee_desocupacion": 0.1729,
+     "ee_informalidad": 0.9112
     },
     "32": {
      "desocupacion": 2.9379,
-     "informalidad": 61.0298
+     "informalidad": 61.0298,
+     "personas": 1640096,
+     "ee_desocupacion": 0.3221,
+     "ee_informalidad": 1.1582
     }
    }
   },
@@ -280,134 +478,233 @@
    "subocupacion": 7.973257671039249,
    "participacion": 60.63026755218175,
    "ocupados": 59.167472,
+   "personas": 129406736,
+   "ee_desocupacion": 0.0688,
+   "ee_informalidad": 0.2546,
    "estados": {
     "01": {
      "desocupacion": 3.1774,
-     "informalidad": 41.8891
+     "informalidad": 41.8891,
+     "personas": 1495667,
+     "ee_desocupacion": 0.266,
+     "ee_informalidad": 0.9819
     },
     "02": {
      "desocupacion": 2.4389,
-     "informalidad": 36.7204
+     "informalidad": 36.7204,
+     "personas": 3788603,
+     "ee_desocupacion": 0.2006,
+     "ee_informalidad": 0.8545
     },
     "03": {
      "desocupacion": 3.1862,
-     "informalidad": 37.9332
+     "informalidad": 37.9332,
+     "personas": 868746,
+     "ee_desocupacion": 0.4266,
+     "ee_informalidad": 1.1244
     },
     "04": {
      "desocupacion": 1.8192,
-     "informalidad": 59.9144
+     "informalidad": 59.9144,
+     "personas": 949788,
+     "ee_desocupacion": 0.1712,
+     "ee_informalidad": 0.9238
     },
     "05": {
      "desocupacion": 3.8774,
-     "informalidad": 33.8153
+     "informalidad": 33.8153,
+     "personas": 3297787,
+     "ee_desocupacion": 0.2925,
+     "ee_informalidad": 0.8427
     },
     "06": {
      "desocupacion": 2.5597,
-     "informalidad": 49.3158
+     "informalidad": 49.3158,
+     "personas": 745365,
+     "ee_desocupacion": 0.2799,
+     "ee_informalidad": 1.2137
     },
     "07": {
      "desocupacion": 2.4788,
-     "informalidad": 75.3917
+     "informalidad": 75.3917,
+     "personas": 5714385,
+     "ee_desocupacion": 0.2516,
+     "ee_informalidad": 1.2291
     },
     "08": {
      "desocupacion": 2.815,
-     "informalidad": 36.1105
+     "informalidad": 36.1105,
+     "personas": 3851651,
+     "ee_desocupacion": 0.2641,
+     "ee_informalidad": 0.9059
     },
     "09": {
      "desocupacion": 4.0665,
-     "informalidad": 46.4936
+     "informalidad": 46.4936,
+     "personas": 9301956,
+     "ee_desocupacion": 0.3456,
+     "ee_informalidad": 1.0501
     },
     "10": {
      "desocupacion": 3.0969,
-     "informalidad": 51.5002
+     "informalidad": 51.5002,
+     "personas": 1880488,
+     "ee_desocupacion": 0.2425,
+     "ee_informalidad": 1.2443
     },
     "11": {
      "desocupacion": 3.175,
-     "informalidad": 53.3888
+     "informalidad": 53.3888,
+     "personas": 6299962,
+     "ee_desocupacion": 0.3513,
+     "ee_informalidad": 1.4619
     },
     "12": {
      "desocupacion": 1.1498,
-     "informalidad": 77.3617
+     "informalidad": 77.3617,
+     "personas": 3613686,
+     "ee_desocupacion": 0.1744,
+     "ee_informalidad": 1.0014
     },
     "13": {
      "desocupacion": 2.6103,
-     "informalidad": 73.0747
+     "informalidad": 73.0747,
+     "personas": 3209687,
+     "ee_desocupacion": 0.4278,
+     "ee_informalidad": 1.7583
     },
     "14": {
      "desocupacion": 2.9604,
-     "informalidad": 47.762
+     "informalidad": 47.762,
+     "personas": 8593786,
+     "ee_desocupacion": 0.286,
+     "ee_informalidad": 1.2267
     },
     "15": {
      "desocupacion": 4.0276,
-     "informalidad": 56.5763
+     "informalidad": 56.5763,
+     "personas": 17499927,
+     "ee_desocupacion": 0.3163,
+     "ee_informalidad": 0.9717
     },
     "16": {
      "desocupacion": 1.9652,
-     "informalidad": 67.1297
+     "informalidad": 67.1297,
+     "personas": 5000129,
+     "ee_desocupacion": 0.2297,
+     "ee_informalidad": 1.2382
     },
     "17": {
      "desocupacion": 2.3304,
-     "informalidad": 65.6233
+     "informalidad": 65.6233,
+     "personas": 1977164,
+     "ee_desocupacion": 0.2624,
+     "ee_informalidad": 1.07
     },
     "18": {
      "desocupacion": 2.3066,
-     "informalidad": 59.6905
+     "informalidad": 59.6905,
+     "personas": 1268853,
+     "ee_desocupacion": 0.2264,
+     "ee_informalidad": 1.0994
     },
     "19": {
      "desocupacion": 3.2164,
-     "informalidad": 36.9461
+     "informalidad": 36.9461,
+     "personas": 6116958,
+     "ee_desocupacion": 0.2501,
+     "ee_informalidad": 0.8845
     },
     "20": {
      "desocupacion": 1.935,
-     "informalidad": 81.5303
+     "informalidad": 81.5303,
+     "personas": 4313145,
+     "ee_desocupacion": 0.2811,
+     "ee_informalidad": 0.8453
     },
     "21": {
      "desocupacion": 2.6394,
-     "informalidad": 69.5316
+     "informalidad": 69.5316,
+     "personas": 6620355,
+     "ee_desocupacion": 0.254,
+     "ee_informalidad": 0.9789
     },
     "22": {
      "desocupacion": 2.9151,
-     "informalidad": 44.5956
+     "informalidad": 44.5956,
+     "personas": 2515688,
+     "ee_desocupacion": 0.2425,
+     "ee_informalidad": 1.1099
     },
     "23": {
      "desocupacion": 2.7402,
-     "informalidad": 45.3212
+     "informalidad": 45.3212,
+     "personas": 1913192,
+     "ee_desocupacion": 0.2595,
+     "ee_informalidad": 1.0692
     },
     "24": {
      "desocupacion": 3.0664,
-     "informalidad": 54.2481
+     "informalidad": 54.2481,
+     "personas": 2861049,
+     "ee_desocupacion": 0.2687,
+     "ee_informalidad": 1.1788
     },
     "25": {
      "desocupacion": 3.0103,
-     "informalidad": 47.3176
+     "informalidad": 47.3176,
+     "personas": 3088430,
+     "ee_desocupacion": 0.3254,
+     "ee_informalidad": 1.2242
     },
     "26": {
      "desocupacion": 2.9375,
-     "informalidad": 40.792
+     "informalidad": 40.792,
+     "personas": 2994844,
+     "ee_desocupacion": 0.308,
+     "ee_informalidad": 1.0858
     },
     "27": {
      "desocupacion": 3.9828,
-     "informalidad": 62.2051
+     "informalidad": 62.2051,
+     "personas": 2475236,
+     "ee_desocupacion": 0.397,
+     "ee_informalidad": 1.111
     },
     "28": {
      "desocupacion": 3.3172,
-     "informalidad": 43.0908
+     "informalidad": 43.0908,
+     "personas": 3576222,
+     "ee_desocupacion": 0.2707,
+     "ee_informalidad": 1.0557
     },
     "29": {
      "desocupacion": 3.6841,
-     "informalidad": 70.9382
+     "informalidad": 70.9382,
+     "personas": 1417143,
+     "ee_desocupacion": 0.2981,
+     "ee_informalidad": 0.8771
     },
     "30": {
      "desocupacion": 1.984,
-     "informalidad": 66.5918
+     "informalidad": 66.5918,
+     "personas": 8130239,
+     "ee_desocupacion": 0.2341,
+     "ee_informalidad": 1.3408
     },
     "31": {
      "desocupacion": 2.0937,
-     "informalidad": 60.1375
+     "informalidad": 60.1375,
+     "personas": 2381564,
+     "ee_desocupacion": 0.1935,
+     "ee_informalidad": 0.9609
     },
     "32": {
      "desocupacion": 2.3583,
-     "informalidad": 60.948
+     "informalidad": 60.948,
+     "personas": 1645041,
+     "ee_desocupacion": 0.236,
+     "ee_informalidad": 1.0053
     }
    }
   },
@@ -417,134 +714,233 @@
    "subocupacion": 7.819655485181817,
    "participacion": 60.53463265966476,
    "ocupados": 59.403947,
+   "personas": 129625968,
+   "ee_desocupacion": 0.0658,
+   "ee_informalidad": 0.2667,
    "estados": {
     "01": {
      "desocupacion": 3.5058,
-     "informalidad": 38.7856
+     "informalidad": 38.7856,
+     "personas": 1491953,
+     "ee_desocupacion": 0.2954,
+     "ee_informalidad": 1.0466
     },
     "02": {
      "desocupacion": 2.2454,
-     "informalidad": 38.3782
+     "informalidad": 38.3782,
+     "personas": 3791901,
+     "ee_desocupacion": 0.199,
+     "ee_informalidad": 0.8525
     },
     "03": {
      "desocupacion": 2.2633,
-     "informalidad": 37.3813
+     "informalidad": 37.3813,
+     "personas": 856930,
+     "ee_desocupacion": 0.3021,
+     "ee_informalidad": 1.571
     },
     "04": {
      "desocupacion": 1.7151,
-     "informalidad": 59.3049
+     "informalidad": 59.3049,
+     "personas": 947023,
+     "ee_desocupacion": 0.1738,
+     "ee_informalidad": 1.0278
     },
     "05": {
      "desocupacion": 4.3397,
-     "informalidad": 35.536
+     "informalidad": 35.536,
+     "personas": 3326462,
+     "ee_desocupacion": 0.349,
+     "ee_informalidad": 0.7833
     },
     "06": {
      "desocupacion": 2.3034,
-     "informalidad": 49.1506
+     "informalidad": 49.1506,
+     "personas": 742251,
+     "ee_desocupacion": 0.2875,
+     "ee_informalidad": 1.3314
     },
     "07": {
      "desocupacion": 1.7348,
-     "informalidad": 73.2047
+     "informalidad": 73.2047,
+     "personas": 5760940,
+     "ee_desocupacion": 0.2453,
+     "ee_informalidad": 1.387
     },
     "08": {
      "desocupacion": 1.9298,
-     "informalidad": 34.4046
+     "informalidad": 34.4046,
+     "personas": 3868446,
+     "ee_desocupacion": 0.1836,
+     "ee_informalidad": 1.0012
     },
     "09": {
      "desocupacion": 3.909,
-     "informalidad": 45.7685
+     "informalidad": 45.7685,
+     "personas": 9314678,
+     "ee_desocupacion": 0.3185,
+     "ee_informalidad": 1.0573
     },
     "10": {
      "desocupacion": 2.8204,
-     "informalidad": 50.7795
+     "informalidad": 50.7795,
+     "personas": 1895662,
+     "ee_desocupacion": 0.2536,
+     "ee_informalidad": 1.0959
     },
     "11": {
      "desocupacion": 3.0618,
-     "informalidad": 53.0287
+     "informalidad": 53.0287,
+     "personas": 6306505,
+     "ee_desocupacion": 0.3554,
+     "ee_informalidad": 1.5128
     },
     "12": {
      "desocupacion": 0.7668,
-     "informalidad": 78.2262
+     "informalidad": 78.2262,
+     "personas": 3609154,
+     "ee_desocupacion": 0.1983,
+     "ee_informalidad": 1.4374
     },
     "13": {
      "desocupacion": 1.8216,
-     "informalidad": 71.7992
+     "informalidad": 71.7992,
+     "personas": 3227014,
+     "ee_desocupacion": 0.2607,
+     "ee_informalidad": 1.7415
     },
     "14": {
      "desocupacion": 2.2022,
-     "informalidad": 47.0439
+     "informalidad": 47.0439,
+     "personas": 8670396,
+     "ee_desocupacion": 0.2691,
+     "ee_informalidad": 1.4322
     },
     "15": {
      "desocupacion": 3.5291,
-     "informalidad": 55.0702
+     "informalidad": 55.0702,
+     "personas": 17617089,
+     "ee_desocupacion": 0.2993,
+     "ee_informalidad": 0.9452
     },
     "16": {
      "desocupacion": 2.0919,
-     "informalidad": 66.7718
+     "informalidad": 66.7718,
+     "personas": 4955484,
+     "ee_desocupacion": 0.2907,
+     "ee_informalidad": 1.31
     },
     "17": {
      "desocupacion": 1.8469,
-     "informalidad": 66.286
+     "informalidad": 66.286,
+     "personas": 1975714,
+     "ee_desocupacion": 0.2272,
+     "ee_informalidad": 1.1015
     },
     "18": {
      "desocupacion": 2.0541,
-     "informalidad": 59.628
+     "informalidad": 59.628,
+     "personas": 1275680,
+     "ee_desocupacion": 0.2047,
+     "ee_informalidad": 1.0259
     },
     "19": {
      "desocupacion": 2.6862,
-     "informalidad": 37.0249
+     "informalidad": 37.0249,
+     "personas": 6092924,
+     "ee_desocupacion": 0.2157,
+     "ee_informalidad": 0.9109
     },
     "20": {
      "desocupacion": 1.5407,
-     "informalidad": 81.0555
+     "informalidad": 81.0555,
+     "personas": 4281711,
+     "ee_desocupacion": 0.2368,
+     "ee_informalidad": 0.8504
     },
     "21": {
      "desocupacion": 2.608,
-     "informalidad": 69.9318
+     "informalidad": 69.9318,
+     "personas": 6565074,
+     "ee_desocupacion": 0.2621,
+     "ee_informalidad": 1.0755
     },
     "22": {
      "desocupacion": 2.9074,
-     "informalidad": 46.8136
+     "informalidad": 46.8136,
+     "personas": 2512390,
+     "ee_desocupacion": 0.253,
+     "ee_informalidad": 1.1838
     },
     "23": {
      "desocupacion": 2.6115,
-     "informalidad": 45.3822
+     "informalidad": 45.3822,
+     "personas": 1933662,
+     "ee_desocupacion": 0.2707,
+     "ee_informalidad": 1.1249
     },
     "24": {
      "desocupacion": 3.1109,
-     "informalidad": 52.5949
+     "informalidad": 52.5949,
+     "personas": 2869733,
+     "ee_desocupacion": 0.2501,
+     "ee_informalidad": 1.355
     },
     "25": {
      "desocupacion": 2.2773,
-     "informalidad": 47.6467
+     "informalidad": 47.6467,
+     "personas": 3088878,
+     "ee_desocupacion": 0.2445,
+     "ee_informalidad": 1.3011
     },
     "26": {
      "desocupacion": 2.8216,
-     "informalidad": 41.2001
+     "informalidad": 41.2001,
+     "personas": 3002935,
+     "ee_desocupacion": 0.2782,
+     "ee_informalidad": 1.1145
     },
     "27": {
      "desocupacion": 3.8485,
-     "informalidad": 62.0836
+     "informalidad": 62.0836,
+     "personas": 2500639,
+     "ee_desocupacion": 0.368,
+     "ee_informalidad": 1.1784
     },
     "28": {
      "desocupacion": 3.2594,
-     "informalidad": 42.931
+     "informalidad": 42.931,
+     "personas": 3577892,
+     "ee_desocupacion": 0.2811,
+     "ee_informalidad": 1.0058
     },
     "29": {
      "desocupacion": 3.0042,
-     "informalidad": 71.4385
+     "informalidad": 71.4385,
+     "personas": 1419883,
+     "ee_desocupacion": 0.2327,
+     "ee_informalidad": 0.8368
     },
     "30": {
      "desocupacion": 1.8954,
-     "informalidad": 68.075
+     "informalidad": 68.075,
+     "personas": 8126037,
+     "ee_desocupacion": 0.2526,
+     "ee_informalidad": 1.2693
     },
     "31": {
      "desocupacion": 1.7769,
-     "informalidad": 60.9972
+     "informalidad": 60.9972,
+     "personas": 2376342,
+     "ee_desocupacion": 0.1789,
+     "ee_informalidad": 0.9424
     },
     "32": {
      "desocupacion": 2.8225,
-     "informalidad": 60.0681
+     "informalidad": 60.0681,
+     "personas": 1644586,
+     "ee_desocupacion": 0.2933,
+     "ee_informalidad": 1.2522
     }
    }
   },
@@ -554,134 +950,233 @@
    "subocupacion": 6.755448009464672,
    "participacion": 59.97884534499707,
    "ocupados": 59.120905,
+   "personas": 129713690,
+   "ee_desocupacion": 0.0638,
+   "ee_informalidad": 0.2614,
    "estados": {
     "01": {
      "desocupacion": 3.0004,
-     "informalidad": 38.9456
+     "informalidad": 38.9456,
+     "personas": 1496367,
+     "ee_desocupacion": 0.3142,
+     "ee_informalidad": 0.9537
     },
     "02": {
      "desocupacion": 2.1257,
-     "informalidad": 37.4124
+     "informalidad": 37.4124,
+     "personas": 3790312,
+     "ee_desocupacion": 0.1938,
+     "ee_informalidad": 0.8183
     },
     "03": {
      "desocupacion": 2.2208,
-     "informalidad": 37.6465
+     "informalidad": 37.6465,
+     "personas": 864940,
+     "ee_desocupacion": 0.2469,
+     "ee_informalidad": 1.2675
     },
     "04": {
      "desocupacion": 1.5626,
-     "informalidad": 58.6098
+     "informalidad": 58.6098,
+     "personas": 947086,
+     "ee_desocupacion": 0.1594,
+     "ee_informalidad": 0.9359
     },
     "05": {
      "desocupacion": 4.167,
-     "informalidad": 33.7655
+     "informalidad": 33.7655,
+     "personas": 3333392,
+     "ee_desocupacion": 0.3068,
+     "ee_informalidad": 0.7671
     },
     "06": {
      "desocupacion": 2.1058,
-     "informalidad": 47.7452
+     "informalidad": 47.7452,
+     "personas": 736226,
+     "ee_desocupacion": 0.2524,
+     "ee_informalidad": 1.3694
     },
     "07": {
      "desocupacion": 1.6976,
-     "informalidad": 70.9016
+     "informalidad": 70.9016,
+     "personas": 5748869,
+     "ee_desocupacion": 0.2056,
+     "ee_informalidad": 1.4743
     },
     "08": {
      "desocupacion": 2.2384,
-     "informalidad": 34.5035
+     "informalidad": 34.5035,
+     "personas": 3878898,
+     "ee_desocupacion": 0.2048,
+     "ee_informalidad": 0.8686
     },
     "09": {
      "desocupacion": 3.9708,
-     "informalidad": 46.4946
+     "informalidad": 46.4946,
+     "personas": 9328730,
+     "ee_desocupacion": 0.334,
+     "ee_informalidad": 0.9702
     },
     "10": {
      "desocupacion": 3.0459,
-     "informalidad": 49.7943
+     "informalidad": 49.7943,
+     "personas": 1881492,
+     "ee_desocupacion": 0.2675,
+     "ee_informalidad": 1.0875
     },
     "11": {
      "desocupacion": 3.1376,
-     "informalidad": 54.2892
+     "informalidad": 54.2892,
+     "personas": 6309252,
+     "ee_desocupacion": 0.2933,
+     "ee_informalidad": 1.3077
     },
     "12": {
      "desocupacion": 1.1699,
-     "informalidad": 78.5618
+     "informalidad": 78.5618,
+     "personas": 3612283,
+     "ee_desocupacion": 0.1658,
+     "ee_informalidad": 1.0131
     },
     "13": {
      "desocupacion": 2.163,
-     "informalidad": 70.9035
+     "informalidad": 70.9035,
+     "personas": 3228522,
+     "ee_desocupacion": 0.3361,
+     "ee_informalidad": 1.8416
     },
     "14": {
      "desocupacion": 1.4208,
-     "informalidad": 47.8848
+     "informalidad": 47.8848,
+     "personas": 8685291,
+     "ee_desocupacion": 0.1602,
+     "ee_informalidad": 1.3898
     },
     "15": {
      "desocupacion": 3.6474,
-     "informalidad": 54.338
+     "informalidad": 54.338,
+     "personas": 17630116,
+     "ee_desocupacion": 0.3171,
+     "ee_informalidad": 1.0208
     },
     "16": {
      "desocupacion": 1.7173,
-     "informalidad": 65.4444
+     "informalidad": 65.4444,
+     "personas": 4971085,
+     "ee_desocupacion": 0.2182,
+     "ee_informalidad": 1.4282
     },
     "17": {
      "desocupacion": 1.5702,
-     "informalidad": 65.7326
+     "informalidad": 65.7326,
+     "personas": 1972529,
+     "ee_desocupacion": 0.2191,
+     "ee_informalidad": 1.1388
     },
     "18": {
      "desocupacion": 1.9702,
-     "informalidad": 58.4037
+     "informalidad": 58.4037,
+     "personas": 1262051,
+     "ee_desocupacion": 0.2207,
+     "ee_informalidad": 1.1811
     },
     "19": {
      "desocupacion": 2.9441,
-     "informalidad": 36.0357
+     "informalidad": 36.0357,
+     "personas": 6111879,
+     "ee_desocupacion": 0.2379,
+     "ee_informalidad": 0.9223
     },
     "20": {
      "desocupacion": 1.4219,
-     "informalidad": 81.1221
+     "informalidad": 81.1221,
+     "personas": 4291604,
+     "ee_desocupacion": 0.1811,
+     "ee_informalidad": 0.7535
     },
     "21": {
      "desocupacion": 1.7336,
-     "informalidad": 70.103
+     "informalidad": 70.103,
+     "personas": 6565741,
+     "ee_desocupacion": 0.1925,
+     "ee_informalidad": 0.9724
     },
     "22": {
      "desocupacion": 2.6459,
-     "informalidad": 43.5262
+     "informalidad": 43.5262,
+     "personas": 2521617,
+     "ee_desocupacion": 0.2509,
+     "ee_informalidad": 1.3214
     },
     "23": {
      "desocupacion": 2.1841,
-     "informalidad": 46.0402
+     "informalidad": 46.0402,
+     "personas": 1916929,
+     "ee_desocupacion": 0.2232,
+     "ee_informalidad": 1.1188
     },
     "24": {
      "desocupacion": 2.3052,
-     "informalidad": 51.9498
+     "informalidad": 51.9498,
+     "personas": 2888485,
+     "ee_desocupacion": 0.2392,
+     "ee_informalidad": 1.3364
     },
     "25": {
      "desocupacion": 1.8596,
-     "informalidad": 49.4188
+     "informalidad": 49.4188,
+     "personas": 3088845,
+     "ee_desocupacion": 0.2408,
+     "ee_informalidad": 1.2051
     },
     "26": {
      "desocupacion": 2.6155,
-     "informalidad": 40.3866
+     "informalidad": 40.3866,
+     "personas": 3004700,
+     "ee_desocupacion": 0.2917,
+     "ee_informalidad": 1.141
     },
     "27": {
      "desocupacion": 3.4194,
-     "informalidad": 62.0555
+     "informalidad": 62.0555,
+     "personas": 2506364,
+     "ee_desocupacion": 0.3205,
+     "ee_informalidad": 1.122
     },
     "28": {
      "desocupacion": 3.0852,
-     "informalidad": 42.0324
+     "informalidad": 42.0324,
+     "personas": 3563358,
+     "ee_desocupacion": 0.2649,
+     "ee_informalidad": 0.9331
     },
     "29": {
      "desocupacion": 3.1498,
-     "informalidad": 69.4778
+     "informalidad": 69.4778,
+     "personas": 1436830,
+     "ee_desocupacion": 0.2755,
+     "ee_informalidad": 0.9081
     },
     "30": {
      "desocupacion": 1.6554,
-     "informalidad": 66.5391
+     "informalidad": 66.5391,
+     "personas": 8117691,
+     "ee_desocupacion": 0.2397,
+     "ee_informalidad": 1.1487
     },
     "31": {
      "desocupacion": 1.6349,
-     "informalidad": 59.2782
+     "informalidad": 59.2782,
+     "personas": 2377894,
+     "ee_desocupacion": 0.177,
+     "ee_informalidad": 1.0242
     },
     "32": {
      "desocupacion": 2.7216,
-     "informalidad": 59.8648
+     "informalidad": 59.8648,
+     "personas": 1644312,
+     "ee_desocupacion": 0.2549,
+     "ee_informalidad": 1.2834
     }
    }
   },
@@ -691,134 +1186,233 @@
    "subocupacion": 7.380899281528068,
    "participacion": 60.24748537244085,
    "ocupados": 59.327161,
+   "personas": 129940228,
+   "ee_desocupacion": 0.0624,
+   "ee_informalidad": 0.2729,
    "estados": {
     "01": {
      "desocupacion": 3.3599,
-     "informalidad": 40.3551
+     "informalidad": 40.3551,
+     "personas": 1500835,
+     "ee_desocupacion": 0.2871,
+     "ee_informalidad": 1.0069
     },
     "02": {
      "desocupacion": 2.7377,
-     "informalidad": 36.548
+     "informalidad": 36.548,
+     "personas": 3784589,
+     "ee_desocupacion": 0.2297,
+     "ee_informalidad": 0.8568
     },
     "03": {
      "desocupacion": 2.4134,
-     "informalidad": 36.9245
+     "informalidad": 36.9245,
+     "personas": 876655,
+     "ee_desocupacion": 0.2925,
+     "ee_informalidad": 1.5768
     },
     "04": {
      "desocupacion": 1.9978,
-     "informalidad": 58.0659
+     "informalidad": 58.0659,
+     "personas": 947329,
+     "ee_desocupacion": 0.1874,
+     "ee_informalidad": 1.0517
     },
     "05": {
      "desocupacion": 3.7141,
-     "informalidad": 35.0424
+     "informalidad": 35.0424,
+     "personas": 3344327,
+     "ee_desocupacion": 0.3145,
+     "ee_informalidad": 0.8493
     },
     "06": {
      "desocupacion": 2.1114,
-     "informalidad": 46.3457
+     "informalidad": 46.3457,
+     "personas": 736922,
+     "ee_desocupacion": 0.3243,
+     "ee_informalidad": 1.5799
     },
     "07": {
      "desocupacion": 1.5747,
-     "informalidad": 74.7536
+     "informalidad": 74.7536,
+     "personas": 5790972,
+     "ee_desocupacion": 0.198,
+     "ee_informalidad": 1.1708
     },
     "08": {
      "desocupacion": 2.5347,
-     "informalidad": 35.5757
+     "informalidad": 35.5757,
+     "personas": 3851286,
+     "ee_desocupacion": 0.2604,
+     "ee_informalidad": 0.955
     },
     "09": {
      "desocupacion": 4.0402,
-     "informalidad": 45.3155
+     "informalidad": 45.3155,
+     "personas": 9324702,
+     "ee_desocupacion": 0.35,
+     "ee_informalidad": 1.0193
     },
     "10": {
      "desocupacion": 2.8125,
-     "informalidad": 48.9354
+     "informalidad": 48.9354,
+     "personas": 1891737,
+     "ee_desocupacion": 0.2262,
+     "ee_informalidad": 1.23
     },
     "11": {
      "desocupacion": 2.9186,
-     "informalidad": 53.4974
+     "informalidad": 53.4974,
+     "personas": 6334642,
+     "ee_desocupacion": 0.2543,
+     "ee_informalidad": 1.5695
     },
     "12": {
      "desocupacion": 1.0426,
-     "informalidad": 77.2533
+     "informalidad": 77.2533,
+     "personas": 3605206,
+     "ee_desocupacion": 0.1653,
+     "ee_informalidad": 0.9364
     },
     "13": {
      "desocupacion": 2.4433,
-     "informalidad": 72.8543
+     "informalidad": 72.8543,
+     "personas": 3243264,
+     "ee_desocupacion": 0.3828,
+     "ee_informalidad": 1.5428
     },
     "14": {
      "desocupacion": 2.2027,
-     "informalidad": 48.087
+     "informalidad": 48.087,
+     "personas": 8705996,
+     "ee_desocupacion": 0.2088,
+     "ee_informalidad": 1.3558
     },
     "15": {
      "desocupacion": 3.2837,
-     "informalidad": 53.1626
+     "informalidad": 53.1626,
+     "personas": 17680769,
+     "ee_desocupacion": 0.2735,
+     "ee_informalidad": 1.0826
     },
     "16": {
      "desocupacion": 1.7213,
-     "informalidad": 65.8171
+     "informalidad": 65.8171,
+     "personas": 4947478,
+     "ee_desocupacion": 0.235,
+     "ee_informalidad": 1.3845
     },
     "17": {
      "desocupacion": 1.5768,
-     "informalidad": 66.9937
+     "informalidad": 66.9937,
+     "personas": 1982410,
+     "ee_desocupacion": 0.2021,
+     "ee_informalidad": 1.0059
     },
     "18": {
      "desocupacion": 2.1534,
-     "informalidad": 58.4574
+     "informalidad": 58.4574,
+     "personas": 1252660,
+     "ee_desocupacion": 0.2364,
+     "ee_informalidad": 1.3572
     },
     "19": {
      "desocupacion": 2.5979,
-     "informalidad": 35.3551
+     "informalidad": 35.3551,
+     "personas": 6131075,
+     "ee_desocupacion": 0.235,
+     "ee_informalidad": 0.8544
     },
     "20": {
      "desocupacion": 1.1996,
-     "informalidad": 80.2426
+     "informalidad": 80.2426,
+     "personas": 4294933,
+     "ee_desocupacion": 0.1692,
+     "ee_informalidad": 0.8907
     },
     "21": {
      "desocupacion": 2.3299,
-     "informalidad": 69.652
+     "informalidad": 69.652,
+     "personas": 6584124,
+     "ee_desocupacion": 0.2334,
+     "ee_informalidad": 1.1062
     },
     "22": {
      "desocupacion": 2.7486,
-     "informalidad": 42.5828
+     "informalidad": 42.5828,
+     "personas": 2533117,
+     "ee_desocupacion": 0.247,
+     "ee_informalidad": 1.4209
     },
     "23": {
      "desocupacion": 2.6329,
-     "informalidad": 44.8088
+     "informalidad": 44.8088,
+     "personas": 1904970,
+     "ee_desocupacion": 0.2725,
+     "ee_informalidad": 1.0623
     },
     "24": {
      "desocupacion": 2.6448,
-     "informalidad": 53.611
+     "informalidad": 53.611,
+     "personas": 2880652,
+     "ee_desocupacion": 0.2366,
+     "ee_informalidad": 1.3675
     },
     "25": {
      "desocupacion": 2.4114,
-     "informalidad": 47.7809
+     "informalidad": 47.7809,
+     "personas": 3092064,
+     "ee_desocupacion": 0.3021,
+     "ee_informalidad": 1.28
     },
     "26": {
      "desocupacion": 3.6201,
-     "informalidad": 42.4798
+     "informalidad": 42.4798,
+     "personas": 3049163,
+     "ee_desocupacion": 0.3587,
+     "ee_informalidad": 1.0403
     },
     "27": {
      "desocupacion": 4.018,
-     "informalidad": 63.2655
+     "informalidad": 63.2655,
+     "personas": 2515652,
+     "ee_desocupacion": 0.3749,
+     "ee_informalidad": 1.3234
     },
     "28": {
      "desocupacion": 3.43,
-     "informalidad": 42.1703
+     "informalidad": 42.1703,
+     "personas": 3557753,
+     "ee_desocupacion": 0.2762,
+     "ee_informalidad": 0.8578
     },
     "29": {
      "desocupacion": 2.4488,
-     "informalidad": 69.1135
+     "informalidad": 69.1135,
+     "personas": 1475944,
+     "ee_desocupacion": 0.261,
+     "ee_informalidad": 0.8317
     },
     "30": {
      "desocupacion": 2.0119,
-     "informalidad": 68.2732
+     "informalidad": 68.2732,
+     "personas": 8095113,
+     "ee_desocupacion": 0.2296,
+     "ee_informalidad": 1.284
     },
     "31": {
      "desocupacion": 1.7534,
-     "informalidad": 59.9502
+     "informalidad": 59.9502,
+     "personas": 2362073,
+     "ee_desocupacion": 0.2007,
+     "ee_informalidad": 1.077
     },
     "32": {
      "desocupacion": 2.8723,
-     "informalidad": 60.9719
+     "informalidad": 60.9719,
+     "personas": 1661816,
+     "ee_desocupacion": 0.3334,
+     "ee_informalidad": 1.2464
     }
    }
   },
@@ -828,134 +1422,233 @@
    "subocupacion": 8.037525175652318,
    "participacion": 60.391468020131455,
    "ocupados": 59.528249,
+   "personas": 130154247,
+   "ee_desocupacion": 0.0691,
+   "ee_informalidad": 0.2617,
    "estados": {
     "01": {
      "desocupacion": 4.2346,
-     "informalidad": 40.6875
+     "informalidad": 40.6875,
+     "personas": 1500412,
+     "ee_desocupacion": 0.3303,
+     "ee_informalidad": 1.0061
     },
     "02": {
      "desocupacion": 2.7233,
-     "informalidad": 36.4443
+     "informalidad": 36.4443,
+     "personas": 3786109,
+     "ee_desocupacion": 0.2289,
+     "ee_informalidad": 0.8552
     },
     "03": {
      "desocupacion": 2.5205,
-     "informalidad": 35.5173
+     "informalidad": 35.5173,
+     "personas": 883649,
+     "ee_desocupacion": 0.2889,
+     "ee_informalidad": 1.4361
     },
     "04": {
      "desocupacion": 1.9509,
-     "informalidad": 59.7928
+     "informalidad": 59.7928,
+     "personas": 941096,
+     "ee_desocupacion": 0.1701,
+     "ee_informalidad": 1.0414
     },
     "05": {
      "desocupacion": 4.1488,
-     "informalidad": 34.6273
+     "informalidad": 34.6273,
+     "personas": 3354804,
+     "ee_desocupacion": 0.3175,
+     "ee_informalidad": 0.8281
     },
     "06": {
      "desocupacion": 2.3396,
-     "informalidad": 46.7099
+     "informalidad": 46.7099,
+     "personas": 733701,
+     "ee_desocupacion": 0.2782,
+     "ee_informalidad": 1.5324
     },
     "07": {
      "desocupacion": 1.9699,
-     "informalidad": 76.0808
+     "informalidad": 76.0808,
+     "personas": 5803144,
+     "ee_desocupacion": 0.2208,
+     "ee_informalidad": 1.2859
     },
     "08": {
      "desocupacion": 2.6246,
-     "informalidad": 35.9081
+     "informalidad": 35.9081,
+     "personas": 3870533,
+     "ee_desocupacion": 0.2144,
+     "ee_informalidad": 0.9706
     },
     "09": {
      "desocupacion": 3.9647,
-     "informalidad": 45.2589
+     "informalidad": 45.2589,
+     "personas": 9338373,
+     "ee_desocupacion": 0.3255,
+     "ee_informalidad": 0.9336
     },
     "10": {
      "desocupacion": 3.2947,
-     "informalidad": 49.6502
+     "informalidad": 49.6502,
+     "personas": 1903497,
+     "ee_desocupacion": 0.3367,
+     "ee_informalidad": 1.2557
     },
     "11": {
      "desocupacion": 3.3509,
-     "informalidad": 54.2909
+     "informalidad": 54.2909,
+     "personas": 6330734,
+     "ee_desocupacion": 0.2765,
+     "ee_informalidad": 1.1966
     },
     "12": {
      "desocupacion": 1.3172,
-     "informalidad": 78.3021
+     "informalidad": 78.3021,
+     "personas": 3607623,
+     "ee_desocupacion": 0.2134,
+     "ee_informalidad": 0.898
     },
     "13": {
      "desocupacion": 1.9093,
-     "informalidad": 70.4921
+     "informalidad": 70.4921,
+     "personas": 3240790,
+     "ee_desocupacion": 0.2798,
+     "ee_informalidad": 1.3216
     },
     "14": {
      "desocupacion": 2.6268,
-     "informalidad": 47.5582
+     "informalidad": 47.5582,
+     "personas": 8726308,
+     "ee_desocupacion": 0.2195,
+     "ee_informalidad": 1.306
     },
     "15": {
      "desocupacion": 3.9943,
-     "informalidad": 53.6095
+     "informalidad": 53.6095,
+     "personas": 17727868,
+     "ee_desocupacion": 0.3219,
+     "ee_informalidad": 1.028
     },
     "16": {
      "desocupacion": 2.2302,
-     "informalidad": 66.7024
+     "informalidad": 66.7024,
+     "personas": 4941831,
+     "ee_desocupacion": 0.248,
+     "ee_informalidad": 1.4517
     },
     "17": {
      "desocupacion": 1.9295,
-     "informalidad": 66.2985
+     "informalidad": 66.2985,
+     "personas": 1979715,
+     "ee_desocupacion": 0.2467,
+     "ee_informalidad": 1.165
     },
     "18": {
      "desocupacion": 2.7178,
-     "informalidad": 59.1405
+     "informalidad": 59.1405,
+     "personas": 1248922,
+     "ee_desocupacion": 0.2682,
+     "ee_informalidad": 1.0969
     },
     "19": {
      "desocupacion": 3.5591,
-     "informalidad": 34.8703
+     "informalidad": 34.8703,
+     "personas": 6128074,
+     "ee_desocupacion": 0.2627,
+     "ee_informalidad": 0.9141
     },
     "20": {
      "desocupacion": 1.0452,
-     "informalidad": 81.127
+     "informalidad": 81.127,
+     "personas": 4297758,
+     "ee_desocupacion": 0.1751,
+     "ee_informalidad": 0.9727
     },
     "21": {
      "desocupacion": 2.598,
-     "informalidad": 69.4925
+     "informalidad": 69.4925,
+     "personas": 6603151,
+     "ee_desocupacion": 0.2848,
+     "ee_informalidad": 1.1079
     },
     "22": {
      "desocupacion": 2.3946,
-     "informalidad": 44.1716
+     "informalidad": 44.1716,
+     "personas": 2541803,
+     "ee_desocupacion": 0.2192,
+     "ee_informalidad": 1.4665
     },
     "23": {
      "desocupacion": 2.5897,
-     "informalidad": 43.8424
+     "informalidad": 43.8424,
+     "personas": 1912993,
+     "ee_desocupacion": 0.2609,
+     "ee_informalidad": 1.2046
     },
     "24": {
      "desocupacion": 3.6596,
-     "informalidad": 55.1587
+     "informalidad": 55.1587,
+     "personas": 2880503,
+     "ee_desocupacion": 0.2907,
+     "ee_informalidad": 1.2192
     },
     "25": {
      "desocupacion": 2.7633,
-     "informalidad": 48.1091
+     "informalidad": 48.1091,
+     "personas": 3100860,
+     "ee_desocupacion": 0.3153,
+     "ee_informalidad": 1.4368
     },
     "26": {
      "desocupacion": 3.5719,
-     "informalidad": 40.3889
+     "informalidad": 40.3889,
+     "personas": 3076858,
+     "ee_desocupacion": 0.4162,
+     "ee_informalidad": 1.0436
     },
     "27": {
      "desocupacion": 4.428,
-     "informalidad": 63.8186
+     "informalidad": 63.8186,
+     "personas": 2527412,
+     "ee_desocupacion": 0.3582,
+     "ee_informalidad": 1.4681
     },
     "28": {
      "desocupacion": 3.34,
-     "informalidad": 44.4103
+     "informalidad": 44.4103,
+     "personas": 3574192,
+     "ee_desocupacion": 0.2761,
+     "ee_informalidad": 1.0291
     },
     "29": {
      "desocupacion": 3.6146,
-     "informalidad": 70.0624
+     "informalidad": 70.0624,
+     "personas": 1464291,
+     "ee_desocupacion": 0.2908,
+     "ee_informalidad": 0.8632
     },
     "30": {
      "desocupacion": 2.441,
-     "informalidad": 70.1087
+     "informalidad": 70.1087,
+     "personas": 8094410,
+     "ee_desocupacion": 0.3612,
+     "ee_informalidad": 1.1107
     },
     "31": {
      "desocupacion": 2.0699,
-     "informalidad": 59.2634
+     "informalidad": 59.2634,
+     "personas": 2381597,
+     "ee_desocupacion": 0.2095,
+     "ee_informalidad": 1.0519
     },
     "32": {
      "desocupacion": 2.5526,
-     "informalidad": 61.0816
+     "informalidad": 61.0816,
+     "personas": 1651236,
+     "ee_desocupacion": 0.2841,
+     "ee_informalidad": 1.2792
     }
    }
   },
@@ -965,134 +1658,233 @@
    "subocupacion": 8.219854959221212,
    "participacion": 59.89543805564548,
    "ocupados": 59.487546,
+   "personas": 130294079,
+   "ee_desocupacion": 0.0622,
+   "ee_informalidad": 0.2502,
    "estados": {
     "01": {
      "desocupacion": 2.2646,
-     "informalidad": 41.2713
+     "informalidad": 41.2713,
+     "personas": 1493459,
+     "ee_desocupacion": 0.2279,
+     "ee_informalidad": 0.9874
     },
     "02": {
      "desocupacion": 2.4591,
-     "informalidad": 37.4285
+     "informalidad": 37.4285,
+     "personas": 3779050,
+     "ee_desocupacion": 0.2377,
+     "ee_informalidad": 0.8984
     },
     "03": {
      "desocupacion": 1.8889,
-     "informalidad": 37.1785
+     "informalidad": 37.1785,
+     "personas": 872439,
+     "ee_desocupacion": 0.2557,
+     "ee_informalidad": 1.442
     },
     "04": {
      "desocupacion": 1.8974,
-     "informalidad": 60.0003
+     "informalidad": 60.0003,
+     "personas": 949481,
+     "ee_desocupacion": 0.1718,
+     "ee_informalidad": 0.9888
     },
     "05": {
      "desocupacion": 3.5022,
-     "informalidad": 35.3542
+     "informalidad": 35.3542,
+     "personas": 3457516,
+     "ee_desocupacion": 0.3268,
+     "ee_informalidad": 0.8474
     },
     "06": {
      "desocupacion": 2.2342,
-     "informalidad": 45.8172
+     "informalidad": 45.8172,
+     "personas": 719445,
+     "ee_desocupacion": 0.2901,
+     "ee_informalidad": 1.2722
     },
     "07": {
      "desocupacion": 2.7597,
-     "informalidad": 77.4391
+     "informalidad": 77.4391,
+     "personas": 5914879,
+     "ee_desocupacion": 0.293,
+     "ee_informalidad": 0.8243
     },
     "08": {
      "desocupacion": 2.1213,
-     "informalidad": 35.2215
+     "informalidad": 35.2215,
+     "personas": 3900629,
+     "ee_desocupacion": 0.1928,
+     "ee_informalidad": 0.9831
     },
     "09": {
      "desocupacion": 3.9892,
-     "informalidad": 45.4733
+     "informalidad": 45.4733,
+     "personas": 9352517,
+     "ee_desocupacion": 0.3036,
+     "ee_informalidad": 0.9457
     },
     "10": {
      "desocupacion": 3.0621,
-     "informalidad": 50.7015
+     "informalidad": 50.7015,
+     "personas": 1890563,
+     "ee_desocupacion": 0.312,
+     "ee_informalidad": 1.2295
     },
     "11": {
      "desocupacion": 2.2987,
-     "informalidad": 54.962
+     "informalidad": 54.962,
+     "personas": 6313504,
+     "ee_desocupacion": 0.2184,
+     "ee_informalidad": 1.2222
     },
     "12": {
      "desocupacion": 1.2923,
-     "informalidad": 77.4748
+     "informalidad": 77.4748,
+     "personas": 3603188,
+     "ee_desocupacion": 0.2696,
+     "ee_informalidad": 1.0324
     },
     "13": {
      "desocupacion": 1.8124,
-     "informalidad": 70.6714
+     "informalidad": 70.6714,
+     "personas": 3222994,
+     "ee_desocupacion": 0.2857,
+     "ee_informalidad": 1.5725
     },
     "14": {
      "desocupacion": 2.1289,
-     "informalidad": 46.4777
+     "informalidad": 46.4777,
+     "personas": 8732495,
+     "ee_desocupacion": 0.216,
+     "ee_informalidad": 1.0227
     },
     "15": {
      "desocupacion": 2.9007,
-     "informalidad": 53.7419
+     "informalidad": 53.7419,
+     "personas": 17728216,
+     "ee_desocupacion": 0.2626,
+     "ee_informalidad": 0.9791
     },
     "16": {
      "desocupacion": 1.4583,
-     "informalidad": 67.1239
+     "informalidad": 67.1239,
+     "personas": 4943602,
+     "ee_desocupacion": 0.2477,
+     "ee_informalidad": 1.5576
     },
     "17": {
      "desocupacion": 2.124,
-     "informalidad": 67.747
+     "informalidad": 67.747,
+     "personas": 1964164,
+     "ee_desocupacion": 0.4105,
+     "ee_informalidad": 0.9544
     },
     "18": {
      "desocupacion": 2.0096,
-     "informalidad": 60.1093
+     "informalidad": 60.1093,
+     "personas": 1237293,
+     "ee_desocupacion": 0.2109,
+     "ee_informalidad": 1.039
     },
     "19": {
      "desocupacion": 2.6078,
-     "informalidad": 33.2857
+     "informalidad": 33.2857,
+     "personas": 6130641,
+     "ee_desocupacion": 0.234,
+     "ee_informalidad": 0.9103
     },
     "20": {
      "desocupacion": 1.8734,
-     "informalidad": 77.9796
+     "informalidad": 77.9796,
+     "personas": 4242791,
+     "ee_desocupacion": 0.2969,
+     "ee_informalidad": 1.1342
     },
     "21": {
      "desocupacion": 2.2253,
-     "informalidad": 70.7373
+     "informalidad": 70.7373,
+     "personas": 6586805,
+     "ee_desocupacion": 0.2806,
+     "ee_informalidad": 0.9822
     },
     "22": {
      "desocupacion": 2.0693,
-     "informalidad": 41.1538
+     "informalidad": 41.1538,
+     "personas": 2530655,
+     "ee_desocupacion": 0.2333,
+     "ee_informalidad": 1.3128
     },
     "23": {
      "desocupacion": 2.6682,
-     "informalidad": 44.1895
+     "informalidad": 44.1895,
+     "personas": 1917252,
+     "ee_desocupacion": 0.2741,
+     "ee_informalidad": 1.4826
     },
     "24": {
      "desocupacion": 3.1512,
-     "informalidad": 55.783
+     "informalidad": 55.783,
+     "personas": 2874010,
+     "ee_desocupacion": 0.2762,
+     "ee_informalidad": 1.105
     },
     "25": {
      "desocupacion": 2.1046,
-     "informalidad": 45.9835
+     "informalidad": 45.9835,
+     "personas": 3169760,
+     "ee_desocupacion": 0.257,
+     "ee_informalidad": 1.3482
     },
     "26": {
      "desocupacion": 2.9039,
-     "informalidad": 40.1918
+     "informalidad": 40.1918,
+     "personas": 3039967,
+     "ee_desocupacion": 0.3531,
+     "ee_informalidad": 1.0773
     },
     "27": {
      "desocupacion": 4.1385,
-     "informalidad": 66.5198
+     "informalidad": 66.5198,
+     "personas": 2537961,
+     "ee_desocupacion": 0.337,
+     "ee_informalidad": 1.6435
     },
     "28": {
      "desocupacion": 3.0148,
-     "informalidad": 45.6838
+     "informalidad": 45.6838,
+     "personas": 3575756,
+     "ee_desocupacion": 0.2765,
+     "ee_informalidad": 0.9334
     },
     "29": {
      "desocupacion": 2.5606,
-     "informalidad": 70.3158
+     "informalidad": 70.3158,
+     "personas": 1469900,
+     "ee_desocupacion": 0.2427,
+     "ee_informalidad": 0.9049
     },
     "30": {
      "desocupacion": 2.2954,
-     "informalidad": 70.1307
+     "informalidad": 70.1307,
+     "personas": 8093517,
+     "ee_desocupacion": 0.3139,
+     "ee_informalidad": 1.1764
     },
     "31": {
      "desocupacion": 1.5609,
-     "informalidad": 58.1818
+     "informalidad": 58.1818,
+     "personas": 2375403,
+     "ee_desocupacion": 0.1988,
+     "ee_informalidad": 0.9764
     },
     "32": {
      "desocupacion": 2.6886,
-     "informalidad": 58.8311
+     "informalidad": 58.8311,
+     "personas": 1674227,
+     "ee_desocupacion": 0.3617,
+     "ee_informalidad": 1.4591
     }
    }
   },
@@ -1102,134 +1894,233 @@
    "subocupacion": 6.614364849251984,
    "participacion": 59.154544022095756,
    "ocupados": 59.001009,
+   "personas": 130417144,
+   "ee_desocupacion": 0.0611,
+   "ee_informalidad": 0.2639,
    "estados": {
     "01": {
      "desocupacion": 2.1431,
-     "informalidad": 40.9258
+     "informalidad": 40.9258,
+     "personas": 1501744,
+     "ee_desocupacion": 0.2331,
+     "ee_informalidad": 0.9734
     },
     "02": {
      "desocupacion": 2.1642,
-     "informalidad": 37.2406
+     "informalidad": 37.2406,
+     "personas": 3774269,
+     "ee_desocupacion": 0.2148,
+     "ee_informalidad": 0.9072
     },
     "03": {
      "desocupacion": 2.8283,
-     "informalidad": 37.4672
+     "informalidad": 37.4672,
+     "personas": 869989,
+     "ee_desocupacion": 0.3256,
+     "ee_informalidad": 1.4221
     },
     "04": {
      "desocupacion": 2.0664,
-     "informalidad": 60.2524
+     "informalidad": 60.2524,
+     "personas": 939315,
+     "ee_desocupacion": 0.1703,
+     "ee_informalidad": 0.877
     },
     "05": {
      "desocupacion": 3.5469,
-     "informalidad": 33.0759
+     "informalidad": 33.0759,
+     "personas": 3445576,
+     "ee_desocupacion": 0.3331,
+     "ee_informalidad": 0.9901
     },
     "06": {
      "desocupacion": 2.4336,
-     "informalidad": 47.6108
+     "informalidad": 47.6108,
+     "personas": 721345,
+     "ee_desocupacion": 0.2703,
+     "ee_informalidad": 1.0838
     },
     "07": {
      "desocupacion": 2.4743,
-     "informalidad": 76.0236
+     "informalidad": 76.0236,
+     "personas": 5917164,
+     "ee_desocupacion": 0.2476,
+     "ee_informalidad": 1.1225
     },
     "08": {
      "desocupacion": 2.0453,
-     "informalidad": 33.6463
+     "informalidad": 33.6463,
+     "personas": 3904131,
+     "ee_desocupacion": 0.2242,
+     "ee_informalidad": 0.9115
     },
     "09": {
      "desocupacion": 3.4304,
-     "informalidad": 44.662
+     "informalidad": 44.662,
+     "personas": 9356765,
+     "ee_desocupacion": 0.2926,
+     "ee_informalidad": 0.9794
     },
     "10": {
      "desocupacion": 3.4472,
-     "informalidad": 50.0115
+     "informalidad": 50.0115,
+     "personas": 1917631,
+     "ee_desocupacion": 0.2728,
+     "ee_informalidad": 1.1939
     },
     "11": {
      "desocupacion": 2.5425,
-     "informalidad": 54.7337
+     "informalidad": 54.7337,
+     "personas": 6322118,
+     "ee_desocupacion": 0.2829,
+     "ee_informalidad": 1.3039
     },
     "12": {
      "desocupacion": 0.8829,
-     "informalidad": 76.4788
+     "informalidad": 76.4788,
+     "personas": 3597563,
+     "ee_desocupacion": 0.1361,
+     "ee_informalidad": 1.1961
     },
     "13": {
      "desocupacion": 1.9482,
-     "informalidad": 71.6591
+     "informalidad": 71.6591,
+     "personas": 3237356,
+     "ee_desocupacion": 0.2734,
+     "ee_informalidad": 1.9152
     },
     "14": {
      "desocupacion": 1.6904,
-     "informalidad": 46.9396
+     "informalidad": 46.9396,
+     "personas": 8743203,
+     "ee_desocupacion": 0.2306,
+     "ee_informalidad": 1.1383
     },
     "15": {
      "desocupacion": 2.7359,
-     "informalidad": 54.0975
+     "informalidad": 54.0975,
+     "personas": 17741822,
+     "ee_desocupacion": 0.2502,
+     "ee_informalidad": 1.0202
     },
     "16": {
      "desocupacion": 1.1714,
-     "informalidad": 67.8281
+     "informalidad": 67.8281,
+     "personas": 4957200,
+     "ee_desocupacion": 0.1871,
+     "ee_informalidad": 1.4808
     },
     "17": {
      "desocupacion": 1.0504,
-     "informalidad": 66.1396
+     "informalidad": 66.1396,
+     "personas": 1969732,
+     "ee_desocupacion": 0.1517,
+     "ee_informalidad": 1.415
     },
     "18": {
      "desocupacion": 2.4334,
-     "informalidad": 58.9228
+     "informalidad": 58.9228,
+     "personas": 1252005,
+     "ee_desocupacion": 0.2401,
+     "ee_informalidad": 1.2047
     },
     "19": {
      "desocupacion": 2.7545,
-     "informalidad": 32.5466
+     "informalidad": 32.5466,
+     "personas": 6155818,
+     "ee_desocupacion": 0.2379,
+     "ee_informalidad": 0.9261
     },
     "20": {
      "desocupacion": 1.6322,
-     "informalidad": 76.2729
+     "informalidad": 76.2729,
+     "personas": 4247773,
+     "ee_desocupacion": 0.2376,
+     "ee_informalidad": 1.2395
     },
     "21": {
      "desocupacion": 2.5123,
-     "informalidad": 71.9915
+     "informalidad": 71.9915,
+     "personas": 6575295,
+     "ee_desocupacion": 0.2708,
+     "ee_informalidad": 0.9457
     },
     "22": {
      "desocupacion": 1.9777,
-     "informalidad": 40.1302
+     "informalidad": 40.1302,
+     "personas": 2514702,
+     "ee_desocupacion": 0.2224,
+     "ee_informalidad": 1.1532
     },
     "23": {
      "desocupacion": 2.382,
-     "informalidad": 42.6819
+     "informalidad": 42.6819,
+     "personas": 1904221,
+     "ee_desocupacion": 0.2979,
+     "ee_informalidad": 1.5217
     },
     "24": {
      "desocupacion": 3.1847,
-     "informalidad": 55.176
+     "informalidad": 55.176,
+     "personas": 2880601,
+     "ee_desocupacion": 0.2692,
+     "ee_informalidad": 1.0701
     },
     "25": {
      "desocupacion": 2.7455,
-     "informalidad": 46.5623
+     "informalidad": 46.5623,
+     "personas": 3154500,
+     "ee_desocupacion": 0.3536,
+     "ee_informalidad": 1.2848
     },
     "26": {
      "desocupacion": 2.5652,
-     "informalidad": 40.8434
+     "informalidad": 40.8434,
+     "personas": 3037489,
+     "ee_desocupacion": 0.3393,
+     "ee_informalidad": 1.2579
     },
     "27": {
      "desocupacion": 4.9394,
-     "informalidad": 66.6977
+     "informalidad": 66.6977,
+     "personas": 2547170,
+     "ee_desocupacion": 0.5378,
+     "ee_informalidad": 1.4887
     },
     "28": {
      "desocupacion": 3.3904,
-     "informalidad": 45.5459
+     "informalidad": 45.5459,
+     "personas": 3562828,
+     "ee_desocupacion": 0.346,
+     "ee_informalidad": 0.9721
     },
     "29": {
      "desocupacion": 2.5397,
-     "informalidad": 70.9418
+     "informalidad": 70.9418,
+     "personas": 1491031,
+     "ee_desocupacion": 0.2496,
+     "ee_informalidad": 0.8057
     },
     "30": {
      "desocupacion": 1.9637,
-     "informalidad": 70.1252
+     "informalidad": 70.1252,
+     "personas": 8118547,
+     "ee_desocupacion": 0.3191,
+     "ee_informalidad": 1.2953
     },
     "31": {
      "desocupacion": 1.5278,
-     "informalidad": 57.0221
+     "informalidad": 57.0221,
+     "personas": 2386022,
+     "ee_desocupacion": 0.1688,
+     "ee_informalidad": 0.9753
     },
     "32": {
      "desocupacion": 2.8809,
-     "informalidad": 57.7871
+     "informalidad": 57.7871,
+     "personas": 1672219,
+     "ee_desocupacion": 0.3756,
+     "ee_informalidad": 1.3785
     }
    }
   },
@@ -1239,134 +2130,233 @@
    "subocupacion": 7.215250949012092,
    "participacion": 59.50873262440653,
    "ocupados": 59.44076,
+   "personas": 130575786,
+   "ee_desocupacion": 0.0677,
+   "ee_informalidad": 0.2512,
    "estados": {
     "01": {
      "desocupacion": 3.0195,
-     "informalidad": 41.8783
+     "informalidad": 41.8783,
+     "personas": 1502491,
+     "ee_desocupacion": 0.301,
+     "ee_informalidad": 0.9487
     },
     "02": {
      "desocupacion": 2.314,
-     "informalidad": 38.3883
+     "informalidad": 38.3883,
+     "personas": 3774804,
+     "ee_desocupacion": 0.2062,
+     "ee_informalidad": 0.8828
     },
     "03": {
      "desocupacion": 2.3577,
-     "informalidad": 37.3662
+     "informalidad": 37.3662,
+     "personas": 870838,
+     "ee_desocupacion": 0.3605,
+     "ee_informalidad": 1.2852
     },
     "04": {
      "desocupacion": 2.6121,
-     "informalidad": 59.8126
+     "informalidad": 59.8126,
+     "personas": 939234,
+     "ee_desocupacion": 0.2013,
+     "ee_informalidad": 0.9013
     },
     "05": {
      "desocupacion": 3.7645,
-     "informalidad": 34.207
+     "informalidad": 34.207,
+     "personas": 3451755,
+     "ee_desocupacion": 0.3474,
+     "ee_informalidad": 1.0221
     },
     "06": {
      "desocupacion": 1.7634,
-     "informalidad": 48.2017
+     "informalidad": 48.2017,
+     "personas": 722111,
+     "ee_desocupacion": 0.2188,
+     "ee_informalidad": 0.9359
     },
     "07": {
      "desocupacion": 2.2812,
-     "informalidad": 77.964
+     "informalidad": 77.964,
+     "personas": 5923036,
+     "ee_desocupacion": 0.2544,
+     "ee_informalidad": 0.9372
     },
     "08": {
      "desocupacion": 2.3308,
-     "informalidad": 34.3209
+     "informalidad": 34.3209,
+     "personas": 3929757,
+     "ee_desocupacion": 0.2389,
+     "ee_informalidad": 0.9415
     },
     "09": {
      "desocupacion": 3.9586,
-     "informalidad": 44.1095
+     "informalidad": 44.1095,
+     "personas": 9365788,
+     "ee_desocupacion": 0.3192,
+     "ee_informalidad": 0.9485
     },
     "10": {
      "desocupacion": 2.6602,
-     "informalidad": 51.2
+     "informalidad": 51.2,
+     "personas": 1919182,
+     "ee_desocupacion": 0.2609,
+     "ee_informalidad": 1.2748
     },
     "11": {
      "desocupacion": 2.507,
-     "informalidad": 54.6955
+     "informalidad": 54.6955,
+     "personas": 6313694,
+     "ee_desocupacion": 0.312,
+     "ee_informalidad": 1.2624
     },
     "12": {
      "desocupacion": 0.9675,
-     "informalidad": 76.0457
+     "informalidad": 76.0457,
+     "personas": 3601875,
+     "ee_desocupacion": 0.1647,
+     "ee_informalidad": 1.0533
     },
     "13": {
      "desocupacion": 1.8527,
-     "informalidad": 70.7712
+     "informalidad": 70.7712,
+     "personas": 3239651,
+     "ee_desocupacion": 0.2453,
+     "ee_informalidad": 1.5368
     },
     "14": {
      "desocupacion": 2.7051,
-     "informalidad": 45.2906
+     "informalidad": 45.2906,
+     "personas": 8752003,
+     "ee_desocupacion": 0.2542,
+     "ee_informalidad": 0.9168
     },
     "15": {
      "desocupacion": 2.9197,
-     "informalidad": 55.8562
+     "informalidad": 55.8562,
+     "personas": 17764322,
+     "ee_desocupacion": 0.2578,
+     "ee_informalidad": 1.0044
     },
     "16": {
      "desocupacion": 1.6062,
-     "informalidad": 69.5219
+     "informalidad": 69.5219,
+     "personas": 4955164,
+     "ee_desocupacion": 0.2244,
+     "ee_informalidad": 1.3678
     },
     "17": {
      "desocupacion": 1.6691,
-     "informalidad": 64.9005
+     "informalidad": 64.9005,
+     "personas": 1971262,
+     "ee_desocupacion": 0.2387,
+     "ee_informalidad": 1.0108
     },
     "18": {
      "desocupacion": 2.4973,
-     "informalidad": 59.7584
+     "informalidad": 59.7584,
+     "personas": 1258217,
+     "ee_desocupacion": 0.2239,
+     "ee_informalidad": 1.1997
     },
     "19": {
      "desocupacion": 2.8365,
-     "informalidad": 33.6943
+     "informalidad": 33.6943,
+     "personas": 6161091,
+     "ee_desocupacion": 0.2591,
+     "ee_informalidad": 0.8859
     },
     "20": {
      "desocupacion": 1.0818,
-     "informalidad": 78.534
+     "informalidad": 78.534,
+     "personas": 4241180,
+     "ee_desocupacion": 0.1806,
+     "ee_informalidad": 1.1354
     },
     "21": {
      "desocupacion": 2.9104,
-     "informalidad": 71.0799
+     "informalidad": 71.0799,
+     "personas": 6592099,
+     "ee_desocupacion": 0.5247,
+     "ee_informalidad": 1.2973
     },
     "22": {
      "desocupacion": 2.078,
-     "informalidad": 42.104
+     "informalidad": 42.104,
+     "personas": 2520941,
+     "ee_desocupacion": 0.22,
+     "ee_informalidad": 1.2995
     },
     "23": {
      "desocupacion": 2.7851,
-     "informalidad": 43.9192
+     "informalidad": 43.9192,
+     "personas": 1904784,
+     "ee_desocupacion": 0.3834,
+     "ee_informalidad": 1.1475
     },
     "24": {
      "desocupacion": 3.737,
-     "informalidad": 56.666
+     "informalidad": 56.666,
+     "personas": 2883083,
+     "ee_desocupacion": 0.3077,
+     "ee_informalidad": 1.3508
     },
     "25": {
      "desocupacion": 2.2149,
-     "informalidad": 46.5593
+     "informalidad": 46.5593,
+     "personas": 3163486,
+     "ee_desocupacion": 0.2476,
+     "ee_informalidad": 1.303
     },
     "26": {
      "desocupacion": 2.5115,
-     "informalidad": 43.7054
+     "informalidad": 43.7054,
+     "personas": 3040451,
+     "ee_desocupacion": 0.2984,
+     "ee_informalidad": 1.1183
     },
     "27": {
      "desocupacion": 4.3666,
-     "informalidad": 66.9505
+     "informalidad": 66.9505,
+     "personas": 2549362,
+     "ee_desocupacion": 0.4739,
+     "ee_informalidad": 1.4187
     },
     "28": {
      "desocupacion": 3.6527,
-     "informalidad": 46.4384
+     "informalidad": 46.4384,
+     "personas": 3576044,
+     "ee_desocupacion": 0.3223,
+     "ee_informalidad": 1.0794
     },
     "29": {
      "desocupacion": 2.3328,
-     "informalidad": 72.1772
+     "informalidad": 72.1772,
+     "personas": 1491081,
+     "ee_desocupacion": 0.2282,
+     "ee_informalidad": 0.8247
     },
     "30": {
      "desocupacion": 2.3069,
-     "informalidad": 70.0727
+     "informalidad": 70.0727,
+     "personas": 8126081,
+     "ee_desocupacion": 0.3401,
+     "ee_informalidad": 1.098
     },
     "31": {
      "desocupacion": 1.9429,
-     "informalidad": 58.6446
+     "informalidad": 58.6446,
+     "personas": 2391257,
+     "ee_desocupacion": 0.2118,
+     "ee_informalidad": 0.9218
     },
     "32": {
      "desocupacion": 1.9726,
-     "informalidad": 58.8481
+     "informalidad": 58.8481,
+     "personas": 1679662,
+     "ee_desocupacion": 0.2551,
+     "ee_informalidad": 1.2264
     }
    }
   },
@@ -1376,134 +2366,233 @@
    "subocupacion": 7.237334762849033,
    "participacion": 59.478251108208724,
    "ocupados": 59.533449,
+   "personas": 130760049,
+   "ee_desocupacion": 0.0675,
+   "ee_informalidad": 0.2588,
    "estados": {
     "01": {
      "desocupacion": 3.1663,
-     "informalidad": 42.03
+     "informalidad": 42.03,
+     "personas": 1503564,
+     "ee_desocupacion": 0.2872,
+     "ee_informalidad": 0.9209
     },
     "02": {
      "desocupacion": 2.6921,
-     "informalidad": 38.6647
+     "informalidad": 38.6647,
+     "personas": 3778283,
+     "ee_desocupacion": 0.232,
+     "ee_informalidad": 0.8815
     },
     "03": {
      "desocupacion": 2.6728,
-     "informalidad": 39.1047
+     "informalidad": 39.1047,
+     "personas": 881164,
+     "ee_desocupacion": 0.334,
+     "ee_informalidad": 1.1949
     },
     "04": {
      "desocupacion": 2.9031,
-     "informalidad": 59.5709
+     "informalidad": 59.5709,
+     "personas": 925978,
+     "ee_desocupacion": 0.2208,
+     "ee_informalidad": 0.9322
     },
     "05": {
      "desocupacion": 3.9463,
-     "informalidad": 33.3321
+     "informalidad": 33.3321,
+     "personas": 3452989,
+     "ee_desocupacion": 0.3414,
+     "ee_informalidad": 1.093
     },
     "06": {
      "desocupacion": 2.5056,
-     "informalidad": 48.2252
+     "informalidad": 48.2252,
+     "personas": 728776,
+     "ee_desocupacion": 0.306,
+     "ee_informalidad": 0.8929
     },
     "07": {
      "desocupacion": 2.47,
-     "informalidad": 77.0014
+     "informalidad": 77.0014,
+     "personas": 5975155,
+     "ee_desocupacion": 0.2317,
+     "ee_informalidad": 0.9609
     },
     "08": {
      "desocupacion": 2.3032,
-     "informalidad": 36.498
+     "informalidad": 36.498,
+     "personas": 3976037,
+     "ee_desocupacion": 0.2204,
+     "ee_informalidad": 1.0612
     },
     "09": {
      "desocupacion": 3.88,
-     "informalidad": 46.7991
+     "informalidad": 46.7991,
+     "personas": 9350964,
+     "ee_desocupacion": 0.3357,
+     "ee_informalidad": 0.9161
     },
     "10": {
      "desocupacion": 2.9506,
-     "informalidad": 52.356
+     "informalidad": 52.356,
+     "personas": 1944614,
+     "ee_desocupacion": 0.2804,
+     "ee_informalidad": 1.2813
     },
     "11": {
      "desocupacion": 3.355,
-     "informalidad": 54.095
+     "informalidad": 54.095,
+     "personas": 6345807,
+     "ee_desocupacion": 0.3329,
+     "ee_informalidad": 1.3546
     },
     "12": {
      "desocupacion": 1.1712,
-     "informalidad": 77.1635
+     "informalidad": 77.1635,
+     "personas": 3606579,
+     "ee_desocupacion": 0.2072,
+     "ee_informalidad": 0.9238
     },
     "13": {
      "desocupacion": 2.3127,
-     "informalidad": 71.5875
+     "informalidad": 71.5875,
+     "personas": 3248649,
+     "ee_desocupacion": 0.3152,
+     "ee_informalidad": 1.5037
     },
     "14": {
      "desocupacion": 2.4983,
-     "informalidad": 46.979
+     "informalidad": 46.979,
+     "personas": 8739649,
+     "ee_desocupacion": 0.3441,
+     "ee_informalidad": 1.1999
     },
     "15": {
      "desocupacion": 3.6786,
-     "informalidad": 57.1912
+     "informalidad": 57.1912,
+     "personas": 17788768,
+     "ee_desocupacion": 0.282,
+     "ee_informalidad": 1.0942
     },
     "16": {
      "desocupacion": 1.9255,
-     "informalidad": 68.0943
+     "informalidad": 68.0943,
+     "personas": 4950874,
+     "ee_desocupacion": 0.2659,
+     "ee_informalidad": 1.3492
     },
     "17": {
      "desocupacion": 1.6445,
-     "informalidad": 64.6645
+     "informalidad": 64.6645,
+     "personas": 1984308,
+     "ee_desocupacion": 0.1827,
+     "ee_informalidad": 0.9416
     },
     "18": {
      "desocupacion": 2.4943,
-     "informalidad": 57.0118
+     "informalidad": 57.0118,
+     "personas": 1245276,
+     "ee_desocupacion": 0.2423,
+     "ee_informalidad": 1.4857
     },
     "19": {
      "desocupacion": 3.2394,
-     "informalidad": 34.1649
+     "informalidad": 34.1649,
+     "personas": 6152311,
+     "ee_desocupacion": 0.2583,
+     "ee_informalidad": 0.8774
     },
     "20": {
      "desocupacion": 1.6589,
-     "informalidad": 80.0554
+     "informalidad": 80.0554,
+     "personas": 4232451,
+     "ee_desocupacion": 0.2096,
+     "ee_informalidad": 0.9484
     },
     "21": {
      "desocupacion": 2.4723,
-     "informalidad": 70.1682
+     "informalidad": 70.1682,
+     "personas": 6629599,
+     "ee_desocupacion": 0.2658,
+     "ee_informalidad": 0.9282
     },
     "22": {
      "desocupacion": 2.1955,
-     "informalidad": 41.2687
+     "informalidad": 41.2687,
+     "personas": 2528745,
+     "ee_desocupacion": 0.2504,
+     "ee_informalidad": 1.2741
     },
     "23": {
      "desocupacion": 3.1441,
-     "informalidad": 43.5054
+     "informalidad": 43.5054,
+     "personas": 1905221,
+     "ee_desocupacion": 0.2745,
+     "ee_informalidad": 0.9553
     },
     "24": {
      "desocupacion": 3.1048,
-     "informalidad": 56.9163
+     "informalidad": 56.9163,
+     "personas": 2885526,
+     "ee_desocupacion": 0.2506,
+     "ee_informalidad": 1.262
     },
     "25": {
      "desocupacion": 2.5975,
-     "informalidad": 47.4281
+     "informalidad": 47.4281,
+     "personas": 3144666,
+     "ee_desocupacion": 0.2939,
+     "ee_informalidad": 1.1762
     },
     "26": {
      "desocupacion": 3.4948,
-     "informalidad": 43.4772
+     "informalidad": 43.4772,
+     "personas": 3042242,
+     "ee_desocupacion": 0.3609,
+     "ee_informalidad": 1.1283
     },
     "27": {
      "desocupacion": 4.831,
-     "informalidad": 67.188
+     "informalidad": 67.188,
+     "personas": 2554147,
+     "ee_desocupacion": 0.4124,
+     "ee_informalidad": 1.212
     },
     "28": {
      "desocupacion": 3.2275,
-     "informalidad": 44.8928
+     "informalidad": 44.8928,
+     "personas": 3569939,
+     "ee_desocupacion": 0.2926,
+     "ee_informalidad": 0.9958
     },
     "29": {
      "desocupacion": 2.8661,
-     "informalidad": 72.0828
+     "informalidad": 72.0828,
+     "personas": 1476723,
+     "ee_desocupacion": 0.261,
+     "ee_informalidad": 0.8108
     },
     "30": {
      "desocupacion": 2.2104,
-     "informalidad": 69.4844
+     "informalidad": 69.4844,
+     "personas": 8113343,
+     "ee_desocupacion": 0.2922,
+     "ee_informalidad": 1.2421
     },
     "31": {
      "desocupacion": 1.5426,
-     "informalidad": 58.7894
+     "informalidad": 58.7894,
+     "personas": 2402017,
+     "ee_desocupacion": 0.1913,
+     "ee_informalidad": 0.967
     },
     "32": {
      "desocupacion": 2.8932,
-     "informalidad": 59.8752
+     "informalidad": 59.8752,
+     "personas": 1695685,
+     "ee_desocupacion": 0.3264,
+     "ee_informalidad": 1.2152
     }
    }
   },
@@ -1513,134 +2602,233 @@
    "subocupacion": 6.932971133940814,
    "participacion": 59.283391701564284,
    "ocupados": 59.785854,
+   "personas": 131001723,
+   "ee_desocupacion": 0.0607,
+   "ee_informalidad": 0.2541,
    "estados": {
     "01": {
      "desocupacion": 2.7355,
-     "informalidad": 42.6284
+     "informalidad": 42.6284,
+     "personas": 1519678,
+     "ee_desocupacion": 0.2847,
+     "ee_informalidad": 0.9738
     },
     "02": {
      "desocupacion": 2.726,
-     "informalidad": 37.6083
+     "informalidad": 37.6083,
+     "personas": 3790412,
+     "ee_desocupacion": 0.2529,
+     "ee_informalidad": 0.8602
     },
     "03": {
      "desocupacion": 2.3206,
-     "informalidad": 38.5789
+     "informalidad": 38.5789,
+     "personas": 906940,
+     "ee_desocupacion": 0.3866,
+     "ee_informalidad": 1.0495
     },
     "04": {
      "desocupacion": 2.9099,
-     "informalidad": 61.1047
+     "informalidad": 61.1047,
+     "personas": 918817,
+     "ee_desocupacion": 0.2011,
+     "ee_informalidad": 1.0914
     },
     "05": {
      "desocupacion": 3.1185,
-     "informalidad": 33.3322
+     "informalidad": 33.3322,
+     "personas": 3582441,
+     "ee_desocupacion": 0.2753,
+     "ee_informalidad": 0.9242
     },
     "06": {
      "desocupacion": 1.4995,
-     "informalidad": 48.6099
+     "informalidad": 48.6099,
+     "personas": 745394,
+     "ee_desocupacion": 0.1752,
+     "ee_informalidad": 0.9412
     },
     "07": {
      "desocupacion": 2.6268,
-     "informalidad": 74.8957
+     "informalidad": 74.8957,
+     "personas": 5900473,
+     "ee_desocupacion": 0.2787,
+     "ee_informalidad": 0.9342
     },
     "08": {
      "desocupacion": 2.2422,
-     "informalidad": 36.1871
+     "informalidad": 36.1871,
+     "personas": 3991333,
+     "ee_desocupacion": 0.2017,
+     "ee_informalidad": 0.862
     },
     "09": {
      "desocupacion": 3.3177,
-     "informalidad": 45.7116
+     "informalidad": 45.7116,
+     "personas": 9319955,
+     "ee_desocupacion": 0.2787,
+     "ee_informalidad": 0.9259
     },
     "10": {
      "desocupacion": 2.3186,
-     "informalidad": 54.3875
+     "informalidad": 54.3875,
+     "personas": 1954301,
+     "ee_desocupacion": 0.2349,
+     "ee_informalidad": 1.3974
     },
     "11": {
      "desocupacion": 2.9695,
-     "informalidad": 53.823
+     "informalidad": 53.823,
+     "personas": 6376710,
+     "ee_desocupacion": 0.3253,
+     "ee_informalidad": 1.4775
     },
     "12": {
      "desocupacion": 1.3619,
-     "informalidad": 75.7298
+     "informalidad": 75.7298,
+     "personas": 3578620,
+     "ee_desocupacion": 0.2386,
+     "ee_informalidad": 0.9824
     },
     "13": {
      "desocupacion": 2.2365,
-     "informalidad": 71.2548
+     "informalidad": 71.2548,
+     "personas": 3228160,
+     "ee_desocupacion": 0.3255,
+     "ee_informalidad": 1.8052
     },
     "14": {
      "desocupacion": 3.0645,
-     "informalidad": 48.9578
+     "informalidad": 48.9578,
+     "personas": 8761130,
+     "ee_desocupacion": 0.2681,
+     "ee_informalidad": 0.958
     },
     "15": {
      "desocupacion": 2.6914,
-     "informalidad": 54.5449
+     "informalidad": 54.5449,
+     "personas": 17789139,
+     "ee_desocupacion": 0.2534,
+     "ee_informalidad": 1.0465
     },
     "16": {
      "desocupacion": 1.4139,
-     "informalidad": 68.5196
+     "informalidad": 68.5196,
+     "personas": 4940153,
+     "ee_desocupacion": 0.2421,
+     "ee_informalidad": 1.2755
     },
     "17": {
      "desocupacion": 2.1504,
-     "informalidad": 64.7122
+     "informalidad": 64.7122,
+     "personas": 1984462,
+     "ee_desocupacion": 0.4254,
+     "ee_informalidad": 1.0863
     },
     "18": {
      "desocupacion": 1.8881,
-     "informalidad": 56.1789
+     "informalidad": 56.1789,
+     "personas": 1257616,
+     "ee_desocupacion": 0.2039,
+     "ee_informalidad": 1.4712
     },
     "19": {
      "desocupacion": 2.7811,
-     "informalidad": 35.3972
+     "informalidad": 35.3972,
+     "personas": 6310265,
+     "ee_desocupacion": 0.214,
+     "ee_informalidad": 0.8257
     },
     "20": {
      "desocupacion": 1.3232,
-     "informalidad": 80.0562
+     "informalidad": 80.0562,
+     "personas": 4190375,
+     "ee_desocupacion": 0.1842,
+     "ee_informalidad": 0.9887
     },
     "21": {
      "desocupacion": 1.9282,
-     "informalidad": 72.1115
+     "informalidad": 72.1115,
+     "personas": 6624540,
+     "ee_desocupacion": 0.2229,
+     "ee_informalidad": 1.0477
     },
     "22": {
      "desocupacion": 2.4227,
-     "informalidad": 40.7001
+     "informalidad": 40.7001,
+     "personas": 2498744,
+     "ee_desocupacion": 0.3586,
+     "ee_informalidad": 1.3084
     },
     "23": {
      "desocupacion": 2.9794,
-     "informalidad": 44.7424
+     "informalidad": 44.7424,
+     "personas": 1920249,
+     "ee_desocupacion": 0.2937,
+     "ee_informalidad": 1.155
     },
     "24": {
      "desocupacion": 2.6761,
-     "informalidad": 56.388
+     "informalidad": 56.388,
+     "personas": 2924773,
+     "ee_desocupacion": 0.2183,
+     "ee_informalidad": 1.3684
     },
     "25": {
      "desocupacion": 2.4707,
-     "informalidad": 47.5932
+     "informalidad": 47.5932,
+     "personas": 3135869,
+     "ee_desocupacion": 0.2646,
+     "ee_informalidad": 1.2228
     },
     "26": {
      "desocupacion": 3.5362,
-     "informalidad": 45.5814
+     "informalidad": 45.5814,
+     "personas": 3032476,
+     "ee_desocupacion": 0.3678,
+     "ee_informalidad": 1.2784
     },
     "27": {
      "desocupacion": 4.2045,
-     "informalidad": 67.0319
+     "informalidad": 67.0319,
+     "personas": 2567516,
+     "ee_desocupacion": 0.3805,
+     "ee_informalidad": 1.0725
     },
     "28": {
      "desocupacion": 2.6391,
-     "informalidad": 45.8611
+     "informalidad": 45.8611,
+     "personas": 3597414,
+     "ee_desocupacion": 0.2711,
+     "ee_informalidad": 1.0369
     },
     "29": {
      "desocupacion": 2.8071,
-     "informalidad": 70.3155
+     "informalidad": 70.3155,
+     "personas": 1449354,
+     "ee_desocupacion": 0.2419,
+     "ee_informalidad": 1.1177
     },
     "30": {
      "desocupacion": 1.9467,
-     "informalidad": 68.983
+     "informalidad": 68.983,
+     "personas": 8068202,
+     "ee_desocupacion": 0.2943,
+     "ee_informalidad": 1.1233
     },
     "31": {
      "desocupacion": 1.4721,
-     "informalidad": 59.9017
+     "informalidad": 59.9017,
+     "personas": 2432221,
+     "ee_desocupacion": 0.1705,
+     "ee_informalidad": 0.9049
     },
     "32": {
      "desocupacion": 1.9908,
-     "informalidad": 60.646
+     "informalidad": 60.646,
+     "personas": 1703991,
+     "ee_desocupacion": 0.2412,
+     "ee_informalidad": 1.1594
     }
    }
   },
@@ -1650,134 +2838,233 @@
    "subocupacion": 6.623336388332612,
    "participacion": 58.720855034762884,
    "ocupados": 59.55266,
+   "personas": 131150866,
+   "ee_desocupacion": 0.0636,
+   "ee_informalidad": 0.2488,
    "estados": {
     "01": {
      "desocupacion": 2.1639,
-     "informalidad": 44.3669
+     "informalidad": 44.3669,
+     "personas": 1531396,
+     "ee_desocupacion": 0.2432,
+     "ee_informalidad": 1.0136
     },
     "02": {
      "desocupacion": 2.3812,
-     "informalidad": 37.6106
+     "informalidad": 37.6106,
+     "personas": 3830329,
+     "ee_desocupacion": 0.1977,
+     "ee_informalidad": 1.0099
     },
     "03": {
      "desocupacion": 2.0859,
-     "informalidad": 38.8552
+     "informalidad": 38.8552,
+     "personas": 928591,
+     "ee_desocupacion": 0.2886,
+     "ee_informalidad": 0.9955
     },
     "04": {
      "desocupacion": 2.7887,
-     "informalidad": 60.2643
+     "informalidad": 60.2643,
+     "personas": 935371,
+     "ee_desocupacion": 0.22,
+     "ee_informalidad": 1.0633
     },
     "05": {
      "desocupacion": 3.3925,
-     "informalidad": 34.2438
+     "informalidad": 34.2438,
+     "personas": 3590747,
+     "ee_desocupacion": 0.2789,
+     "ee_informalidad": 0.887
     },
     "06": {
      "desocupacion": 1.6769,
-     "informalidad": 47.4001
+     "informalidad": 47.4001,
+     "personas": 762355,
+     "ee_desocupacion": 0.2285,
+     "ee_informalidad": 1.1645
     },
     "07": {
      "desocupacion": 2.4465,
-     "informalidad": 75.3194
+     "informalidad": 75.3194,
+     "personas": 5891372,
+     "ee_desocupacion": 0.2777,
+     "ee_informalidad": 0.9395
     },
     "08": {
      "desocupacion": 2.1505,
-     "informalidad": 34.8519
+     "informalidad": 34.8519,
+     "personas": 4015493,
+     "ee_desocupacion": 0.2077,
+     "ee_informalidad": 0.8912
     },
     "09": {
      "desocupacion": 3.975,
-     "informalidad": 44.186
+     "informalidad": 44.186,
+     "personas": 9336468,
+     "ee_desocupacion": 0.3126,
+     "ee_informalidad": 0.8968
     },
     "10": {
      "desocupacion": 3.1893,
-     "informalidad": 55.2403
+     "informalidad": 55.2403,
+     "personas": 1968132,
+     "ee_desocupacion": 0.2729,
+     "ee_informalidad": 1.2474
     },
     "11": {
      "desocupacion": 3.1469,
-     "informalidad": 54.7864
+     "informalidad": 54.7864,
+     "personas": 6402249,
+     "ee_desocupacion": 0.3635,
+     "ee_informalidad": 1.3763
     },
     "12": {
      "desocupacion": 1.3996,
-     "informalidad": 76.375
+     "informalidad": 76.375,
+     "personas": 3569633,
+     "ee_desocupacion": 0.2046,
+     "ee_informalidad": 1.184
     },
     "13": {
      "desocupacion": 1.5075,
-     "informalidad": 71.2264
+     "informalidad": 71.2264,
+     "personas": 3215821,
+     "ee_desocupacion": 0.3067,
+     "ee_informalidad": 1.4032
     },
     "14": {
      "desocupacion": 1.6023,
-     "informalidad": 48.6122
+     "informalidad": 48.6122,
+     "personas": 8750952,
+     "ee_desocupacion": 0.222,
+     "ee_informalidad": 1.0915
     },
     "15": {
      "desocupacion": 3.1018,
-     "informalidad": 55.3921
+     "informalidad": 55.3921,
+     "personas": 17753727,
+     "ee_desocupacion": 0.275,
+     "ee_informalidad": 0.9687
     },
     "16": {
      "desocupacion": 1.7656,
-     "informalidad": 67.9937
+     "informalidad": 67.9937,
+     "personas": 4945881,
+     "ee_desocupacion": 0.2571,
+     "ee_informalidad": 1.4129
     },
     "17": {
      "desocupacion": 1.9222,
-     "informalidad": 63.6039
+     "informalidad": 63.6039,
+     "personas": 1988503,
+     "ee_desocupacion": 0.296,
+     "ee_informalidad": 0.9729
     },
     "18": {
      "desocupacion": 2.0418,
-     "informalidad": 57.8333
+     "informalidad": 57.8333,
+     "personas": 1279298,
+     "ee_desocupacion": 0.2422,
+     "ee_informalidad": 1.3935
     },
     "19": {
      "desocupacion": 2.8172,
-     "informalidad": 34.8563
+     "informalidad": 34.8563,
+     "personas": 6234433,
+     "ee_desocupacion": 0.2372,
+     "ee_informalidad": 0.8974
     },
     "20": {
      "desocupacion": 1.1563,
-     "informalidad": 79.9254
+     "informalidad": 79.9254,
+     "personas": 4178688,
+     "ee_desocupacion": 0.1584,
+     "ee_informalidad": 0.831
     },
     "21": {
      "desocupacion": 1.8031,
-     "informalidad": 70.8891
+     "informalidad": 70.8891,
+     "personas": 6638706,
+     "ee_desocupacion": 0.1727,
+     "ee_informalidad": 1.0382
     },
     "22": {
      "desocupacion": 2.1625,
-     "informalidad": 39.004
+     "informalidad": 39.004,
+     "personas": 2535155,
+     "ee_desocupacion": 0.2916,
+     "ee_informalidad": 1.0839
     },
     "23": {
      "desocupacion": 2.6302,
-     "informalidad": 42.4011
+     "informalidad": 42.4011,
+     "personas": 1975372,
+     "ee_desocupacion": 0.3191,
+     "ee_informalidad": 1.446
     },
     "24": {
      "desocupacion": 3.0231,
-     "informalidad": 55.6886
+     "informalidad": 55.6886,
+     "personas": 2951151,
+     "ee_desocupacion": 0.2817,
+     "ee_informalidad": 1.4127
     },
     "25": {
      "desocupacion": 2.5897,
-     "informalidad": 48.7341
+     "informalidad": 48.7341,
+     "personas": 3085699,
+     "ee_desocupacion": 0.2934,
+     "ee_informalidad": 1.0238
     },
     "26": {
      "desocupacion": 3.0185,
-     "informalidad": 42.7217
+     "informalidad": 42.7217,
+     "personas": 3035624,
+     "ee_desocupacion": 0.3496,
+     "ee_informalidad": 1.2771
     },
     "27": {
      "desocupacion": 3.5284,
-     "informalidad": 66.1561
+     "informalidad": 66.1561,
+     "personas": 2578825,
+     "ee_desocupacion": 0.3406,
+     "ee_informalidad": 1.1939
     },
     "28": {
      "desocupacion": 2.6748,
-     "informalidad": 44.2911
+     "informalidad": 44.2911,
+     "personas": 3602540,
+     "ee_desocupacion": 0.2654,
+     "ee_informalidad": 1.0614
     },
     "29": {
      "desocupacion": 2.5267,
-     "informalidad": 71.1642
+     "informalidad": 71.1642,
+     "personas": 1426175,
+     "ee_desocupacion": 0.2443,
+     "ee_informalidad": 1.0035
     },
     "30": {
      "desocupacion": 2.3279,
-     "informalidad": 68.868
+     "informalidad": 68.868,
+     "personas": 8066173,
+     "ee_desocupacion": 0.3312,
+     "ee_informalidad": 1.1898
     },
     "31": {
      "desocupacion": 1.5474,
-     "informalidad": 59.3205
+     "informalidad": 59.3205,
+     "personas": 2456821,
+     "ee_desocupacion": 0.175,
+     "ee_informalidad": 0.9015
     },
     "32": {
      "desocupacion": 2.962,
-     "informalidad": 60.8142
+     "informalidad": 60.8142,
+     "personas": 1689186,
+     "ee_desocupacion": 0.3952,
+     "ee_informalidad": 1.1629
     }
    }
   },
@@ -1787,134 +3074,233 @@
    "subocupacion": 6.854902658879915,
    "participacion": 59.131091501998824,
    "ocupados": 60.040094,
+   "personas": 131231919,
+   "ee_desocupacion": 0.0628,
+   "ee_informalidad": 0.2565,
    "estados": {
     "01": {
      "desocupacion": 2.6226,
-     "informalidad": 42.5366
+     "informalidad": 42.5366,
+     "personas": 1558219,
+     "ee_desocupacion": 0.2556,
+     "ee_informalidad": 1.0835
     },
     "02": {
      "desocupacion": 2.9026,
-     "informalidad": 36.1877
+     "informalidad": 36.1877,
+     "personas": 3862801,
+     "ee_desocupacion": 0.2652,
+     "ee_informalidad": 0.891
     },
     "03": {
      "desocupacion": 2.2702,
-     "informalidad": 39.6138
+     "informalidad": 39.6138,
+     "personas": 960359,
+     "ee_desocupacion": 0.249,
+     "ee_informalidad": 0.9855
     },
     "04": {
      "desocupacion": 2.7405,
-     "informalidad": 61.359
+     "informalidad": 61.359,
+     "personas": 952094,
+     "ee_desocupacion": 0.2012,
+     "ee_informalidad": 1.0663
     },
     "05": {
      "desocupacion": 3.7447,
-     "informalidad": 35.5383
+     "informalidad": 35.5383,
+     "personas": 3510963,
+     "ee_desocupacion": 0.3303,
+     "ee_informalidad": 0.8656
     },
     "06": {
      "desocupacion": 1.5814,
-     "informalidad": 46.2437
+     "informalidad": 46.2437,
+     "personas": 771093,
+     "ee_desocupacion": 0.218,
+     "ee_informalidad": 1.1236
     },
     "07": {
      "desocupacion": 2.2012,
-     "informalidad": 76.881
+     "informalidad": 76.881,
+     "personas": 5885528,
+     "ee_desocupacion": 0.2165,
+     "ee_informalidad": 0.9963
     },
     "08": {
      "desocupacion": 2.6758,
-     "informalidad": 35.0907
+     "informalidad": 35.0907,
+     "personas": 3985958,
+     "ee_desocupacion": 0.2576,
+     "ee_informalidad": 0.8448
     },
     "09": {
      "desocupacion": 4.1821,
-     "informalidad": 45.2977
+     "informalidad": 45.2977,
+     "personas": 9296753,
+     "ee_desocupacion": 0.3189,
+     "ee_informalidad": 0.9399
     },
     "10": {
      "desocupacion": 2.9127,
-     "informalidad": 55.5154
+     "informalidad": 55.5154,
+     "personas": 1959669,
+     "ee_desocupacion": 0.2591,
+     "ee_informalidad": 1.2126
     },
     "11": {
      "desocupacion": 3.2057,
-     "informalidad": 54.7727
+     "informalidad": 54.7727,
+     "personas": 6432483,
+     "ee_desocupacion": 0.3681,
+     "ee_informalidad": 1.2173
     },
     "12": {
      "desocupacion": 1.136,
-     "informalidad": 77.6042
+     "informalidad": 77.6042,
+     "personas": 3538257,
+     "ee_desocupacion": 0.1725,
+     "ee_informalidad": 1.0097
     },
     "13": {
      "desocupacion": 2.2022,
-     "informalidad": 71.9538
+     "informalidad": 71.9538,
+     "personas": 3229482,
+     "ee_desocupacion": 0.3727,
+     "ee_informalidad": 1.6683
     },
     "14": {
      "desocupacion": 2.4292,
-     "informalidad": 46.5387
+     "informalidad": 46.5387,
+     "personas": 8703341,
+     "ee_desocupacion": 0.244,
+     "ee_informalidad": 1.1808
     },
     "15": {
      "desocupacion": 3.0657,
-     "informalidad": 55.2652
+     "informalidad": 55.2652,
+     "personas": 17729333,
+     "ee_desocupacion": 0.2637,
+     "ee_informalidad": 0.9876
     },
     "16": {
      "desocupacion": 1.775,
-     "informalidad": 71.3274
+     "informalidad": 71.3274,
+     "personas": 4915546,
+     "ee_desocupacion": 0.3268,
+     "ee_informalidad": 1.4298
     },
     "17": {
      "desocupacion": 1.6754,
-     "informalidad": 67.2283
+     "informalidad": 67.2283,
+     "personas": 1994177,
+     "ee_desocupacion": 0.1961,
+     "ee_informalidad": 1.0134
     },
     "18": {
      "desocupacion": 2.4129,
-     "informalidad": 58.8991
+     "informalidad": 58.8991,
+     "personas": 1301047,
+     "ee_desocupacion": 0.2484,
+     "ee_informalidad": 1.2063
     },
     "19": {
      "desocupacion": 2.5374,
-     "informalidad": 34.825
+     "informalidad": 34.825,
+     "personas": 6282446,
+     "ee_desocupacion": 0.2229,
+     "ee_informalidad": 0.8199
     },
     "20": {
      "desocupacion": 0.7958,
-     "informalidad": 80.1372
+     "informalidad": 80.1372,
+     "personas": 4168743,
+     "ee_desocupacion": 0.142,
+     "ee_informalidad": 0.8108
     },
     "21": {
      "desocupacion": 1.8008,
-     "informalidad": 70.2536
+     "informalidad": 70.2536,
+     "personas": 6703850,
+     "ee_desocupacion": 0.2034,
+     "ee_informalidad": 1.9867
     },
     "22": {
      "desocupacion": 2.2958,
-     "informalidad": 39.18
+     "informalidad": 39.18,
+     "personas": 2567272,
+     "ee_desocupacion": 0.3214,
+     "ee_informalidad": 1.1512
     },
     "23": {
      "desocupacion": 2.4194,
-     "informalidad": 44.9711
+     "informalidad": 44.9711,
+     "personas": 2025213,
+     "ee_desocupacion": 0.2698,
+     "ee_informalidad": 1.1919
     },
     "24": {
      "desocupacion": 3.1639,
-     "informalidad": 54.8859
+     "informalidad": 54.8859,
+     "personas": 2936529,
+     "ee_desocupacion": 0.3171,
+     "ee_informalidad": 1.2497
     },
     "25": {
      "desocupacion": 3.0635,
-     "informalidad": 49.0073
+     "informalidad": 49.0073,
+     "personas": 3105420,
+     "ee_desocupacion": 0.3034,
+     "ee_informalidad": 1.0576
     },
     "26": {
      "desocupacion": 2.763,
-     "informalidad": 43.8886
+     "informalidad": 43.8886,
+     "personas": 3057789,
+     "ee_desocupacion": 0.3048,
+     "ee_informalidad": 1.2292
     },
     "27": {
      "desocupacion": 4.0339,
-     "informalidad": 66.2221
+     "informalidad": 66.2221,
+     "personas": 2553100,
+     "ee_desocupacion": 0.3508,
+     "ee_informalidad": 1.1853
     },
     "28": {
      "desocupacion": 3.1797,
-     "informalidad": 44.4019
+     "informalidad": 44.4019,
+     "personas": 3608877,
+     "ee_desocupacion": 0.2926,
+     "ee_informalidad": 1.0369
     },
     "29": {
      "desocupacion": 3.4273,
-     "informalidad": 72.0124
+     "informalidad": 72.0124,
+     "personas": 1440130,
+     "ee_desocupacion": 0.2945,
+     "ee_informalidad": 1.0538
     },
     "30": {
      "desocupacion": 1.908,
-     "informalidad": 69.0519
+     "informalidad": 69.0519,
+     "personas": 8021469,
+     "ee_desocupacion": 0.2575,
+     "ee_informalidad": 1.1341
     },
     "31": {
      "desocupacion": 1.7123,
-     "informalidad": 59.1362
+     "informalidad": 59.1362,
+     "personas": 2478837,
+     "ee_desocupacion": 0.178,
+     "ee_informalidad": 0.9474
     },
     "32": {
      "desocupacion": 2.4411,
-     "informalidad": 61.2452
+     "informalidad": 61.2452,
+     "personas": 1695141,
+     "ee_desocupacion": 0.2959,
+     "ee_informalidad": 1.144
     }
    }
   },
@@ -1924,134 +3310,233 @@
    "subocupacion": 6.8768435297224135,
    "participacion": 59.03215069132352,
    "ocupados": 60.162442,
+   "personas": 131509998,
+   "ee_desocupacion": 0.0663,
+   "ee_informalidad": 0.2562,
    "estados": {
     "01": {
      "desocupacion": 2.8312,
-     "informalidad": 41.9887
+     "informalidad": 41.9887,
+     "personas": 1575723,
+     "ee_desocupacion": 0.2471,
+     "ee_informalidad": 1.0651
     },
     "02": {
      "desocupacion": 3.3494,
-     "informalidad": 35.9888
+     "informalidad": 35.9888,
+     "personas": 3948672,
+     "ee_desocupacion": 0.2662,
+     "ee_informalidad": 0.8313
     },
     "03": {
      "desocupacion": 2.7858,
-     "informalidad": 38.6936
+     "informalidad": 38.6936,
+     "personas": 969825,
+     "ee_desocupacion": 0.4045,
+     "ee_informalidad": 1.3973
     },
     "04": {
      "desocupacion": 2.7762,
-     "informalidad": 60.9446
+     "informalidad": 60.9446,
+     "personas": 975624,
+     "ee_desocupacion": 0.2411,
+     "ee_informalidad": 0.9153
     },
     "05": {
      "desocupacion": 3.4177,
-     "informalidad": 34.7788
+     "informalidad": 34.7788,
+     "personas": 3476833,
+     "ee_desocupacion": 0.2873,
+     "ee_informalidad": 1.0302
     },
     "06": {
      "desocupacion": 1.6248,
-     "informalidad": 48.0025
+     "informalidad": 48.0025,
+     "personas": 779760,
+     "ee_desocupacion": 0.1911,
+     "ee_informalidad": 1.0418
     },
     "07": {
      "desocupacion": 2.2566,
-     "informalidad": 77.4189
+     "informalidad": 77.4189,
+     "personas": 5896018,
+     "ee_desocupacion": 0.2244,
+     "ee_informalidad": 0.8687
     },
     "08": {
      "desocupacion": 2.4324,
-     "informalidad": 35.9185
+     "informalidad": 35.9185,
+     "personas": 3955617,
+     "ee_desocupacion": 0.2372,
+     "ee_informalidad": 0.8678
     },
     "09": {
      "desocupacion": 4.3233,
-     "informalidad": 44.5565
+     "informalidad": 44.5565,
+     "personas": 9269714,
+     "ee_desocupacion": 0.329,
+     "ee_informalidad": 0.8982
     },
     "10": {
      "desocupacion": 3.8015,
-     "informalidad": 55.9449
+     "informalidad": 55.9449,
+     "personas": 1956214,
+     "ee_desocupacion": 0.3171,
+     "ee_informalidad": 1.0219
     },
     "11": {
      "desocupacion": 3.57,
-     "informalidad": 53.6171
+     "informalidad": 53.6171,
+     "personas": 6448113,
+     "ee_desocupacion": 0.3554,
+     "ee_informalidad": 1.0695
     },
     "12": {
      "desocupacion": 1.076,
-     "informalidad": 79.1333
+     "informalidad": 79.1333,
+     "personas": 3498654,
+     "ee_desocupacion": 0.1793,
+     "ee_informalidad": 1.0869
     },
     "13": {
      "desocupacion": 2.3415,
-     "informalidad": 71.7358
+     "informalidad": 71.7358,
+     "personas": 3246355,
+     "ee_desocupacion": 0.3805,
+     "ee_informalidad": 1.4123
     },
     "14": {
      "desocupacion": 2.3584,
-     "informalidad": 48.5032
+     "informalidad": 48.5032,
+     "personas": 8708966,
+     "ee_desocupacion": 0.284,
+     "ee_informalidad": 1.0697
     },
     "15": {
      "desocupacion": 3.2152,
-     "informalidad": 55.2705
+     "informalidad": 55.2705,
+     "personas": 17707604,
+     "ee_desocupacion": 0.2569,
+     "ee_informalidad": 1.0542
     },
     "16": {
      "desocupacion": 1.8183,
-     "informalidad": 70.6028
+     "informalidad": 70.6028,
+     "personas": 4906830,
+     "ee_desocupacion": 0.2737,
+     "ee_informalidad": 1.3982
     },
     "17": {
      "desocupacion": 1.3824,
-     "informalidad": 65.7501
+     "informalidad": 65.7501,
+     "personas": 2005575,
+     "ee_desocupacion": 0.2288,
+     "ee_informalidad": 1.0088
     },
     "18": {
      "desocupacion": 3.1655,
-     "informalidad": 60.0394
+     "informalidad": 60.0394,
+     "personas": 1311930,
+     "ee_desocupacion": 0.2855,
+     "ee_informalidad": 1.2537
     },
     "19": {
      "desocupacion": 2.8939,
-     "informalidad": 35.0093
+     "informalidad": 35.0093,
+     "personas": 6305649,
+     "ee_desocupacion": 0.288,
+     "ee_informalidad": 0.9079
     },
     "20": {
      "desocupacion": 1.3744,
-     "informalidad": 80.5903
+     "informalidad": 80.5903,
+     "personas": 4177555,
+     "ee_desocupacion": 0.1971,
+     "ee_informalidad": 0.906
     },
     "21": {
      "desocupacion": 2.0501,
-     "informalidad": 69.6984
+     "informalidad": 69.6984,
+     "personas": 6801389,
+     "ee_desocupacion": 0.1999,
+     "ee_informalidad": 1.7636
     },
     "22": {
      "desocupacion": 2.2447,
-     "informalidad": 39.1265
+     "informalidad": 39.1265,
+     "personas": 2600992,
+     "ee_desocupacion": 0.3372,
+     "ee_informalidad": 1.3811
     },
     "23": {
      "desocupacion": 3.4679,
-     "informalidad": 43.9775
+     "informalidad": 43.9775,
+     "personas": 2081390,
+     "ee_desocupacion": 0.3178,
+     "ee_informalidad": 1.3942
     },
     "24": {
      "desocupacion": 3.1602,
-     "informalidad": 55.7004
+     "informalidad": 55.7004,
+     "personas": 2934539,
+     "ee_desocupacion": 0.2601,
+     "ee_informalidad": 1.1957
     },
     "25": {
      "desocupacion": 3.6242,
-     "informalidad": 47.5706
+     "informalidad": 47.5706,
+     "personas": 3120983,
+     "ee_desocupacion": 0.4447,
+     "ee_informalidad": 1.5034
     },
     "26": {
      "desocupacion": 4.3024,
-     "informalidad": 44.0166
+     "informalidad": 44.0166,
+     "personas": 3073403,
+     "ee_desocupacion": 0.4931,
+     "ee_informalidad": 1.4048
     },
     "27": {
      "desocupacion": 4.2053,
-     "informalidad": 66.0955
+     "informalidad": 66.0955,
+     "personas": 2543218,
+     "ee_desocupacion": 0.3624,
+     "ee_informalidad": 1.3329
     },
     "28": {
      "desocupacion": 2.8363,
-     "informalidad": 43.1878
+     "informalidad": 43.1878,
+     "personas": 3619338,
+     "ee_desocupacion": 0.2671,
+     "ee_informalidad": 1.0707
     },
     "29": {
      "desocupacion": 3.6463,
-     "informalidad": 69.1348
+     "informalidad": 69.1348,
+     "personas": 1458704,
+     "ee_desocupacion": 0.2934,
+     "ee_informalidad": 0.9978
     },
     "30": {
      "desocupacion": 3.0181,
-     "informalidad": 70.0509
+     "informalidad": 70.0509,
+     "personas": 7951546,
+     "ee_desocupacion": 0.3762,
+     "ee_informalidad": 1.1328
     },
     "31": {
      "desocupacion": 1.9784,
-     "informalidad": 59.0304
+     "informalidad": 59.0304,
+     "personas": 2503303,
+     "ee_desocupacion": 0.2131,
+     "ee_informalidad": 1.0168
     },
     "32": {
      "desocupacion": 2.3627,
-     "informalidad": 60.4033
+     "informalidad": 60.4033,
+     "personas": 1699962,
+     "ee_desocupacion": 0.274,
+     "ee_informalidad": 1.1461
     }
    }
   }

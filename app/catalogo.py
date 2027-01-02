@@ -554,20 +554,31 @@ DERIVADAS = {
     "mx_salario_real": lambda d: t.deflacta(d["mx_salario_nominal"], d["mx_inflacion"]),
 }
 
-# Indicadores de las 32 entidades, calculados con los microdatos de la ENOE. La clave es la del catálogo de entidades de INEGI; 00 es el país.
+# Cuatro indicadores de las 32 entidades. Los dos primeros se calculan con los microdatos de la ENOE, que es una encuesta, y llevan su margen de error (`muestra`).
+# Los otros dos son lo que reportan todas las empresas y todos los bancos: no tienen margen, y su página lo dice. La clave es la del catálogo de INEGI; 00 es el país.
 ENTIDADES = {f"{i:02d}": n for i, n in enumerate((
     "Nacional", "Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Coahuila", "Colima", "Chiapas", "Chihuahua", "Ciudad de México",
     "Durango", "Guanajuato", "Guerrero", "Hidalgo", "Jalisco", "Estado de México", "Michoacán", "Morelos", "Nayarit", "Nuevo León", "Oaxaca", "Puebla",
     "Querétaro", "Quintana Roo", "San Luis Potosí", "Sinaloa", "Sonora", "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz", "Yucatán", "Zacatecas"))}
+SIE_CUADRO = "https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?sector={}&accion=consultarCuadro&idCuadro={}&locale=es"
+DE_ENOE = dict(fuente="INEGI, microdatos de la ENOE", url="https://www.inegi.org.mx/programas/enoe/15ymas/")
 ESTATALES = [
-    dict(id="informalidad", nombre="Informalidad laboral", unidad="% de los ocupados", dec=1,
+    dict(id="informalidad", nombre="Informalidad laboral", unidad="% de los ocupados", dec=1, muestra=True, **DE_ENOE,
          mide="Ocupados sin la protección de la ley laboral o sin seguridad social, como parte de todos los ocupados del estado.",
          lee="Se compara con la tasa nacional y con el pasado del propio estado, pues las distancias entre unos y otros son enormes y cambian despacio.",
-         ojo="Sale de una encuesta, por lo que unas décimas de diferencia entre dos estados pueden ser solo azar de la muestra. Son datos originales, sin ajuste estacional."),
-    dict(id="desocupacion", nombre="Desocupación", unidad="% de la PEA", dec=1,
+         ojo="Sale de una encuesta, así que cada tasa tiene un margen de error. Son datos originales, sin ajuste estacional."),
+    dict(id="desocupacion", nombre="Desocupación", unidad="% de la PEA", dec=1, muestra=True, **DE_ENOE,
          mide="Personas de 15 años y más que no trabajaron y buscaron empleo, como parte de la población económicamente activa del estado.",
          lee="Una tasa baja no siempre es buena noticia, pues en varios estados convive con una informalidad muy alta. Por ello conviene mirar las dos juntas.",
          ojo="En cada estado la muestra capta pocos desocupados, así que la tasa brinca de un trimestre a otro. Además, es dato original y no se compara con la tasa mensual del tema Empleo, que lleva ajuste estacional."),
+    dict(id="remesas", nombre="Remesas", unidad="dólares por habitante, en cuatro trimestres", dec=0, muestra=False, fuente="Banco de México, cuadro CE100; los habitantes, de la ENOE de INEGI", url=SIE_CUADRO.format(1, "CE100"),
+         mide="El dinero que llegó al estado desde otros países en los últimos cuatro trimestres, entre todos sus habitantes, los que reciben y los que no.",
+         lee="Se divide entre los habitantes para comparar a un estado grande con uno chico. Cuanto más alta es la cifra, más depende su consumo de lo que pase con el empleo de los migrantes en Estados Unidos.",
+         ojo="Es lo que reportan las empresas que las pagan, y sus cifras son preliminares. El cuadro de Banxico no aclara si el estado es donde se cobró el dinero o donde vive quien lo recibe."),
+    dict(id="credito", nombre="Crédito a empresas", unidad="% anual, sin inflación", dec=1, muestra=False, fuente="Banco de México, cuadro CF829, sin la inflación de INEGI", url=SIE_CUADRO.format(19, "CF829"),
+         mide="Cuánto cambió en un año, sin inflación, lo que los bancos comerciales tienen prestado a empresas del campo, la industria y los servicios del estado.",
+         lee="Si crece, las empresas del estado deben más que hace un año, para invertir o para aguantar. Se lee junto con la parte que no se paga a tiempo.",
+         ojo="En un estado chico basta el préstamo de una sola empresa para mover la cifra. El cuadro no aclara si el estado es el de la sede de la empresa o el de la obra, y los tres últimos trimestres son preliminares."),
 ]
 
 # Avisos que INEGI publicó sobre un estado y un trimestre en particular.
@@ -577,13 +588,37 @@ NOTAS_ESTATALES = [
 ]
 
 
+def por_habitante(remesas, personas):
+    """Dólares de cuatro trimestres por habitante. `remesas` viene en millones de dólares."""
+    return {p: sum(x) * 1e6 / personas[p] for p in personas if all((x := [remesas.get(t.corre(p, n), 0) for n in range(4)]))}
+
+
+def credito_real(saldo, inflacion):
+    """Cambio en un año de un saldo al cierre del trimestre, sin la inflación de su último mes."""
+    return t.deflacta(t.variacion(saldo, 4), {f"{p[:4]}-Q{int(p[5:]) // 3}": v for p, v in inflacion.items() if int(p[5:]) % 3 == 0})
+
+
 def estados():
-    """Desocupación e informalidad por entidad y trimestre. La primera fila es el país."""
-    enoe = f.microdatos("enoe", "estados")
-    pais = {i["id"]: f.microdatos("enoe", i["id"]) for i in ESTATALES}
-    return dict(fuente="INEGI, microdatos de la ENOE", url="https://www.inegi.org.mx/programas/enoe/15ymas/", periodos=list(enoe), indicadores=ESTATALES, notas=NOTAS_ESTATALES,
-                filas=[dict(clave=k, nombre=n, **{i["id"]: [round(pais[i["id"]][p] if k == "00" else enoe[p][k][i["id"]], 4) for p in enoe] for i in ESTATALES})
-                       for k, n in ENTIDADES.items()])
+    """Informalidad, desocupación, remesas y crédito por entidad y trimestre. La primera fila es el país. `ee` es el error estándar de lo que sale de una encuesta y
+    `vencido`, la parte del crédito que no se paga a tiempo. Un trimestre que todavía no está va vacío."""
+    enoe, pais = f.microdatos("enoe", "estados"), {k: f.microdatos("enoe", k) for k in ("informalidad", "desocupacion", "personas", "ee_informalidad", "ee_desocupacion")}
+    banxico = f.por_estado()
+    try:
+        inflacion = f.inegi("INPCA_M_O")
+    except Exception:  # sin la inflación no hay cifra real, y los otros tres indicadores salen igual
+        inflacion = {}
+    suma = lambda que: {p: sum(x[p] for e, x in banxico[que].items()) for p in banxico[que]["01"]}
+    for que in ("credito", "vencido"):
+        banxico[que]["00"] = suma(que)
+    fila = lambda d, n=4: [None if d.get(p) is None else round(d[p], n) for p in enoe]
+    filas = []
+    for k, nombre in ENTIDADES.items():
+        de = lambda campo: pais[campo] if k == "00" else {p: enoe[p][k][campo] for p in enoe}
+        saldo, vencido = banxico["credito"][k], banxico["vencido"][k]
+        filas.append(dict(clave=k, nombre=nombre, informalidad=fila(de("informalidad")), desocupacion=fila(de("desocupacion")), remesas=fila(por_habitante(banxico["remesas"][k], de("personas")), 1),
+                          credito=fila(credito_real(saldo, inflacion), 2), ee=dict(informalidad=fila(de("ee_informalidad")), desocupacion=fila(de("ee_desocupacion"))),
+                          vencido=fila({p: vencido[p] / saldo[p] * 100 for p in vencido}, 2), millones=fila(t.suma_movil(banxico["remesas"][k], 4), 1)))
+    return dict(**DE_ENOE, periodos=list(enoe), indicadores=ESTATALES, notas=NOTAS_ESTATALES, filas=filas)
 
 
 # El PIB por sector, con cifras originales a precios de 2018 (cuadro CR373 del SIE): las que INEGI pone en su boletín por sector y las únicas que suman exacto.

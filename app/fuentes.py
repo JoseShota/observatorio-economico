@@ -257,6 +257,12 @@ def microdatos(encuesta, campo):
     return {p: v[campo] for p, v in sorted(json.loads(ruta.read_text())[encuesta].items())}
 
 
+def por_estado():
+    """Remesas y crédito de cada estado. Los guarda app/por_estado.py, que lee los cuadros de Banxico."""
+    ruta = Path(__file__).parent.parent / "datos" / "estados.json"
+    return json.loads(ruta.read_text())
+
+
 def imss():
     """Puestos de trabajo registrados en el IMSS. Los guarda app/imss.py, que lee su informe mensual."""
     ruta = Path(__file__).parent.parent / "datos" / "imss.json"

@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, borrador, buscadores, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, cuaderno, cuaderno_html, curva_html, demanda_html, github, herramientas, lecturas, paginas, panel as p, revisiones as registro, sectores_html, serie_html, sitio, transforma as t, variables
+from app import boletin, borrador, buscadores, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, cuaderno, cuaderno_html, curva_html, demanda_html, estados_html, github, herramientas, lecturas, paginas, panel as p, revisiones as registro, sectores_html, serie_html, sitio, transforma as t, variables
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -48,9 +48,13 @@ def consulta_estados(estado=None, desde=None, hasta=None):
     filas = [x for x in e["filas"] if not estado or _llano(estado) in (_llano(x["nombre"]), x["clave"])]
     if not filas:
         raise KeyError(f"No existe el estado '{estado}'. Opciones: {', '.join(x['nombre'] for x in e['filas'])}.")
+    cifra = lambda x, n: {i["id"]: x[i["id"]][n] for i in e["indicadores"]} | {
+        f"margen_{k}": None if x["ee"][k][n] is None else round(estados_html.Z90 * x["ee"][k][n], 2) for k in x["ee"]} | dict(remesas_millones=x["millones"][n], credito_vencido=x["vencido"][n])
     return dict(fuente=e["fuente"], url=e["url"], indicadores=e["indicadores"],
+                columnas=dict(margen_informalidad="Puntos hacia cada lado de la tasa, con 90 % de confianza, calculados con el método de INEGI", margen_desocupacion="Lo mismo, para la desocupación",
+                              remesas_millones="Millones de dólares en los últimos cuatro trimestres", credito_vencido="De cada 100 pesos que deben las empresas, los que no se pagan a tiempo"),
                 notas=[x for x in e["notas"] if x["clave"] in {y["clave"] for y in filas} and (not desde or x["periodo"] >= desde) and (not hasta or x["periodo"] <= hasta + "~")],
-                datos=[dict(clave=x["clave"], estado=x["nombre"], periodo=q) | {i["id"]: x[i["id"]][n] for i in e["indicadores"]}
+                datos=[dict(clave=x["clave"], estado=x["nombre"], periodo=q) | cifra(x, n)
                        for x in filas for n, q in enumerate(e["periodos"]) if (not desde or q >= desde) and (not hasta or q <= hasta + "~")])
 
 
@@ -98,7 +102,8 @@ def serie(id: str, desde: str | None = None, hasta: str | None = None, transform
 
 @mcp.tool()
 def estados(estado: str | None = None, periodo: str | None = None) -> dict:
-    """Desocupación e informalidad laboral de las 32 entidades y del país, por trimestre desde 2023-Q1. Datos originales, sin ajuste estacional.
+    """Informalidad, desocupación, remesas por habitante y crédito a empresas en las 32 entidades y en el país, por trimestre desde 2023-Q1. Datos originales, sin ajuste estacional.
+    Las dos tasas salen de una encuesta y traen su margen de error: una diferencia que cabe en él no es un cambio. Las remesas y el crédito no salen de una encuesta.
     Sin `estado`: todas las entidades en `periodo` (2026-Q3) o en el último disponible. Con `estado` (nombre o clave de INEGI): su historia completa."""
     q = periodo or (None if estado else p.panel()["estados"]["periodos"][-1])
     return consulta_estados(estado, q, q)
@@ -259,7 +264,7 @@ def api_serie(id: str, desde: str | None = None, hasta: str | None = None, trans
     return PlainTextResponse(b.getvalue(), media_type="text/csv")
 
 
-@app.get("/api/estados", summary="Desocupación e informalidad por entidad federativa, en JSON o CSV")
+@app.get("/api/estados", summary="Informalidad, desocupación, remesas y crédito por entidad federativa, en JSON o CSV")
 def api_estados(estado: str | None = None, desde: str | None = None, hasta: str | None = None, formato: str = Query("json", pattern="^(json|csv)$")):
     try:
         r = consulta_estados(estado, desde, hasta)
@@ -267,7 +272,7 @@ def api_estados(estado: str | None = None, desde: str | None = None, hasta: str 
         raise HTTPException(404, e.args[0])
     if formato == "json":
         return r
-    b = io.StringIO(); w = csv.DictWriter(b, ["clave", "estado", "periodo"] + [i["id"] for i in r["indicadores"]]); w.writeheader(); w.writerows(r["datos"])
+    b = io.StringIO(); w = csv.DictWriter(b, list(r["datos"][0]) if r["datos"] else ["clave", "estado", "periodo"]); w.writeheader(); w.writerows(r["datos"])
     return PlainTextResponse(b.getvalue(), media_type="text/csv")
 
 

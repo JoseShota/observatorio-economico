@@ -69,9 +69,16 @@ h1.de-serie{font-size:var(--t-grande)}
   .ficha{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:10px}.origen .lectura>div{grid-template-columns:minmax(0,1fr)}
   .par,.par.iguales,.cuatro,.en-tres{grid-template-columns:minmax(0,1fr);gap:0}.par>section{margin-top:26px}.cuatro section{margin-top:18px}.cuatro .lista{margin-top:5px}.de-paises li{padding:2px 0;line-height:1.2}.ancla .par .lectura{margin-top:18px}
   .controles{gap:8px 14px;margin-top:12px}.controles :is(form,.elige:has(input)){width:100%}.controles form .elige{flex:1;min-width:0}.controles input[type=search]{flex:1;min-width:0}
-  .de-estados :is(a,.titulos-de){grid-template-columns:8.8em minmax(0,1fr) 2.8em 3.6em;gap:0 8px;font-size:var(--t-nota)}
+  .de-estados :is(a,.titulos-de){grid-template-columns:8.8em minmax(0,1fr) 3.7em 3.7em;gap:0 6px;font-size:var(--t-nota)}
   .de-productos :is(a,.titulos-de,.sin-liga){grid-template-columns:minmax(0,1fr) 3.6em 4.4em;gap:3px 8px}.de-productos .titulos-de .riel{display:none}
   .de-productos :is(a,.sin-liga){position:relative;padding:7px 0 11px;border-top:0!important}.de-productos .riel{position:absolute;inset:auto 0 0;height:5px;border-bottom:1px solid var(--linea)}
   .datos.productos{max-height:420px}.de-grupos li{grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.6em}.hallados{columns:1}.claves-todas :is(th,td):nth-child(5){display:none}
 }
 .sigue a{display:inline-block;margin-right:18px}
+
+/* el mapa de /estados: de qué lado del país queda cada uno */
+.mapa{margin-top:26px}.par .mapa h2{font-size:var(--t-menor)}.mapa svg{display:block;width:100%;height:auto;margin:6px 0 10px}.mapa path{fill:var(--papel);stroke:var(--gris);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.mapa .arriba,.clave-mapa .arriba{fill:var(--trazo);background:var(--trazo)}.mapa .abajo,.clave-mapa .abajo{fill:var(--banda);background:var(--banda)}.mapa .arriba{stroke:var(--papel)}.mapa a:hover path{fill-opacity:.75}
+.mapa .elegido{fill:none;stroke:var(--fuerte);stroke-width:3;pointer-events:none}.clave-mapa{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font:var(--t-nota) var(--rotulo)}.clave-mapa span{display:flex;align-items:center;gap:6px}
+.clave-mapa i{width:16px;height:12px;border:1px solid var(--gris);background:var(--papel)}
+.de-estados .riel s{position:absolute;top:50%;height:1px;background:var(--fuerte)}.de-estados .pasa{font-weight:700;color:var(--fuerte)}
