@@ -40,3 +40,15 @@ def traspaso(d, indice, hasta, edicion, sin_cierre=False, constante=False, sumas
     p, n, centro, sorteos = m.var(Y, X, HORIZONTE, 2, fuera, constante=constante, **k)
     e = m.elasticidad(centro[:, 3], centro[:, 2], sumas)
     return dict(rezagos=p, meses=n, hasta=ps[-1], centro=e, banda=m.banda(m.elasticidad(sorteos[:, :, 3], sorteos[:, :, 2], sumas)) if len(sorteos) else None, empalme=r)
+
+
+def otra_manera(d, indice, hasta, edicion):
+    """La variante con proyecciones locales: doce meses de precios contra doce meses de dólar, en 100 por logaritmo."""
+    h, _ = holgura(d["holgura"], edicion)
+    ps = m.periodos("2007-01", min(hasta, max(h)))
+    nivel = lambda k: 100 * np.log(m.columna(d[k], ps))
+    previo = lambda x, k: np.r_[np.full(k, np.nan), x[:-k]]
+    y, x = nivel(indice), nivel("dolar")
+    cambios = [np.r_[np.nan, np.diff(v)] for v in (y, x, m.columna(h, ps))]
+    X = matrices(d, indice, hasta, edicion)[2]
+    return m.proyeccion(y, x, 11, np.column_stack([previo(c, k) for c in cambios for k in (1, 2)] + [X]), np.zeros(len(ps), bool))
