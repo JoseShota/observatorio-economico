@@ -23,7 +23,8 @@ El sitio se ve como un diario financiero de los noventa, con papel beige, letra 
 | Qué espera el mercado de la tasa de Banxico | [Tasas y peso](https://www.ofertaymirada.com/tasas) compara lo que paga el gobierno por pedir prestado a nueve plazos, de un mes a treinta años. |
 | Si el gobierno gasta más de lo que recibe | [Finanzas públicas](https://www.ofertaymirada.com/finanzas) compara ingresos, gasto, déficit, intereses y deuda con el tamaño del PIB. |
 | Cómo está el empleo en tu estado | La desocupación y la informalidad están [por estado](https://www.ofertaymirada.com/estados), cada trimestre desde 2023. |
-| Cuándo regresa la inflación a la meta, qué tasa pediría una regla o si te alcanzó el aumento | Las [herramientas](https://www.ofertaymirada.com/herramientas) contestan nueve preguntas como estas y dejan sus supuestos a la vista para que los muevas. |
+| Cuánto llega del dólar a los precios y cuánto pesa Estados Unidos | [Qué pasa si](https://www.ofertaymirada.com/que-pasa-si) repite la estimación de Banxico, le agrega los meses que siguieron y deja mover el dólar, con su margen de error. |
+| Cuándo regresa la inflación a la meta, qué tasa pediría una regla o si te alcanzó el aumento | Las [herramientas](https://www.ofertaymirada.com/herramientas) contestan diez preguntas como estas y dejan sus supuestos a la vista para que los muevas. |
 | Qué se sabía cuando se tomó una decisión | Las fuentes corrigen sus cifras con el tiempo, así que [Qué cambió](https://www.ofertaymirada.com/datos#cambios) anota cada corrección con su fecha. |
 | Si tu intuición sobre la economía acierta | En [el cuaderno](https://www.ofertaymirada.com/cuaderno) lees un dato, escribes qué concluyes y apuestas a lo que sigue; cuando sale, se califica. |
 | Cómo leer un dato económico | [Aprender](https://www.ofertaymirada.com/aprender) parte de cinco preguntas que sirven para cualquier dato y las acompaña con ejemplos y un glosario. |

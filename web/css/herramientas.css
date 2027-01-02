@@ -76,6 +76,9 @@ main[aria-busy=true] .mandos~*{opacity:.55;transition:opacity .15s .25s}
 .par>section>.lamina:first-child{margin-top:0}
 @media(max-width:820px){.de-cosas li{grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.4em;gap:0 8px}}
 
+/* ---------- qué pasa si ---------- */
+.lienzo path.margen{fill:var(--banda);stroke:none;opacity:.75}.cuenta.con-margen td small{display:block;font-size:var(--t-nota);color:var(--gris)}.par>div>.lamina:first-child{margin-top:26px}
+
 /* ---------- agenda ---------- */
 .agenda{display:grid;grid-template-columns:minmax(0,1fr) 284px;gap:0 44px;margin-top:20px}.agenda section{margin-top:22px}.agenda>div>section:first-child{margin-top:0}
 .dia ul{list-style:none;padding:0}.dia li{padding:9px 0;border-bottom:1px solid var(--linea)}.dia li h3 small{font-weight:400;font-size:var(--t-nota);color:var(--gris)}.dia li p{font:var(--t-dato)/1.42 var(--rotulo);margin-top:3px;max-width:640px;text-wrap:pretty}

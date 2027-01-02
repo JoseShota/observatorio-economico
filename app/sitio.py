@@ -17,7 +17,7 @@ REPO = "https://github.com/JoseShota/observatorio-economico"
 MENU = [("/", "Hoy"), ("/temas", "Temas"), ("/pronosticos", "Pronósticos"), ("/boletin", "Boletín"), ("/herramientas", "Herramientas"), ("/cuaderno", "Cuaderno"), ("/aprender", "Aprender"), ("/datos", "Datos")]
 TEMAS = [("/precios", "Precios"), ("/productos", "Por producto"), ("/tasas", "Tasas y peso"), ("/produccion", "Producción"), ("/sectores", "Por sector"), ("/empleo", "Empleo"), ("/estados", "Por estado"),
          ("/exterior", "Sector externo"), ("/finanzas", "Finanzas públicas"), ("/bienestar", "Bienestar"), ("/mundo", "El mundo")]
-HERRAMIENTAS = [("/camino", "Camino de la inflación"), ("/tu-inflacion", "Tu inflación"), ("/junta", "La Junta"), ("/cruza", "Cruzar series"), ("/parecidos", "Meses parecidos"), ("/calor", "Mapa de calor"),
+HERRAMIENTAS = [("/camino", "Camino de la inflación"), ("/tu-inflacion", "Tu inflación"), ("/junta", "La Junta"), ("/que-pasa-si", "Qué pasa si"), ("/cruza", "Cruzar series"), ("/parecidos", "Meses parecidos"), ("/calor", "Mapa de calor"),
                 ("/bolsillo", "Calculadoras"), ("/agenda", "Agenda"), ("/tablero", "Mi tablero")]
 PRONOSTICOS = [("/pronosticos", "Inflación"), ("/pronosticos/dolar", "Dólar"), ("/pronosticos/banxico", "Banxico"), ("/pronosticos/pib", "PIB"), ("/pronosticos/igae", "Actividad")]
 SUBMENUS = {"/temas": TEMAS, "/pronosticos": PRONOSTICOS, "/herramientas": HERRAMIENTAS}  # la sección que se enciende y sus páginas

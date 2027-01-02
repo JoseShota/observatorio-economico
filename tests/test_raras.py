@@ -248,7 +248,7 @@ def test_la_portada_las_ensena(api, copia):
 
 def test_el_detalle_y_su_boton(api):
     h = api.get("/").text
-    for y in ("los sectores, el último mes, la inversión y las exportaciones", "los puestos del IMSS y quién necesita más horas", "la votación, la tasa real, la Reserva Federal y el crédito", "las reservas y las remesas"):
+    for y in ("los sectores, el último mes, la inversión y las exportaciones", "los puestos del IMSS y quién necesita más horas", "la votación, la tasa real, la Reserva Federal y el crédito", "cuánto llega a los precios, las reservas y las remesas"):
         assert f"Ver {y}</" in h
     assert 'class="detalle">En <' not in h and re.search(r'<p class="detalle">Descontada la inflación, el crédito', h)  # lo de otra serie va en su propio párrafo
 

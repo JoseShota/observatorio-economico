@@ -22,6 +22,7 @@ La API es pública y no pide clave. Las direcciones van después de `https://www
 | `/api/camino?ritmo=4` | A dónde llega la inflación anual si los precios suben a ese ritmo, y lo que espera Banxico. `producto` y `cambio` agregan un golpe |
 | `/api/tu-inflacion` | Inflación de los hogares por nivel de ingreso y por rubro. `periodo`: un mes o una quincena |
 | `/api/junta?inflacion=subyacente` | La tasa de una regla de Taylor y la de Banxico, desde 2008. `inflacion`: `general`, `subyacente` o `esperada`; también `neutral`, `peso_inflacion` y `peso_actividad` |
+| `/api/que-pasa-si?dolar=10&eua=-1` | Cuánto cambiarían en un año la inflación, la tasa de Banxico y el PIB si el dólar cambia ese porcentaje o Estados Unidos crece esos puntos de más, con margen de 90 % |
 | `/api/cruza?a=us_industria&b=mx_manufactura` | Correlación entre dos series y con cada adelanto. `como`: `usual`, `nivel` o `cambio` |
 | `/api/parecidos` | Los cinco meses más parecidos a hoy, qué siguió y si esto ha servido para anticipar |
 | `/api/calor` | Cada indicador frente a sus diez años |
@@ -36,6 +37,6 @@ La API es pública y no pide clave. Las direcciones van después de `https://www
 
 ## El conector para modelos
 
-`https://www.ofertaymirada.com/mcp` es un servidor MCP sin cuenta ni contraseña. Tiene las herramientas `carta`, `panorama`, `catalogo`, `serie`, `estados`, `sectores`, `demanda`, `curva_de_tasas`, `productos`, `pronosticos`, `revisiones` y `lecturas_del_autor`, y las de [Herramientas](herramientas.md): `camino_de_la_inflacion`, `inflacion_por_ingreso`, `regla_de_tasa`, `cruza_series`, `meses_parecidos`, `pesos_de_hoy` y `agenda_de_datos`.
+`https://www.ofertaymirada.com/mcp` es un servidor MCP sin cuenta ni contraseña. Tiene las herramientas `carta`, `panorama`, `catalogo`, `serie`, `estados`, `sectores`, `demanda`, `curva_de_tasas`, `productos`, `pronosticos`, `revisiones` y `lecturas_del_autor`, y las de [Herramientas](herramientas.md): `camino_de_la_inflacion`, `inflacion_por_ingreso`, `regla_de_tasa`, `que_pasa_si`, `cruza_series`, `meses_parecidos`, `pesos_de_hoy` y `agenda_de_datos`.
 
 En Claude se agrega como conector personalizado con esa dirección. [La ayuda de Claude](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) tiene los pasos.

@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from app import agenda, bolsillo, calor, camino, canasta, carta, compartir, controles, cruza, decisiones, estadistica as e, herramientas, indice, junta, main, panel as p, parecidos, renglones as r, revisiones, sitio, tablero, transforma as t, tuya
+from app import agenda, bolsillo, calor, camino, canasta, carta, compartir, controles, cruza, decisiones, efectos, estadistica as e, herramientas, indice, junta, main, panel as p, parecidos, renglones as r, revisiones, sitio, tablero, transforma as t, tuya
 
 N = "\u00a0"
 CORTE, HOY = "2026-12-q1", dt.date(2026, 12, 28)
@@ -381,7 +381,7 @@ def test_los_controles_no_dejan_pasar_cualquier_cosa():
 def test_la_portada_y_el_menu_tienen_las_mismas(copia):
     assert [x for x, _ in sitio.HERRAMIENTAS] and {x for x, _ in sitio.HERRAMIENTAS} == {m.RUTA for m in herramientas.TODAS} and ("/herramientas", "Herramientas") in sitio.MENU
     h = herramientas.portada(copia)
-    assert h.count('class="hoy-dice"') == len(herramientas.TODAS) == 9 and all(f'href="{m.RUTA}"' in h.split("<main")[1] for m in herramientas.TODAS)
+    assert h.count('class="hoy-dice"') == len(herramientas.TODAS) == 10 and all(f'href="{m.RUTA}"' in h.split("<main")[1] for m in herramientas.TODAS)
 
 
 @pytest.mark.parametrize("m", herramientas.TODAS, ids=lambda m: m.RUTA)
@@ -393,17 +393,17 @@ def test_cada_herramienta_tiene_pagina_resumen_e_imagen(m, copia):
 
 
 def test_los_supuestos_raros_no_tumban_la_pagina(copia):
-    for m, elige in ((camino, dict(ritmo="x", que="999", cuanto="9999")), (junta, dict(a="2", b="2", neutral="6", inflacion="nada")), (cruza, dict(a="mx_inflacion", b="mx_inflacion", meses="-12", sin="1")), (parecidos, dict(elegidas="1", inflacion="1")),
+    for m, elige in ((camino, dict(ritmo="x", que="999", cuanto="9999")), (junta, dict(a="2", b="2", neutral="6", inflacion="nada")), (efectos, dict(dolar="inf", eua="<b>")), (efectos, dict(dolar="0", eua="0")), (cruza, dict(a="mx_inflacion", b="mx_inflacion", meses="-12", sin="1")), (parecidos, dict(elegidas="1", inflacion="1")),
                      (calor, dict(anios="3")), (tuya, dict(perfil="99", super="0")), (bolsillo, dict(cuenta="ahorro", monto="0", tasa="-3", meses="900")), (bolsillo, dict(cuenta="precios", anio="1900", mes="44")), (tablero, dict(ver="<script>", agrega="'")), (tablero, dict(ver=""))):
         h = m.pagina(copia, elige)
         assert h.count("<h1") == 1 and "<script>'" not in h and "None" not in llano(h.split("<main")[1].split("</main")[0]), (m.RUTA, elige)
 
 
 def test_la_api_de_las_herramientas(api):
-    for ruta in ("/api/camino?ritmo=4&producto=bajo+octanaje&cambio=10", "/api/tu-inflacion", "/api/junta?inflacion=subyacente", "/api/cruza?a=us_industria&b=mx_manufactura", "/api/parecidos", "/api/calor", "/api/pesos?monto=500&desde=2010-01", "/api/agenda"):
+    for ruta in ("/api/camino?ritmo=4&producto=bajo+octanaje&cambio=10", "/api/tu-inflacion", "/api/junta?inflacion=subyacente", "/api/que-pasa-si?dolar=-5&eua=1", "/api/cruza?a=us_industria&b=mx_manufactura", "/api/parecidos", "/api/calor", "/api/pesos?monto=500&desde=2010-01", "/api/agenda"):
         x = api.get(ruta)
         assert x.status_code == 200 and "s-maxage" in x.headers["Cache-Control"] and x.json(), ruta
-    for ruta, codigo in (("/api/cruza?a=x&b=y", 404), ("/api/pesos?desde=1980-01", 404), ("/api/pesos?monto=-1", 422), ("/api/pesos?monto=nan", 422), ("/api/camino?ritmo=inf", 422), ("/api/camino?ritmo=-300", 422), ("/api/junta?inflacion=otra", 404), ("/api/junta?neutral=nan", 422), ("/api/tu-inflacion?periodo=2001-01", 404)):
+    for ruta, codigo in (("/api/cruza?a=x&b=y", 404), ("/api/pesos?desde=1980-01", 404), ("/api/pesos?monto=-1", 422), ("/api/pesos?monto=nan", 422), ("/api/camino?ritmo=inf", 422), ("/api/camino?ritmo=-300", 422), ("/api/junta?inflacion=otra", 404), ("/api/que-pasa-si?dolar=900", 422), ("/api/que-pasa-si?eua=nan", 422), ("/api/junta?neutral=nan", 422), ("/api/tu-inflacion?periodo=2001-01", 404)):
         assert api.get(ruta).status_code == codigo, ruta
     assert "/api/junta" in api.get("/docs").text or "/api/junta" in json.dumps(api.get("/openapi.json").json())
 
@@ -411,7 +411,7 @@ def test_la_api_de_las_herramientas(api):
 def test_el_conector_tiene_las_cuentas():
     import asyncio
     nombres = {x.name for x in asyncio.run(main.mcp.list_tools())}
-    assert {"camino_de_la_inflacion", "inflacion_por_ingreso", "regla_de_tasa", "cruza_series", "meses_parecidos", "pesos_de_hoy", "agenda_de_datos"} <= nombres
+    assert {"camino_de_la_inflacion", "inflacion_por_ingreso", "regla_de_tasa", "que_pasa_si", "cruza_series", "meses_parecidos", "pesos_de_hoy", "agenda_de_datos"} <= nombres
 
 
 def test_la_carta_y_las_series_llevan_a_su_herramienta(copia):

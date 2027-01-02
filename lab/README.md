@@ -10,6 +10,7 @@ python -m lab.versiones mx_pib 2024-10-01     # qué se sabía del PIB ese día
 python -m lab.inflacion.datos                 # baja las quincenas nuevas del INPC, sus subcomponentes y sus clases
 python -m lab.variables.datos                 # baja lo nuevo del FIX, los Cetes, las encuestas y las ediciones del PIB
 python -m lab.variables.boletines             # lee los boletines nuevos de INEGI, con la primera cifra de cada dato; necesita pypdf
+python -m lab.efectos                         # cuánto llega del dólar a los precios y cuánto pesa Estados Unidos (menos de medio minuto)
 python -m lab.variables.motor                 # recalcula los resultados del dólar, Banxico, el PIB y el IGAE (poco más de un minuto)
 ```
 
@@ -24,6 +25,7 @@ Necesita `pip install -r requirements.txt -r requirements-lab.txt`. La página n
 | `califica.py` | Compara con el dato y escribe los resultados |
 | `inflacion/` | Los modelos propios de inflación, sus insumos y la [ficha de cada uno](inflacion/README.md) |
 | `variables/` | Lo mismo para el [dólar, Banxico y el PIB](variables/README.md). `datos.py` baja los insumos, cada tema tiene su archivo y `motor.py` los recorre, los califica y arma sus sellos |
+| `efectos/` | Cuánto llega del dólar a los precios, cuánto pesa Estados Unidos, cómo reacciona Banxico y cuánto frena la incertidumbre. Son estimaciones, no pronósticos, y tienen [sus propias reglas](efectos/README.md) |
 
 ## Reglas, fijadas el 27 de diciembre de 2026
 

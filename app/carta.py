@@ -141,6 +141,12 @@ class Dato:
 
 
 # ---------------------------------------------------------------- 2. volver a leer cada cifra
+def _efecto(cual):
+    from app import efectos  # usa el marco de la página, que no hace falta para escribir
+    x = efectos.por(efectos.al_mes(efectos.guardado()["dolar"]["indices"]["general"], efectos.ANO), 10)
+    return x["centro"] if cual == "centro" else x["banda"][cual == "arriba"]
+
+
 def valor(ancla, e):
     """El número que respalda a una cifra. Entiende las anclas del boletín y las propias de la Carta."""
     match ancla.split():
@@ -201,6 +207,8 @@ def valor(ancla, e):
             if p != max(y) or lejos and dibujo.pos(p) - dibujo.pos(lejos) < 9.99:
                 raise ValueError(f"{id} no está en su extremo de diez años")
             return lejos or min(y)[:4]
+        case ["efecto", "dolar", cual]:  # lo que llega a la inflación general, en un año, por cada 10 % de dólar
+            return _efecto(cual)
         case ["pronostico", p, *banda]:
             x = e["pronostico"]
             if x["periodo"] != p:
@@ -249,6 +257,8 @@ def describe(ancla, e):
         case ["record", cual, x]:
             id, p = x.split("@")
             return f"Última vez que estuvo igual o más {'arriba' if cual == 'alto' else 'abajo'} antes de {t.periodo(p)}, o el año en que empieza: {e['datos']['series'][id]['nombre']} ({e['datos']['series'][id]['fuente']})"
+        case ["efecto", "dolar", cual]:
+            return f"Lo que un cambio de 10 % en el dólar mueve a la inflación general en un año{'' if cual == 'centro' else ', margen de 90 %'} (estimación propia, explicada en {revisiones.SITIO.removeprefix('https://')}/que-pasa-si)"
         case ["pronostico", p, *_]:
             return f"Pronóstico sellado del Laboratorio para {t.periodo(p)}, guardado el {t.periodo(e['pronostico']['sellado'][:10])}"
     return boletin.describe(ancla, e)
@@ -466,6 +476,13 @@ def _banxico(b, D, e, i):
         b.titula("banxico", 45, f"Banxico deja su tasa en {tasa}", cuando)
 
 
+def _traspaso(b):
+    """Cuánto de eso ha llegado a los precios. Solo en las Cartas posteriores a la estimación y mientras su margen no incluya el cero."""
+    from app import efectos
+    if b.corte.isoformat() >= efectos.guardado()["hecho"] and _efecto("abajo") > .05:
+        b.detalla("dolar", "lectura", f"Desde 2007, cuando el dólar se encarece un diez por ciento, la inflación suma en promedio [{_efecto('centro'):.1f} puntos](efecto dolar centro) en un año, con un margen de [{_efecto('abajo'):.1f}](efecto dolar abajo) a [{_efecto('arriba'):.1f}](efecto dolar arriba).")
+
+
 def _dolar(b, D, e):
     f = D["usdmxn"]
     dia = e["datos"]["diarios"].get("usdmxn")
@@ -486,6 +503,7 @@ def _dolar(b, D, e):
         dice = "Un dólar más caro encarece lo importado, aunque con meses de retraso" if ch > 0 else "Un dólar más barato alivia el precio de lo importado, pero rinde menos a quien recibe remesas"
         b.pon("dolar", "lectura", dice + ".")
         b.encabeza("dolar", "lectura", dice)
+        _traspaso(b)
     else:
         b.encabeza("dolar", "lectura", "El dólar se ha movido poco en tres meses")
     P = list(f.d)
