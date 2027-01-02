@@ -13,7 +13,7 @@ TEMAS = [("precios", "/precios", "Precios"), ("monetaria", "/tasas", "Tasas y pe
 FRECUENCIA = dict(Q="quincenal", M="mensual", T="trimestral", A="anual")
 FUENTES = dict(
     inegi=("INEGI, series abiertas", "Precios, producción, empleo, balanza y calendario"), inegi_microdatos=("INEGI, encuestas", "Informalidad, datos por estado, desigualdad e ingreso, calculados con la ENOE y la ENIGH"),
-    banxico=("Banco de México", "Tasa, dólar, Cetes, bono a diez años, crédito, remesas, inversión extranjera, encuesta de especialistas, PIB por sector y finanzas públicas"), banxico_anuncios=("Banco de México, comunicados", "Cada decisión de tasa y cómo votó la Junta"),
+    banxico=("Banco de México", "Tasa, dólar, subastas de Cetes y bonos, crédito, efectivo, remesas, viajeros, inversión extranjera, salario mínimo, encuesta de especialistas, PIB por sector y por quién lo compra, y finanzas públicas"), banxico_anuncios=("Banco de México, comunicados", "Cada decisión de tasa y cómo votó la Junta"),
     imss=("IMSS, informe mensual", "Puestos de trabajo registrados"),
     bls=("EUA, Oficina de Estadísticas Laborales", "Inflación, desempleo y nómina"), bea=("EUA, Oficina de Análisis Económico", "PIB"), ny_fed=("Reserva Federal de Nueva York", "Tasa de la Reserva Federal"),
     tesoro=("EUA, Departamento del Tesoro", "Bono a diez años, cada día"), census=("EUA, Oficina del Censo", "Lo que Estados Unidos importa de cada país"), eia=("EUA, Administración de Información Energética", "Petróleo"),

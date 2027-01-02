@@ -96,6 +96,7 @@ PIB_GRUPOS = dict(primarias="SR17623", secundarias="SR17624", terciarias="SR1762
 FISCALES = dict(balance="SG41", primario="SG40", ingresos="SG8", tributarios="SG10", gasto="SG1", intereses="SG5", deuda="SG193")  # cuadros CG1 y CG7
 CREDITO = dict(total="SF235704", consumo="SF235706", vivienda="SF235707", empresas="SF235708")  # cuadro CF835
 IED = dict(total="SE30330", nueva="SE30331")  # cuadro CE131
+SUBASTAS = dict(cetes91="SF43939", cetes182="SF43942", cetes364="SF43945", bono3="SF43883", bono5="SF43886", bono10="SF44071", bono20="SF45384", bono30="SF60696", cetes28="SF43936", udi10="SF43924")  # por su fecha de liquidación
 
 
 def pib_de(grupo):
@@ -120,6 +121,21 @@ def credito(cual):
 def ied(cual):
     return [O("banxico", "Banco de México, balanza de pagos", f"{IED[cual]}, suma de 4 trimestres", SIE_URL,
               lambda: {p: v / 1000 for p, v in t.suma_movil(t.trimestral(f.banxico_varias([*IED.values()])[IED[cual]]), 4).items()})]
+
+
+def sin_inflacion(serie):
+    """Cuánto cambió en un año un saldo en pesos al cierre del mes, descontada la inflación."""
+    return [O("banxico", "Banco de México", f"{serie}, sin la inflación de INPCA_M_O", SIE_URL, lambda: t.deflacta(anual(t.mensual(f.banxico(serie), "cierre")), f.inegi("INPCA_M_O")))]
+
+
+def subasta(plazo):
+    """Lo que pagó el gobierno en las subastas de cada mes, en promedio."""
+    return O("banxico", "Banco de México", SUBASTAS[plazo], SIE_URL, lambda: t.mensual(sin_ceros(f.banxico_varias([*SUBASTAS.values()])[SUBASTAS[plazo]])))
+
+
+def sin_ceros(d):
+    """Banxico pone cero cuando en la subasta no se colocó nada: no es una tasa."""
+    return {p: v for p, v in d.items() if v}
 
 
 def imss(calcula):
@@ -166,6 +182,15 @@ SERIES = [
       "La inflación que esperan los especialistas para los próximos doce meses, medida con la mediana (la mitad dijo más y la mitad, menos).",
       "Si se aleja de 3 %, menos gente confía en que Banxico cumpla su meta y, por ello, hacen falta tasas más altas.",
       "Quienes responden son analistas, aunque los precios y los salarios los fijan las empresas y los hogares."),
+    S("mx_esperada_4a", "precios", "Inflación esperada de uno a cuatro años", "% anual", "M", [banxico("SR14209")],
+      "La inflación promedio que esperan para los próximos uno a cuatro años los especialistas que encuesta Banxico. Es la mediana, es decir, la mitad dijo más y la otra mitad, menos.",
+      "Si no se mueve aunque la inflación de hoy suba, se dice que las expectativas están ancladas, y a Banxico le cuesta menos regresar a la meta.",
+      "Cambia muy despacio, de modo que una décima ya es noticia."),
+    S("mx_implicita", "precios", "Inflación implícita a 10 años, México", "%", "M",
+      [O("banxico", "Cálculo propio: bono a 10 años menos Udibono a 10 años", "mx_bono10 - mx_udi10", SIE_URL, None, None)],
+      "La inflación promedio de diez años con la que da lo mismo comprar un bono común que un Udibono, el que paga aparte la inflación. Sale de restar sus dos tasas, como lo hace Banxico.",
+      "Es lo que dicen los inversionistas con su dinero y no en una encuesta. Si sube, esperan más inflación o cobran más por el riesgo de que la haya.",
+      "No es un pronóstico limpio, pues incluye ese cobro por el riesgo y suele quedar arriba de lo que esperan los especialistas. Un mes sin las dos subastas se queda sin dato."),
     S("mx_inflacion_alimentos", "precios", "Inflación de alimentos, México", "% anual", "M",
       [ocde("OCDE con datos de INEGI", "DF_PRICES_C2018_ALL/MEX.M.N.CPI.PA.CP01.N.GY", alimentos)],
       "Cuánto cambió en un año el precio de los alimentos y las bebidas no alcohólicas.",
@@ -207,10 +232,18 @@ SERIES = [
       "Lo que paga el gobierno por pedir prestado a 28 días, según la subasta de cada semana.",
       "Sigue de cerca a la tasa de Banxico, así que cuando se separa es porque quienes invierten esperan que esa tasa se mueva.",
       "Es el promedio del mes, lo que suaviza los cambios entre una subasta y otra."),
-    S("mx_bono10", "monetaria", "Bono a 10 años, México", "%", "M", [banxico("SF44071"), ocde("OCDE", "DF_KEI/MEX.M.IRLT", kei(MEASURE="IRLT"))],
+    S("mx_cetes364", "monetaria", "Cetes a un año, México", "%", "M", [subasta("cetes364")],
+      "Lo que paga el gobierno por pedir prestado a 364 días, según las subastas del mes.",
+      "Comparada con la tasa de Banxico, dice qué espera el mercado. Si es menor, espera recortes; si es mucho mayor, no los espera.",
+      "Prestar por más tiempo suele pagar un poco más aunque nadie espere cambios, así que unas décimas arriba de la tasa de Banxico son lo normal."),
+    S("mx_bono10", "monetaria", "Bono a 10 años, México", "%", "M", [subasta("bono10"), ocde("OCDE", "DF_KEI/MEX.M.IRLT", kei(MEASURE="IRLT"))],
       "El rendimiento del bono, es decir, el interés que piden los inversionistas por prestarle al gobierno mexicano a diez años, según la subasta de cada mes.",
       "Si sube mientras Banxico no se mueve, los inversionistas piden más porque esperan inflación o porque dudan de las finanzas públicas.",
       "Un mes sin subasta se queda sin dato. Depende también de las tasas de largo plazo de Estados Unidos, por lo que no todo lo que lo mueve ocurre en México."),
+    S("mx_udi10", "monetaria", "Bono a 10 años sin inflación (Udibono), México", "%", "M", [subasta("udi10")],
+      "El interés que paga el gobierno por pedir prestado a diez años, además de la inflación que haya. Es la tasa de los Udibonos, que suben de valor junto con los precios.",
+      "Es lo que de verdad gana quien presta a largo plazo. Cuando sube, construir una fábrica o una casa tiene que rendir más para que valga la pena.",
+      "Sale de las subastas del mes, que casi siempre son una sola, y un mes sin subasta se queda sin dato."),
     S("us_bono10", "monetaria", "Bono del Tesoro a 10 años, Estados Unidos", "%", "M",
       [ocde("OCDE; el dato diario viene del Tesoro", "DF_KEI/USA.M.IRLT", kei("USA", MEASURE="IRLT"))],
       "El interés que paga el gobierno de Estados Unidos por pedir prestado a diez años, que es la referencia mundial del dinero a largo plazo.",
@@ -221,6 +254,10 @@ SERIES = [
       "Cuántos pesos cuesta un dólar en el promedio del mes.",
       "Si sube, el peso vale menos, es decir, se deprecia. Con ello se abarata lo que México exporta y se encarece lo que importa.",
       "Para saber si México se encareció frente a otros países sirve el tipo de cambio real, que descuenta lo que subieron los precios en cada uno."),
+    S("mx_tcr", "monetaria", "Tipo de cambio real, México", "índice, 1990 = 100", "M", [banxico("SR28")],
+      "Cuánto cuesta lo de fuera frente a lo de México, una vez que se descuenta lo que subieron los precios aquí y en otros 111 países.",
+      "Cuando baja, el peso está más caro: viajar e importar cuesta menos, y exportar se vuelve más difícil. Cuando sube, pasa lo contrario.",
+      "El 100 es el promedio de 1990 y no un nivel correcto, así que se compara con su propia historia. Las cifras recientes son preliminares.", dec=1),
     S("mx_reservas", "monetaria", "Reservas internacionales", "miles de millones de dólares", "M",
       [banxico("SF43707", "cierre", lambda d: {p: v / 1000 for p, v in d.items()})],
       "Los dólares y otros valores extranjeros que guarda Banxico.",
@@ -243,6 +280,10 @@ SERIES = [
       "Cuánto cambió en un año, sin inflación, lo que las personas deben a los bancos por su casa.",
       "Son préstamos a muchos años, por lo que cambia despacio y una caída tarda tanto en verse como en irse.",
       "No incluye al Infonavit ni al Fovissste, que dan buena parte de los créditos de vivienda del país.", dec=1),
+    S("mx_efectivo", "monetaria", "Dinero en efectivo, México", "% anual", "M", sin_inflacion("SF311409"),
+      "Cuánto cambiaron en un año los billetes y monedas en manos del público, descontada la inflación.",
+      "Crece cuando la gente gasta más, aunque también cuando prefiere guardar billetes en lugar de tenerlos en el banco.",
+      "En diciembre siempre hay más por los aguinaldos, así que se compara con el mismo mes de otro año. No dice en qué se usa.", dec=1),
 
     # ------------------------------------------------------------- producción
     S("mx_pib", "produccion", "PIB real, México", "% anual", "T", inegi("PIBPC_T_D", lambda d: t.variacion(d, 4)),
@@ -286,6 +327,10 @@ SERIES = [
       "El gasto en maquinaria, equipo y construcción. Se llama bruta porque no resta lo que se desgasta.",
       "De ella depende cuánto se podrá producir mañana, y es lo primero que cae cuando hay incertidumbre.",
       "Llega tarde, pues se publica más de dos meses después.", nem="FORBRU_M_D"),
+    S("mx_demanda", "produccion", "Demanda total, México", "% anual", "T", inegi("ODGBS_T_D", lambda d: t.variacion(d, 4)),
+      "Cuánto cambió en un año todo lo que se compra en México y lo que México exporta, esté hecho aquí o afuera, sin inflación ni lo que se repite cada año. INEGI la llama oferta y demanda global.",
+      "Es el PIB más las importaciones. Si crece más que el PIB, parte de lo que se compra viene de fuera.",
+      "Cuenta también las piezas que se importan para armar algo que se exporta, de modo que puede subir mucho aunque aquí se produzca casi lo mismo.", dec=1, nem="ODGBS_T_D"),
     S("mx_consumo", "produccion", "Consumo privado, México", "% anual", "M", inegi("IMCPMI_M_O"),
       "Lo que gastan los hogares en bienes y servicios dentro del país.",
       "Es el componente más grande del PIB, así que cuando se frena arrastra a la economía.",
@@ -357,6 +402,14 @@ SERIES = [
       "Cuánto cambió en un año lo que compra una hora de trabajo en las fábricas.",
       "Si baja de cero, una hora de trabajo compra menos que hace un año. Si sube por mucho tiempo más que lo que se produce en esa hora (la productividad), encarece los costos.",
       "Solo cubre manufacturas, donde predomina el empleo formal, así que no describe al resto de los trabajadores."),
+    S("mx_minimo", "empleo", "Salario mínimo general, México", "pesos al día", "M", [banxico("SL11298", "cierre")],
+      "Lo menos que se puede pagar por un día de trabajo en casi todo el país. Lo fija una comisión de trabajadores, patrones y gobierno, la Conasami.",
+      "Es el piso de los salarios formales y suele cambiar cada enero.",
+      "Banxico lo actualiza semanas después, por lo que en enero todavía se lee el del año anterior. En la frontera norte es más alto, y quien trabaja en la informalidad puede ganar menos."),
+    S("mx_minimo_real", "empleo", "Salario mínimo, sin inflación, México", "% anual", "M", [banxico("SL11297", "cierre", anual)],
+      "Cuánto cambió en un año lo que se puede comprar con el salario mínimo general.",
+      "Da un salto en enero, cuando entra el nuevo, y el resto del año se mueve con la inflación.",
+      "Dice cuánto mejora quien gana el mínimo, pero no cuántos lo ganan ni qué pasa con los demás salarios.", dec=1),
     S("us_desempleo", "empleo", "Tasa de desempleo, Estados Unidos", "% de la fuerza laboral", "M",
       bls("LNS14000000", lambda d: d, [ocde("OCDE con datos del BLS", "DF_KEI/USA.M.UNEMP", kei("USA", MEASURE="UNEMP"))]),
       "De cada cien personas que trabajan o buscan trabajo en Estados Unidos, cuántas no lo encuentran.",
@@ -406,6 +459,16 @@ SERIES = [
       "De cada cien dólares que Estados Unidos importa en bienes, cuántos vienen de Canadá.",
       "Sirve de contraste, pues Canadá comparte con México el tratado comercial, aunque vende otros productos.",
       "Depende mucho del precio del petróleo.", pais="US", dec=1),
+    S("mx_viajeros", "externo", "Gasto de viajeros del extranjero, México", "millones de dólares", "M",
+      [O("banxico", "Banco de México con datos de INEGI", "SE5855", SIE_URL, lambda: {p: v / 1000 for p, v in t.mensual(f.banxico("SE5855")).items()}, False)],
+      "Lo que gastan en México quienes viven en otro país y vienen de visita, aunque sea por unas horas.",
+      "Es dinero que entra al país, igual que el de una exportación, y se queda en hoteles, restaurantes y comercios.",
+      "Tiene temporada alta y baja, por lo que se compara con el mismo mes de otro año.", dec=0),
+    S("petroleo_mexico", "externo", "Mezcla mexicana de petróleo", "dólares por barril", "M",
+      [O("banxico", "Banco de México con datos de Pemex", "SI744", SIE_URL, lambda: t.mensual(f.banxico("SI744")), False)],
+      "El precio promedio del petróleo que exporta Pemex, que es una mezcla de varios tipos.",
+      "Es el precio que cuenta para las finanzas públicas, pues con él se paga lo que México vende.",
+      "No dice cuántos barriles se venden, así que el precio puede subir y el ingreso bajar."),
     S("petroleo_wti", "externo", "Petróleo WTI", "dólares por barril", "M",
       [O("eia", "EIA", "RWTC", "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm", lambda: t.mensual(f.eia_wti()))],
       "El precio del barril que sirve de referencia en Estados Unidos (West Texas Intermediate), en el promedio del mes.",
@@ -485,6 +548,7 @@ for _id, _ind, _nom, _uni, _dec, _mide, _lee, _ojo in [
 DERIVADAS = {
     "mx_tasa_real": lambda d: t.resta(d["mx_tasa_objetivo"], d["mx_inflacion"]),
     "mx_tasa_real_ex": lambda d: t.resta(d["mx_tasa_objetivo"], d["mx_esperada_12m"]),
+    "mx_implicita": lambda d: t.resta(d["mx_bono10"], d["mx_udi10"]),
     "mx_sorpresa": lambda d: t.resta(d["mx_inflacion_mes"], d["mx_esperada_mes"]),
     "dif_tasas": lambda d: t.resta(d["mx_tasa_objetivo"], d["us_tasa_fed"]),
     "mx_salario_real": lambda d: t.deflacta(d["mx_salario_nominal"], d["mx_inflacion"]),
@@ -561,6 +625,35 @@ def sectores():
                 filas=[dict(clave=c, id=i, nombre=n, texto=x, oficial=o, grupo=g, serie=s, datos=fila(s)) for c, i, n, x, o, g, s in SECTORES])
 
 
+# Lo que paga el gobierno por pedir prestado a cada plazo, del más corto al más largo: (id, cómo se lee, cómo cabe en un eje, serie).
+CURVA = [("cetes28", "1 mes", "1 m"), ("cetes91", "3 meses", "3 m"), ("cetes182", "6 meses", "6 m"), ("cetes364", "1 año", "1 a"), ("bono3", "3 años", "3 a"), ("bono5", "5 años", "5 a"), ("bono10", "10 años", "10 a"),
+         ("bono20", "20 años", "20 a"), ("bono30", "30 años", "30 a")]
+
+
+def curva():
+    """La última subasta de cada mes en los nueve plazos, desde que hay bono a 30 años, y el día de la más reciente. None si no hay clave para leerlas."""
+    try:
+        crudo = {k: sin_ceros(d) for k, d in f.banxico_varias([*SUBASTAS.values()]).items()}
+    except f.SinClave:
+        return None
+    filas = [dict(id=i, nombre=n, corto=x, serie=SUBASTAS[i], dia=max(crudo[SUBASTAS[i]]), datos=[[p, v] for p, v in t.mensual(crudo[SUBASTAS[i]], "cierre").items() if p >= "2006-10"]) for i, n, x in CURVA]
+    return dict(fuente="Banco de México", url=SIE_URL, unidad="% anual, resultado de la última subasta del mes", filas=filas)
+
+
+# Quién compra lo que se produce, con cifras originales a precios de 2018 (cuadro CR364 del SIE). El PIB es la suma de todo menos las importaciones.
+DEMANDA = dict(hogares="SR17497", gobierno="SR17498", privada="SR17500", publica="SR17501", exportaciones="SR17502", importaciones="SR17494", existencias="SR17503", discrepancia="SR17504", pib="SR17493")
+
+
+def demanda():
+    """El PIB por quién lo compra, en millones de pesos de 2018, por trimestre. None si no hay clave para leerlo."""
+    try:
+        crudo = {k: t.trimestral(d) for k, d in f.banxico_varias([*DEMANDA.values()]).items()}
+    except f.SinClave:
+        return None
+    periodos = [q for q in crudo[DEMANDA["pib"]] if q >= "2000"]
+    return dict(fuente="Banco de México con datos de INEGI", url=SIE_URL, unidad="millones de pesos de 2018, a tasa anual", periodos=periodos, **{k: [crudo[s].get(q) for q in periodos] for k, s in DEMANDA.items()})
+
+
 # Último dato diario para la portada, con sus fuentes en orden de preferencia.
 DIARIAS = {
     "usdmxn": [lambda: f.banxico("SF43718"), f.bce_usdmxn],
@@ -568,6 +661,7 @@ DIARIAS = {
     "us_tasa_fed": [f.ny_fed],
     "us_bono10": [f.tesoro_10],
     "petroleo_wti": [f.eia_wti],
+    "petroleo_mexico": [lambda: f.banxico("SI744")],
 }
 
 # Encuesta de Banxico a especialistas, medianas. La tasa va del cierre del trimestre actual a ocho trimestres adelante.
@@ -590,7 +684,7 @@ def expectativas():
 
 # Cómo llamar en el calendario a cada familia de nemónicos de INEGI.
 CALENDARIO = [("INPCVI", "Inflación quincenal"), ("INPCA_", "Inflación del mes"), ("IGAE", "Actividad económica (IGAE)"), ("PIBPCEO", "PIB, estimación oportuna"),
-              ("PIBPC_T", "PIB trimestral"), ("ACTIND", "Actividad industrial"), ("DESUNI", "Empleo (ENOE)"), ("CONCON", "Confianza del consumidor"),
+              ("PIBPC_T", "PIB trimestral"), ("ODGBS", "Oferta y demanda"), ("ACTIND", "Actividad industrial"), ("DESUNI", "Empleo (ENOE)"), ("CONCON", "Confianza del consumidor"),
               ("FORBRU", "Inversión fija"), ("IMCPMI", "Consumo privado"), ("VENMEN", "Ventas al menudeo"), ("IMMEX", "Empleo IMMEX")]
 
 

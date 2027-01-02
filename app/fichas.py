@@ -20,7 +20,7 @@ ANUAL, AQUI, ENCUESTA = "la variación anual se calcula aquí", "se calcula aqu�
 EN_PIB = "la suma de doce meses y su parte del PIB se calculan aquí"
 BANXICO = dict(rango=[2, 4], rango_texto="el rango de Banxico")
 # Niveles que casi siempre crecen: su último dato saldría siempre «inusualmente alto», así que van sin regla y se miden por su cambio en un año.
-CRECEN = {"mx_igae_indice", "mx_reservas", "mx_exportaciones", "mx_importaciones", "mx_remesas_mes", "mx_pib_pc", "mx_esperanza", "mx_imss_puestos"}
+CRECEN = {"mx_igae_indice", "mx_reservas", "mx_exportaciones", "mx_importaciones", "mx_remesas_mes", "mx_pib_pc", "mx_esperanza", "mx_imss_puestos", "mx_minimo", "mx_viajeros"}
 
 # La clave corta de cada serie, como las de una pantalla de cotizaciones. Sale en las tablas, y se escribe en el buscador del encabezado.
 CLAVES = dict(
@@ -33,7 +33,9 @@ CLAVES = dict(
     mx_pib_pc="PIBPC", mx_remesas="REMPIB", mx_esperanza="VIDA",
     mx_pib_primarias="PIBCAM", mx_pib_secundarias="PIBIND", mx_pib_terciarias="PIBSER", mx_construccion="CONSTR", mx_imss="IMSS", mx_imss_puestos="IMSSN", mx_credito="CRED", mx_credito_empresas="CREDEM",
     mx_credito_consumo="CREDCO", mx_credito_vivienda="CREDVI", mx_ied="IED", mx_ied_nueva="IEDNUE", mx_balance="BALPUB", mx_balance_primario="PRIMAR", mx_ingresos="INGPUB", mx_tributarios="IMPUES",
-    mx_gasto="GASPUB", mx_intereses="INTER", mx_deuda="DEUDA")
+    mx_gasto="GASPUB", mx_intereses="INTER", mx_deuda="DEUDA",
+    mx_esperada_4a="ESP4A", mx_implicita="IMPLIC", mx_cetes364="CET1A", mx_udi10="UDI10", mx_tcr="TCREAL", mx_efectivo="EFECT", mx_demanda="DEMAND", mx_minimo="MINIMO", mx_minimo_real="MINREA", mx_viajeros="VIAJE",
+    petroleo_mexico="MEZCLA")
 
 
 def F(texto, ajuste=None, real=None, calculo=None, resume=None, rango=None, rango_texto=None, meses=1, junto=(), tarda=None):
@@ -51,6 +53,8 @@ FICHAS = dict(
     mx_esperada_mes_siguiente=F("la inflación que esperan los especialistas para el mes siguiente", tarda=1),
     mx_sorpresa=F("la sorpresa de inflación", ORIGINAL, calculo=AQUI, junto=["mx_inflacion_mes", "mx_esperada_mes"], tarda=9),
     mx_esperada_12m=F("la inflación esperada a doce meses", junto=["mx_inflacion"], tarda=1, **BANXICO),
+    mx_esperada_4a=F("la inflación esperada de uno a cuatro años", junto=["mx_esperada_12m", "mx_implicita"], tarda=1, **BANXICO),
+    mx_implicita=F("la inflación implícita a diez años", calculo=AQUI, resume=PROMEDIO, junto=["mx_esperada_4a", "mx_bono10", "mx_udi10"], tarda=0),
     mx_inflacion_alimentos=F("la inflación de alimentos", ORIGINAL, junto=["mx_inflacion"], tarda=9),
     us_inflacion=F("la inflación de Estados Unidos", ORIGINAL, calculo=ANUAL, junto=["mx_inflacion"], tarda=14),
     # tasas y peso
@@ -60,14 +64,18 @@ FICHAS = dict(
     mx_tasa_real_ex=F("la tasa real", real=REAL, calculo=AQUI, resume=CIERRE, junto=["mx_tasa_objetivo", "mx_esperada_12m"], tarda=1),
     dif_tasas=F("la diferencia de tasas con Estados Unidos", real=NOMINAL, calculo=AQUI, resume=CIERRE, junto=["usdmxn"], tarda=-31),
     mx_cetes28=F("la tasa de Cetes a 28 días", real=NOMINAL, resume=PROMEDIO, junto=["mx_tasa_objetivo"], tarda=0),
+    mx_cetes364=F("la tasa de Cetes a un año", real=NOMINAL, resume=PROMEDIO, junto=["mx_tasa_objetivo", "mx_cetes28"], tarda=0),
     mx_bono10=F("la tasa del bono mexicano a diez años", real=NOMINAL, resume=PROMEDIO, junto=["us_bono10"], tarda=0),
+    mx_udi10=F("la tasa del bono a diez años sin inflación", real=REAL, resume=PROMEDIO, junto=["mx_bono10", "mx_implicita"], tarda=0),
     us_bono10=F("la tasa del bono del Tesoro a diez años", real=NOMINAL, resume=PROMEDIO, tarda=0),
     usdmxn=F("el dólar", real=NOMINAL, resume=PROMEDIO, junto=["dif_tasas"], tarda=0),
+    mx_tcr=F("el tipo de cambio real", ORIGINAL, REAL, junto=["usdmxn", "mx_exportaciones"], tarda=63),
     mx_reservas=F("las reservas internacionales", ORIGINAL, NOMINAL, resume=CIERRE, tarda=5),
     mx_credito=F("el crédito de los bancos", ORIGINAL, REAL, calculo=ANUAL, junto=["mx_tasa_objetivo", "mx_consumo"], tarda=31),
     mx_credito_empresas=F("el crédito a empresas", ORIGINAL, REAL, calculo=ANUAL, junto=["mx_credito", "mx_inversion"], tarda=31),
     mx_credito_consumo=F("el crédito al consumo", ORIGINAL, REAL, calculo=ANUAL, junto=["mx_credito", "mx_consumo"], tarda=31),
     mx_credito_vivienda=F("el crédito a la vivienda", ORIGINAL, REAL, calculo=ANUAL, junto=["mx_credito", "mx_construccion"], tarda=31),
+    mx_efectivo=F("el dinero en efectivo", ORIGINAL, REAL, calculo=ANUAL, junto=["mx_consumo", "mx_informalidad"], tarda=31),
     # producción
     mx_pib=F("la economía", AJUSTADO, REAL, calculo=ANUAL, junto=["mx_igae"], tarda=54),
     mx_pib_primarias=F("la producción del campo", AJUSTADO, REAL, calculo=ANUAL, junto=["mx_pib", "mx_inflacion_alimentos"], tarda=54),
@@ -79,6 +87,7 @@ FICHAS = dict(
     mx_manufactura=F("la producción de las fábricas", ORIGINAL, REAL, meses=3, junto=["us_industria"], tarda=41),
     mx_construccion=F("la construcción", AJUSTADO, REAL, calculo=ANUAL, meses=3, junto=["mx_inversion", "mx_industria"], tarda=41),
     mx_inversion=F("la inversión", AJUSTADO, REAL, calculo=ANUAL, meses=3, junto=["mx_consumo"], tarda=65),
+    mx_demanda=F("la demanda total", AJUSTADO, REAL, calculo=ANUAL, junto=["mx_pib", "mx_importaciones"], tarda=80),
     mx_consumo=F("el consumo de los hogares", ORIGINAL, REAL, meses=3, junto=["mx_salario_real", "mx_remesas_mes"], tarda=65),
     mx_menudeo=F("las ventas al menudeo", AJUSTADO, REAL, calculo=ANUAL, meses=3, junto=["mx_consumo"], tarda=50),
     mx_confianza=F("la confianza del consumidor", AJUSTADO, junto=["mx_consumo"], tarda=7),
@@ -95,6 +104,8 @@ FICHAS = dict(
     mx_immex=F("el empleo en la industria exportadora", ORIGINAL, calculo=ANUAL, junto=["mx_manufactura"], tarda=54),
     mx_salario_nominal=F("el salario en las fábricas, sin descontar la inflación", AJUSTADO, NOMINAL, meses=3, junto=["mx_salario_real"]),
     mx_salario_real=F("el salario en las fábricas, descontada la inflación", AJUSTADO, REAL, calculo=AQUI, meses=3, junto=["mx_consumo"]),
+    mx_minimo=F("el salario mínimo", ORIGINAL, NOMINAL, junto=["mx_minimo_real"], tarda=33),
+    mx_minimo_real=F("el salario mínimo, descontada la inflación", ORIGINAL, REAL, calculo=ANUAL, junto=["mx_minimo", "mx_inflacion"], tarda=33),
     us_desempleo=F("el desempleo de Estados Unidos", AJUSTADO, junto=["us_nomina"], tarda=7),
     us_nomina=F("el empleo de Estados Unidos", AJUSTADO, calculo="el cambio en el mes se calcula aquí", meses=3, junto=["us_desempleo"], tarda=7),
     # sector externo
@@ -107,7 +118,9 @@ FICHAS = dict(
     us_imp_mexico=F("el peso de México en lo que importa Estados Unidos", ORIGINAL, NOMINAL, calculo="la suma de doce meses se calcula aquí", junto=["us_imp_china", "us_imp_canada"], tarda=37),
     us_imp_china=F("el peso de China en lo que importa Estados Unidos", ORIGINAL, NOMINAL, calculo="la suma de doce meses se calcula aquí", junto=["us_imp_mexico"], tarda=37),
     us_imp_canada=F("el peso de Canadá en lo que importa Estados Unidos", ORIGINAL, NOMINAL, calculo="la suma de doce meses se calcula aquí", junto=["us_imp_mexico"], tarda=37),
-    petroleo_wti=F("el petróleo", real=NOMINAL, resume=PROMEDIO, tarda=0),
+    mx_viajeros=F("el gasto de los viajeros del extranjero", ORIGINAL, NOMINAL, junto=["usdmxn", "mx_tcr"], tarda=45),
+    petroleo_mexico=F("el petróleo mexicano", real=NOMINAL, resume=PROMEDIO, junto=["petroleo_wti", "mx_ingresos"], tarda=0),
+    petroleo_wti=F("el petróleo", real=NOMINAL, resume=PROMEDIO, junto=["petroleo_mexico"], tarda=0),
     # finanzas públicas
     mx_balance=F("el balance del sector público", ORIGINAL, calculo=EN_PIB, junto=["mx_balance_primario", "mx_intereses"], tarda=30),
     mx_balance_primario=F("el balance del sector público sin intereses", ORIGINAL, calculo=EN_PIB, junto=["mx_balance", "mx_intereses"], tarda=30),

@@ -13,7 +13,7 @@ RAIZ = Path(__file__).parent.parent
 
 @pytest.fixture(scope="module")
 def copia():
-    """Las 76 series como estaban el 2 de enero de 2027. No se actualiza: la copia del sitio cambia a diario."""
+    """Las 87 series como estaban el 2 de enero de 2027. No se actualiza: la copia del sitio cambia a diario."""
     return json.loads((Path(__file__).parent / "panel_2027-01-02.json").read_text())
 
 
@@ -174,17 +174,17 @@ def test_que_es_un_extremo():
 
 def test_las_de_hoy(copia):
     R = carta.arma(copia)["raras"]
-    assert [(f["serie"], f["sube"], f["a_la_vista"]) for f in R["series"]] == [("us_imp_mexico", True, True), ("us_imp_china", False, False), ("us_imp_canada", False, False), ("mx_deuda", True, True)] and R["comparadas"] == 62
+    assert [(f["serie"], f["sube"], f["a_la_vista"]) for f in R["series"]] == [("us_imp_mexico", True, True), ("us_imp_china", False, False), ("us_imp_canada", False, False), ("mx_deuda", True, True)] and R["comparadas"] == 72
     assert [limpio(f["texto"]) for f in R["series"]][1:] == ["El peso de China en lo que importa Estados Unidos sigue en 7.8 % en octubre, lo más bajo desde al menos 2000.", "El peso de Canadá en lo que importa Estados Unidos bajó a 10.8 % en octubre, lo más bajo desde al menos 2000.",
                                                              "La deuda del sector público llegó a 51.0 % del PIB en octubre, lo más alto desde al menos 2000."]
     assert "la menor desde marzo de 2007" in dice(carta.arma(copia))  # la diferencia con la Reserva Federal también es rara, pero ya se dijo arriba
 
 
 def test_cuantas_es_comun_que_haya(cartas):
-    """La página dice que la mitad de los meses tuvo entre tres y siete. Si cambia la regla o entran series, hay que volver a contar."""
+    """La página dice que la mitad de los meses tuvo entre cuatro y nueve. Si cambia la regla o entran series, hay que volver a contar."""
     n = [len(x["raras"]["series"]) for x in cartas if x["fecha"] >= "2012"]
     a, _, b = statistics.quantiles(n, n=4)
-    assert len(n) == 179 and (a, b) == raras.COMUN and {x["raras"]["comparadas"] for x in cartas} <= set(range(50, 63))
+    assert len(n) == 179 and (a, b) == raras.COMUN and {x["raras"]["comparadas"] for x in cartas} <= set(range(60, 73))
 
 
 def test_las_cartas_de_dieciseis_anios_no_llevan_una_cifra_equivocada(cartas):
@@ -200,7 +200,7 @@ def test_las_cartas_de_dieciseis_anios_no_llevan_una_cifra_equivocada(cartas):
         assert len(vista) <= raras.A_LA_VISTA and bool(vista) == bool(x["raras"]["series"]) and len({grupos[i] for i in vista}) >= len(vista) - 1, x["fecha"]
 
 
-@pytest.mark.parametrize("veces", [3.2, .2])
+@pytest.mark.parametrize("veces", [20, .01])  # el gasto de los viajeros se multiplicó por siete al terminar la pandemia, así que un extremo tiene que ser mayor
 def test_toda_serie_sabe_decir_que_es_rara(copia, veces):
     """Con el último dato de cada serie llevado a un extremo, todas las que se pueden comparar tienen su oración y ninguna cifra queda sin comprobar."""
     def lejos(d):
@@ -240,7 +240,7 @@ def test_la_portada_las_ensena(api, copia):
     s = h[h.index('<section class="raras">'):].split("</section>")[0]
     assert h.index('id="finanzas"') < h.index('class="raras"') < h.index('id="esperamos"')
     assert "Cuatro series están en su punto más alto o más bajo de diez años" in s and s.count('<div class="tendencia"') == 4 and s.count("class=detalle") == 2 and "<summary>Ver las otras dos</summary>" in s
-    assert '<a href="/serie/mx_deuda">La deuda del sector público</a> llegó a' in s and "Cada día se revisan 62 series. No es una alarma: desde 2012, la mitad de los meses tuvo entre tres y siete así." in s
+    assert '<a href="/serie/mx_deuda">La deuda del sector público</a> llegó a' in s and "Cada día se revisan 72 series. No es una alarma: desde 2012, la mitad de los meses tuvo entre cuatro y nueve así." in s
     plana = copia | dict(series=[s for s in copia["series"] if not s["id"].startswith("us_imp") and s["id"] != "mx_deuda"])
     assert 'class="raras"' not in carta_html.pagina(plana)
     assert 'class="raras"' in api.get("/carta/2022-09-30").text
@@ -264,7 +264,7 @@ def test_el_sector_externo_lleva_lo_suyo(api):
 def test_la_api_las_da_con_su_cifra(copia):
     r = carta.consulta(copia)
     R = r["raras"]
-    assert R["comun"] == [3, 7] and R["comparadas"] == 62 and all("](" not in f["texto"] for f in R["series"]) and "aparte" not in json.dumps(r) and '"tema": "externo"' not in json.dumps(r)
+    assert R["comun"] == [4, 9] and R["comparadas"] == 72 and all("](" not in f["texto"] for f in R["series"]) and "aparte" not in json.dumps(r) and '"tema": "externo"' not in json.dumps(r)
     origen = {y["escrito"]: y["origen"] for y in r["cifras"]}
     assert "Reservas internacionales entre el promedio de doce meses de importaciones" in origen["3.7 meses"] and any("Remesas en pesos, sin inflación" in y["origen"] for y in r["cifras"])
     assert any(y["origen"].startswith("Última vez que estuvo igual o más abajo") for y in r["cifras"])
@@ -273,6 +273,6 @@ def test_la_api_las_da_con_su_cifra(copia):
 def test_cada_umbral_esta_escrito():
     """docs/carta.md dice los mismos cortes que el código."""
     guia = (RAIZ / "docs/carta.md").read_text()
-    assert (carta.DOBLE, carta.MUEVE, carta.CREDITO, carta.MESES, raras.MINIMO, raras.COMUN, raras.A_LA_VISTA) == (2.2, .5, 1, 3, 40, (3, 7), 4)
-    for y in ("2.2 veces o más", "la tasa cambió medio punto o más", "si cambió un punto o más", "de los tres meses", "Hacen falta 40 datos en diez años", "tuvo entre tres y siete", "hasta cuatro"):
+    assert (carta.DOBLE, carta.MUEVE, carta.CREDITO, carta.MESES, raras.MINIMO, raras.COMUN, raras.A_LA_VISTA) == (2.2, .5, 1, 3, 40, (4, 9), 4)
+    for y in ("2.2 veces o más", "la tasa cambió medio punto o más", "si cambió un punto o más", "de los tres meses", "Hacen falta 40 datos en diez años", "tuvo entre cuatro y nueve", "hasta cuatro"):
         assert y in guia, y
