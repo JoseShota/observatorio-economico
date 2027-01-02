@@ -11,7 +11,7 @@ si la fuente corrige después una cifra, la página lo avisa. Las reglas para es
 import datetime as dt, email.utils, functools, json, re, sys, tomllib
 from html import escape
 
-from app import buscadores, dibujo, fichas, revisiones, sitio, transforma as t
+from app import buscadores, dibujo, fichas, revisiones, sitio, suscribe, transforma as t
 from app.dibujo import mayus, num
 
 CARPETA = revisiones.RAIZ / "boletin"
@@ -291,11 +291,19 @@ def consulta(id):
                               correcciones=correcciones(e, json.loads(revisiones.SEMILLA.read_text())), documentos=e["documentos"], datos=e["datos"])
 
 
+def para_correo(e):
+    """(asunto, texto) del correo que anuncia una edición, en Markdown: lo principal y el enlace para leerla completa. Sus palabras son las de la edición."""
+    lista = e.get("puntos") or [h["titulo"] for h in e["hechos"]]
+    return llano(e["titulo"]), (f"{llano(e['entrada'])}\n\n" + "\n".join(f"- {llano(x)}" for x in lista)
+                                + f"\n\n[Leer el boletín completo]({SITIO}/boletin/{e['edicion']})\n\nCon datos al {periodo(e['cierre'])}. En la página, cada cifra lleva a su origen.\n")
+
+
 def pagina(id, panel=None):
     """La edición y, abajo, el archivo. Se lee sin JavaScript; con él, las gráficas se recorren y cada cifra lleva a su origen y de regreso."""
     r = resumen(id)
     otras = "".join(f'<li><a href="/boletin/{i}">{mayus(periodo(i))}</a>. {escape(resumen(i)["titulo"])}</li>' for i in ediciones() if i != id)
     return sitio.marco(f"/boletin/{id}", r["titulo"], r["entrada"], f'''<article data-edicion="{id}">{articulo(id)}</article>
+{suscribe.forma()}
 <section class="par archivo"><div><h2>Otras ediciones</h2></div><div>{f"<ul>{otras}</ul>" if otras else "<p>Esta es la primera.</p>"}<p class="ayuda">Sale una al mes. Una edición publicada no se cambia, así que si una fuente corrige después una cifra, aquí se avisa. <a href="/boletin.xml">Suscribirse por RSS</a></p></div></section>''',
                        panel, hojas=["boletin"], guion="boletin", tipo="article", cabeza=buscadores.de_boletin(r))
 

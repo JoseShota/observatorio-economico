@@ -50,6 +50,15 @@ Donde el autor escribe sus encabezados: `/cuaderno`, `/cuaderno/escribir` y `/cu
 - Una edición del boletín llega en un pull request que solo agrega `boletin/AAAA-MM.toml` y `.json`. La aprueba el autor en `/autor`: no la integres por él. La valoración del borrador es una propuesta.
 - Desde el sitio solo se escribe en `lecturas/` y en `boletin/`. Una función nueva que guarde algo pasa por `_autor`, en `app/main.py`, y lleva su prueba de que sin clave no entra. `/api/reloj` no pide clave porque no guarda nada: solo lanza el trabajo diario, y solo si falta el de hoy.
 
+## El boletín por correo
+
+`app/suscribe.py` pone el formulario, que manda el correo directo a Buttondown, y al aprobar una edición deja su envío como borrador. `app/privacidad.py` es `/privacidad`, con el aviso que pide la ley. `docs/autor.md` dice qué variables necesita.
+
+- Sin `AVISO_DOMICILIO` y `AVISO_CORREO` no hay formulario ni aviso. Son datos del autor: no van en el código, en una prueba ni en un pull request.
+- El sitio nunca recibe ni guarda la dirección de un suscriptor, y ningún envío sale solo.
+- Las visitas las cuenta Vercel Web Analytics, al final de `web/js/marco.js`: solo en la dirección principal, sin el autor y sin lo que va después del «?». Una prueba de `tests/pantallas.cjs` lo vigila.
+- Un servicio nuevo que reciba datos de quien visita se escribe primero en `/privacidad`.
+
 ## Inflación por producto
 
 `app/canasta.py` calcula peso, variación e incidencia con el método de INEGI. `datos/inpc_canasta_2024.csv` tiene los ponderadores, los componentes y las canastas; `datos/inpc_canasta.json`, los índices. No van en el panel: la página los pide a `/api/canasta`.

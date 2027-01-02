@@ -43,6 +43,27 @@ Las tablas, las gráficas y los documentos no se cambian desde ahí: se piden en
 - Una cifra que no coincide con su origen, o un número sin origen, detiene la publicación.
 - Una edición publicada no se puede reemplazar.
 
+## El boletín por correo
+
+La lista de suscriptores vive en [Buttondown](https://buttondown.com). El formulario sale al final de cada edición y le manda la dirección directo a Buttondown, así que este sitio nunca la ve. Al aprobar una edición, su correo queda como borrador en Buttondown, con el título, lo principal y el enlace. Nada se envía solo: lo revisas y lo envías tú.
+
+El formulario y el aviso de privacidad no aparecen hasta que estén las dos primeras variables. La ley pide decir quién junta los correos y su domicilio, y como el repositorio es público, esos datos van en Vercel y no en el código.
+
+| Variable | Qué es |
+|---|---|
+| `AVISO_DOMICILIO` | Un domicilio donde te puedan notificar. Se ve en el formulario y en [`/privacidad`](https://www.ofertaymirada.com/privacidad), así que no tiene que ser tu casa. |
+| `AVISO_CORREO` | El correo para pedir ver, corregir o borrar sus datos. También se ve. |
+| `BUTTONDOWN_API_KEY` | La clave para dejar el borrador de cada envío. Está en [Buttondown, *API → Keys*](https://buttondown.com/keys). Sin ella, el texto se copia de `/api/boletin/AAAA-MM/correo`. |
+| `BUTTONDOWN_USUARIO` | Solo si tu usuario no es `ofertaymirada`. |
+
+Se agregan igual que las dos claves de abajo, en *Settings*, *Environment Variables*, y valen desde el siguiente *Redeploy*. Si cambia para qué se usan los correos o quién guarda la lista, hay que cambiar `app/privacidad.py`, mover su fecha y avisar a los suscriptores.
+
+## Las visitas
+
+[Analytics, en Vercel](https://vercel.com/jose-bustamantes-projects-9b70920d/observatorio-economico/analytics), dice qué páginas se abren, desde qué sitio llega la gente, de qué país y con qué dispositivo. Es gratis hasta 50,000 páginas vistas al mes y guarda un mes de historia, así que lo que quieras comparar después hay que anotarlo.
+
+Solo cuentan las de www.ofertaymirada.com. Las tuyas no, en cada navegador donde hayas entrado con tu clave. Tampoco las de quien usa un bloqueador o pide que no lo sigan, así que el número real es algo mayor. Lo que alguien escribe en una herramienta se borra antes de mandar la visita. [`/privacidad`](https://www.ofertaymirada.com/privacidad) lo explica: si cambia lo que se registra, cambia ahí también.
+
 ## Las dos claves
 
 Se ponen una sola vez, en Vercel. Sin ellas el sitio funciona igual, el cuaderno se publica en la página de GitHub y `/autor` no puede aprobar.

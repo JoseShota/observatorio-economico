@@ -37,3 +37,7 @@ tbody tr:is(:target,.vista){background:var(--banda)}.vuelve{display:block;backgr
   .par{grid-template-columns:minmax(0,1fr);margin-top:28px;padding-top:13px}
   .pie td:first-child{width:7.5em}
 }
+
+/* ---------- suscribirse ---------- */
+.par{scroll-margin-top:12px}.suscripcion label{display:block;font:700 var(--t-dato)/1.35 var(--rotulo);margin-bottom:5px}.suscripcion div{display:flex;flex-wrap:wrap;gap:8px}.suscripcion input{flex:0 1 320px;min-width:0}
+@media(max-width:820px){.suscripcion input{flex:1 1 200px}}

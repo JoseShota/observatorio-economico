@@ -1,5 +1,7 @@
 // Formatos y ayudas compartidas.
 export const $ = (s, r = document) => r.querySelector(s);
+/** Si este navegador es el del autor: lo es desde que entra con su clave. */
+export const soyAutor = si => { try { if (si) localStorage.setItem('cuaderno-autor', '1'); return !!localStorage.getItem('cuaderno-autor'); } catch { return !!si; } };
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const MES = 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ');
 const MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');

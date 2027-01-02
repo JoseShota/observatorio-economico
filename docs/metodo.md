@@ -90,6 +90,7 @@ app/apuestas.py     una apuesta sobre un dato y cómo se califica
 app/cuaderno.py     el dato y las preguntas para escribir una lectura; app/cuaderno_html.py, sus páginas
 app/decisiones.py   decisiones de Banxico con su votación, y las fechas de Banxico y la Fed
 app/boletin.py      revisa y cierra cada edición de boletin/
+app/suscribe.py     el formulario del boletín por correo y el borrador de cada envío en Buttondown; app/privacidad.py, el aviso de privacidad
 app/borrador.py     la edición que espera aprobación; app/autor_html.py, la página /autor, y app/github.py, lo que el sitio guarda en el repositorio
 app/pronosticos.py  lee lo sellado y sus calificaciones; no calcula nada. app/variables.py, lo del dólar, Banxico y el PIB
 app/sitio.py        el marco de todas las páginas; app/dibujo.py, sus gráficas y la regla

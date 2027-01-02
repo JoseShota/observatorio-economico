@@ -30,6 +30,7 @@ La API es pública y no pide clave. Las direcciones van después de `https://www
 | `/avisos.xml?ver=usdmxn&mas.usdmxn=20` | RSS que avisa cuando una serie cruza tu límite o trae dato nuevo |
 | `/api/revisiones?serie=mx_igae` | Datos nuevos y cifras corregidas, con su fecha |
 | `/api/estado` | Hora de la última actualización y estado de cada fuente |
+| `/api/boletin/2026-12/correo` | El correo que anuncia una edición, en Markdown. El primer renglón es el asunto |
 | `/llms.txt` | Resumen para modelos de lenguaje |
 | `/sitemap.xml` y `/robots.txt` | Las páginas del sitio, con la fecha de su último cambio, y qué puede recorrer un buscador |
 

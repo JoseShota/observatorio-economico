@@ -100,7 +100,7 @@ Cada página tiene su dirección y sale escrita del servidor. El texto, las cifr
 | `RUTAS` | `app/paginas.py` | Qué función escribe cada dirección. Una página nueva se agrega ahí y en `tests/pantallas.cjs`. |
 | `base.css` | `web/css/` | Lo que comparten todas. Cada página agrega su propia hoja con `hojas=["temas"]`. |
 | `grafica.js`, `graficas.js` | `web/js/` | La gráfica que se mueve. `graficas.js` cambia cada `<div data-grafica>` por la suya. |
-| `marco.js` | `web/js/` | El parpadeo del ojo cada quince segundos, el tablero que gira, su botón, la tecla `/`, que lleva al buscador, y el aviso de que hay una versión nueva. |
+| `marco.js` | `web/js/` | El parpadeo del ojo cada quince segundos, el tablero que gira, su botón, la tecla `/`, que lleva al buscador, el aviso de que hay una versión nueva y la cuenta de visitas. |
 | `liga` | `app/glosario.py` | El enlace de una palabra técnica a su definición, `/aprender#subyacente`. Si la palabra no existe, falla la prueba. |
 | `elige.js` | `web/js/` | Lo que se elige va en la dirección. Un enlace o un `<form>` con `data-elige` cambia la página sin recargar; sin JavaScript, lleva a la misma dirección. |
 

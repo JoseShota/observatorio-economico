@@ -1,5 +1,5 @@
-// Lo del encabezado: el parpadeo del ojo, el tablero de salidas, la tecla / para ir al buscador y el aviso de que ya hay una versión más reciente.
-import {$} from './util.js';
+// Lo de todas las páginas: el parpadeo del ojo, el tablero de salidas, la tecla / para ir al buscador, el aviso de que ya hay una versión más reciente y la cuenta de visitas.
+import {$, soyAutor} from './util.js';
 
 const raiz = document.documentElement;
 
@@ -116,3 +116,12 @@ function avisa() {
 }
 revisa();
 document.addEventListener('visibilitychange', () => document.hidden || revisa()); // quien deja la pestaña abierta la encuentra al día al volver
+
+// ---------- las visitas
+// Las cuenta Vercel, y solo en la dirección principal: no entran las pruebas, las vistas previas, el autor ni quien pide en su navegador que no lo sigan. Lo que va
+// después del «?» se borra antes de mandar nada, porque ahí viajan el sueldo o la renta de quien usa una herramienta. /privacidad lo explica a quien visita.
+if (location.host === new URL($('link[rel=canonical]').href).host && !soyAutor() && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+  window.va = (...x) => (window.vaq ??= []).push(x);
+  window.va('beforeSend', ev => ({...ev, url: ev.url.split(/[?#]/)[0]}));
+  document.head.append(Object.assign(document.createElement('script'), {src: '/_vercel/insights/script.js'}));
+}
