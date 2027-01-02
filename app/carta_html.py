@@ -7,7 +7,7 @@ app/portada.py; los dibujos, en app/dibujo.py, y el marco de la página, en app/
 import datetime as dt
 from html import escape
 
-from app import boletin, canasta, carta, cuaderno_html, decisiones, dibujo, lecturas, portada, raras, sectores_html, sitio, temas, transforma as t
+from app import boletin, buscadores, canasta, carta, cuaderno_html, decisiones, dibujo, lecturas, portada, raras, sectores_html, sitio, temas, transforma as t
 from app.dibujo import num
 
 DIAS = "Lunes Martes Miércoles Jueves Viernes Sábado Domingo".split()
@@ -308,7 +308,7 @@ def pagina(panel, corte=None):
     que_es = ('<p class="que-es"><b>Los indicadores clave para leer la economía mexicana, en vivo.</b> <span>Boletines en tiempo real, modelos y pronósticos para decidir lo que sigue. Lo hace José Bustamante, economista.</span> '
               '<a href="/acerca">Cómo se comprueba</a></p>\n') if c["vivo"] else ""
     pregunta_y_fechas = f'<div class="dos">{vigila}{pregunta}</div>' if vigila and pregunta else vigila + pregunta
-    return sitio.marco(ruta="/" if c["vivo"] else f"/carta/{c['fecha']}", titulo=titulo, descripcion=carta.llano(" ".join(f["texto"] for f in c["resumen"])) or titulo, panel=panel, hojas=["hoy"], tipo="article", indexa=c["vivo"],
+    return sitio.marco(ruta="/" if c["vivo"] else f"/carta/{c['fecha']}", titulo=titulo, descripcion=carta.llano(" ".join(f["texto"] for f in c["resumen"])) or titulo, panel=panel, hojas=["hoy"], tipo="article", indexa=c["vivo"], cabeza=buscadores.de_inicio() if c["vivo"] else "",
                        tablero=[i for i, _, _ in portada.CINCO] if c["vivo"] else None, cuerpo=f'''{que_es}<div class="abre"><div class="noticia"><p class="fecha">{DIAS[dia.weekday()]} {t.periodo(c["fecha"])}. {cuanto}. <em>En cursiva, lo que interpretamos.</em></p>
 <h1>{h1}</h1>
 {aviso}{resumen}{lamina}{_novedades(c, panel)}</div>{cifras_5}</div>

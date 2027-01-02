@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, borrador, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, cuaderno, cuaderno_html, curva_html, demanda_html, github, herramientas, lecturas, paginas, panel as p, revisiones as registro, sectores_html, serie_html, sitio, transforma as t, variables
+from app import boletin, borrador, buscadores, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, cuaderno, cuaderno_html, curva_html, demanda_html, github, herramientas, lecturas, paginas, panel as p, revisiones as registro, sectores_html, serie_html, sitio, transforma as t, variables
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -616,6 +616,16 @@ def _pagina(funcion):
     return elegida if "elige" in inspect.signature(funcion).parameters else lambda: _html(funcion)
 
 
+@app.get("/robots.txt", response_class=PlainTextResponse, include_in_schema=False)
+def robots():
+    return PlainTextResponse(buscadores.robots(), headers={"Cache-Control": CACHE})
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+def mapa_del_sitio():
+    return Response(buscadores.mapa(p.copia()), media_type="application/xml", headers={"Cache-Control": CACHE})
+
+
 app.include_router(herramientas.api)
 app.include_router(herramientas.otras)
 for ruta, funcion in paginas.RUTAS.items():
@@ -635,7 +645,10 @@ def pagina_lectura(fecha: str):
 
 @app.exception_handler(404)
 async def no_existe(peticion: Request, error):
-    """Quien se equivoca de dirección ve una página; un programa recibe el error de siempre."""
+    """Quien se equivoca de dirección ve una página; un programa recibe el error de siempre. Si solo sobra la diagonal del final, se le lleva a la buena."""
+    buena = "/" + peticion.url.path.strip("/")
+    if peticion.method == "GET" and peticion.url.path.endswith("/") and buena != "/":
+        return RedirectResponse(buena + (f"?{peticion.url.query}" if peticion.url.query else ""), 308)
     if "text/html" in peticion.headers.get("accept", "") and not peticion.url.path.startswith("/api/"):
         return HTMLResponse(sitio.perdida(peticion.url.path), 404)
     return JSONResponse({"detail": getattr(error, "detail", "No existe.")}, 404)
@@ -652,6 +665,22 @@ def llms():
             "Cuentas: /api/camino?ritmo=3, /api/tu-inflacion, /api/junta?inflacion=subyacente, /api/cruza?a=us_industria&b=mx_manufactura, /api/parecidos, /api/calor, /api/pesos?monto=1000&desde=2016-11 y /api/agenda\n\n## Series\n" + filas + "\n")
 
 
+class SinCuerpo:
+    """Un HEAD recibe lo mismo que un GET, pero sin la página. Así preguntan los revisores de enlaces si una dirección existe, y FastAPI solo contesta lo que se declaró."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] != "HEAD" or scope["path"] == "/mcp":
+            return await self.app(scope, receive, send)
+
+        async def manda(x):
+            await send(x | dict(body=b"") if x["type"] == "http.response.body" else x)
+        await self.app(scope | dict(method="GET"), receive, manda)
+
+
+app.add_middleware(SinCuerpo)
 app.router.routes.extend(mcp_app.routes)  # atiende /mcp sin redirecciones
 
 

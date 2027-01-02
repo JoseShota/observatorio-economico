@@ -5,7 +5,7 @@ Sirve igual para todas las del catálogo. Lo que dice el título de la gráfica 
 import re
 from html import escape
 
-from app import carta, catalogo, cruza, decisiones, dibujo, fichas, renglones as r, revisiones, sitio, temas, transforma as t
+from app import buscadores, carta, catalogo, cruza, decisiones, dibujo, fichas, renglones as r, revisiones, sitio, temas, transforma as t
 from app.dibujo import mayus, num
 
 N = r.N
@@ -129,6 +129,23 @@ SIGUE = {i: (_META, _TUYA) for i in ("mx_inflacion", "mx_inflacion_q")} | {i: (_
     mx_pib=(("/sectores", "Qué sectores lo mueven"), ("/pronosticos/pib", "Qué esperamos para este trimestre")), **dict.fromkeys(("mx_pib_primarias", "mx_pib_secundarias", "mx_pib_terciarias", "mx_construccion"), (("/sectores", "Los veinte sectores del PIB"),)))
 
 
+def _con_unidad(v, s):
+    """La cifra con su unidad en pocas palabras, o None si no cabe: un número solo no dice nada."""
+    u, n = s["unidad"], num(v, r.dec(s))
+    if u.startswith("%"):
+        return f"{n}{N}%{' del PIB' if u.startswith('% del PIB') else ''}"
+    if u in ("puntos porcentuales", "millones de dólares", "miles de millones de dólares", "miles de puestos"):
+        return f"{n} {u}"
+    return f"{n} {u.split()[0]}" if u.startswith(("pesos", "dólares")) else None
+
+
+def pestana(s, a, panel):
+    """El título en la pestaña, en un buscador y al compartir: qué es, cuánto vale y de cuándo es."""
+    p, cifra = t.periodo(a["p"]), _con_unidad(a["v"], s)
+    cuando = f"el {p}" if a["hoy"] is not None else f"en lo que va de {p}" if r.en_curso(s, a, panel) else f"en {dict(T='el ', Q='la ').get(s['frec'], '')}{p}"
+    return f"{s['nombre']}: {cifra} {cuando}" if cifra else s["nombre"]
+
+
 def _formula(clave, S):
     """La clave de la fuente. En las calculadas, cada serie que se usa lleva a su página."""
     return re.sub(r"\b[a-z]+_?[a-z_0-9]+\b", lambda m: f'<a href="/serie/{m[0]}">{escape(r.corto(S[m[0]]))}</a>' if m[0] in S else m[0], escape(clave)).replace(" - ", " menos ")
@@ -151,7 +168,7 @@ def pagina(id, panel):
     liga = lambda texto: f'<a href="{escape(s["url"])}">{escape(texto)}</a>' if s["url"].startswith("https://") else escape(texto)
     publicado = f"El último salió el {t.periodo(s['publicado'])}." if s.get("publicado") else ""
     fila = lambda a_, b: f"<div><dt>{a_}</dt><dd>{b}</dd></div>" if b else ""
-    return sitio.marco(f"/serie/{id}", s["nombre"], s["mide"], panel=panel, hojas=["temas"], guion="graficas", cuerpo=f'''<p class="fecha"><a href="{x.ruta}">{escape(x.nombre)}</a></p>
+    return sitio.marco(f"/serie/{id}", pestana(s, a, panel), s["mide"], panel=panel, hojas=["temas"], guion="graficas", cabeza=buscadores.de_serie(s), cuerpo=f'''<p class="fecha"><a href="{x.ruta}">{escape(x.nombre)}</a></p>
 <h1 class="de-serie">{escape(s["nombre"])}</h1>
 <p class="cambio">{f"<strong>{mayus(donde)}{'' if 'rango' in donde else ' frente a sus últimos diez años'}.</strong> " if donde else ""}{escape(cambio(s, a))}</p>
 {f'<p class="sigue">{" ".join(f"<a href={chr(34)}{ruta}{chr(34)}>{nombre}</a>" for ruta, nombre in SIGUE[id])}</p>' if id in SIGUE else ""}

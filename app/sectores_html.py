@@ -166,7 +166,7 @@ def pagina(panel, elige={}):
                           sitio.grafica([dict(id=g, nombre=n, unidad="índice, 2018 = 100", dec=1, frec="T", datos=v) for (g, n, _), (_, v) in zip(GRUPOS, d)],
                                         "Producción de cada gran grupo con 2018 igual a 100: " + ", ".join(f"{n}, {num(v[-1][1], 1)}" for (_, n, _), (_, v) in zip(GRUPOS, d)) + ".", [n for _, n, _ in GRUPOS], alto=300, anios=10, rangos=True, refs=[dict(v=100, t="")]),
                           f"Dato original; la suma de cuatro trimestres se calcula aquí. {X['fuente']}.")
-    return sitio.marco("/sectores", titulo_sector(f, R, q == X["periodos"][-1]) if elegido else titulo(R), f"Cuánto puso cada uno de los veinte sectores al crecimiento del PIB de México. {mayus(t.periodo(q))}.", panel=panel, hojas=["temas"], guion="elige",
+    return sitio.marco("/sectores", titulo_sector(f, R, q == X["periodos"][-1]) if elegido else titulo(R), f"{mayus(f['texto'])} en el PIB de México, {t.periodo(q)}. {dice}" if elegido else f"Cuánto puso cada uno de los veinte sectores al crecimiento del PIB de México. {mayus(t.periodo(q))}.", panel=panel, hojas=["temas"], guion="elige",
                        consulta=f"?sector={f['id']}" if elegido else "", cuerpo=f'''<p class="fecha"><a href="/produccion">Producción</a>. {mayus(t.periodo(q))}, contra el mismo trimestre de {R["contra"][:4]}.</p>
 <h1>{escape(titulo(R))}</h1>
 <div class="relato"><p>{escape(relato(R))}</p></div>{"".join(f'<p class="aviso">{escape(x)}</p>' for x in avisos)}

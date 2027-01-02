@@ -2,7 +2,8 @@
 
     svg()                   el ojo dentro de una página; sus colores y el parpadeo están en web/css/base.css
     cuadros(OJO)            cada cuadro con su columna, su renglón y su letra, para dibujarlo en una imagen
-    python -m app.marca     vuelve a escribir web/img/marca.svg, el ícono de la pestaña
+    python -m app.marca     vuelve a escribir los íconos: el de la pestaña (web/img/marca.svg), los de quien no entiende un SVG, como Google
+                            (web/favicon.ico y web/img/marca.png), y el que pone un teléfono en su pantalla (web/apple-touch-icon.png)
 
 Una letra por cuadro. K es la línea de las pestañas, W lo blanco, I el aro del iris, M el iris castaño, J su parte clara
 y el lagrimal, P la pupila y H el brillo. V es el párpado, F su luz, B su sombra, C el pliegue y L el borde de abajo.
@@ -131,7 +132,21 @@ def icono():
             + "".join(f'<path fill="{COLOR[c]}" d="{"".join(t)}"/>' for c, t in _trazos(CHICO).items()) + "</g></svg>\n")
 
 
+def icono_en_cuadros(lado, margen=0):
+    """El mismo ícono en una imagen cuadrada. `lado` es un múltiplo de 16 más dos veces el margen, para que cada cuadro mida lo mismo."""
+    from PIL import Image  # el sitio no lo necesita para dibujar el ojo de la página
+    x = Image.new("RGB", (16, 16), "#f0e6d2")
+    for a, b, c in cuadros(CHICO):
+        x.putpixel((a, b + (16 - len(CHICO)) // 2), tuple(bytes.fromhex(COLOR[c][1:])))
+    grande = Image.new("RGB", (lado, lado), "#f0e6d2")
+    grande.paste(x.resize((lado - 2 * margen,) * 2, Image.Resampling.NEAREST), (margen, margen))
+    return grande
+
+
 if __name__ == "__main__":
-    ruta = Path(__file__).parent.parent / "web" / "img" / "marca.svg"
-    ruta.write_text(icono(), encoding="utf-8")
-    print("Escribí", ruta)
+    web = Path(__file__).parent.parent / "web"
+    (web / "img" / "marca.svg").write_text(icono(), encoding="utf-8")
+    icono_en_cuadros(192).save(web / "img" / "marca.png", optimize=True)
+    icono_en_cuadros(180, 10).save(web / "apple-touch-icon.png", optimize=True)
+    icono_en_cuadros(48).save(web / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=[icono_en_cuadros(16), icono_en_cuadros(32)])
+    print("Escribí los íconos en", web)
