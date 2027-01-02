@@ -89,12 +89,14 @@ def construye():
     previas = {x["id"]: x for x in _panel["series"]}
     for s in c.SERIES:
         if s["id"] in c.DERIVADAS:
+            origen = s["origenes"][0]
             try:
-                datos, origen = c.DERIVADAS[s["id"]](crudos), s["origenes"][0]
+                datos = c.DERIVADAS[s["id"]](crudos)
             except KeyError as e:
-                if leidas.get(e.args[0], (0, 0, 1))[2]:  # si solo falta una clave no es una falla
-                    fallas.append(f"{s['id']}: falta {e}")
-                continue
+                if not leidas.get(e.args[0], (0, 0, 1))[2]:  # si solo falta una clave no es una falla
+                    continue
+                fallas.append(f"{s['id']}: falta {e}")
+                datos = None
         else:
             datos, origen, _ = leidas[s["id"]]
         if datos is None:
