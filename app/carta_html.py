@@ -7,7 +7,7 @@ app/portada.py; los dibujos, en app/dibujo.py, y el marco de la página, en app/
 import datetime as dt
 from html import escape
 
-from app import boletin, canasta, carta, cuaderno_html, decisiones, dibujo, lecturas, portada, sectores_html, sitio, transforma as t
+from app import boletin, canasta, carta, cuaderno_html, decisiones, dibujo, lecturas, portada, raras, sectores_html, sitio, temas, transforma as t
 from app.dibujo import num
 
 DIAS = "Lunes Martes Miércoles Jueves Viernes Sábado Domingo".split()
@@ -173,9 +173,9 @@ SIGUE = dict(actividad=(("/produccion", "Industria, consumo e inversión"),), em
              dolar=(("/serie/usdmxn", "El dólar en su historia"),), finanzas=(("/finanzas", "Ingresos, gasto y deuda desde 2000"),))
 
 # Qué hay en el detalle de cada parte: cómo se nombra en el botón que lo abre y con qué se reconoce. Lo que ese día no salió no se ofrece.
-DETALLE = dict(actividad=(("los sectores", 'class="mueven"'), ("el último mes", " en el mes."), ("la inversión", "La inversión ")), empleo=(("los informales", "personas informales de cada cien"), ("los puestos del IMSS", "en el IMSS")),
-               precios=(("los productos", 'class="mueven"'), ("lo que se esperaba", "esperaba")), banxico=(("la votación", "La decisión fue unánime"), ("la votación", "votó por"), ("la votación", "votaron por"), ("la tasa real", "Tasa real"), ("la Reserva Federal", "Reserva Federal")),
-               dolar=(("su gráfica", "<svg"),), finanzas=(("los ingresos", 'class="cuentas"'), ("el gasto", 'class="cuentas"'), ("los intereses", "Los intereses ")))
+DETALLE = dict(actividad=(("los sectores", 'class="mueven"'), ("el último mes", " en el mes."), ("la inversión", "La inversión c"), ("las exportaciones", "las exportaciones "), ("la construcción", "La construcción ")), empleo=(("los informales", "personas informales de cada cien"), ("los puestos del IMSS", "en el IMSS"), ("quién necesita más horas", "trabajar más horas")),
+               precios=(("los productos", 'class="mueven"'), ("lo que se esperaba", "esperaba")), banxico=(("la votación", "La decisión fue unánime"), ("la votación", "votó por"), ("la votación", "votaron por"), ("la tasa real", "Tasa real"), ("la Reserva Federal", "Reserva Federal"), ("el crédito", "el crédito de los bancos")),
+               dolar=(("su gráfica", "<svg"), ("las reservas", "Las reservas "), ("las remesas", "Las remesas ")), finanzas=(("los ingresos", 'class="cuentas"'), ("el gasto", 'class="cuentas"'), ("los intereses", "Los intereses ")))
 
 A_LA_VISTA = ("los informales", "su gráfica")  # el dibujo pequeño de cada parte: en una pantalla grande sale sin abrir nada, así que ahí el botón no lo ofrece
 
@@ -265,11 +265,29 @@ def pagina(panel, corte=None):
         chica = None if explica and p["id"] == "precios" else chica  # la inflación ya tiene su figura: de dónde salen sus puntos
         junto = (explica or "") + (f'<figure class="chica">{chica[0]}<figcaption>{escape(chica[1])}</figcaption></figure>' if chica else "")
         encabeza, frases = cabeza(p), [f for f in p["frases"] if not f.get("ya") or not p["encabezado"]]
-        texto, detalle = (" ".join(frase(f) for f in frases if ("detalle" in f) == cual) for cual in (False, True))
+        texto, detalle, aparte = (" ".join(frase(f) for f in frases if ("detalle" in f) + ("aparte" in f) == cual) for cual in range(3))
+        detalle = "".join(f'<p class="detalle">{y}</p>' for y in (detalle, aparte) if y)
         ligas = " ".join(f'<a href="{ruta}">{nombre}</a>' for ruta, nombre in SIGUE.get(p["id"], ())) if c["vivo"] else ""
-        return (f'<section class="parte{" noticia-del-dia" if grande and p["id"] == c["tema"] else ""}" id="{p["id"]}"><h2 class="rotulo">{p["titulo"]}</h2><div class="texto">{encabeza}{f"<p>{texto}</p>" if texto else ""}{_abre(p["id"], detalle + junto)}{f"<p class={chr(34)}detalle{chr(34)}>{detalle}</p>" if detalle else ""}{f"<p class={chr(34)}ayuda sigue{chr(34)}>{ligas}</p>" if ligas else ""}</div>'
+        return (f'<section class="parte{" noticia-del-dia" if grande and p["id"] == c["tema"] else ""}" id="{p["id"]}"><h2 class="rotulo">{p["titulo"]}</h2><div class="texto">{encabeza}{f"<p>{texto}</p>" if texto else ""}{_abre(p["id"], detalle + junto)}{detalle}{f"<p class={chr(34)}ayuda sigue{chr(34)}>{ligas}</p>" if ligas else ""}</div>'
                 + (f'<div class="lado{"" if explica and chica else " una"}">{junto}</div>' if junto else "") + "</section>")
+
+    def rara(f):
+        """Una serie en su extremo: su oración, con el nombre como enlace, y su línea de diez años."""
+        s, resto = g.S[f["serie"]], f["texto"].removeprefix(f["quien"])
+        linea = dibujo.tendencia(list(raras.mide(s["id"], dict(s["datos"])).items()), raras.decimales(s))
+        return f'<li{"" if f["a_la_vista"] else " class=detalle"}><p><a href="/serie/{s["id"]}">{escape(f["quien"])}</a>{x(resto)}</p>{linea}</li>'
+
+    def casi_no_se_ve(R):
+        """Las series en su punto más alto o más bajo de diez años. Si no hay ninguna, no sale."""
+        L = sorted(R["series"], key=lambda f: not f["a_la_vista"])
+        if not L:
+            return ""
+        guarda, (a, b) = sum(not f["a_la_vista"] for f in L), (temas.cuantos(n) for n in R["comun"])
+        return (f'<section class="raras"><h2 class="rotulo">Lo que casi no se ve</h2><h3 class="dice">{raras.titulo(len(L))}</h3><ul>{"".join(map(rara, L))}</ul>'
+                + (f'<details class="mas"><summary>Ver {raras.otras(guarda)}</summary></details>' if guarda else "")
+                + f'<p class="ayuda">Cada día se revisan {R["comparadas"]} series. No es una alarma: desde 2012, la mitad de los meses tuvo entre {a} y {b} así.</p></section>')
     cuerpo = "".join(parte(p) for p in c["partes"] if not (c["vivo"] and p["id"] == "vigilar"))
+    casi = casi_no_se_ve(c["raras"])
     sigue = next((p for p in c["partes"] if p["id"] == "vigilar"), dict(encabezado=None)) if c["vivo"] else None
     adelante = portada.esperamos(panel) if c["vivo"] else ""
     vigila = portada.vigilar(panel, cabeza(sigue)) if c["vivo"] else ""
@@ -295,7 +313,7 @@ def pagina(panel, corte=None):
 <h1>{h1}</h1>
 {aviso}{resumen}{lamina}{_novedades(c, panel)}</div>{cifras_5}</div>
 <div class="partes">{cuerpo}</div>
-{adelante}{pregunta_y_fechas}{_lectura(propia, panel) if propia else ""}{portada.puertas() if c["vivo"] else ""}
+{casi}{adelante}{pregunta_y_fechas}{_lectura(propia, panel) if propia else ""}{portada.puertas() if c["vivo"] else ""}
 <section class="pie"><details><summary>Cómo se lee la regla</summary><p>La línea junta los últimos diez años y la franja señala dónde cayeron ocho de cada diez datos, con sus dos límites escritos debajo. La marca negra es el dato anterior y el punto, el último. En la inflación, un recuadro con el rango de Banxico, de 2 a 4 %, ocupa el lugar de la franja, ya que con ese rango se compara. <a href="/temas">Todos los indicadores en su regla</a></p></details>
 <details><summary>De dónde sale cada una de las {len(cifras)} cifras</summary><div class="ancha"><table class="texto-tabla"><tbody>{tabla}</tbody></table></div></details>
 <details><summary>Cómo se escribe esta Carta</summary><p>La escriben reglas y no un modelo de lenguaje. Cada oración tiene una condición fija, y cada cifra se vuelve a leer de su fuente antes de publicarse, por lo que una oración que no coincide no sale. <a href="{sitio.REPO}/blob/main/docs/carta.md">Las reglas y sus umbrales</a> son públicos.</p></details>

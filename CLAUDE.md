@@ -26,6 +26,8 @@ Es la portada: el resumen de dos minutos, en `/`. La de otra fecha está en `/ca
 - Cada parte tiene un encabezado (`b.encabeza`), que también lleva anclas. La portada no repite la oración que ya es encabezado.
 - Lo esencial va primero (`b.pon`) y lo demás es detalle (`b.detalla`), que sale al abrir cada parte, así que se tiene que entender solo. El botón nombra lo que abre (`DETALLE` y `A_LA_VISTA`, en `app/carta_html.py`).
 - Una regla nueva o un umbral distinto se explica primero en `docs/carta.md`.
+- `app/raras.py` revisa todas las series cada día y nombra las que están en su punto más alto o más bajo de diez años. Una unidad nueva necesita sus palabras en `UNIDAD`, y si entran varias series hay que volver a contar `COMUN`, cuántas es común que haya, con una copia nueva del panel en `tests/test_raras.py`.
+- Seis preguntas se contestan con otras series (`b.agrega`, en `app/carta.py`): exportaciones, construcción, subocupación, crédito, reservas y remesas. Van en el detalle, en su propio párrafo. Con `tema="externo"` salen también en `/exterior`.
 - Toda cifra lleva su ancla, igual que en el boletín, y `valor` la vuelve a leer. Una oración que no coincide no sale y el trabajo diario avisa.
 - Cada oración es `dato`, `lectura` o `pronostico`. Una lectura necesita un umbral escrito.
 - La conclusión no la escriben las reglas ni un modelo: es del autor, la escribe en `/cuaderno/escribir` y vive en `lecturas/AAAA-MM-DD.md`. No la redactes por él.
