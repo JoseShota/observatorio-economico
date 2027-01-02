@@ -10,7 +10,7 @@ que se recorren con el cursor y lo que se elige con un botón. Una página se ar
 import datetime as dt, hashlib, json, re
 from html import escape
 
-from app import compartir, cotiza, dibujo, marca, revisiones
+from app import compartir, cotiza, dibujo, marca, revisiones, suscribe
 
 SITIO, NOMBRE, LEMA = revisiones.SITIO, marca.NOMBRE, marca.LEMA
 REPO = "https://github.com/JoseShota/observatorio-economico"
@@ -89,10 +89,11 @@ def _alta(panel):
 
 def _pie(panel):
     cuando = f'<p data-al>Datos revisados el {revisado(panel)}, hora del centro de México.</p>' if panel else ""
+    por_correo = '<a href="/boletin#suscribe">Boletín por correo</a>, ' if suscribe.responsable() else ""
     return f'''<footer><div>{cotiza.formulario("consulta-pie")}
 <div><p><b>{NOMBRE}</b><br>{LEMA}</p><p>Laboratorio desarrollado por José Bustamante, economista mexicano. <a href="https://github.com/JoseShota">Su perfil</a>.</p></div>
-<div><p><a href="/acerca">Quién lo hace y cómo se comprueba</a></p><p><a href="/cuaderno">El cuaderno: lecturas y apuestas</a></p><p><a href="{REPO}">El código en GitHub</a></p><p><a href="/consulta">Todas las claves</a></p><p><a href="/autor">Entrada del autor</a></p></div>
-<div>{cuando}<p><a href="/boletin.xml">RSS del boletín</a>, <a href="/docs">API</a> y <a href="/datos">fuentes</a>.</p></div>
+<div><p><a href="/acerca">Quién lo hace y cómo se comprueba</a></p><p><a href="/cuaderno">El cuaderno: lecturas y apuestas</a></p><p><a href="{REPO}">El código en GitHub</a></p><p><a href="/consulta">Todas las claves</a></p><p><a href="/privacidad">Privacidad</a></p><p><a href="/autor">Entrada del autor</a></p></div>
+<div>{cuando}<p>{por_correo}<a href="/boletin.xml">RSS del boletín</a>, <a href="/docs">API</a> y <a href="/datos">fuentes</a>.</p></div>
 </div></footer>'''
 
 

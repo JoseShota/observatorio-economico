@@ -79,7 +79,7 @@ h3{font:700 var(--t-dato)/1.25 var(--rotulo)}
 .fecha{font:var(--t-nota)/1.4 var(--rotulo);color:var(--gris)}.fecha+h1{margin-top:6px}
 .entrada{margin-top:12px;font-size:var(--t-entrada);line-height:1.38;max-width:660px;text-wrap:pretty}
 .ayuda{font:var(--t-nota)/1.45 var(--rotulo);color:var(--gris);max-width:640px}
-.prosa{max-width:660px}.prosa p+p{margin-top:13px}.prosa h2{margin-top:40px;margin-bottom:8px}.prosa ul{margin-top:10px;padding-left:1.1em}.prosa li+li{margin-top:6px}
+.prosa{max-width:660px}.prosa p+p{margin-top:13px}.prosa h2{margin-top:40px;margin-bottom:8px}.prosa ul{margin-top:10px;padding-left:1.1em}.prosa li+li{margin-top:6px}.prosa h3{margin-top:18px}.prosa h3+p{margin-top:3px}
 section{margin-top:46px}section>h2+*{margin-top:7px}
 .aviso{margin-top:16px;border:1px solid var(--gris);background:var(--suave);padding:9px 13px;font:var(--t-dato)/1.42 var(--rotulo);max-width:660px}
 /* Lo que interpretamos nosotros va en cursiva y se dice en la página. */
@@ -151,7 +151,7 @@ th:first-child,td:first-child{text-align:left}td small{display:block;font:var(--
 .boton:focus-visible,.seg :is(button,a):focus-visible{outline:2px solid var(--enlace);z-index:1}
 .seg{display:inline-flex;flex-wrap:wrap;gap:3px}.seg button[aria-pressed=true],.seg a[aria-current]{background:var(--papel);color:var(--fuerte);font-weight:700}
 @media(scripting:none){[data-grafica] .seg{display:none}}
-select,input:is([type=search],[type=text],[type=number],[type=date],:not([type])),textarea{min-height:36px;padding:3px 8px;background:var(--papel);color:var(--fuerte);border:2px solid;border-color:var(--filo-oscuro) var(--filo-claro) var(--filo-claro) var(--filo-oscuro);border-radius:0;font:var(--t-campo) var(--rotulo);max-width:100%}
+select,input:is([type=search],[type=text],[type=number],[type=date],[type=email],:not([type])),textarea{min-height:36px;padding:3px 8px;background:var(--papel);color:var(--fuerte);border:2px solid;border-color:var(--filo-oscuro) var(--filo-claro) var(--filo-claro) var(--filo-oscuro);border-radius:0;font:var(--t-campo) var(--rotulo);max-width:100%}
 label.elige{display:flex;align-items:center;gap:9px;font:700 var(--t-nota) var(--rotulo)}
 details{border-top:1px solid var(--linea)}details:last-of-type{border-bottom:1px solid var(--linea)}summary{cursor:pointer;padding:8px 0;font:700 var(--t-dato)/1.35 var(--rotulo);color:var(--enlace)}details>*:not(summary){margin-bottom:14px}
 
@@ -169,7 +169,7 @@ details{border-top:1px solid var(--linea)}details:last-of-type{border-bottom:1px
   section{margin-top:34px}.lamina{margin-top:20px}
   footer>div{grid-template-columns:minmax(0,1fr);padding-block:16px 26px;gap:12px}footer a{display:inline-block;padding-block:3px}
   .lienzo{height:calc(var(--alto)*.68)}
-  .boton,.seg button,.seg a,select,input:is([type=search],[type=text],[type=number],[type=date]){min-height:42px}
+  .boton,.seg button,.seg a,select,input:is([type=search],[type=text],[type=number],[type=date],[type=email]){min-height:42px}
   .sobra,.regla.vacia{display:none!important}
   .renglon{grid-template-columns:minmax(0,1fr) 124px;grid-template-rows:auto 1fr auto;gap:0 4px;padding:8px 0}.renglon>h3{grid-column:1;grid-row:1/3}.renglon>b{grid-column:2;grid-row:1}.renglon .antes-de{grid-column:2;grid-row:2}
   .renglon>:is(.regla,.tendencia){grid-column:1;grid-row:3}.renglon .lugar{grid-column:2;grid-row:3;font-size:var(--t-nota);line-height:1.2;text-align:right;align-self:center}

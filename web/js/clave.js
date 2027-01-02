@@ -1,5 +1,5 @@
 // Lo que pide la clave del autor: hablar con el servidor y, si hace falta, preguntar la clave ahí mismo. Lo usan el cuaderno y /autor.
-import {$, esc} from './util.js';
+import {$, esc, soyAutor} from './util.js';
 
 export const pide = async (ruta, cuerpo) => {
   const r = await fetch(ruta, cuerpo && {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cuerpo)});
@@ -11,7 +11,7 @@ export const pide = async (ruta, cuerpo) => {
 /** Hace algo que pide clave. Si no la hay, la pide ahí mismo y vuelve a intentarlo. `lleva` pone el cursor en la clave. */
 export async function conClave(caja, haz, listo, {espera = 'Guardando…', boton = 'Entrar y publicar', lleva = true} = {}) {
   caja.textContent = espera;
-  try { listo(await haz()); } catch (e) {
+  try { const x = await haz(); soyAutor(true); listo(x); } catch (e) {
     if (e.estado !== 401) { caja.innerHTML = `<p class="aviso">${esc(e.message)}</p>`; return; }
     // No es un <form>: a veces va dentro de otro, y el navegador no deja anidarlos.
     caja.innerHTML = `<div class="clave"><label class="campo">Tu clave del sitio <input type="password" autocomplete="current-password"></label> <button type="button" class="boton principal">${esc(boton)}</button><p class="aviso" hidden></p></div>`;

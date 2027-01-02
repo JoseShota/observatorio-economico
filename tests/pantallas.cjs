@@ -11,7 +11,7 @@ const {chromium} = (() => { try { return require('playwright-core'); } catch { r
 
 const PUERTO = 8123, SITIO = `http://127.0.0.1:${PUERTO}`, CONTRASTE = 4.5, GRANDE = 3, MINIMO = 14, ESTILOS = 14, CIFRAS = 70;
 // tests/test_app.py comprueba que aquí estén todas las de app/paginas.py
-const TODAS = ['/', '/temas', '/precios', '/productos', '/tasas', '/produccion', '/empleo', '/estados', '/exterior', '/finanzas', '/bienestar', '/sectores', '/sectores?sector=hoteles&periodo=2020-Q2', '/serie/mx_balance', '/mundo', '/serie/mx_inflacion', '/serie/usdmxn', '/serie/mx_pobreza', '/serie/mx_implicita', '/serie/mx_viajeros', '/estados?estado=ciudad-de-mexico&indicador=desocupacion', '/productos?producto=huevo&periodo=2026-11&horizonte=periodo', '/pronosticos', '/boletin', '/aprender', '/cuaderno', '/cuaderno/escribir', '/cuaderno/escribir?dato=mx_exportaciones', '/cuaderno/2026-11-30', '/datos', '/acerca', '/autor', '/carta/2020-06-30', '/no-existe'];
+const TODAS = ['/', '/temas', '/precios', '/productos', '/tasas', '/produccion', '/empleo', '/estados', '/exterior', '/finanzas', '/bienestar', '/sectores', '/sectores?sector=hoteles&periodo=2020-Q2', '/serie/mx_balance', '/mundo', '/serie/mx_inflacion', '/serie/usdmxn', '/serie/mx_pobreza', '/serie/mx_implicita', '/serie/mx_viajeros', '/estados?estado=ciudad-de-mexico&indicador=desocupacion', '/productos?producto=huevo&periodo=2026-11&horizonte=periodo', '/pronosticos', '/boletin', '/aprender', '/cuaderno', '/cuaderno/escribir', '/cuaderno/escribir?dato=mx_exportaciones', '/cuaderno/2026-11-30', '/datos', '/acerca', '/privacidad', '/autor', '/carta/2020-06-30', '/no-existe'];
 TODAS.push('/pronosticos/dolar', '/pronosticos/dolar?precio=21', '/pronosticos/banxico', '/pronosticos/pib');
 TODAS.push('/consulta', '/consulta?q=salario', '/aprender/ejemplos', '/aprender/inflacion', '/aprender/tasa-de-banxico', '/aprender/dolar', '/aprender/actividad', '/aprender/desocupacion', '/aprender/consumo', '/aprender/inversion',
   '/aprender/fabricas', '/aprender/salario', '/aprender/petroleo', '/aprender/tasa-de-la-fed', '/aprender/industria-de-eua');
@@ -115,6 +115,29 @@ async function alDia(contexto) {
   }
 }
 
+/** Las visitas se cuentan solo en la dirección principal y sin lo que alguien escribió en una herramienta. Al autor y a quien pide que no lo sigan no se les cuenta. */
+async function visitas(navegador) {
+  const CASA = 'https://www.ofertaymirada.com';
+  const cuenta = async (base, prepara = () => {}) => {
+    const x = await navegador.newContext(), p = await x.newPage(), manda = [];
+    await x.route(CASA + '/**', async r => r.fulfill({response: await r.fetch({url: r.request().url().replace(CASA, SITIO)})}));
+    await x.route('**/_vercel/insights/*', r => { // como el de Vercel: lee lo pendiente y manda la dirección que le devuelven
+      if (r.request().method() === 'POST') { manda.push(r.request().postData()); return r.fulfill({body: ''}); }
+      return r.fulfill({contentType: 'text/javascript', body: "for (const [t, f] of vaq) if (t === 'beforeSend') fetch('/_vercel/insights/view', {method: 'POST', body: f({type: 'pageview', url: location.href}).url});"});
+    });
+    await x.addInitScript(prepara);
+    await p.goto(base + '/bolsillo?sueldo=18765#cuenta', {waitUntil: 'networkidle'});
+    await x.close();
+    return manda.join();
+  };
+  const casos = [['en la dirección principal', CASA + '/bolsillo', CASA], ['en una prueba', '', SITIO], ['del autor', '', CASA, () => localStorage.setItem('cuaderno-autor', '1')],
+    ['de quien pide que no lo sigan', '', CASA, () => Object.defineProperty(navigator, 'doNotTrack', {value: '1'})]];
+  for (const [cual, quiero, ...x] of casos) {
+    const hay = await cuenta(...x);
+    if (hay !== quiero) throw Error(`la visita ${cual} mandó «${hay}» y debía mandar «${quiero}»`);
+  }
+}
+
 /** El tablero de salidas, en la portada, sin lo que ya está en las cinco cifras: caben los renglones que caben, cambia solo, se detiene con su botón y sigue en beige aunque el equipo esté en oscuro. */
 async function tablero(navegador, {ancho}) {
   const p = await navegador.newPage({viewport: {width: ancho, height: 900}, colorScheme: 'dark'}), errores = [];
@@ -194,6 +217,7 @@ async function recorre() {
     })));
     await control(contextos.get(CASOS[0]));
     await alDia(contextos.get(CASOS[1]));
+    await visitas(navegador);
     await Promise.all(CASOS.flatMap(c => [tablero(navegador, c), detalle(navegador, c)]));
     await Promise.all([1, 2, 3, 4].map(async () => { // cuatro a la vez
       for (let x; x = pendientes.shift();) {
