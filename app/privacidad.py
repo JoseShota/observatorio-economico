@@ -8,6 +8,7 @@ from html import escape
 from app import sitio, suscribe, transforma as t
 
 DESDE = "2027-01-02"
+VISITAS = "https://vercel.com/docs/analytics/privacy-policy"
 LEY = "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf"
 
 
@@ -26,10 +27,14 @@ def _aviso(x):
 
 def pagina(panel):
     x = suscribe.responsable()
-    return sitio.marco("/privacidad", "Qué datos tuyos se usan aquí", "Leer Oferta y Mirada no pide datos ni cuenta, y no hay anuncios ni rastreadores.", f'''<h1>Qué datos tuyos se usan aquí</h1>
-<p class="entrada">Leer el sitio no pide datos ni cuenta, y no hay anuncios ni rastreadores.{" Solo el boletín por correo necesita tu dirección, y abajo está su aviso de privacidad." if x else ""}</p>
+    return sitio.marco("/privacidad", "Qué datos tuyos se usan aquí", "Leer Oferta y Mirada no pide datos ni cuenta, y no hay anuncios ni cookies de rastreo.", f'''<h1>Qué datos tuyos se usan aquí</h1>
+<p class="entrada">Leer el sitio no pide datos ni cuenta, y no hay anuncios ni cookies de rastreo.{" Solo el boletín por correo necesita tu dirección, y abajo está su aviso de privacidad." if x else ""}</p>
 <section class="prosa"><h2>Al leer y al usar las herramientas</h2>
 <p>Lo que escribes en una herramienta, como tu sueldo o tu renta, viaja en la dirección de la página para poder hacer la cuenta. El sitio no lo guarda, pero queda en el historial de tu navegador y lo ve quien reciba ese enlace.</p>
 <p>Tu tablero y lo que escribes en el cuaderno se quedan en tu propio navegador.</p>
 <p>El sitio está en los servidores de Vercel que, como cualquier servidor, reciben tu dirección IP para enviarte la página. <a href="https://vercel.com/legal/privacy-notice">Su política de privacidad</a></p></section>
+<section class="prosa"><h2>Al contar las visitas</h2>
+<p>Cuento las visitas con Vercel Web Analytics, para saber qué páginas sirven. De cada una queda la página, la hora, el sitio desde donde llegaste, tu ciudad aproximada y qué dispositivo, sistema y navegador usas.</p>
+<p>Según Vercel, no usa cookies ni liga la visita a tu dirección IP. Para no contarte dos veces calcula una clave con los datos de tu conexión y la descarta a las 24 horas. <a href="{VISITAS}">Qué registra</a></p>
+<p>Lo que escribes en una herramienta se borra antes de contar la visita. Y si tu navegador pide que no te sigan, con Global Privacy Control o Do Not Track, tu visita no se cuenta.</p></section>
 {_aviso(x) if x else ""}''', panel, hojas=["datos"])

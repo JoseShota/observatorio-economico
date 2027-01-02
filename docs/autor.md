@@ -58,6 +58,12 @@ El formulario y el aviso de privacidad no aparecen hasta que estén las dos prim
 
 Se agregan igual que las dos claves de abajo, en *Settings*, *Environment Variables*, y valen desde el siguiente *Redeploy*. Si cambia para qué se usan los correos o quién guarda la lista, hay que cambiar `app/privacidad.py`, mover su fecha y avisar a los suscriptores.
 
+## Las visitas
+
+[Analytics, en Vercel](https://vercel.com/jose-bustamantes-projects-9b70920d/observatorio-economico/analytics), dice qué páginas se abren, desde qué sitio llega la gente, de qué país y con qué dispositivo. Es gratis hasta 50,000 páginas vistas al mes y guarda un mes de historia, así que lo que quieras comparar después hay que anotarlo.
+
+Solo cuentan las de www.ofertaymirada.com. Las tuyas no, en cada navegador donde hayas entrado con tu clave. Tampoco las de quien usa un bloqueador o pide que no lo sigan, así que el número real es algo mayor. Lo que alguien escribe en una herramienta se borra antes de mandar la visita. [`/privacidad`](https://www.ofertaymirada.com/privacidad) lo explica: si cambia lo que se registra, cambia ahí también.
+
 ## Las dos claves
 
 Se ponen una sola vez, en Vercel. Sin ellas el sitio funciona igual, el cuaderno se publica en la página de GitHub y `/autor` no puede aprobar.

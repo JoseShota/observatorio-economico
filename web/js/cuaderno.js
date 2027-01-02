@@ -1,15 +1,14 @@
 // La página de escribir una lectura. El borrador se guarda solo en este navegador; el servidor arma el archivo, dice con qué compararlo y, si es el autor, lo publica.
-import {$, esc} from './util.js';
+import {$, esc, soyAutor} from './util.js';
 import {pide, conClave} from './clave.js';
 import './graficas.js';
 
 const hoja = $('#hoja'), todos = (s, r = document) => [...r.querySelectorAll(s)];
-const LLAVE = 'cuaderno', AUTOR = 'cuaderno-autor';
+const LLAVE = 'cuaderno';
 
 // ---------- lo guardado en este dispositivo
 const lee = () => { try { return JSON.parse(localStorage.getItem(LLAVE)) || {}; } catch { return {}; } };
 function escribe(x) { try { localStorage.setItem(LLAVE, JSON.stringify(x)); return true; } catch { return false; } } // en modo privado puede no haber dónde
-const soyAutor = si => { try { if (si) localStorage.setItem(AUTOR, '1'); return !!localStorage.getItem(AUTOR); } catch { return !!si; } };
 const clave = `${hoja.dataset.fecha} ${hoja.dataset.dato}`;
 const palabras = t => t.trim() ? t.trim().split(/\s+/).length : 0;
 // El servidor vuelve a pedir los datos si los suyos tienen más de diez minutos, y eso tarda. Se le avisa al abrir y al volver a escribir después de una pausa, para que al terminar ya los tenga.

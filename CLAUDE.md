@@ -56,7 +56,8 @@ Donde el autor escribe sus encabezados: `/cuaderno`, `/cuaderno/escribir` y `/cu
 
 - Sin `AVISO_DOMICILIO` y `AVISO_CORREO` no hay formulario ni aviso. Son datos del autor: no van en el código, en una prueba ni en un pull request.
 - El sitio nunca recibe ni guarda la dirección de un suscriptor, y ningún envío sale solo.
-- Un servicio nuevo que reciba datos de quien visita, como una medición de visitas, se escribe primero en `/privacidad`.
+- Las visitas las cuenta Vercel Web Analytics, al final de `web/js/marco.js`: solo en la dirección principal, sin el autor y sin lo que va después del «?». Una prueba de `tests/pantallas.cjs` lo vigila.
+- Un servicio nuevo que reciba datos de quien visita se escribe primero en `/privacidad`.
 
 ## Inflación por producto
 

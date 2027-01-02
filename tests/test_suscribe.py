@@ -80,3 +80,9 @@ def test_el_envio_queda_en_borrador_y_una_falla_no_detiene_nada(sitio_):
         raise httpx.ConnectError("sin red")
     sitio_.setattr(httpx, "post", no_responde)
     assert suscribe.prepara("a", "b") == ""
+
+
+def test_la_pagina_de_privacidad_dice_como_se_cuentan_las_visitas():
+    """Lo que hace el código lo comprueba visitas(), en tests/pantallas.cjs."""
+    h = TestClient(main.app).get("/privacidad").text
+    assert "Vercel Web Analytics" in h and privacidad.VISITAS in h and "se borra antes de contar la visita" in h

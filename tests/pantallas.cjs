@@ -115,6 +115,29 @@ async function alDia(contexto) {
   }
 }
 
+/** Las visitas se cuentan solo en la dirección principal y sin lo que alguien escribió en una herramienta. Al autor y a quien pide que no lo sigan no se les cuenta. */
+async function visitas(navegador) {
+  const CASA = 'https://www.ofertaymirada.com';
+  const cuenta = async (base, prepara = () => {}) => {
+    const x = await navegador.newContext(), p = await x.newPage(), manda = [];
+    await x.route(CASA + '/**', async r => r.fulfill({response: await r.fetch({url: r.request().url().replace(CASA, SITIO)})}));
+    await x.route('**/_vercel/insights/*', r => { // como el de Vercel: lee lo pendiente y manda la dirección que le devuelven
+      if (r.request().method() === 'POST') { manda.push(r.request().postData()); return r.fulfill({body: ''}); }
+      return r.fulfill({contentType: 'text/javascript', body: "for (const [t, f] of vaq) if (t === 'beforeSend') fetch('/_vercel/insights/view', {method: 'POST', body: f({type: 'pageview', url: location.href}).url});"});
+    });
+    await x.addInitScript(prepara);
+    await p.goto(base + '/bolsillo?sueldo=18765#cuenta', {waitUntil: 'networkidle'});
+    await x.close();
+    return manda.join();
+  };
+  const casos = [['en la dirección principal', CASA + '/bolsillo', CASA], ['en una prueba', '', SITIO], ['del autor', '', CASA, () => localStorage.setItem('cuaderno-autor', '1')],
+    ['de quien pide que no lo sigan', '', CASA, () => Object.defineProperty(navigator, 'doNotTrack', {value: '1'})]];
+  for (const [cual, quiero, ...x] of casos) {
+    const hay = await cuenta(...x);
+    if (hay !== quiero) throw Error(`la visita ${cual} mandó «${hay}» y debía mandar «${quiero}»`);
+  }
+}
+
 /** El tablero de salidas, en la portada, sin lo que ya está en las cinco cifras: caben los renglones que caben, cambia solo, se detiene con su botón y sigue en beige aunque el equipo esté en oscuro. */
 async function tablero(navegador, {ancho}) {
   const p = await navegador.newPage({viewport: {width: ancho, height: 900}, colorScheme: 'dark'}), errores = [];
@@ -194,6 +217,7 @@ async function recorre() {
     })));
     await control(contextos.get(CASOS[0]));
     await alDia(contextos.get(CASOS[1]));
+    await visitas(navegador);
     await Promise.all(CASOS.flatMap(c => [tablero(navegador, c), detalle(navegador, c)]));
     await Promise.all([1, 2, 3, 4].map(async () => { // cuatro a la vez
       for (let x; x = pendientes.shift();) {
