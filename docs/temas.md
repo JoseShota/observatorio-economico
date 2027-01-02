@@ -13,6 +13,7 @@ Las comparaciones se hacen con la cifra redondeada, como se lee en la página: 4
 | Producción: su nivel más alto | El último dato es el máximo de la serie; a menos de 0.5 %, «casi en su máximo»; más lejos, dice cuánto falta. |
 | Empleo: informales | Más de 52 %, «más de la mitad»; de 48 a 52 %, «cerca de la mitad»; menos, cuántos de cada cien. |
 | Sector externo: quién vende más a Estados Unidos | Compara a México, China y Canadá en la suma de doce meses. |
+| Sector externo: las exportaciones, las reservas y las remesas | Las oraciones de la Carta que hablan de ellas, con [sus mismos umbrales](carta.md#umbrales-de-cada-parte). |
 | Finanzas públicas: déficit o superávit | El signo de ingresos menos gasto en doce meses. «Mayor» o «menor» compara con el mismo mes de un año antes; si uno era déficit y el otro superávit, no compara. |
 | Finanzas públicas: el gasto y los ingresos en diez años | El primer dato de la gráfica y el último. Si se leen igual, «sigue en». |
 | PIB por sector: quién pone más | Si el PIB creció, el sector que más puntos sumó; si cayó, el que más restó. Si ese sector puso más que el PIB completo, «y otros sectores lo frenan». Los impuestos a los productos no cuentan como sector. |

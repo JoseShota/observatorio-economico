@@ -249,8 +249,8 @@ def test_las_cinco_cifras(copia, monkeypatch):
 
 def test_la_portada_dice_que_es_y_en_que_orden(api):
     h = api.get("/").text
-    orden = ["Los indicadores clave para leer la economía mexicana, en vivo.", "<h1", "La economía en cinco cifras", 'id="actividad"', 'id="empleo"', 'id="precios"', 'id="banxico"', 'id="dolar"', 'id="finanzas"', 'id="esperamos"', 'id="vigilar"', "Para pensar", "Qué más puedes hacer aquí"]
-    assert [h.index(x) for x in orden] == sorted(h.index(x) for x in orden) and h.count('class="dice"') == 8
+    orden = ["Los indicadores clave para leer la economía mexicana, en vivo.", "<h1", "La economía en cinco cifras", 'id="actividad"', 'id="empleo"', 'id="precios"', 'id="banxico"', 'id="dolar"', 'id="finanzas"', "Lo que casi no se ve", 'id="esperamos"', 'id="vigilar"', "Para pensar", "Qué más puedes hacer aquí"]
+    assert [h.index(x) for x in orden] == sorted(h.index(x) for x in orden) and h.count('class="dice"') == 9
     assert 'class="entrada"' not in h  # las cinco cifras ya lo dicen
     assert "en vivo" not in api.get("/carta/2026-11-30").text and "Qué esperamos" not in api.get("/carta/2026-11-30").text
 
