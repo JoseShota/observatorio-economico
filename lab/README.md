@@ -10,6 +10,7 @@ python -m lab.versiones mx_pib 2024-10-01     # qué se sabía del PIB ese día
 python -m lab.inflacion.datos                 # baja las quincenas nuevas del INPC, sus subcomponentes y sus clases
 python -m lab.variables.datos                 # baja lo nuevo del FIX, los Cetes, las encuestas y las ediciones del PIB
 python -m lab.variables.boletines             # lee los boletines nuevos de INEGI, con la primera cifra de cada dato; necesita pypdf
+python -m lab.efectos                         # cuánto llega del dólar a los precios y cuánto pesa Estados Unidos (menos de medio minuto)
 python -m lab.variables.motor                 # recalcula los resultados del dólar, Banxico, el PIB y el IGAE (poco más de un minuto)
 ```
 

@@ -238,7 +238,7 @@ def _cuaderno(p, panel, series):
 
 PAGINAS = dict(hoy=_inicio, carta=_inicio, temas=_temas, precios=_precios, tasas=_tasas, produccion=_produccion, empleo=_empleo, exterior=_exterior, finanzas=_finanzas, sectores=_sectores, bienestar=_bienestar, mundo=_mundo,
                estados=_estados, productos=_productos, pronosticos=_pronosticos, boletin=_boletin, aprender=_aprender, datos=_datos, acerca=_acerca, serie=_serie, cuaderno=_cuaderno,
-               **dict.fromkeys(("herramientas", "camino", "tu-inflacion", "junta", "cruza", "parecidos", "calor", "bolsillo", "agenda", "tablero"), _herramienta))
+               **dict.fromkeys(("herramientas", "camino", "tu-inflacion", "junta", "que-pasa-si", "cruza", "parecidos", "calor", "bolsillo", "agenda", "tablero"), _herramienta))
 
 
 def _cinta(panel):

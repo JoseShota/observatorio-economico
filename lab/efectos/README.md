@@ -4,7 +4,7 @@ Cuatro estimaciones que alimentan los escenarios de la página: cuánto llega de
 
 ```bash
 python -m lab.efectos.datos      # baja los insumos y los guarda en datos/efectos_insumos.json
-python -m lab.efectos            # estima y escribe datos/efectos.json (alrededor de un minuto)
+python -m lab.efectos            # estima y escribe datos/efectos.json (menos de medio minuto)
 ```
 
 ## Reglas, fijadas el 2 de enero de 2027 antes de estimar nada

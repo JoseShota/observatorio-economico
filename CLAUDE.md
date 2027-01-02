@@ -75,12 +75,13 @@ Si INEGI cambia la canasta, `python -m app.canasta` conserva la última copia y 
 
 ## Herramientas
 
-`/herramientas` y nueve páginas que contestan una pregunta y dejan mover los supuestos: `app/camino.py`, `tuya.py`, `junta.py`, `cruza.py`, `parecidos.py`, `calor.py`, `bolsillo.py`, `agenda.py` y `tablero.py`. `app/herramientas.py` las junta con su API y sus funciones del conector. `docs/herramientas.md` explica cada cuenta, cada umbral y cómo agregar otra.
+`/herramientas` y diez páginas que contestan una pregunta y dejan mover los supuestos: `app/camino.py`, `tuya.py`, `junta.py`, `efectos.py`, `cruza.py`, `parecidos.py`, `calor.py`, `bolsillo.py`, `agenda.py` y `tablero.py`. `app/herramientas.py` las junta con su API y sus funciones del conector. `docs/herramientas.md` explica cada cuenta, cada umbral y cómo agregar otra.
 
 - Son cuentas, no pronósticos ni recomendaciones, y la página lo dice. Un pronóstico va en `lab/`.
 - `app/indice.py` es el INPC como índice, `app/estadistica.py` tiene las cuentas sin numpy y `app/controles.py`, los deslizadores, listas y botones.
 - `RETENCION`, en `app/bolsillo.py`, es la retención de ISR de cada año: se agrega a mano cuando sale la Ley de Ingresos, con su artículo y su enlace. Ahí mismo está el tope de la renta en la Ciudad de México; el 19 de junio de 2027 entra una ley nueva y hay que revisar el texto.
 - `datos/banxico_pronosticos.json` lo escribe `python -m app.decisiones` con el cuadro de cada anuncio.
+- `/que-pasa-si` lee `datos/efectos.json`, que escribe `python -m lab.efectos` con las reglas de `lab/efectos/README.md`. Se vuelve a estimar a mano con cada informe trimestral de Banxico: se agrega su tabla de holgura en `HOLGURA` y se mueve `ULTIMA`. `datos/banxico_traspaso.json` es copia textual de Banxico y no se cambia.
 - `RUBROS`, en `app/tuya.py`, pone cada producto del INPC en un rubro de la ENIGH. Si cambia la canasta, hay que rehacerlo.
 
 ## Órdenes
@@ -108,6 +109,8 @@ python -m lab.variables.datos   # guarda lo nuevo del FIX, los Cetes, las encues
 python -m lab.variables.boletines   # guarda la primera cifra de los boletines nuevos de INEGI; necesita pypdf
 python -m lab.variables.motor   # recalcula los resultados del dólar, Banxico, el PIB y el IGAE (poco más de un minuto)
 node docs/captura.cjs       # vuelve a tomar la foto de la portada que enseña el README
+python -m lab.efectos.datos # baja los insumos de /que-pasa-si, cuando Banxico publica un informe trimestral
+python -m lab.efectos       # estima cuánto pegan el dólar y Estados Unidos (menos de medio minuto)
 uvicorn app.main:app --reload
 ```
 

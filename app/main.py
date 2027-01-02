@@ -668,7 +668,7 @@ def llms():
             "Inflación por producto: /api/canasta?periodo=2026-11&horizonte=anual&formato=csv y /api/canasta/jitomate\n"
             "El resumen del día: /api/carta y /api/carta?fecha=2026-10-31\nLas conclusiones del autor y sus apuestas, que son opiniones: /api/cuaderno\nPronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n"
             "Del dólar, de la próxima decisión de Banxico, del PIB y del IGAE: /api/pronosticos?objetivo=dolar_mes, dolar_12m, decision, pib_trimestre o igae_mes\n"
-            "Cuentas: /api/camino?ritmo=3, /api/tu-inflacion, /api/junta?inflacion=subyacente, /api/cruza?a=us_industria&b=mx_manufactura, /api/parecidos, /api/calor, /api/pesos?monto=1000&desde=2016-11 y /api/agenda\n\n## Series\n" + filas + "\n")
+            "Cuentas: /api/camino?ritmo=3, /api/tu-inflacion, /api/junta?inflacion=subyacente, /api/que-pasa-si?dolar=10&eua=-1, /api/cruza?a=us_industria&b=mx_manufactura, /api/parecidos, /api/calor, /api/pesos?monto=1000&desde=2016-11 y /api/agenda\n\n## Series\n" + filas + "\n")
 
 
 class SinCuerpo:

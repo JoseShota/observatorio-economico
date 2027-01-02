@@ -14,7 +14,7 @@ from app import fichas, revisiones, sitio, transforma as t
 AUTOR = {"@type": "Person", "@id": sitio.SITIO + "/acerca#autor", "name": "José Bustamante", "jobTitle": "Economista", "url": sitio.SITIO + "/acerca", "sameAs": ["https://github.com/JoseShota"]}
 # Leen un enlace una sola vez, para enseñar su título y su imagen. Si se les cierra una dirección, al compartirla sale vacía.
 REDES = ["Twitterbot", "facebookexternalhit", "LinkedInBot", "WhatsApp", "TelegramBot", "Slackbot", "Discordbot", "Pinterestbot"]
-SUPUESTOS = ["/camino", "/cruza", "/junta", "/calor", "/parecidos", "/tu-inflacion", "/bolsillo", "/tablero", "/avisos.xml", "/consulta", "/pronosticos/dolar"]
+SUPUESTOS = ["/camino", "/cruza", "/junta", "/que-pasa-si", "/calor", "/parecidos", "/tu-inflacion", "/bolsillo", "/tablero", "/avisos.xml", "/consulta", "/pronosticos/dolar"]
 VARIANTES = ["periodo", "horizonte", "canasta"]  # el mismo producto o el mismo sector, en otra fecha o de otra manera
 PAISES = dict(MX="México", US="Estados Unidos", MUNDO="Mundo")
 

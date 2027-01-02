@@ -11,11 +11,11 @@ from html import escape
 
 from fastapi import APIRouter, HTTPException, Request, Response
 
-from app import agenda, bolsillo, calor, camino, cruza, junta, panel as p, parecidos, sitio, tablero, temas, tuya
+from app import agenda, bolsillo, calor, camino, cruza, efectos, junta, panel as p, parecidos, sitio, tablero, temas, tuya
 from app.dibujo import mayus
 
 RUTA = "/herramientas"
-GRUPOS = [("La inflación", (camino, tuya)), ("Las tasas", (junta,)), ("El panorama", (calor, parecidos, cruza)), ("Tu bolsillo", (bolsillo,)), ("Al día", (agenda, tablero))]
+GRUPOS = [("La inflación", (camino, tuya)), ("Las tasas", (junta,)), ("El dólar y Estados Unidos", (efectos,)), ("El panorama", (calor, parecidos, cruza)), ("Tu bolsillo", (bolsillo,)), ("Al día", (agenda, tablero))]
 TODAS = [m for _, g in GRUPOS for m in g]
 CACHE = "public, max-age=0, s-maxage=600, stale-while-revalidate=86400"
 
@@ -65,6 +65,11 @@ def api_tuya(respuesta: Response, periodo: str | None = None):
 @api.get("/junta", summary="La tasa que pide una regla de Taylor y la de Banxico, desde 2008")
 def api_junta(respuesta: Response, inflacion: str = "general", neutral: float | None = None, peso_inflacion: float = .5, peso_actividad: float = .5):
     return _contesta(respuesta, junta.consulta, p.panel(), inflacion, neutral, peso_inflacion, peso_actividad)
+
+
+@api.get("/que-pasa-si", summary="Cuánto cambiarían la inflación, la tasa de Banxico y el PIB si se mueven el dólar o Estados Unidos, con su margen")
+def api_efectos(respuesta: Response, dolar: float = 10, eua: float = 0):
+    return _contesta(respuesta, efectos.consulta, dolar, eua)
 
 
 @api.get("/cruza", summary="Correlación entre dos series, con hasta doce meses de adelanto o rezago")
@@ -127,6 +132,13 @@ def registra(mcp):
         `con_otros_supuestos` dice cuánto cambia la respuesta: menciónalo siempre. No es un pronóstico ni una recomendación."""
         r = junta.consulta(p.panel(), inflacion, neutral, peso_inflacion, peso_actividad)
         return r | dict(historia=r["historia"][-36:])
+
+    @mcp.tool()
+    def que_pasa_si(dolar: float = 10, eua: float = 0) -> dict:
+        """Cuánto cambiarían en un año la inflación general y subyacente, la tasa de Banxico y el PIB de México si el dólar sube `dolar` % y ahí se queda, o si Estados Unidos crece
+        `eua` puntos de más. Son estimaciones propias con margen de 90 %. Di siempre el margen; si `se_distingue_de_cero` es falso, no hables de efecto. No es un pronóstico
+        y los efectos del dólar y de Estados Unidos no se suman. `otras_maneras_a_12_meses` dice cuánto depende del método: menciónalo."""
+        return efectos.consulta(dolar, eua)
 
     @mcp.tool()
     def cruza_series(a: str, b: str, como: str = "usual", adelanto: int = 0, sin_pandemia: bool = False) -> dict:

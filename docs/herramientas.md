@@ -1,6 +1,6 @@
 # Cómo se hace cada cuenta de Herramientas
 
-Nueve páginas que contestan una pregunta con el dato de hoy y dejan mover los supuestos. Son cuentas, no recomendaciones ni pronósticos: los pronósticos, con fecha y calificación, están en [Pronósticos](../lab/README.md).
+Diez páginas que contestan una pregunta con el dato de hoy y dejan mover los supuestos. Son cuentas, no recomendaciones ni pronósticos: los pronósticos, con fecha y calificación, están en [Pronósticos](../lab/README.md).
 
 En todas:
 
@@ -58,6 +58,38 @@ Los 292 productos del INPC están cada uno en un solo rubro. El gasto de cada ru
 **Lo que dice.** Un cuarto de punto o menos es «casi la de Banxico», porque es el paso más chico que suele dar. El cuadro hace la cuenta con tres medidas de inflación y tres tasas neutrales; si seis o más de las nueve apuntan al mismo lado, el título lo dice, y si no, dice que depende de lo que supongas.
 
 **Con qué tener cuidado.** La brecha se calcula con lo que se sabe hoy y se mueve al llegar más datos. La página dice cuánto: compara la que se calculaba en cada mes con la que se calcula ahora. La historia usa datos ya corregidos, que la Junta no tenía entonces.
+
+## Qué pasa si, `/que-pasa-si`
+
+**Qué contesta.** Cuánto cambiarían en un año la inflación, la tasa de Banxico y el PIB de México si se mueve el dólar o si Estados Unidos crece más o menos.
+
+**De dónde sale.** De cuatro estimaciones propias, con sus reglas escritas antes de ver resultados, en [`lab/efectos/`](../lab/efectos/README.md). La página solo multiplica: el efecto de 1 % por lo que elijas. La del dólar repite la que publicó Banxico en 2024, con su modelo y sus muestras, y le agrega los meses que siguieron.
+
+| Cuenta | De dónde sale |
+|---|---|
+| Inflación general y subyacente | Lo que ha llegado a los precios en doce meses por cada 1 % que cambia el dólar. |
+| Tasa de Banxico | La subyacente de arriba por lo que Banxico suele mover su tasa, en un año, por cada punto de subyacente. Su margen junta los dos extremos. Es la única cadena. |
+| PIB de México | Lo que ha crecido de más por cada punto que Estados Unidos crece de más en un año, sin los trimestres de la pandemia. |
+
+Los efectos del dólar y de Estados Unidos no se suman. Cuando Estados Unidos se frena, el dólar suele subir, así que cada cuenta ya trae parte de la otra.
+
+**Lo que dice.**
+
+| Título | Condición |
+|---|---|
+| No se distingue | El margen de 90 % incluye el cero. |
+| Casi no se movería | El cambio es cero con un decimal. |
+| La mitad de lo que llega en dos años ya llegó a los tantos meses | El primer mes en que el efecto es la mitad del de 24 meses. |
+| Con sus mismos datos, sale casi lo mismo que a Banxico | A 12 meses, la general y la subyacente quedan a 0.02 o menos de la cifra de Banxico en sus dos muestras, y las curvas caen dentro de su intervalo al menos nueve de cada diez veces. |
+| Con otro método, el efecto no se distingue de cero | De las cuatro variantes, solo la de proyecciones locales incluye el cero en la general. |
+
+**El punto de partida** es lo que se ha movido el dólar contra su promedio de hace tres meses, igual que en la Carta, y un punto menos de crecimiento en Estados Unidos. Si eliges un cambio del dólar mayor que cualquiera de la muestra, la página lo avisa.
+
+**La incertidumbre no tiene deslizador**, porque su efecto sobre la inversión no se distingue de cero con la medida que está publicada. La página lo dice, junto con lo que encontró Banxico con otra.
+
+**Con qué tener cuidado.** El margen dice qué tan bien se conoce el promedio, no todo lo que puede pasar. Y un promedio no distingue por qué se movió el dólar.
+
+**Cuándo se actualiza.** A mano, cuando Banxico publica un informe trimestral: se agrega la dirección de su tabla de holgura en `HOLGURA` (`lab/efectos/datos.py`), se apunta `ULTIMA` a ella (`lab/efectos/dolar.py`) y se corren `python -m lab.efectos.datos` y `python -m lab.efectos`.
 
 ## Cruzar dos series, `/cruza`
 

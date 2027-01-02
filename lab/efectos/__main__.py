@@ -45,9 +45,9 @@ def replica(d, banxico):
     return dict(cumple=cumple, muestras={m: {i: _curva(x) | como[m][i] for i, x in v.items()} for m, v in r.items()})
 
 
-def rango(d, serie, n, desde, sin=()):
+def rango(d, serie, n, desde):
     """El cambio más chico y el más grande que hay en la muestra, en % contra `n` periodos antes, con su fecha."""
-    x = {p: v for p, v in t.variacion(d[serie], n).items() if p >= desde and not (sin and sin[0] <= p <= sin[1])}
+    x = {p: v for p, v in t.variacion(d[serie], n).items() if p >= desde}
     return [[p, x[p]] for p in (min(x, key=x.get), max(x, key=x.get))]
 
 
@@ -63,7 +63,7 @@ def del_dolar(d, banxico):
 
 
 def todo(d, banxico):
-    return dict(hecho=dt.date.today().isoformat(), dolar=del_dolar(d, banxico), eua=vecino.todo(d) | dict(rango=rango(d, "pib_eua", 4, "1996-Q4", vecino.PANDEMIA)), banxico=junta.todo(d), inversion=inversion.todo(d))
+    return dict(hecho=dt.date.today().isoformat(), dolar=del_dolar(d, banxico), eua=vecino.todo(d), banxico=junta.todo(d), inversion=inversion.todo(d))
 
 
 def main():

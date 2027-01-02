@@ -21,9 +21,9 @@ def freno(d, partes=CENTRAL, hasta=None, sorteos=m.SORTEOS):
     Y = np.column_stack([m.columna(d["fondos"], ps), inc, anual("dolar"), anual("igae"), anual("inversion"), m.columna(d["cetes"], ps)])
     fuera = np.array([REAPERTURA[0] <= p <= REAPERTURA[1] for p in ps])
     p, n, centro, sorteados = m.var(Y, np.empty((len(Y), 0)), HORIZONTE, 1, fuera, orden=True, sorteos=sorteos)
-    r, s = PUNTOS * centro[:, 4], PUNTOS * sorteados[:, :, 4]
+    r = PUNTOS * centro[:, 4]
     peor = int(np.argmin(r))
-    banda = m.banda(s)
+    banda = m.banda(PUNTOS * sorteados[:, :, 4]) if len(sorteados) else ()
     return dict(rezagos=p, meses=n, desde=ps[0], hasta=ps[-1], centro=[float(v) for v in r], banda=[[float(v) for v in b] for b in banda], peor=peor, desviacion=float(np.nanstd(inc)), maximo=float(np.nanmax(inc)))
 
 

@@ -120,6 +120,7 @@ Si las dos cifras publicadas son iguales, «se mantuvo». El cambio se calcula c
 
 **El tipo de cambio**
 - Se compara con el promedio de tres meses atrás. La lectura sobre importaciones y remesas aparece, y es el encabezado, si el cambio es de 3 % o más. Con menos, el dólar «se ha movido poco».
+- Con un cambio de 3 % o más, el detalle dice además cuánto suma a la inflación en un año un dólar diez por ciento más caro, con su margen de 90 %. Es la estimación de [Qué pasa si](herramientas.md#qué-pasa-si-que-pasa-si). Sale solo si la parte baja del margen pasa de 0.05 puntos y en las Cartas posteriores a la fecha en que se estimó.
 - Solo puede ser titular si el cambio del mes está entre los diez más grandes de cada cien.
 
 **Finanzas públicas**
