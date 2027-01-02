@@ -11,7 +11,7 @@ si la fuente corrige después una cifra, la página lo avisa. Las reglas para es
 import datetime as dt, email.utils, functools, json, re, sys, tomllib
 from html import escape
 
-from app import dibujo, fichas, revisiones, sitio, transforma as t
+from app import buscadores, dibujo, fichas, revisiones, sitio, transforma as t
 from app.dibujo import mayus, num
 
 CARPETA = revisiones.RAIZ / "boletin"
@@ -297,7 +297,7 @@ def pagina(id, panel=None):
     otras = "".join(f'<li><a href="/boletin/{i}">{mayus(periodo(i))}</a>. {escape(resumen(i)["titulo"])}</li>' for i in ediciones() if i != id)
     return sitio.marco(f"/boletin/{id}", r["titulo"], r["entrada"], f'''<article data-edicion="{id}">{articulo(id)}</article>
 <section class="par archivo"><div><h2>Otras ediciones</h2></div><div>{f"<ul>{otras}</ul>" if otras else "<p>Esta es la primera.</p>"}<p class="ayuda">Sale una al mes. Una edición publicada no se cambia, así que si una fuente corrige después una cifra, aquí se avisa. <a href="/boletin.xml">Suscribirse por RSS</a></p></div></section>''',
-                       panel, hojas=["boletin"], guion="boletin", tipo="article")
+                       panel, hojas=["boletin"], guion="boletin", tipo="article", cabeza=buscadores.de_boletin(r))
 
 
 def rss():

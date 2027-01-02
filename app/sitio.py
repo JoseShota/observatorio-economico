@@ -118,7 +118,7 @@ def marco(ruta, titulo, descripcion, cuerpo, panel=None, hojas=(), guion=None, i
 {"" if indexa else '<meta name="robots" content="noindex">' + chr(10)}<link rel="canonical" href="{enlace or SITIO}">
 <meta property="og:type" content="{tipo}"><meta property="og:locale" content="es_MX"><meta property="og:site_name" content="{NOMBRE}">
 <meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:url" content="{enlace}"><meta property="og:image" content="{SITIO}{escape(imagen or compartir.enlace(ruta, panel))}"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/img/marca.svg" type="image/svg+xml">
+<link rel="icon" href="/img/marca.svg" type="image/svg+xml"><link rel="icon" href="/img/marca.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Boletín de {NOMBRE}" href="/boletin.xml">
 <meta name="theme-color" content="#1f3557">
 <link rel="preload" href="/letra/OldStandard-Bold.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letra/Gelasio-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/letra/LibreFranklin-Regular.woff2" as="font" type="font/woff2" crossorigin>

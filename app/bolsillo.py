@@ -19,6 +19,11 @@ CUENTAS = dict(precios="Pesos de antes y de hoy", sueldo="Tu aumento de sueldo",
 # Tasa anual que se retiene sobre el capital, no sobre el interés. {año: (%, artículo, enlace)}
 RETENCION = {2027: (.68, "artículo 24 de la Ley de Ingresos de la Federación para 2027", "https://dof.gob.mx/nota_detalle_popup.php?codigo=5803757")}
 RENTA_CDMX = "https://jefaturadegobierno.cdmx.gob.mx/comunicacion/nota/publica-gobierno-de-la-ciudad-de-mexico-reformas-al-codigo-civil-y-la-ley-de-vivienda-para-frenar-el-aumento-excesivo-en-rentas"
+# Lo que dice de cada una un buscador. La gente las busca por lo que hacen.
+DESCRIBE = dict(precios="Calculadora de inflación de México: convierte pesos de antes a pesos de hoy, mes por mes, y mira qué cosas subieron más.",
+                sueldo="Calculadora de aumento de sueldo: cuánto tendrías que ganar hoy en México para comprar lo mismo que antes, según la inflación.",
+                renta="Calculadora de aumento de renta en México: cuánto sube con la inflación un contrato que se ajusta cada año y cuál es el tope en la Ciudad de México.",
+                ahorro="Calculadora de ahorro: si una inversión en Cetes, o a la tasa que escribas, le gana a la inflación después de la retención de ISR.")
 COSAS = ("014", "031", "022", "214", "145", "144", "138", "265", "199")  # tortilla, huevo, pollo, gasolina, gas, luz, renta, fondas y consulta médica
 
 
@@ -192,6 +197,11 @@ HACE = dict(precios=_precios, sueldo=_sueldo, renta=_renta, ahorro=_ahorro)
 
 
 # ---------------------------------------------------------------- la página
+def direccion(cual):
+    """La de cada calculadora. La primera es la de la página."""
+    return RUTA if cual == "precios" else f"{RUTA}?cuenta={cual}"
+
+
 def resumen(panel):
     p = t.corre(max(indice.meses()), 120)
     f = factor(p)
@@ -214,8 +224,10 @@ def pagina(panel, elige={}):
     k = controles.Controles(RUTA, elige)
     cual = k.opcion("cuenta", "precios", CUENTAS)
     h1, relato, campos, cuerpo = HACE[cual](k, panel)
-    pestanas = '<div class="seg" role="group" aria-label="Qué calculadora">' + "".join(f'<a href="{RUTA}?cuenta={x}" data-elige{" aria-current=" + chr(34) + "true" + chr(34) if x == cual else ""}>{escape(n)}</a>' for x, n in CUENTAS.items()) + "</div>"
-    return sitio.marco(RUTA, h1, "Convierte pesos de antes a pesos de hoy y mira si tu sueldo, tu renta o tu ahorro le ganan a la inflación.", panel=panel, hojas=["temas", "herramientas"], guion="elige", consulta=k.consulta(), cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. Con el INPC hasta {t.periodo(max(indice.meses()))}.</p>
+    pestanas = '<div class="seg" role="group" aria-label="Qué calculadora">' + "".join(f'<a href="{direccion(x)}" data-elige{" aria-current=" + chr(34) + "true" + chr(34) if x == cual else ""}>{escape(n)}</a>' for x, n in CUENTAS.items()) + "</div>"
+    # Sin más que la calculadora elegida, la dirección es la corta: con los supuestos de fábrica escritos, cada mes sería otra.
+    consulta = k.consulta() if any(x in k.v and x != "cuenta" for x in elige) else direccion(cual).removeprefix(RUTA)
+    return sitio.marco(RUTA, h1, DESCRIBE[cual], panel=panel, hojas=["temas", "herramientas"], guion="elige", consulta=consulta, cuerpo=f'''<p class="fecha"><a href="/herramientas">Herramientas</a>. {NOMBRE}. Con el INPC hasta {t.periodo(max(indice.meses()))}.</p>
 {pestanas}
 <h1 id="bolsillo">{escape(h1)}</h1>
 <div class="relato">{relato}</div>

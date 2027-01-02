@@ -51,6 +51,14 @@ def titulo_producto(f, total):
     return f"{mayus(x)} {'ponen' if varios else 'pone'} {puntos(v)} de los {num(total)} puntos de la inflación" if v < total else f"{mayus(x)} {'empujaron' if varios else 'empujó'} la inflación {puntos(v)} puntos"
 
 
+def resumen_producto(f, periodo):
+    """Lo que sale de un producto debajo de su título en un buscador: cuánto cambió su precio, cuánto pesa y qué hay en la página."""
+    x, v = canasta.textos()[f["clave"]], round(f["variacion"], 1) + 0.0
+    varios = x.startswith(("los ", "las "))
+    cambio = f"{('subieron' if varios else 'subió') if v > 0 else 'bajaron' if varios else 'bajó'} {num(abs(v), 1)}{N}% en un año" if v else f"{'cuestan' if varios else 'cuesta'} lo mismo que hace un año"
+    return f"{mayus(x)} {cambio}, hasta {'la ' if 'q' in periodo else ''}{t.periodo(periodo)}, y {'pesan' if varios else 'pesa'} {num(f['peso'], 2)}{N}% del gasto de los hogares. Su historia desde 2015, con datos de INEGI."
+
+
 def titulo_grupos(grupos):
     """Cuánto viene de la subyacente y cuánto de lo demás."""
     sub, no = (round(sum(g["incidencia"] for g in grupos if g["subyacente"] is x), 2) + 0.0 for x in (True, False))
@@ -182,7 +190,7 @@ def pagina(panel, elige={}):
 <p class="medida" id="suma" role="status" data-inflacion="{R["inflacion"]}">{resumen}</p>
 <p class="descarga"><a class="boton" href="/api/canasta?{escape(urlencode(dict(horizonte=horizonte, canasta=cual, periodo=hoy, formato="csv")))}" download="inflacion_por_producto_{hoy}.csv">Descargar CSV</a></p></section>'''
 
-    return sitio.marco("/productos", titulo_producto(f, R["inflacion"]) if elegido else R["titulo"], f"Cuánto pesa, cuánto cambió y cuánto aporta a la inflación cada uno de los {len(canasta.catalogo())} productos del INPC. {mayus(t.periodo(hoy))}.", panel=panel, hojas=["temas"], guion="productos", consulta=f"?producto={llave(f['producto'])}" if elegido else "",
+    return sitio.marco("/productos", titulo_producto(f, R["inflacion"]) if elegido else R["titulo"], resumen_producto(f, hoy) if elegido and anual else f"Cuánto pesa, cuánto cambió y cuánto aporta a la inflación cada uno de los {len(canasta.catalogo())} productos del INPC. {mayus(t.periodo(hoy))}.", panel=panel, hojas=["temas"], guion="productos", consulta=f"?producto={llave(f['producto'])}" if elegido else "",
                        cuerpo=f'''<p class="fecha"><a href="/precios">Precios</a>. {mayus(t.periodo(hoy))}, {contra}.</p>
 <h1>{escape(R["titulo"])}</h1>
 <div class="relato"><p>{escape(relato(R))}</p></div>{"".join(f'<p class="aviso">{escape(x)}</p>' for x in avisos)}
