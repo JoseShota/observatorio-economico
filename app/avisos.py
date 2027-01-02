@@ -17,10 +17,11 @@ TITULO = "Algo de Oferta y Mirada necesita atención"
 PASOS = dict(
     datos=dict(microdatos="No se pudieron leer las encuestas de INEGI (ENOE y ENIGH)", canasta="No se pudieron actualizar los productos del INPC", componentes="No se pudieron actualizar los componentes del INPC",
                decisiones="No se pudieron actualizar las decisiones de Banxico", imss="No se pudo actualizar el empleo del IMSS", variables="No se pudo actualizar lo que usan los pronósticos del dólar, Banxico y el PIB",
+               boletines="No se pudieron leer los boletines de INEGI que usa el pronóstico del IGAE",
                datos="No se pudieron copiar las series del sitio ni anotar sus cambios", pruebas="Los datos de hoy no pasaron las pruebas, así que no se guardaron", guardar="No se pudieron guardar los datos en el repositorio",
                lanzar="No se pudieron lanzar los pronósticos"),
     pronosticos=dict(sello="No se pudieron sellar los pronósticos", intactos="Un pronóstico ya sellado cambió", califica="No se pudieron calificar los pronósticos de inflación",
-                     variables="No se pudieron calificar el dólar, Banxico y el PIB", guardar="No se pudieron guardar los pronósticos en el repositorio", firma="No se pudieron firmar los sellos nuevos"))
+                     variables="No se pudieron calificar el dólar, Banxico, el PIB y el IGAE", guardar="No se pudieron guardar los pronósticos en el repositorio", firma="No se pudieron firmar los sellos nuevos"))
 # Lo que no se arregla esperando, o no puede esperar: un pronóstico que no se sella antes del dato ya no se sella.
 URGENTES = {"pruebas", "guardar", "sello", "intactos", "firma"}
 URGE = re.compile(r"^Carta: |CambioDeCanasta|^La clave de GitHub")

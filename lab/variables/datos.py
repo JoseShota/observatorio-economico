@@ -173,10 +173,14 @@ def historia():
     return dict(primera=primera, fotos=fotos)
 
 
+def industria_eua():
+    """El cambio mensual de la producción industrial de Estados Unidos, como está hoy en la OCDE."""
+    return t.variacion(f.ocde("OECD.SDD.STES,DSD_KEI@DF_KEI,4.0", "USA.M......", MEASURE="PRVM", ACTIVITY="BTE", UNIT_MEASURE="IX"), 1)
+
+
 def en_vivo():
     """Las cuatro series como están hoy en INEGI y en la OCDE."""
-    eua = f.ocde("OECD.SDD.STES,DSD_KEI@DF_KEI,4.0", "USA.M......", MEASURE="PRVM", ACTIVITY="BTE", UNIT_MEASURE="IX")
-    return dict(pib=f.inegi("PIB_T_D"), industria=t.variacion(f.inegi("ACTIND_M_D"), 1), menudeo=t.variacion(f.inegi("VENMEN_M_D"), 1), eua=t.variacion(eua, 1))
+    return dict(pib=f.inegi("PIB_T_D"), industria=t.variacion(f.inegi("ACTIND_M_D"), 1), menudeo=t.variacion(f.inegi("VENMEN_M_D"), 1), eua=industria_eua())
 
 
 def al_dia(guardadas, encuesta, series, hoy):

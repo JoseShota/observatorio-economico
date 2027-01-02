@@ -1,31 +1,36 @@
-"""Recorre, califica y sella los pronósticos del dólar, de Banxico y del PIB. Los modelos están en dolar.py, banxico.py y pib.py.
+"""Recorre, califica y sella los pronósticos del dólar, de Banxico, del PIB y del IGAE. Los modelos están en dolar.py, banxico.py, pib.py e igae.py.
 
     python -m lab.variables.motor    # recalcula las calificaciones; tarda cerca de un minuto
 
 Cada tema es un módulo que dice sus objetivos y cuatro cosas: qué rondas hay, qué se sabía en cada una (`visto`), qué pasó (`observado`) y cuándo se puede
 sellar (`ventanas`). Lo demás es igual para todos y está aquí. Los resultados quedan en pronosticos/: variables.json para la página, la API y el MCP;
-historico_*.csv con cada pronóstico; variables.md para leerse en GitHub.
+historico_*.csv con cada pronóstico; igae_pasos.csv con lo que movió cada dato; variables.md para leerse en GitHub.
 """
 import csv, io, json, math, multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 
 from app import revisiones
 from lab import metricas, sello, versiones
-from lab.variables import banxico, datos as insumos, dolar, pib
+from lab.variables import banxico, boletines as primeras, datos as insumos, dolar, igae, pib
 
-TEMAS = {"dolar": dolar, "banxico": banxico, "pib": pib}
+TEMAS = {"dolar": dolar, "banxico": banxico, "pib": pib, "igae": igae}
 OBJETIVOS = {o: x for m in TEMAS.values() for o, x in m.OBJETIVOS.items()}
 SALIDA = revisiones.RAIZ / "pronosticos"
 OFICIAL = "promedio"
-DEL_PANEL = ("mx_tasa_objetivo", "mx_esperada_12m", "mx_subyacente")
+DEL_PANEL = ("mx_tasa_objetivo", "mx_esperada_12m", "mx_subyacente", "mx_igae_indice")
 
 
-def carga(panel=None, variables=None, fotos=None, decisiones=None, hoy=None):
+def carga(panel=None, variables=None, fotos=None, decisiones=None, boletines=None, hoy=None):
     """Todos los insumos. Cada archivo se puede dar como texto, para repetir un pronóstico con la copia de entonces."""
     series = {s["id"]: dict(s["datos"]) for s in (panel or versiones.panel())["series"] if s["id"] in DEL_PANEL}
     d = json.loads((revisiones.RAIZ / "datos" / "decisiones.json").read_text() if decisiones is None else decisiones)
-    r = insumos.lee(variables) | insumos.lee_fotos(fotos) | series | dict(decisiones=d["banxico"], proximas=d["proximas"])
+    r = insumos.lee(variables) | insumos.lee_fotos(fotos) | series | dict(decisiones=d["banxico"], proximas=d["proximas"], boletines=primeras.lee(boletines))
     return r | dict(hoy=hoy or max(r["fix"]))
+
+
+def otro(o):
+    """Contra quién se compara además de la regla simple: la encuesta de Banxico o, en el IGAE, INEGI."""
+    return o.get("contra", "encuesta")
 
 
 # ---------------------------------------------------------------- cómo se mide cada error
@@ -127,7 +132,7 @@ def compara(o, filas, mismos=True):
     periodos = sorted(set().union(*listas.values()))
     if not periodos:
         return dict(n=0)
-    parejas = [_pareja(o, r, contra, listas) for contra in (o["regla"], "encuesta") if contra in listas for r in listas if r != contra and not (contra == "encuesta" and r == o["regla"])]
+    parejas = [_pareja(o, r, contra, listas) for contra in (o["regla"], otro(o)) if contra in listas for r in listas if r != contra and not (contra == otro(o) and r == o["regla"])]
     return dict(n=len(periodos), desde=periodos[0], hasta=periodos[-1], rivales={k: resumen([v[p] for p in sorted(v)], o) for k, v in listas.items()}, comparaciones=[x for x in parejas if x])
 
 
@@ -152,7 +157,7 @@ def _vigente(m, o, momento, partes, datos):
     u = partes[OFICIAL][-1]
     usados = m.visto(datos, u["ronda"], momento)["insumos"]
     return dict(momento=momento, ronda=m.carpeta(u["ronda"]), periodo=u["periodo"], corte=u["corte"], observado=banxico.RESULTADOS[u["observado"]] if probable(o) and u["observado"] is not None else u["observado"],
-                avance=m.avance(datos, u["periodo"]) if hasattr(m, "avance") else None, fallas=u.get("fallas"),
+                avance=m.avance(datos, u["periodo"]) if hasattr(m, "avance") else None, fallas=u.get("fallas"), **(dict(movio=m.movio(datos, u["ronda"], momento)) if hasattr(m, "movio") else {}),
                 pronosticos=[dict(rival=v[-1]["rival"], valor=_con_nombre(v[-1]["valor"]), bandas=v[-1]["bandas"], insumos={i: dict(ultimo=usados[i][0], valor=usados[i][1]) for i in o["rivales"][r]["usa"]})
                              for r, v in partes.items() if v and v[-1]["ronda"] == u["ronda"]])
 
@@ -186,9 +191,9 @@ def califica(datos, sellos=()):
                         calificado.append(dict(momento=mo, muestra=s["id"], nombre=s["nombre"], **c))
             guardados = {mo: {r: [_desella(x) | dict(observado=m.observado(datos, x["periodo"])) for x in sellos if (x["objetivo"], x["rival"], x["momento"]) == (id, r, mo)] for r in partes[mo]} for mo in o["momentos"]}
             objetivos.append(dict(
-                id=id, nombre=o["nombre"], unidad=o["unidad"], error=o["error"], adelante=o["adelante"], regla=o["regla"], momentos=o["momentos"], rivales={r: x["nombre"] for r, x in o["rivales"].items()},
+                id=id, nombre=o["nombre"], unidad=o["unidad"], error=o["error"], adelante=o["adelante"], regla=o["regla"], contra=otro(o), momentos=o["momentos"], rivales={r: x["nombre"] for r, x in o["rivales"].items()},
                 historial=calificado, vigente=[_vigente(m, o, mo, partes[mo], datos) for mo in o["momentos"]],
-                sellados=[dict(momento=mo, guardados=sum(map(len, v.values())), **compara(o, v, mismos=False)) for mo, v in guardados.items()]))
+                sellados=[dict(momento=mo, guardados=sum(map(len, v.values())), **compara(o, v, mismos=False)) for mo, v in guardados.items()], **(dict(movio=m.resumen_movio(datos)) if hasattr(m, "resumen_movio") else {})))
         temas.append(dict(id=tema, objetivos=objetivos))
     return dict(temas=temas, dolar_del_dia_20=dolar_del_dia(datos)), h
 
@@ -227,8 +232,8 @@ def _cambio(m, rival, contra, clave):
 
 
 def en_texto(c):
-    lineas = ["# El dólar, Banxico y el PIB", "", "Este archivo lo escribe `python -m lab.variables.motor`; no se edita a mano. Las reglas y la ficha de cada modelo están en [lab/variables/README.md](../lab/variables/README.md).", "",
-              "- **RECM**: raíz del error cuadrático medio, en % para el dólar y en puntos para el PIB. Menos es mejor.", "- **RPS**: la calificación de las probabilidades, de 0 a 1. Menos es mejor.",
+    lineas = ["# El dólar, Banxico, el PIB y el IGAE", "", "Este archivo lo escribe `python -m lab.variables.motor`; no se edita a mano. Las reglas y la ficha de cada modelo están en [lab/variables/README.md](../lab/variables/README.md).", "",
+              "- **RECM**: raíz del error cuadrático medio, en % para el dólar y en puntos para el PIB y el IGAE. Menos es mejor.", "- **RPS**: la calificación de las probabilidades, de 0 a 1. Menos es mejor.",
               "- **Sesgo**: positivo si el dato salió, en promedio, más alto que lo pronosticado.", "- **Cobertura**: de cada cien datos, cuántos cayeron en la banda de 80 %. Lo ideal es 80.",
               "- **Frente a**: cuánto cambia el error respecto de ese rival. Va en negritas si es difícil atribuir la diferencia al azar (p menor que 0.05).", "",
               "Cálculo propio con datos de Banco de México, INEGI, la Reserva Federal y la OCDE.", ""]
@@ -237,12 +242,12 @@ def en_texto(c):
             clave = "rps" if o["error"] == "probabilidad" else "recm"
             lineas += [f"## {o['nombre']}", ""]
             for mo, nombre in o["momentos"].items():
-                lineas += [f"### {nombre}", "", "| Muestra | Competidor | Casos | " + ("RPS | Acertó lo más probable" if clave == "rps" else "RECM | Sesgo | Cobertura") + " | Frente a la regla simple | Frente a la encuesta |",
+                lineas += [f"### {nombre}", "", "| Muestra | Competidor | Casos | " + ("RPS | Acertó lo más probable" if clave == "rps" else "RECM | Sesgo | Cobertura") + f" | Frente a la regla simple | Frente a {'INEGI' if o['contra'] == 'oportuno' else 'la encuesta'} |",
                            "|---|---|---:|" + "---:|" * (4 if clave == "rps" else 5)]
                 for m in o["historial"]:
                     for r, x in m["rivales"].items() if m["momento"] == mo and m["n"] else ():
                         medio = f"{x['rps']:.3f} | {x['aciertos']} de {x['n']}" if clave == "rps" else f"{x['recm']:.3f} | {x['sesgo']:+.3f} | " + ("sin banda" if x["cobertura80"] is None else f"{x['cobertura80']:.0f} de 100")
-                        lineas.append(f"| {m['nombre']} | {o['rivales'][r]} | {x['n']} | {medio} | {_cambio(m, r, o['regla'], clave)} | {_cambio(m, r, 'encuesta', clave)} |")
+                        lineas.append(f"| {m['nombre']} | {o['rivales'][r]} | {x['n']} | {medio} | {_cambio(m, r, o['regla'], clave)} | {_cambio(m, r, o['contra'], clave)} |")
                 lineas.append("")
             lineas += ["### Sellados antes del dato", ""] + [f"- {o['momentos'][s['momento']]}: " + ("ninguno todavía." if not s["guardados"] else f"{s['guardados']}, " + (f"{s['n']} ya con su dato." if s["n"] else "a la espera del dato.")) for s in o["sellados"]] + [""]
     return "\n".join(lineas)
@@ -264,15 +269,19 @@ def arma(panel, ahora, codigo=None, corrida=None, **copias):
                 s = dict(objetivo=objetivo, rival=rival, ronda=m.carpeta(ronda), momento=momento, periodo=x["periodo"], unidad=o["unidad"], valor=valor, bandas=x["bandas"],
                          sellado=ahora.isoformat(timespec="seconds"), corte=x["corte"], dato_desde=desde[objetivo],
                          insumos={i: dict(ultimo=usados[i][0], valor=usados[i][1]) for i in o["rivales"][rival]["usa"]}, datos_del_sitio=panel["estado"]["actualizado"], codigo=codigo, corrida=corrida)
+                if rival == OFICIAL and hasattr(m, "movio"):
+                    s["movio"] = m.movio(datos, ronda, momento)
                 sellos[sello.nombre(s)] = s
     return sellos
 
 
 def main():
-    c, h = califica(carga(), [x for x in sello.lee() if x["objetivo"] in OBJETIVOS])
+    datos = carga()
+    c, h = califica(datos, [x for x in sello.lee() if x["objetivo"] in OBJETIVOS])
     (SALIDA / "variables.json").write_text(json.dumps(c, ensure_ascii=False, indent=1) + "\n")
     for tema in TEMAS:
         (SALIDA / f"historico_{tema}.csv").write_text(en_csv(tema, h))
+    (SALIDA / "igae_pasos.csv").write_text(igae.en_csv(datos))
     (SALIDA / "variables.md").write_text(en_texto(c))
     print(en_texto(c))
 

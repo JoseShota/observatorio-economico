@@ -1,13 +1,16 @@
-/* Pronósticos del dólar, de Banxico y del PIB. Usa lo de pronosticos.css y agrega las probabilidades de una decisión: abajo la baja, en medio lo neutro y arriba el alza. */
+/* Pronósticos del dólar, de Banxico, del PIB y del IGAE. Usa lo de pronosticos.css y agrega las probabilidades de una decisión: abajo la baja, en medio lo neutro y arriba el alza. */
 .s-baja{background:var(--cuarta)}.s-igual{background:var(--media)}.s-alza{background:var(--tercera)}
 .quienes .recuadro+.recuadro{margin-top:18px}
 .salidas{margin-top:12px}.salidas .riel{height:26px}.salidas .riel i{top:5px;height:16px;min-width:2px}
 .insumos{margin-top:12px}.insumos td:not(:first-child){white-space:nowrap}.quienes .insumos{margin-top:0}.insumos+.ayuda,.ancha+.ayuda{margin-top:10px}
 .par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}.par+.leyenda{margin-block:16px 10px}#precio .controles{justify-content:flex-start}
-.de-quien{margin-top:34px;margin-bottom:8px}#historial .califica{margin-bottom:12px}#historial .medida+.ancha{margin-top:6px}details .medida{margin-top:14px}
+.de-quien{margin-top:34px;margin-bottom:8px}#historial .califica{margin-bottom:12px}#historial .medida+.ancha{margin-top:6px}#historial .par+details{margin-top:16px}details .medida{margin-top:14px}
 .columnas i.c{box-shadow:0 0 0 1px var(--fondo)}.columnas .fue{box-shadow:0 0 0 2px var(--fondo)}.columnas .x.primera{transform:none}
 .lienzo .proximo{transform:translate(-50%,-135%)}
 .ks{width:13px;height:13px}
 /* el número del último dato va del lado por donde no pasa la línea */
 .lienzo .previo2{transform:translate(-112%,-100%);color:var(--hoy)}.lienzo .previo2.abajo{transform:translate(-70%,75%)}
 @media(max-width:820px){.par{grid-template-columns:minmax(0,1fr)}}
+/* lo que movió cada dato: un tramo desde donde estaba el pronóstico hasta donde quedó */
+.escalera{list-style:none;margin:10px 0 0;padding:0}.escalera .tira small{grid-column:1/-1;grid-row:auto}.escalera .tira b{grid-column:2}
+.riel .cero{top:0;height:24px;width:1px;background:var(--linea)}.riel .parte{top:5px;height:15px;width:3px;margin-left:-1px;background:var(--gris)}.riel .va{top:7px;height:11px;min-width:3px;background:var(--trazo)}.riel .va.resta{background:var(--tercera)}

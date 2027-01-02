@@ -66,6 +66,9 @@ jobs:
       - id: variables
         run: python -m lab.variables.datos
         continue-on-error: true
+      - id: boletines
+        run: python -m lab.variables.boletines
+        continue-on-error: true
       - id: datos
         run: python -m app.revisiones
         continue-on-error: true

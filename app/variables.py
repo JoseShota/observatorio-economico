@@ -1,4 +1,4 @@
-"""Los pronósticos del dólar, de la próxima decisión de Banxico y del PIB, listos para la página, la API y el MCP.
+"""Los pronósticos del dólar, de la próxima decisión de Banxico, del PIB y del IGAE, listos para la página, la API y el MCP.
 
 Aquí no se calcula ningún modelo: se lee lo que guarda GitHub Actions en pronosticos/ (lo escriben lab/sello.py y lab/variables/motor.py). Cada pronóstico
 es de una de dos clases. Uno sellado se guardó antes del dato y no cambia. Uno reconstruido se rehízo con lo que se sabía en su fecha; solo se enseña
@@ -10,11 +10,13 @@ from app import pronosticos as lab
 
 OFICIAL, RESULTADOS = lab.OFICIAL, ("baja", "igual", "alza")
 REGLAS = f"{lab.REPOSITORIO}/blob/main/lab/variables/README.md"
-TEMA = {"dolar_mes": "dolar", "dolar_12m": "dolar", "decision": "banxico", "pib_trimestre": "pib"}
+TEMA = {"dolar_mes": "dolar", "dolar_12m": "dolar", "decision": "banxico", "pib_trimestre": "pib", "igae_mes": "igae"}
 NOTA = {"dolar": "Promedio mensual del tipo de cambio FIX, en pesos por dólar. Cálculo propio con datos de Banco de México, INEGI, la Reserva Federal y la OCDE. El error (recm) va en %.",
         "banxico": "Probabilidad de que la tasa objetivo baje, se quede igual o suba en la próxima decisión. Cálculo propio con datos de Banco de México, INEGI y la Reserva Federal. "
                    "El error es el RPS, de 0 (perfecto) a 1.",
-        "pib": "Cambio del PIB frente al trimestre anterior, con ajuste estacional, en la primera cifra que publica INEGI. Cálculo propio con datos de INEGI y las ediciones de la OCDE. El error (recm) va en puntos."}
+        "pib": "Cambio del PIB frente al trimestre anterior, con ajuste estacional, en la primera cifra que publica INEGI. Cálculo propio con datos de INEGI y las ediciones de la OCDE. El error (recm) va en puntos.",
+        "igae": "Cambio del IGAE frente al mes anterior, con ajuste estacional, en la primera cifra que publica INEGI. Cálculo propio con los boletines de INEGI y las ediciones de la OCDE. El error (recm) va en puntos. "
+                "En `reconstruidos`, `movio` dice cuánto cambió el pronóstico con cada dato."}
 
 
 @functools.lru_cache(1)

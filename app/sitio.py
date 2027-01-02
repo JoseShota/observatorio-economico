@@ -19,7 +19,7 @@ TEMAS = [("/precios", "Precios"), ("/productos", "Por producto"), ("/tasas", "Ta
          ("/exterior", "Sector externo"), ("/finanzas", "Finanzas públicas"), ("/bienestar", "Bienestar"), ("/mundo", "El mundo")]
 HERRAMIENTAS = [("/camino", "Camino de la inflación"), ("/tu-inflacion", "Tu inflación"), ("/junta", "La Junta"), ("/cruza", "Cruzar series"), ("/parecidos", "Meses parecidos"), ("/calor", "Mapa de calor"),
                 ("/bolsillo", "Calculadoras"), ("/agenda", "Agenda"), ("/tablero", "Mi tablero")]
-PRONOSTICOS = [("/pronosticos", "Inflación"), ("/pronosticos/dolar", "Dólar"), ("/pronosticos/banxico", "Banxico"), ("/pronosticos/pib", "PIB")]
+PRONOSTICOS = [("/pronosticos", "Inflación"), ("/pronosticos/dolar", "Dólar"), ("/pronosticos/banxico", "Banxico"), ("/pronosticos/pib", "PIB"), ("/pronosticos/igae", "Actividad")]
 SUBMENUS = {"/temas": TEMAS, "/pronosticos": PRONOSTICOS, "/herramientas": HERRAMIENTAS}  # la sección que se enciende y sus páginas
 # Las direcciones de antes del rediseño, que vivían después del signo #. Siguen funcionando.
 ANTES = dict(hoy="/", leer="/aprender", laboratorio="/pronosticos", monetaria="/tasas", externo="/exterior", boletin="/boletin", datos="/datos",
