@@ -16,7 +16,9 @@ FUENTES = dict(
     banxico=("Banco de México", "Tasa, dólar, subastas de Cetes y bonos, crédito, efectivo, remesas, viajeros, inversión extranjera, salario mínimo, encuesta de especialistas, PIB por sector y por quién lo compra, y finanzas públicas"), banxico_anuncios=("Banco de México, comunicados", "Cada decisión de tasa y cómo votó la Junta"),
     imss=("IMSS, informe mensual", "Puestos de trabajo registrados"),
     bls=("EUA, Oficina de Estadísticas Laborales", "Inflación, desempleo y nómina"), bea=("EUA, Oficina de Análisis Económico", "PIB"), ny_fed=("Reserva Federal de Nueva York", "Tasa de la Reserva Federal"),
-    tesoro=("EUA, Departamento del Tesoro", "Bono a diez años, cada día"), census=("EUA, Oficina del Censo", "Lo que Estados Unidos importa de cada país"), eia=("EUA, Administración de Información Energética", "Petróleo"),
+    tesoro=("EUA, Departamento del Tesoro", "Bono a diez años, cada día"), census=("EUA, Oficina del Censo", "Lo que Estados Unidos importa de cada país"),
+    census_arancel=("EUA, Oficina del Censo, archivos del mes", "El arancel que Estados Unidos cobra a cada país"), fed=("Junta de la Reserva Federal", "Condiciones financieras de Estados Unidos"),
+    baker_bloom_davis=("Baker, Bloom y Davis", "Incertidumbre económica en México"), caldara_iacoviello=("Caldara e Iacoviello", "Riesgo geopolítico e incertidumbre comercial"), eia=("EUA, Administración de Información Energética", "Petróleo"),
     bce=("Banco Central Europeo", "Tasa e inflación de la zona euro; respaldo del dólar"), eurostat=("Eurostat", "Desempleo de la zona euro"), banco_canada=("Banco de Canadá", "Tasa"), statcan=("Statistics Canada", "Inflación y desempleo"),
     banco_brasil=("Banco Central de Brasil", "Tasa, inflación y desempleo"), ocde=("OCDE", "Comparación entre países y respaldo"), bis=("Banco de Pagos Internacionales", "Tasas de otros bancos centrales y respaldo de Banxico"),
     banco_mundial=("Banco Mundial", "Pobreza, producto por habitante y esperanza de vida"))

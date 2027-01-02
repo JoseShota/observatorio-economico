@@ -7,7 +7,7 @@ La API es pública y no pide clave. Las direcciones van después de `https://www
 | `/api/series` | Catálogo con la ficha de cada serie |
 | `/api/series/mx_inflacion?desde=2020-01&formato=csv` | Una serie, en JSON o CSV |
 | `/api/series/mx_igae_indice?transformacion=variacion_anual` | Con transformación: `nivel`, `diferencia`, `diferencia_anual`, `variacion`, `variacion_anual` |
-| `/api/estados?estado=Oaxaca&formato=csv` | Desocupación e informalidad por entidad; sin `estado`, las 32 y el país |
+| `/api/estados?estado=Oaxaca&formato=csv` | Informalidad, desocupación, remesas por habitante y crédito a empresas por entidad, con el margen de error de las dos primeras; sin `estado`, las 32 y el país |
 | `/api/sectores?periodo=2026-Q3&formato=csv` | El PIB por sector: cuánto pesaba, cuánto cambió en un año y cuántos puntos puso cada uno de los veinte; sin `periodo`, el último trimestre |
 | `/api/demanda?periodo=2026-Q3&formato=csv` | Quién compra lo que se produce: los puntos que pusieron al PIB los hogares, la inversión privada y pública, el gobierno y el comercio con el exterior, y cuánto pesaba cada uno; sin `periodo`, el último trimestre |
 | `/api/curva?periodo=2026-12&formato=csv` | Lo que paga el gobierno por pedir prestado a nueve plazos, de un mes a treinta años, con la última subasta de cada uno, y lo que pagaba un año antes; sin `periodo`, el último mes |

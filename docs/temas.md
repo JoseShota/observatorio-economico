@@ -24,8 +24,22 @@ Las comparaciones se hacen con la cifra redondeada, como se lee en la página: 4
 | Temas: cuántos están fuera de lo común | Los indicadores principales más altos o más bajos que nueve de cada diez datos de diez años, y los que están fuera del rango de Banxico. |
 | Una serie: su punto más alto o más bajo | Toda la serie, no solo diez años. |
 | El mundo: el lugar de México | De mayor a menor entre los países con dato, en inflación y en tasa de interés. |
-| Un estado: su lugar entre los 32 | La tasa con un decimal. Dos estados con la misma cifra comparten lugar. |
+| Un estado: su lugar entre los 32 | La cifra como se lee. Dos estados con la misma comparten lugar. |
+| Un estado: «no se distingue» | En la informalidad y la desocupación, que la diferencia quepa en el margen de error con 95 % de confianza. [Cómo se calcula](#el-margen-de-error-de-cada-estado). En las remesas y el crédito no hay margen de muestra, y cuenta lo que se lee. |
+| Un estado: las remesas frente al país | 1.5 veces o más, «N veces lo del país». Si la diferencia es de 5 % o menos, «casi lo mismo». En medio, el porcentaje de más o de menos. |
+| El mapa de los estados | Cuántos están arriba del país, cuántos abajo y cuántos no se distinguen. Los colores son esos tres y nada más: no hay tonos intermedios, porque un tono sugiere una precisión que la encuesta no tiene. |
 | Un producto: cuánto puso o restó | Su incidencia. Menos de 0.0005 puntos, «no movió la inflación». |
+
+## El margen de error de cada estado
+
+La ENOE pregunta en una muestra de viviendas, así que otra muestra habría dado una tasa algo distinta. El margen dice cuánto. Se calcula en `app/microdatos.py` con el diseño de la encuesta (estratos y unidades primarias de muestreo) y el método de INEGI.
+
+- El margen que se escribe es de 90 % de confianza, 1.645 errores estándar hacia cada lado, como en los boletines de INEGI.
+- Para decir que dos tasas son distintas se pide 95 %: que la diferencia sea mayor a 1.96 veces su propio error, la raíz de la suma de los dos errores al cuadrado. Es la prueba que usa INEGI.
+- Se comprobó con los tabulados de INEGI del tercer trimestre de 2026: los 66 errores son iguales o difieren en una centésima de punto, y de 62 cambios en un año el resultado de la prueba es el mismo en 61. El que falta es la informalidad de Baja California, que queda apenas del otro lado del límite.
+- Comparar un estado con el país trata a las dos tasas como si fueran de muestras distintas. El estado es parte del país, así que la prueba es un poco más estricta de lo necesario con los estados grandes.
+
+Las remesas salen de lo que reportan las empresas que las pagan y el crédito, de lo que reportan los bancos. No tienen error de muestra, y la página lo dice; sí tienen correcciones, sobre todo en los tres últimos trimestres.
 
 ## La curva de tasas
 

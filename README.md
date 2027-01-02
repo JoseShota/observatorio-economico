@@ -22,7 +22,8 @@ El sitio se ve como un diario financiero de los noventa, con papel beige, letra 
 | Qué sectores empujan a la economía | [El PIB por sector](https://www.ofertaymirada.com/sectores) muestra cuántos puntos puso o quitó cada uno de los veinte. |
 | Qué espera el mercado de la tasa de Banxico | [Tasas y peso](https://www.ofertaymirada.com/tasas) compara lo que paga el gobierno por pedir prestado a nueve plazos, de un mes a treinta años. |
 | Si el gobierno gasta más de lo que recibe | [Finanzas públicas](https://www.ofertaymirada.com/finanzas) compara ingresos, gasto, déficit, intereses y deuda con el tamaño del PIB. |
-| Cómo está el empleo en tu estado | La desocupación y la informalidad están [por estado](https://www.ofertaymirada.com/estados), cada trimestre desde 2023. |
+| Cómo está el empleo en tu estado | La informalidad y la desocupación están [por estado](https://www.ofertaymirada.com/estados), con un mapa que dice cuáles se distinguen de verdad del país. También las remesas y el crédito a las empresas. |
+| Cuánto cobra Estados Unidos por lo que México le vende | [Sector externo](https://www.ofertaymirada.com/exterior) lleva el arancel efectivo de México junto al de China, al de Canadá y al de todos los países, cada mes desde 2010. |
 | Cuánto llega del dólar a los precios y cuánto pesa Estados Unidos | [Qué pasa si](https://www.ofertaymirada.com/que-pasa-si) repite la estimación de Banxico, le agrega los meses que siguieron y deja mover el dólar, con su margen de error. |
 | Cuándo regresa la inflación a la meta, qué tasa pediría una regla o si te alcanzó el aumento | Las [herramientas](https://www.ofertaymirada.com/herramientas) contestan diez preguntas como estas y dejan sus supuestos a la vista para que los muevas. |
 | Qué se sabía cuando se tomó una decisión | Las fuentes corrigen sus cifras con el tiempo, así que [Qué cambió](https://www.ofertaymirada.com/datos#cambios) anota cada corrección con su fecha. |
@@ -50,7 +51,7 @@ Con las mismas reglas se pronostican otras cuatro variables, y sus resultados es
 
 ## Cómo se comprueba lo demás
 
-- Todo lo que se calcula aquí lleva una prueba contra lo publicado. La informalidad y la desocupación por estado se comparan con 15 boletines de INEGI, y la inflación por producto, con seis boletines y con la incidencia oficial de cada componente. Para el PIB por sector se usan los veinte del boletín y, para las finanzas públicas, el cuadro de Hacienda.
+- Todo lo que se calcula aquí lleva una prueba contra lo publicado. La informalidad y la desocupación por estado se comparan con 15 boletines de INEGI, su margen de error con el que INEGI calcula, y la inflación por producto, con seis boletines y con la incidencia oficial de cada componente. Para el PIB por sector se usan los veinte del boletín y, para las finanzas públicas, el cuadro de Hacienda.
 - La Carta la escriben [reglas públicas](docs/carta.md) y no un modelo de lenguaje. Antes de publicarla, cada cifra se vuelve a leer de su fuente; si una oración no coincide, no sale.
 - Las [herramientas](docs/herramientas.md) explican su método y sus umbrales. Un ejemplo es la inflación por nivel de ingreso, que toma el gasto de la ENIGH tal como sale en su boletín y, al juntar los diez grupos de hogares, da la inflación que publica INEGI.
 - Cuando una fuente no responde, el hueco se queda o se usa otro organismo, y en ambos casos la página lo dice.

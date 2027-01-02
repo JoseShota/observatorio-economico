@@ -47,7 +47,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt pypdf==7.4.2
+      - run: pip install -r requirements.txt pypdf==7.4.2 xlrd==2.0.2
       - id: microdatos
         run: python -m app.microdatos
         continue-on-error: true
@@ -62,6 +62,12 @@ jobs:
         continue-on-error: true
       - id: imss
         run: python -m app.imss
+        continue-on-error: true
+      - id: estados
+        run: python -m app.por_estado
+        continue-on-error: true
+      - id: externos
+        run: python -m app.externos
         continue-on-error: true
       - id: variables
         run: python -m lab.variables.datos

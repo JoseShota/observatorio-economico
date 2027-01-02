@@ -131,7 +131,7 @@ def test_microdatos_reproducen_lo_publicado_por_inegi():
 def test_estados_reproducen_todos_los_boletines_de_la_enoe():
     """Las 32 entidades y el país, del primer trimestre de 2023 al tercero de 2026. Las cifras de enoe_boletines.csv se copiaron de los
     comunicados 279/23, 490/23, 711/23, 133/24, 313/24, 504/24 y 695/24 y los boletines 96/25, 265/25, 433/25, 636/25, 97/26, 301/26, 503/26 y 703/26."""
-    e = c.estados()
+    e = c.estados({})
     propio = {(q, x["clave"]): (round(x["desocupacion"][n], 1), round(x["informalidad"][n], 1)) for x in e["filas"] for n, q in enumerate(e["periodos"])}
     with (Path(__file__).parent / "enoe_boletines.csv").open() as fh:
         publicado = {(r["periodo"], r["clave"]): (float(r["desocupacion"]), float(r["informalidad"])) for r in csv.DictReader(fh)}
@@ -139,24 +139,26 @@ def test_estados_reproducen_todos_los_boletines_de_la_enoe():
 
 
 def test_enoe_por_estado_aplica_los_criterios_de_inegi():
-    """Columnas: r_def, c_res, eda, clase1, clase2, emp_ppal, sub_o, fac_tri, entidad."""
-    r = microdatos.tasas_enoe([
+    """Columnas: r_def, c_res, eda, clase1, clase2, emp_ppal, sub_o, fac_tri, entidad, estrato y unidad primaria. Las personas cuentan de cualquier edad."""
+    r = microdatos.tasas_enoe([x + ["1", str(n)] for n, x in enumerate([
         ["0", "1", "30", "1", "1", "1", "0", "30", "9"], ["00", "3", "40", "1", "1", "2", "1", "60", "09"], ["0", "1", "50", "1", "2", "0", "0", "10", "09"],
         ["0", "1", "30", "1", "1", "2", "0", "100", "20"],
-        ["0", "2", "30", "1", "2", "0", "0", "999", "20"], ["1", "1", "30", "1", "2", "0", "0", "999", "20"], ["0", "1", "14", "1", "2", "0", "0", "999", "20"], ["0", "1", "99", "1", "2", "0", "0", "999", "20"]])
-    assert r["estados"] == {"09": dict(desocupacion=10.0, informalidad=33.3333), "20": dict(desocupacion=0.0, informalidad=0.0)}
+        ["0", "2", "30", "1", "2", "0", "0", "999", "20"], ["1", "1", "30", "1", "2", "0", "0", "999", "20"], ["0", "1", "14", "1", "2", "0", "0", "999", "20"], ["0", "1", "99", "1", "2", "0", "0", "999", "20"]])])
+    assert {e: {k: v for k, v in x.items() if not k.startswith("ee_")} for e, x in r["estados"].items()} == {
+        "09": dict(desocupacion=10.0, informalidad=33.3333, personas=100), "20": dict(desocupacion=0.0, informalidad=0.0, personas=100 + 999 * 2)}
     assert r["desocupacion"] == pytest.approx(5) and r["informalidad"] == pytest.approx(30 / 190 * 100)
 
 
 def test_consulta_de_estados(monkeypatch):
-    monkeypatch.setattr(p, "panel", lambda: dict(estados=c.estados()))
+    monkeypatch.setattr(p, "panel", lambda: dict(estados=c.estados({})))
     oaxaca = main.estados("oaxaca")
     assert [x["periodo"] for x in oaxaca["datos"]][:2] == ["2023-Q1", "2023-Q2"] and not oaxaca["notas"]
     assert main.consulta_estados("20")["datos"] == oaxaca["datos"] and main.estados("Michoacan", "2026-Q3")["datos"][0]["clave"] == "16"
     corte = main.estados(periodo="2026-Q3")["datos"]
     assert len(corte) == 33 and corte[0]["estado"] == "Nacional"
     assert main.estados("Guerrero")["notas"][0]["periodo"] == "2023-Q4" and not main.estados("Guerrero", "2026-Q3")["notas"]
-    assert main.api_estados("Oaxaca", "2026-Q3", None, "csv").body.decode().split() == ["clave,estado,periodo,informalidad,desocupacion", "20,Oaxaca,2026-Q3,80.5903,1.3744"]
+    assert main.api_estados("Oaxaca", "2026-Q3", None, "csv").body.decode().split()[0] == "clave,estado,periodo,informalidad,desocupacion,remesas,credito,margen_informalidad,margen_desocupacion,remesas_millones,credito_vencido"
+    assert main.api_estados("Oaxaca", "2026-Q3", None, "csv").body.decode().split()[1].startswith("20,Oaxaca,2026-Q3,80.5903,1.3744,")
     with pytest.raises(HTTPException):
         main.api_estados("Atlantis")
 
@@ -287,7 +289,7 @@ def test_todas_las_paginas_tienen_direccion_y_se_revisan_en_pantalla(monkeypatch
     assert {r for r, _ in sitio.MENU + sitio.TEMAS + sitio.HERRAMIENTAS} <= set(paginas.RUTAS) | {"/", "/boletin"} and set(sitio.ANTES.values()) <= set(paginas.RUTAS) | {"/", "/boletin"}
     for ruta in ["/", "/boletin", *paginas.RUTAS]:
         r = api.get(ruta)
-        assert r.status_code == 200 and r.text.count("<h1") == 1 and r.text.count("<title>") == 1 and "José Bustamante" in r.text and f"'{ruta}'" in revisadas, ruta
+        assert r.status_code == 200 and r.text.count("<h1") == 1 and r.text.split("</head>")[0].count("<title>") == 1 and "José Bustamante" in r.text and f"'{ruta}'" in revisadas, ruta
         assert r.text.count('aria-current="page"') == (0 if ruta in ("/acerca", "/privacidad", "/autor") else 2 if ruta in dict(sitio.TEMAS + sitio.PRONOSTICOS + sitio.HERRAMIENTAS) else 1), ruta
         assert set(re.findall(r'href="#([^"]+)"', r.text)) <= set(re.findall(r"""\sid=['"]([^'"]+)""", r.text)), ruta  # ningún enlace a una parte que no está
 

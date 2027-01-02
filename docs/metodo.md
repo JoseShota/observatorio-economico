@@ -14,6 +14,10 @@ Primero se consulta al organismo que produce el dato. Si no responde o falta su 
 | Banco de México, comunicados | Decisiones de política monetaria, votación y calendario | No |
 | Banco de México, SIE | Tasa objetivo, FIX, subastas de Cetes, bonos y Udibonos, tipo de cambio real, efectivo, reservas, remesas, encuesta de expectativas, crédito de los bancos, inversión extranjera y deuda pública neta | `BANXICO_TOKEN` |
 | Banco de México, SIE, con datos de otros | El PIB por sector y por quién lo compra, la construcción y el gasto de los viajeros, de INEGI; ingresos, gasto y balance del sector público, de Hacienda; la mezcla mexicana, de Pemex; el salario mínimo, de la Conasami. INEGI no da el PIB por sector ni por quién lo compra en sus archivos abiertos | `BANXICO_TOKEN` |
+| Banco de México, cuadros CE100 y CF829 | Remesas y crédito de cada estado | No |
+| Census, archivo mensual de importaciones (IMDB) | El arancel que Estados Unidos cobra a México, Canadá, China y todos los países | No |
+| Junta de la Reserva Federal | Condiciones financieras de Estados Unidos (FCI-G, con tres años de historia) | No |
+| Baker, Bloom y Davis; Caldara e Iacoviello | Incertidumbre económica en México; incertidumbre comercial y riesgo geopolítico | No |
 | IMSS, informe mensual en PDF | Puestos de trabajo registrados, desde 2010 | No |
 | BLS | Inflación, desempleo y nómina de EUA | `BLS_KEY`, opcional |
 | BEA | PIB de EUA | `BEA_KEY` |
@@ -21,6 +25,8 @@ Primero se consulta al organismo que produce el dato. Si no responde o falta su 
 | Census, Fed de Nueva York, Tesoro de EUA | Comercio por país, tasa de la Fed, bonos | No |
 | BCE, Eurostat, Banco de Canadá, StatCan, Banco Central de Brasil | Comparación internacional | No |
 | OCDE, BIS, Banco Mundial | Comparables y respaldo | No |
+
+Los tres índices de prensa son de sus autores, que permiten usarlos si se les cita: Scott Baker, Nicholas Bloom y Steven J. Davis, «Measuring Economic Policy Uncertainty», con datos de [policyuncertainty.com](https://www.policyuncertainty.com/mexico_monthly.html); Dario Caldara, Matteo Iacoviello, Patrick Molligo, Andrea Prestipino y Andrea Raffo (2020), «The Economic Effects of Trade Policy Uncertainty», *Journal of Monetary Economics*, 109, con datos de [matteoiacoviello.com/tpu.htm](https://www.matteoiacoviello.com/tpu.htm), y Dario Caldara y Matteo Iacoviello (2022), «Measuring Geopolitical Risk», *American Economic Review*, 112(4), con datos de [matteoiacoviello.com/gpr.htm](https://www.matteoiacoviello.com/gpr.htm). Se bajan a diario; la fecha de la última descarga con cambios es la del archivo `datos/externos.json`.
 
 FRED no se usa. [Sus términos](https://fred.stlouisfed.org/legal/) prohíben guardar cualquier parte de su contenido, incluirlo en una base de datos y usarlo para desarrollar o entrenar programas, entre ellos los modelos de lenguaje. Este sitio guarda copias para saber qué se conocía en cada fecha y las ofrece por una API y un conector. Además, FRED reproduce datos de otros organismos, y aquí se leen directo de quien los produce.
 
@@ -30,7 +36,8 @@ FRED no se usa. [Sus términos](https://fred.stlouisfed.org/legal/) prohíben gu
 
 **Contra los boletines.** Todo cálculo propio lleva una prueba que lo compara con una cifra publicada:
 
-- Las cifras de la ENOE y la ENIGH, con los boletines de INEGI. Las estatales, con el cuadro por entidad de los 15 boletines trimestrales de 2023-Q1 a 2026-Q3 (`tests/enoe_boletines.csv`).
+- Las cifras de la ENOE y la ENIGH, con los boletines de INEGI. Las estatales, con el cuadro por entidad de los 15 boletines trimestrales de 2023-Q1 a 2026-Q3 (`tests/enoe_boletines.csv`). Su margen de error, con los errores estándar y las pruebas de cambios que INEGI publica en sus tabulados (`tests/enoe_errores.csv`).
+- Las remesas por estado, con el total del país; el crédito por estado, con la serie nacional, y el arancel efectivo, con lo que Estados Unidos cobró cada año de 2010 a 2024 según su [Comisión de Comercio Internacional](https://www.usitc.gov/documents/dataweb/ave_table_1891_2024.pdf) y, para México, con lo que publicaron el [IMCO](https://imco.org.mx/wp-content/uploads/2026/06/MetricasExitoComercial_Investigacion.pdf) y [Excélsior](https://www.excelsior.com.mx/finanzas/mexico-registro-arancel-2-7-exportaciones-eu-octubre-nivel-mas-bajo) con datos del Censo.
 - La inflación por producto, con 120 productos de seis boletines (`tests/inpc_boletines.csv`), con la incidencia oficial de cada componente en todas las quincenas y los meses desde agosto de 2024 (`tests/inpc_incidencias.csv`) y con los índices oficiales de las dos canastas (`tests/inpc_canastas.csv`).
 - El PIB por sector, con los veinte sectores del boletín de INEGI del tercer trimestre de 2026, y los puntos de cada uno, que deben sumar el cambio del PIB en todos los trimestres.
 - Las finanzas públicas como parte del PIB, con el cuadro de 2020 a 2024 de los Criterios Generales de Política Económica 2027, de Hacienda; el crédito, con el boletín de Banxico de octubre de 2026; el empleo del IMSS, con su informe de noviembre, y la inversión extranjera, con la cifra de la Secretaría de Economía de enero a septiembre de 2026. Todas están en `tests/test_sectores.py`, con una copia de los datos de ese día.
@@ -59,7 +66,9 @@ node tests/cuaderno.cjs     # publica una lectura y aprueba un boletín de prueb
 - El tipo de cambio real y la mezcla mexicana se leen del SIE de Banxico y no llevan cuenta propia, salvo el promedio del mes de la mezcla.
 - El PIB por sector usa cifras originales, las únicas que suman exacto. Su total puede diferir una décima del PIB desestacionalizado.
 - El empleo del IMSS cuenta puestos registrados y no personas: sube también cuando una empresa registra a quien ya trabajaba.
-- Los datos por estado son originales, sin ajuste estacional, y no traen su error de muestreo: una diferencia de décimas entre dos estados puede ser azar de la muestra.
+- Los datos por estado son originales, sin ajuste estacional. Los de la ENOE traen su margen de error, y una diferencia que cabe en él puede ser azar de la muestra. El cuadro de Banxico no aclara si el estado de una remesa es donde se cobró o donde vive quien la recibe, ni si el de un crédito es el de la sede de la empresa o donde usa el dinero.
+- El arancel efectivo es el que se declara al entrar. Otras cuentas dan cifras algo distintas, sobre todo para China: en abril de 2026 aquí sale 22.5 %, el IMCO da 20.3 y [Penn Wharton](https://budgetmodel.wharton.upenn.edu/p/2026-06-16-effective-tariff-rates-and-revenues-updated-june-16-2026/), 24. No descuenta devoluciones, no cuenta las cuotas antidumping y baja si deja de venderse lo que más paga. El Censo corrige sus archivos una vez al año; aquí se repasan a diario los últimos 36 meses, uno por día.
+- Los índices de incertidumbre y de riesgo cuentan palabras en la prensa y no hechos.
 - La incidencia por producto empieza con la canasta vigente: septiembre de 2024 la mensual y agosto de 2025 la anual. Antes se muestra el cambio de precio, sin incidencia.
 - El componente de cada producto del INPC se dedujo de los documentos de INEGI y se comprobó contra sus índices oficiales. En la canasta de consumo mínimo, dos de los 170 productos se dedujeron igual (claves 130 y 143).
 - Qué parte de la inflación explica cada producto solo se da en el cambio anual. En un mes o una quincena las alzas y las bajas se cancelan en buena parte, y unos cuantos productos pasan de 100 %: ahí se muestran puntos.
@@ -79,6 +88,8 @@ app/catalogo.py     las series, sus fuentes en orden de preferencia y su ficha d
 app/fichas.py       cómo se nombra cada serie en una oración, su ajuste y cuánto tarda en salir
 app/transforma.py   variaciones, deflactado y sumas móviles; nunca rellena huecos
 app/microdatos.py   indicadores calculados con ENOE y ENIGH, nacionales y por estado
+app/por_estado.py   remesas y crédito de cada estado, leídos de los cuadros de Banxico
+app/externos.py     aranceles de Estados Unidos, incertidumbre, riesgo geopolítico y condiciones financieras
 app/canasta.py      peso, variación e incidencia de los 292 productos del INPC
 app/imss.py         puestos de trabajo, leídos del informe mensual del IMSS
 app/panel.py        arma, valida y renueva el panel

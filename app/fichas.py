@@ -18,6 +18,7 @@ ORIGINAL, AJUSTADO, REAL, NOMINAL = "original", "desestacionalizado", "real", "n
 PROMEDIO, CIERRE = "promedio del mes", "cierre del mes"
 ANUAL, AQUI, ENCUESTA = "la variación anual se calcula aquí", "se calcula aquí", "se calcula aquí con los microdatos"
 EN_PIB = "la suma de doce meses y su parte del PIB se calculan aquí"
+ARANCEL = "el arancel entre el valor de lo importado se divide aquí"
 BANXICO = dict(rango=[2, 4], rango_texto="el rango de Banxico")
 # Niveles que casi siempre crecen: su último dato saldría siempre «inusualmente alto», así que van sin regla y se miden por su cambio en un año.
 CRECEN = {"mx_igae_indice", "mx_reservas", "mx_exportaciones", "mx_importaciones", "mx_remesas_mes", "mx_pib_pc", "mx_esperanza", "mx_imss_puestos", "mx_minimo", "mx_viajeros"}
@@ -35,7 +36,8 @@ CLAVES = dict(
     mx_credito_consumo="CREDCO", mx_credito_vivienda="CREDVI", mx_ied="IED", mx_ied_nueva="IEDNUE", mx_balance="BALPUB", mx_balance_primario="PRIMAR", mx_ingresos="INGPUB", mx_tributarios="IMPUES",
     mx_gasto="GASPUB", mx_intereses="INTER", mx_deuda="DEUDA",
     mx_esperada_4a="ESP4A", mx_implicita="IMPLIC", mx_cetes364="CET1A", mx_udi10="UDI10", mx_tcr="TCREAL", mx_efectivo="EFECT", mx_demanda="DEMAND", mx_minimo="MINIMO", mx_minimo_real="MINREA", mx_viajeros="VIAJE",
-    petroleo_mexico="MEZCLA")
+    petroleo_mexico="MEZCLA", us_arancel_mexico="ARAMEX", us_arancel_canada="ARACAN", us_arancel_china="ARACHN", us_arancel="ARANC", mx_incertidumbre="INCERT", us_incertidumbre_comercial="INCCOM",
+    riesgo_geopolitico="RIESGO", us_condiciones="CONFIN")
 
 
 def F(texto, ajuste=None, real=None, calculo=None, resume=None, rango=None, rango_texto=None, meses=1, junto=(), tarda=None):
@@ -119,6 +121,14 @@ FICHAS = dict(
     us_imp_china=F("el peso de China en lo que importa Estados Unidos", ORIGINAL, NOMINAL, calculo="la suma de doce meses se calcula aquí", junto=["us_imp_mexico"], tarda=37),
     us_imp_canada=F("el peso de Canadá en lo que importa Estados Unidos", ORIGINAL, NOMINAL, calculo="la suma de doce meses se calcula aquí", junto=["us_imp_mexico"], tarda=37),
     mx_viajeros=F("el gasto de los viajeros del extranjero", ORIGINAL, NOMINAL, junto=["usdmxn", "mx_tcr"], tarda=45),
+    us_arancel_mexico=F("el arancel efectivo de Estados Unidos a México", ORIGINAL, calculo=ARANCEL, junto=["us_arancel", "us_arancel_china", "us_imp_mexico"], tarda=38),
+    us_arancel_canada=F("el arancel efectivo de Estados Unidos a Canadá", ORIGINAL, calculo=ARANCEL, junto=["us_arancel_mexico", "us_imp_canada"], tarda=38),
+    us_arancel_china=F("el arancel efectivo de Estados Unidos a China", ORIGINAL, calculo=ARANCEL, junto=["us_arancel_mexico", "us_imp_china"], tarda=38),
+    us_arancel=F("el arancel efectivo de Estados Unidos a todos los países", ORIGINAL, calculo=ARANCEL, junto=["us_arancel_mexico", "us_incertidumbre_comercial"], tarda=38),
+    mx_incertidumbre=F("la incertidumbre económica en México", meses=3, junto=["mx_inversion", "us_incertidumbre_comercial"], tarda=3),
+    us_incertidumbre_comercial=F("la incertidumbre comercial en Estados Unidos", meses=3, junto=["us_arancel", "mx_exportaciones"], tarda=3),
+    riesgo_geopolitico=F("el riesgo geopolítico", meses=3, junto=["petroleo_wti", "usdmxn"], tarda=3),
+    us_condiciones=F("el freno de las condiciones financieras de Estados Unidos", junto=["us_tasa_fed", "us_bono10", "us_industria"], tarda=22),
     petroleo_mexico=F("el petróleo mexicano", real=NOMINAL, resume=PROMEDIO, junto=["petroleo_wti", "mx_ingresos"], tarda=0),
     petroleo_wti=F("el petróleo", real=NOMINAL, resume=PROMEDIO, junto=["petroleo_mexico"], tarda=0),
     # finanzas públicas

@@ -107,6 +107,10 @@ GRUPOS = [
         "deficit-publico": P("Déficit público", "Lo que el sector público gasta de más frente a lo que recibe, y que se cubre con deuda. Se mide como parte del PIB para saber qué tan grande es.",
                              "Un gobierno recibe 100 pesos y gasta 115, así que le faltan 15. Si el país produce 500 pesos al año, su déficit es de 3 % del PIB.")}),
     ("El exterior", {
+        "arancel": P("Arancel efectivo", "El arancel es un impuesto a lo que se importa, y lo paga quien lo compra de fuera. El efectivo es lo que se cobró de verdad, en promedio, entre todo lo que entró, pagara o no.",
+                     "Entran 100 dólares de autos que pagan 25 % y 900 de otras cosas que no pagan. El arancel efectivo es de 2.5 %: 25 dólares entre 1,000.", alias=("aranceles", "arancel-efectivo"), dentro="arancel efectivo"),
+        "condiciones-financieras": P("Condiciones financieras", "Qué tan fácil es conseguir dinero. Se juntan las tasas de interés, la bolsa, el precio de las casas y el del dólar en una sola medida.",
+                                     "Si la tasa de un crédito sube de 6 a 8 %, pedir 1,000 pesos cuesta 20 más al año, y habrá quien prefiera no pedirlos."),
         "balanza": P("Balanza comercial", "Lo que el país vende al exterior menos lo que compra. Si sobra hay superávit; si falta, déficit.", "Vender 100 pesos y comprar 120 deja un déficit de 20. No es una pérdida, pues se paga con dinero que entra por otro lado.", alias=("deficit", "superavit")),
         "remesas": P("Remesas", "El dinero que mandan a su familia quienes trabajan en otro país.", "Cien dólares enviados son 2,000 pesos con el dólar en 20, y 1,700 con el dólar en 17.",
                      lambda D: f"Cien dólares enviados hoy son {num(100 * D['dolar'], 0)} pesos; con el dólar un peso más barato serían {num(100 * D['dolar'] - 100, 0)}."),

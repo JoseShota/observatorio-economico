@@ -89,6 +89,16 @@ def peso_en_eua(pais):
               lambda: t.razon(t.suma_movil(f.census_importaciones(pais)), t.suma_movil(f.census_importaciones("0015"))))]
 
 
+def arancel_en_eua(pais):
+    """El arancel efectivo: lo que se calculó de impuestos de importación, entre el valor de lo que entró para consumo."""
+    return [O("census_arancel", "Census Bureau", f"IMDB, IMP_CTY, CAL_DUT_MO / CON_VAL_MO, {pais}", "https://www.census.gov/foreign-trade/data/IMDB.html",
+              lambda: {p: x[pais][1] / x[pais][0] * 100 for p, x in f.externos("arancel").items()})]
+
+
+def indice_de_prensa(campo, etiqueta, clave, url):
+    return [O("baker_bloom_davis" if campo == "incertidumbre" else "caldara_iacoviello", etiqueta, clave, url, lambda: f.externos(campo))]
+
+
 anual = lambda d: t.variacion(d, 12)
 
 # Lo que Banxico reproduce de INEGI y de Hacienda en su Sistema de Información Económica, con la clave de cada serie. INEGI no da el PIB por sector en sus archivos abiertos.
@@ -464,6 +474,42 @@ SERIES = [
       "Lo que gastan en México quienes viven en otro país y vienen de visita, aunque sea por unas horas.",
       "Es dinero que entra al país, igual que el de una exportación, y se queda en hoteles, restaurantes y comercios.",
       "Tiene temporada alta y baja, por lo que se compara con el mismo mes de otro año.", dec=0),
+    S("us_arancel_mexico", "externo", "Arancel de Estados Unidos a México", "% del valor", "M", arancel_en_eua("mexico"),
+      "Por cada cien dólares de mercancías mexicanas que entran a Estados Unidos, cuántos se cobran de arancel, que es el impuesto a lo importado. Se le llama arancel efectivo.",
+      "Es un promedio entre lo que no paga, porque cumple con el tratado comercial, y lo que sí. Sube si hay aranceles nuevos o si menos productos entran con el tratado.",
+      "Es lo que se declara al entrar y no descuenta devoluciones. Además, lo que deja de venderse por un arancel muy alto ya no cuenta en el promedio, así que puede bajar sin que nadie haya quitado nada.", pais="US", dec=1),
+    S("us_arancel_canada", "externo", "Arancel de Estados Unidos a Canadá", "% del valor", "M", arancel_en_eua("canada"),
+      "Por cada cien dólares de mercancías canadienses que entran a Estados Unidos, cuántos se cobran de arancel.",
+      "Sirve de contraste, pues Canadá está en el mismo tratado comercial que México.",
+      "Depende de qué vende cada país: no es lo mismo petróleo que autos o aluminio.", pais="US", dec=1),
+    S("us_arancel_china", "externo", "Arancel de Estados Unidos a China", "% del valor", "M", arancel_en_eua("china"),
+      "Por cada cien dólares de mercancías chinas que entran a Estados Unidos, cuántos se cobran de arancel.",
+      "Cuanto mayor es la distancia con el de México, más ventaja de precio tiene lo que se vende desde aquí.",
+      "No cuenta lo chino que se ensambla en otro país antes de entrar.", pais="US", dec=1),
+    S("us_arancel", "externo", "Arancel de Estados Unidos a todos los países", "% del valor", "M", arancel_en_eua("todos"),
+      "Por cada cien dólares de mercancías que entran a Estados Unidos desde cualquier país, cuántos se cobran de arancel.",
+      "Si el de México es menor, lo mexicano entra con ventaja. Lo que cuenta para vender es esa diferencia, y no solo el nivel.",
+      "Es el impuesto que se declara al entrar, que no siempre es el que se paga al final.", pais="US", dec=1),
+    S("mx_incertidumbre", "externo", "Incertidumbre económica, México", "índice, 100 = 1996 a 2016", "M",
+      indice_de_prensa("incertidumbre", "Baker, Bloom y Davis, Economic Policy Uncertainty", "Mexico_Policy_Uncertainty_Data.xlsx", "https://www.policyuncertainty.com/mexico_monthly.html"),
+      "Qué tanto hablan El Norte, Reforma y Mural, en una misma nota, de economía, de decisiones de gobierno y de incertidumbre. En 100 está igual que en el promedio de 1996 a 2016.",
+      "Cuando no se sabe qué reglas habrá, muchas empresas esperan antes de invertir. Por ello conviene leerla junto con la inversión.",
+      "Cuenta palabras en la prensa y no hechos. Además, brinca mucho de un mes a otro, así que se juzga el promedio de tres meses.", dec=0),
+    S("us_incertidumbre_comercial", "externo", "Incertidumbre comercial, Estados Unidos", "índice, 100 = 1 de cada 100 notas", "M",
+      indice_de_prensa("comercio", "Caldara, Iacoviello, Molligo, Prestipino y Raffo (2020)", "tpu_web_latest.xlsx, TPU", "https://www.matteoiacoviello.com/tpu.htm"),
+      "Qué parte de las notas de siete periódicos, casi todos de Estados Unidos, habla de incertidumbre sobre aranceles y comercio. Vale 100 cuando es una de cada cien.",
+      "Para México es la que más de cerca toca, pues alrededor de cuatro quintas partes de lo que exporta va a ese país.",
+      "Mide cuánto se habla del tema, no cuánto se cobra: puede subir meses antes de que un arancel exista, o sin que llegue a existir.", pais="US", dec=0),
+    S("riesgo_geopolitico", "externo", "Riesgo geopolítico", "índice, 100 = 1985 a 2019", "M",
+      indice_de_prensa("riesgo", "Caldara e Iacoviello (2022)", "data_gpr_export.xls, GPR", "https://www.matteoiacoviello.com/gpr.htm"),
+      "Qué parte de las notas de diez periódicos en inglés habla de guerras, terrorismo y tensiones entre países. En 100 está igual que en el promedio de 1985 a 2019.",
+      "Un salto suele llegar a México por el precio del petróleo y por el dólar, al que muchos inversionistas acuden cuando hay miedo.",
+      "Mide lo que preocupa a la prensa de Estados Unidos, Canadá y Reino Unido, así que un conflicto lejano para ella casi no aparece.", pais="MUNDO", dec=0),
+    S("us_condiciones", "externo", "Condiciones financieras, Estados Unidos", "puntos de crecimiento en un año", "M",
+      [O("fed", "Junta de la Reserva Federal", "FCI-G, tres años", "https://www.federalreserve.gov/econres/notes/feds-notes/a-new-index-to-measure-us-financial-conditions-20230630.html", lambda: f.externos("condiciones"))],
+      "Cuánto le quitan al crecimiento de Estados Unidos en un año los cambios en las tasas de interés, la bolsa, las casas y el dólar. Si es negativo, se lo dan.",
+      "Arriba de cero, el crédito caro frena a la economía de Estados Unidos y, con ella, lo que México le vende. Debajo de cero, la empuja.",
+      "Es una regla aproximada y no un pronóstico: supone que cada variable pega siempre igual y deja fuera, por ejemplo, qué tan exigentes son los bancos para prestar.", pais="US"),
     S("petroleo_mexico", "externo", "Mezcla mexicana de petróleo", "dólares por barril", "M",
       [O("banxico", "Banco de México con datos de Pemex", "SI744", SIE_URL, lambda: t.mensual(f.banxico("SI744")), False)],
       "El precio promedio del petróleo que exporta Pemex, que es una mezcla de varios tipos.",
@@ -578,7 +624,7 @@ ESTATALES = [
     dict(id="credito", nombre="Crédito a empresas", unidad="% anual, sin inflación", dec=1, muestra=False, fuente="Banco de México, cuadro CF829, sin la inflación de INEGI", url=SIE_CUADRO.format(19, "CF829"),
          mide="Cuánto cambió en un año, sin inflación, lo que los bancos comerciales tienen prestado a empresas del campo, la industria y los servicios del estado.",
          lee="Si crece, las empresas del estado deben más que hace un año, para invertir o para aguantar. Se lee junto con la parte que no se paga a tiempo.",
-         ojo="En un estado chico basta el préstamo de una sola empresa para mover la cifra. El cuadro no aclara si el estado es el de la sede de la empresa o el de la obra, y los tres últimos trimestres son preliminares."),
+         ojo="En un estado chico basta el préstamo de una sola empresa para mover la cifra. El cuadro no aclara si el estado es el de la sede de la empresa o donde usa el dinero, y los tres últimos trimestres son preliminares."),
 ]
 
 # Avisos que INEGI publicó sobre un estado y un trimestre en particular.
@@ -598,13 +644,13 @@ def credito_real(saldo, inflacion):
     return t.deflacta(t.variacion(saldo, 4), {f"{p[:4]}-Q{int(p[5:]) // 3}": v for p, v in inflacion.items() if int(p[5:]) % 3 == 0})
 
 
-def estados():
+def estados(inflacion=None):
     """Informalidad, desocupación, remesas y crédito por entidad y trimestre. La primera fila es el país. `ee` es el error estándar de lo que sale de una encuesta y
     `vencido`, la parte del crédito que no se paga a tiempo. Un trimestre que todavía no está va vacío."""
     enoe, pais = f.microdatos("enoe", "estados"), {k: f.microdatos("enoe", k) for k in ("informalidad", "desocupacion", "personas", "ee_informalidad", "ee_desocupacion")}
     banxico = f.por_estado()
     try:
-        inflacion = f.inegi("INPCA_M_O")
+        inflacion = f.inegi("INPCA_M_O") if inflacion is None else inflacion
     except Exception:  # sin la inflación no hay cifra real, y los otros tres indicadores salen igual
         inflacion = {}
     suma = lambda que: {p: sum(x[p] for e, x in banxico[que].items()) for p in banxico[que]["01"]}

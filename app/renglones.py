@@ -17,7 +17,7 @@ QUE = {"%": "", "% anual": "cambio en un año", "% mensual": "cambio en el mes",
 
 # El nombre dentro de su tema, cuando el del catálogo repite lo que ya dice el grupo o la unidad.
 CORTO = dict(us_tasa_fed="Tasa de la Reserva Federal", dif_tasas="Diferencia entre las dos", usdmxn="Dólar", us_bono10="Bono a 10 años, Estados Unidos", mx_esperada_mes="Para el mes de la encuesta",
-             mx_esperada_mes_siguiente="Para el mes siguiente", mx_esperada_12m="A 12 meses", mx_sorpresa="Diferencia con lo que se esperaba", mx_razon_deciles="El 10 % más rico frente al más pobre", us_imp_mexico="México", us_imp_china="China", us_imp_canada="Canadá",
+             mx_esperada_mes_siguiente="Para el mes siguiente", mx_esperada_12m="A 12 meses", mx_sorpresa="Diferencia con lo que se esperaba", mx_razon_deciles="El 10 % más rico frente al más pobre", us_imp_mexico="México", us_arancel_mexico="México", us_arancel_canada="Canadá", us_arancel_china="China", us_arancel="Todos los países", us_imp_china="China", us_imp_canada="Canadá",
              mx_igae="Actividad económica (IGAE)", mx_igae_indice="Nivel de la actividad (IGAE)", mx_adelantado="Indicador adelantado",
              mx_pib="PIB", mx_pib_primarias="El campo", mx_pib_secundarias="La industria", mx_pib_terciarias="Los servicios", mx_credito="Todo el crédito", mx_credito_empresas="A empresas", mx_credito_consumo="Al consumo",
              mx_credito_vivienda="A la vivienda", mx_imss="Empleo formal en el IMSS", mx_ied_nueva="La parte que es dinero nuevo", mx_balance="Balance: ingresos menos gasto", mx_balance_primario="Balance sin contar intereses", mx_ingresos="Ingresos",

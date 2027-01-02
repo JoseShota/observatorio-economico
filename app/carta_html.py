@@ -173,7 +173,7 @@ SIGUE = dict(actividad=(("/produccion", "Industria, consumo e inversión"),), em
              dolar=(("/serie/usdmxn", "El dólar en su historia"),), finanzas=(("/finanzas", "Ingresos, gasto y deuda desde 2000"),))
 
 # Qué hay en el detalle de cada parte: cómo se nombra en el botón que lo abre y con qué se reconoce. Lo que ese día no salió no se ofrece.
-DETALLE = dict(actividad=(("los sectores", 'class="mueven"'), ("el último mes", " en el mes."), ("la inversión", "La inversión c"), ("las exportaciones", "las exportaciones "), ("la construcción", "La construcción ")), empleo=(("los informales", "personas informales de cada cien"), ("los puestos del IMSS", "en el IMSS"), ("quién necesita más horas", "trabajar más horas")),
+DETALLE = dict(actividad=(("los sectores", 'class="mueven"'), ("el último mes", " en el mes."), ("la inversión", "La inversión c"), ("las exportaciones", "las exportaciones "), ("los aranceles", " de arancel"), ("la construcción", "La construcción ")), empleo=(("los informales", "personas informales de cada cien"), ("los puestos del IMSS", "en el IMSS"), ("quién necesita más horas", "trabajar más horas")),
                precios=(("los productos", 'class="mueven"'), ("lo que se esperaba", "esperaba")), banxico=(("la votación", "La decisión fue unánime"), ("la votación", "votó por"), ("la votación", "votaron por"), ("la tasa real", "Tasa real"), ("la Reserva Federal", "Reserva Federal"), ("el crédito", "el crédito de los bancos")),
                dolar=(("su gráfica", "<svg"), ("cuánto llega a los precios", "la inflación suma en promedio"), ("las reservas", "Las reservas "), ("las remesas", "Las remesas ")), finanzas=(("los ingresos", 'class="cuentas"'), ("el gasto", 'class="cuentas"'), ("los intereses", "Los intereses ")))
 
