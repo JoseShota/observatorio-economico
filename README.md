@@ -1,12 +1,12 @@
 # Observatorio económico de México
 
-¿Cómo va la economía de México, qué la mueve y qué tan común es un dato frente a su propia historia? Este sitio responde todos los días con cifras oficiales, pues lo hice como una herramienta para quien tiene que tomar una decisión con ellas y también para quien quiere aprender a leerlas. El fin último del laboratorio es practicar diariamente cómo leer la economía, hasta que se vuelva un medio común en nuestro comunicar de las ideas.
+¿Cómo va la economía de México, qué la mueve y qué tan común es un dato frente a su propia historia? Este sitio responde todos los días con cifras oficiales, pues lo hice como una herramienta para quien tiene que tomar una decisión con ellas y también para quien quiere aprender a leerlas. El fin último de este laboratorio económico es practicar diariamente cómo leer la economía, hasta que se vuelva un medio común en nuestro comunicar de las ideas.
 
 **[Abrir el observatorio](https://observatorio-economico-nine.vercel.app)** · [Los pronósticos y sus errores](https://observatorio-economico-nine.vercel.app/pronosticos) · [In English](#in-english)
 
 <a href="https://observatorio-economico-nine.vercel.app"><img src="docs/portada.png" alt="La portada del 31 de diciembre de 2026, en beige, con un ojo pixelado como logotipo y un tablero de fichas: «El jitomate saca a la inflación del rango de Banxico», con la gráfica de diez años de inflación, su último dato, 4.68 %, y la economía en cinco cifras: crecimiento, desocupación, inflación, tasa de Banxico y dólar."></a>
 
-La portada del 31 de diciembre de 2026, con datos de INEGI. Lo hago yo, [José Bustamante](https://github.com/JoseShota), maestro en economía por el CIDE.
+La portada del 31 de diciembre de 2026, con datos de INEGI. Laboratorio desarrollado por [José Bustamante](https://github.com/JoseShota), economista mexicano.
 
 El sitio se ve como un diario financiero de los noventa, con papel beige, letra de periódico y un tablero de fichas como los de los aeropuertos, donde van pasando los últimos datos. [La guía de diseño](docs/diseno.md) cuenta de dónde salió cada cosa.
 

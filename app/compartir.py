@@ -206,7 +206,7 @@ def _datos(p, panel, series):
 
 
 def _acerca(p, panel, series):
-    return dict(titulo="Quién lo hace y cómo se comprueba", firma=["José Bustamante, maestro en economía por el CIDE", "Datos oficiales, código abierto y pronósticos guardados antes del dato"])
+    return dict(titulo="Quién lo hace y cómo se comprueba", firma=["José Bustamante, economista por el CIDE", "Datos oficiales, código abierto y pronósticos guardados antes del dato"])
 
 
 def _serie(p, panel, series):

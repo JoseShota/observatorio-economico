@@ -191,7 +191,7 @@ De casi todos se leyó el resumen; de Ajani, el artículo. Quitar tampoco es sie
 - La inflación lleva dos decimales; lo demás uno, salvo las tasas y el tipo de cambio. El signo va con espacio que no se corta: 4.68 %. Una diferencia entre tasas son puntos y no por ciento.
 - Si conviven el valor de un día y el promedio del mes, cada uno dice cuál es.
 - Sin tarjetas iguales para cosas distintas, sin tríos por reflejo, sin «no es esto, es aquello» y sin moraleja al final.
-- El README y `/acerca` van en primera persona, porque los firma el autor. Un cambio ahí lo revisa él antes de publicarse.
+- El README y `/acerca` van en primera persona, porque los firma el autor. «Yo» es para lo que decide él; «nosotros» es la voz del laboratorio y nunca un modelo de lenguaje. Un cambio ahí lo revisa él antes de publicarse.
 
 ## Antes de entregar
 
