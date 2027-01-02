@@ -148,7 +148,7 @@ Las series van con su último dato, que no siempre es del mismo mes, y cada orac
 - No se repite la que ya lo dice en otra parte de la Carta.
 - Si nunca había estado así, dice «desde al menos 2000», o el año en que empieza aquí la serie: el organismo puede tener datos más viejos.
 - Va primero la que lleva más tiempo sin estar así. Sale una por grupo de su tema, hasta cuatro; las demás se abren con un botón.
-- **No es una alarma.** Muchas series tienen tendencia, así que siempre hay alguna en su máximo: de 2012 a 2026, la mitad de los meses tuvo entre tres y siete. La página lo dice al lado.
+- **No es una alarma.** Muchas series tienen tendencia, así que siempre hay alguna en su máximo: de 2012 a 2026, la mitad de los meses tuvo entre cuatro y nueve. La página lo dice al lado.
 
 **Qué vigilar**
 - «El alza será más general si la subyacente sigue subiendo» aparece cuando la inflación subió y la subyacente se movió menos de la mitad.

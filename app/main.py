@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from app import boletin, borrador, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, cuaderno, cuaderno_html, github, herramientas, lecturas, paginas, panel as p, revisiones as registro, sectores_html, serie_html, sitio, transforma as t, variables
+from app import boletin, borrador, canasta as inpc, carta as cartas, carta_html, compartir, cotiza, cuaderno, cuaderno_html, curva_html, demanda_html, github, herramientas, lecturas, paginas, panel as p, revisiones as registro, sectores_html, serie_html, sitio, transforma as t, variables
 
 WEB = Path(__file__).parent.parent / "web"
 # Vercel guarda la respuesta diez minutos en su red y la renueva en segundo plano: nadie espera a las fuentes.
@@ -61,6 +61,20 @@ def por_sector(periodo=None):
     return sectores_html.cuenta(X, periodo)
 
 
+def por_plazo(periodo=None):
+    C = p.panel().get("curva")
+    if not C:
+        raise KeyError("La curva de tasas no está disponible en este momento.")
+    return curva_html.cuenta(C, periodo)
+
+
+def quien_compra(periodo=None):
+    X = p.panel().get("demanda")
+    if not X:
+        raise KeyError("El PIB por quién lo compra no está disponible en este momento.")
+    return demanda_html.cuenta(X, periodo)
+
+
 # ---------------------------------------------------------------- MCP
 mcp = MCPServer(sitio.NOMBRE, instructions=(
     f"{sitio.LEMA}. Series oficiales de la economía mexicana y de sus principales socios. Empieza por `panorama` o `catalogo`. "
@@ -95,6 +109,21 @@ def sectores(periodo: str | None = None) -> dict:
     """Qué sectores empujan o frenan el PIB: para cada uno de los veinte, su peso en el PIB de un año antes (%), su cambio en un año (%) y los puntos que puso al crecimiento.
     Cifras originales, sin ajuste estacional ni inflación, por trimestre desde 2001. periodo: 2026-Q3; sin él, el último."""
     return por_sector(periodo)
+
+
+@mcp.tool()
+def demanda(periodo: str | None = None) -> dict:
+    """Quién compra lo que produce el país: los puntos que pusieron al crecimiento del PIB el consumo de los hogares, la inversión privada y pública, el gobierno y el comercio con el exterior,
+    y cuánto pesaba cada uno un año antes (%). `resto` son los inventarios y la diferencia estadística, que a veces es grande: dilo si pesa.
+    Cifras originales, sin ajuste estacional ni inflación, por trimestre desde 2001. periodo: 2026-Q3; sin él, el último."""
+    return quien_compra(periodo)
+
+
+@mcp.tool()
+def curva_de_tasas(periodo: str | None = None) -> dict:
+    """Lo que paga el gobierno de México por pedir prestado a nueve plazos, de un mes a treinta años, con la última subasta de cada uno, y lo que pagaba un año antes.
+    Son tasas nominales en % anual. Las de plazo largo incluyen lo que se cobra por el riesgo, así que no son un pronóstico. periodo: 2026-12, desde 2006-10; sin él, el último mes."""
+    return por_plazo(periodo)
 
 
 @mcp.tool()
@@ -260,6 +289,16 @@ def _tabla(funcion, formato, nombre, extra, respuesta):
 @app.get("/api/sectores", summary="Cuánto pesa, cuánto cambió y cuántos puntos puso al PIB cada sector, en JSON o CSV")
 def api_sectores(respuesta: Response, periodo: str | None = None, formato: str = Query("json", pattern="^(json|csv)$")):
     return _tabla(lambda: por_sector(periodo), formato, "sectores", ["periodo", "contra"], respuesta)
+
+
+@app.get("/api/demanda", summary="Cuántos puntos pusieron al PIB los hogares, la inversión, el gobierno y el exterior, en JSON o CSV")
+def api_demanda(respuesta: Response, periodo: str | None = None, formato: str = Query("json", pattern="^(json|csv)$")):
+    return _tabla(lambda: quien_compra(periodo), formato, "partes", ["periodo", "contra"], respuesta)
+
+
+@app.get("/api/curva", summary="Lo que paga el gobierno por pedir prestado a cada plazo, de un mes a treinta años, en JSON o CSV")
+def api_curva(respuesta: Response, periodo: str | None = None, formato: str = Query("json", pattern="^(json|csv)$")):
+    return _tabla(lambda: por_plazo(periodo), formato, "plazos", ["periodo"], respuesta)
 
 
 @app.get("/api/canasta", summary="Los 292 productos del INPC: peso, variación e incidencia en la inflación general, en JSON o CSV")
@@ -606,7 +645,7 @@ async def no_existe(peticion: Request, error):
 def llms():
     filas = "\n".join(f"- {s['id']}: {s['nombre']} ({s['unidad']}), hasta {s['datos'][-1][0]}" for s in p.panel()["series"] if s["datos"])
     return (f"# {sitio.NOMBRE}: {sitio.LEMA}\n\nConector MCP: /mcp\nEsquema OpenAPI: /openapi.json\n"
-            "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\nEl PIB por sector: /api/sectores?periodo=2026-Q3&formato=csv\n"
+            "Catálogo: /api/series\nUna serie: /api/series/{id}?desde=2020-01&transformacion=nivel&formato=csv\nPor estado: /api/estados?estado=Oaxaca&formato=csv\nEl PIB por sector: /api/sectores?periodo=2026-Q3&formato=csv\nQuién compra lo que se produce: /api/demanda?periodo=2026-Q3&formato=csv\nLa curva de tasas: /api/curva?periodo=2026-12&formato=csv\n"
             "Inflación por producto: /api/canasta?periodo=2026-11&horizonte=anual&formato=csv y /api/canasta/jitomate\n"
             "El resumen del día: /api/carta y /api/carta?fecha=2026-10-31\nLas conclusiones del autor y sus apuestas, que son opiniones: /api/cuaderno\nPronósticos de inflación: /api/pronosticos y /api/pronosticos/historia?objetivo=inflacion_mes&momento=encuesta&formato=csv\n"
             "Del dólar, de la próxima decisión de Banxico y del PIB: /api/pronosticos?objetivo=dolar_mes, dolar_12m, decision o pib_trimestre\n"

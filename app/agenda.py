@@ -12,7 +12,7 @@ from app.dibujo import mayus, num
 RUTA, NOMBRE, PREGUNTA = "/agenda", "Agenda", "¿Qué dato sigue y qué sería una sorpresa?"
 N = r.N
 SORPRESA = .13  # la misma vara de la Carta: una de cada cinco sorpresas de inflación llegó a esto
-DATO = {"Inflación del mes": "mx_inflacion", "Inflación quincenal": "mx_inflacion_q", "Actividad económica (IGAE)": "mx_igae", "PIB, estimación oportuna": "mx_pib", "PIB trimestral": "mx_pib", "Actividad industrial": "mx_industria",
+DATO = {"Inflación del mes": "mx_inflacion", "Inflación quincenal": "mx_inflacion_q", "Actividad económica (IGAE)": "mx_igae", "PIB, estimación oportuna": "mx_pib", "PIB trimestral": "mx_pib", "Oferta y demanda": "mx_demanda", "Actividad industrial": "mx_industria",
         "Empleo (ENOE)": "mx_desempleo", "Confianza del consumidor": "mx_confianza", "Inversión fija": "mx_inversion", "Consumo privado": "mx_consumo", "Ventas al menudeo": "mx_menudeo", "Empleo IMMEX": "mx_immex",
         "Decisión de Banxico": "mx_tasa_objetivo", "Decisión de la Reserva Federal": "us_tasa_fed"}
 DIAS = "lunes martes miércoles jueves viernes sábado domingo".split()

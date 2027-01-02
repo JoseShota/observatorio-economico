@@ -35,7 +35,7 @@ def test_una_sola_respuesta_lleva_directo(copia, q, enlace):
 def test_varias_respuestas_se_ensenan(copia):
     api = TestClient(main.app)
     h = api.get("/consulta?q=salario", follow_redirects=False).text
-    assert "2 resultados para «salario»" in h and "/serie/mx_salario_real" in h and "noindex" in h
+    assert "4 resultados para «salario»" in h and "/serie/mx_salario_real" in h and "/serie/mx_minimo" in h and "noindex" in h
     assert "No encontré «zzz»" in api.get("/consulta?q=zzz").text
     assert "<script>x" not in api.get("/consulta", params=dict(q="<script>x")).text
     todas = api.get("/consulta").text

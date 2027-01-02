@@ -204,10 +204,16 @@ def expectativas(S, panel):
             f'<details><summary>La tasa, trimestre por trimestre</summary><p class="ayuda">{trimestres}.</p></details></section>')
 
 
+def plazos(S, panel):
+    """La curva de tasas y, abajo, lo que esperan los especialistas."""
+    from app import curva_html  # aquí, porque también usa los renglones
+    return "".join(intenta(x, S, panel) or "" for x in (curva_html.resumen, expectativas))
+
+
 def aportan(S, panel):
-    """Los sectores que más mueven el PIB, con el enlace a los veinte."""
-    from app import sectores_html  # su página usa este módulo
-    return sectores_html.resumen(panel)
+    """Los sectores que más mueven el PIB, con el enlace a los veinte, y quién compra lo que se produce."""
+    from app import demanda_html, sectores_html  # sus páginas usan este módulo
+    return "".join(intenta(x, panel) or "" for x in (sectores_html.resumen, demanda_html.resumen))
 
 
 # ---------------------------------------------------------------- las siete páginas
@@ -221,31 +227,31 @@ TEMAS = [
     Tema("/precios", "precios", "Precios", "Qué tan rápido suben los precios en México y qué esperan los especialistas.", titulo_precios, figura_precios, [
         ("Cuánto suben en un año", ["mx_inflacion_q", "mx_subyacente_q", "mx_inflacion", "mx_subyacente", "mx_inflacion_alimentos"]),
         ("El último mes", ["mx_inflacion_mes", "mx_sorpresa"]),
-        ("Lo que esperan los especialistas", ["mx_esperada_mes", "mx_esperada_mes_siguiente", "mx_esperada_12m"]),
+        ("Lo que esperan los especialistas y el mercado", ["mx_esperada_mes", "mx_esperada_mes_siguiente", "mx_esperada_12m", "mx_esperada_4a", "mx_implicita"]),
         ("Estados Unidos", ["us_inflacion"])], partes=["precios"], principal="mx_inflacion", omite="Con ello |Lleva ", sigue='<a href="/productos">Qué productos mueven la inflación</a> <a href="/camino">Cuándo regresa a la meta</a> <a href="/tu-inflacion">Tu propia inflación</a>'),
     Tema("/tasas", "monetaria", "Tasas y peso", "Cuánto cuesta el dinero en México: la tasa de Banxico, los bonos, el crédito y el tipo de cambio.", titulo_tasas, figura_tasas, [
         ("Lo que deciden los bancos centrales", ["mx_tasa_objetivo", "us_tasa_fed", "dif_tasas"]),
         ("La tasa, descontada la inflación", ["mx_tasa_real_ex", "mx_tasa_real"]),
-        ("Lo que se paga por prestarle al gobierno", ["mx_cetes28", "mx_bono10", "us_bono10"]),
-        ("El crédito de los bancos, sin inflación", ["mx_credito", "mx_credito_empresas", "mx_credito_consumo", "mx_credito_vivienda"]),
-        ("El peso", ["usdmxn", "mx_reservas"])], partes=["banxico", "dolar"], principal="mx_tasa_objetivo", omite="La diferencia |Con ello, la diferencia |La decisión se tomó antes |Así, comprar cien |Las remesas |Llegan ", extra=expectativas, sigue='<a href="/junta">Qué tasa pediría una regla</a>'),
+        ("Lo que se paga por prestarle al gobierno", ["mx_cetes28", "mx_cetes364", "mx_bono10", "mx_udi10", "us_bono10"]),
+        ("El crédito de los bancos y el efectivo, sin inflación", ["mx_credito", "mx_credito_empresas", "mx_credito_consumo", "mx_credito_vivienda", "mx_efectivo"]),
+        ("El peso", ["usdmxn", "mx_tcr", "mx_reservas"])], partes=["banxico", "dolar"], principal="mx_tasa_objetivo", omite="La diferencia |Con ello, la diferencia |La decisión se tomó antes |Así, comprar cien |Las remesas |Llegan ", extra=plazos, sigue='<a href="/junta">Qué tasa pediría una regla</a>'),
     Tema("/produccion", "produccion", "Producción", "Cuánto produce México: el PIB y sus sectores, la actividad de cada mes, la industria, el consumo y la inversión.", titulo_produccion, figura_produccion, [
         ("El PIB y sus tres grandes partes", ["mx_pib", "mx_pib_primarias", "mx_pib_secundarias", "mx_pib_terciarias"]),
         ("Toda la economía, mes por mes", ["mx_igae", "mx_igae_indice", "mx_adelantado"]),
         ("La industria", ["mx_industria", "mx_construccion", "mx_manufactura"]),
-        ("Quién gasta", ["mx_consumo", "mx_inversion", "mx_menudeo", "mx_confianza"]),
+        ("Quién gasta", ["mx_demanda", "mx_consumo", "mx_inversion", "mx_menudeo", "mx_confianza"]),
         ("Estados Unidos, el principal cliente", ["us_pib", "us_industria"])], partes=["actividad"], principal="mx_igae", extra=aportan, idea="El PIB es la suma de todo lo que se produce, aunque llega tarde y se revisa. Por ello conviene seguir también los indicadores de cada mes, que muestran antes hacia dónde va."),
     Tema("/empleo", "empleo", "Empleo", "Quién trabaja en México y cuánto gana.", titulo_empleo, figura_empleo, [
         ("Quién trabaja", ["mx_desempleo", "mx_informalidad", "mx_subocupacion", "mx_participacion"]),
         ("El empleo formal", ["mx_imss", "mx_imss_puestos", "mx_immex"]),
-        ("Cuánto gana", ["mx_salario_real", "mx_salario_nominal"]),
+        ("Cuánto gana", ["mx_minimo", "mx_minimo_real", "mx_salario_real", "mx_salario_nominal"]),
         ("Estados Unidos", ["us_desempleo", "us_nomina"])], partes=["empleo"], principal="mx_desempleo", omite="En México la desocupación ", idea="En México la desocupación casi siempre es baja, por lo que dice poco por sí sola. La señal está más bien en la informalidad, en las horas que se trabajan y en el salario real.",
          sigue='<a href="/estados">La desocupación y la informalidad de cada estado</a>'),
     Tema("/exterior", "externo", "Sector externo", "Qué vende México, a quién y con qué lo compara Estados Unidos.", titulo_externo, figura_externo, [
         ("Lo que México vende y compra", ["mx_exportaciones", "mx_importaciones", "mx_balanza"]),
         ("Su lugar en las compras de Estados Unidos", ["us_imp_mexico", "us_imp_china", "us_imp_canada"]),
         ("La inversión que llega de fuera", ["mx_ied", "mx_ied_nueva"]),
-        ("Remesas y petróleo", ["mx_remesas_mes", "petroleo_wti"])], partes=["externo"], principal="us_imp_mexico", idea="Alrededor de cuatro quintas partes de lo que México exporta va a Estados Unidos, por lo que aquí se siente cuando la industria de ese país se frena o se acelera.",
+        ("Remesas, viajeros y petróleo", ["mx_remesas_mes", "mx_viajeros", "petroleo_mexico", "petroleo_wti"])], partes=["externo"], principal="us_imp_mexico", idea="Alrededor de cuatro quintas partes de lo que México exporta va a Estados Unidos, por lo que aquí se siente cuando la industria de ese país se frena o se acelera.",
          sigue='<a href="/mundo">México frente a otras siete economías</a>'),
     Tema("/finanzas", "finanzas", "Finanzas públicas", "Cuánto recibe, cuánto gasta y cuánto debe el sector público de México, como parte del PIB.", titulo_finanzas, figura_finanzas, [
         ("Lo que entra y lo que sale", ["mx_balance", "mx_ingresos", "mx_tributarios", "mx_gasto"]),

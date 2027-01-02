@@ -21,7 +21,8 @@ CORTO = dict(us_tasa_fed="Tasa de la Reserva Federal", dif_tasas="Diferencia ent
              mx_igae="Actividad económica (IGAE)", mx_igae_indice="Nivel de la actividad (IGAE)", mx_adelantado="Indicador adelantado",
              mx_pib="PIB", mx_pib_primarias="El campo", mx_pib_secundarias="La industria", mx_pib_terciarias="Los servicios", mx_credito="Todo el crédito", mx_credito_empresas="A empresas", mx_credito_consumo="Al consumo",
              mx_credito_vivienda="A la vivienda", mx_imss="Empleo formal en el IMSS", mx_ied_nueva="La parte que es dinero nuevo", mx_balance="Balance: ingresos menos gasto", mx_balance_primario="Balance sin contar intereses", mx_ingresos="Ingresos",
-             mx_tributarios="Solo impuestos", mx_gasto="Gasto", mx_intereses="Intereses de la deuda", mx_deuda="Deuda neta")
+             mx_tributarios="Solo impuestos", mx_gasto="Gasto", mx_intereses="Intereses de la deuda", mx_deuda="Deuda neta",
+             mx_esperada_4a="De uno a cuatro años", mx_implicita="A 10 años, según los bonos", mx_udi10="Bono a 10 años, sin inflación (Udibono)", mx_efectivo="Billetes y monedas", mx_minimo_real="Salario mínimo, sin inflación", mx_viajeros="Gasto de viajeros del extranjero")
 
 
 def series(panel):
@@ -37,8 +38,8 @@ def series(panel):
 
 
 def dec(s):
-    """Los decimales con que se escribe: la inflación, las tasas y el dólar llevan dos; la actividad y el empleo, uno."""
-    return min(s["dec"], 1) if s["tema"] in ("produccion", "empleo") else s["dec"]
+    """Los decimales con que se escribe: la inflación, las tasas y el dólar llevan dos; la actividad y el empleo, uno. Un salario en pesos lleva sus centavos."""
+    return min(s["dec"], 1) if s["tema"] in ("produccion", "empleo") and not s["unidad"].startswith("pesos") else s["dec"]
 
 
 def corto(s):

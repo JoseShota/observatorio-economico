@@ -20,6 +20,7 @@ El sitio se ve como un diario financiero de los noventa, con papel beige, letra 
 | Si 4.68 % de inflación es mucho | En [Precios](https://www.ofertaymirada.com/precios) cada cifra aparece sobre una regla con sus últimos diez años. |
 | Qué productos empujan la inflación | [Por producto](https://www.ofertaymirada.com/productos) desglosa lo que aporta cada uno de los 292 de la canasta. |
 | Qué sectores empujan a la economía | [El PIB por sector](https://www.ofertaymirada.com/sectores) muestra cuántos puntos puso o quitó cada uno de los veinte. |
+| Qué espera el mercado de la tasa de Banxico | [Tasas y peso](https://www.ofertaymirada.com/tasas) compara lo que paga el gobierno por pedir prestado a nueve plazos, de un mes a treinta años. |
 | Si el gobierno gasta más de lo que recibe | [Finanzas públicas](https://www.ofertaymirada.com/finanzas) compara ingresos, gasto, déficit, intereses y deuda con el tamaño del PIB. |
 | Cómo está el empleo en tu estado | La desocupación y la informalidad están [por estado](https://www.ofertaymirada.com/estados), cada trimestre desde 2023. |
 | Cuándo regresa la inflación a la meta, qué tasa pediría una regla o si te alcanzó el aumento | Las [herramientas](https://www.ofertaymirada.com/herramientas) contestan nueve preguntas como estas y dejan sus supuestos a la vista para que los muevas. |

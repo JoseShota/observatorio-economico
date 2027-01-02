@@ -12,8 +12,8 @@ Primero se consulta al organismo que produce el dato. Si no responde o falta su 
 | INEGI, series abiertas | Precios, IGAE, PIB, industria, inversión, consumo, empleo, balanza, calendario | No |
 | INEGI, microdatos | ENOE y ENIGH: informalidad, subocupación, datos por estado, Gini, deciles | No |
 | Banco de México, comunicados | Decisiones de política monetaria, votación y calendario | No |
-| Banco de México, SIE | Tasa objetivo, FIX, Cetes, reservas, remesas, encuesta de expectativas, crédito de los bancos, inversión extranjera y deuda pública neta | `BANXICO_TOKEN` |
-| Banco de México, SIE, con datos de otros | El PIB por sector y la construcción, de INEGI; ingresos, gasto y balance del sector público, de Hacienda. INEGI no da el PIB por sector en sus archivos abiertos | `BANXICO_TOKEN` |
+| Banco de México, SIE | Tasa objetivo, FIX, subastas de Cetes, bonos y Udibonos, tipo de cambio real, efectivo, reservas, remesas, encuesta de expectativas, crédito de los bancos, inversión extranjera y deuda pública neta | `BANXICO_TOKEN` |
+| Banco de México, SIE, con datos de otros | El PIB por sector y por quién lo compra, la construcción y el gasto de los viajeros, de INEGI; ingresos, gasto y balance del sector público, de Hacienda; la mezcla mexicana, de Pemex; el salario mínimo, de la Conasami. INEGI no da el PIB por sector ni por quién lo compra en sus archivos abiertos | `BANXICO_TOKEN` |
 | IMSS, informe mensual en PDF | Puestos de trabajo registrados, desde 2010 | No |
 | BLS | Inflación, desempleo y nómina de EUA | `BLS_KEY`, opcional |
 | BEA | PIB de EUA | `BEA_KEY` |
@@ -34,6 +34,7 @@ FRED no se usa. [Sus términos](https://fred.stlouisfed.org/legal/) prohíben gu
 - La inflación por producto, con 120 productos de seis boletines (`tests/inpc_boletines.csv`), con la incidencia oficial de cada componente en todas las quincenas y los meses desde agosto de 2024 (`tests/inpc_incidencias.csv`) y con los índices oficiales de las dos canastas (`tests/inpc_canastas.csv`).
 - El PIB por sector, con los veinte sectores del boletín de INEGI del tercer trimestre de 2026, y los puntos de cada uno, que deben sumar el cambio del PIB en todos los trimestres.
 - Las finanzas públicas como parte del PIB, con el cuadro de 2020 a 2024 de los Criterios Generales de Política Económica 2027, de Hacienda; el crédito, con el boletín de Banxico de octubre de 2026; el empleo del IMSS, con su informe de noviembre, y la inversión extranjera, con la cifra de la Secretaría de Economía de enero a septiembre de 2026. Todas están en `tests/test_sectores.py`, con una copia de los datos de ese día.
+- El PIB por quién lo compra, con el cuadro de contribuciones del boletín 800/26 de INEGI (18 de diciembre de 2026), y la demanda total, con ese mismo boletín; el gasto de los viajeros, con el del 14 de diciembre; el efectivo sin inflación, con el de agregados monetarios de Banxico del 30 de noviembre, y el salario mínimo, con el Diario Oficial del 21 de diciembre. Están en `tests/test_faltan.py`.
 - Las cuentas de [Herramientas](herramientas.md): el INPC como índice, con toda la inflación publicada desde 2001; el gasto por rubro, con el boletín de la ENIGH 2024, y los pronósticos de Banxico, con los trimestres que ya se observaron.
 
 **Después de publicarse.** Cada día se compara lo que dice cada fuente con la copia de ayer y la diferencia se anota en [`datos/revisiones.csv`](../datos/revisiones.csv). Sirve para juzgar una decisión, o probar un pronóstico, con lo que se sabía en esa fecha.
@@ -54,6 +55,8 @@ node tests/cuaderno.cjs     # publica una lectura y aprueba un boletín de prueb
 - Las finanzas públicas se dividen entre el PIB de los últimos cuatro trimestres con las cifras de hoy de INEGI. Por eso un año reciente puede diferir de lo que publicó Hacienda: su documento de septiembre de 2026 da un déficit de 3.9 % del PIB en 2025 y aquí sale 3.8, porque después INEGI corrigió hacia arriba el PIB.
 - Por la tarde Banxico ya publica la tasa objetivo del día siguiente. El último día de un mes, el sitio no enseña la del mes que sigue hasta que empieza en México.
 - La deuda es la neta que calcula Banxico. No es la medida más amplia de Hacienda, el saldo histórico de los requerimientos financieros (SHRFSP), que es mayor.
+- El mercado no dice qué espera: se deduce de las tasas. Las de plazo largo y la inflación implícita incluyen un cobro por el riesgo que cambia con el tiempo y que aquí no se separa.
+- El tipo de cambio real y la mezcla mexicana se leen del SIE de Banxico y no llevan cuenta propia, salvo el promedio del mes de la mezcla.
 - El PIB por sector usa cifras originales, las únicas que suman exacto. Su total puede diferir una décima del PIB desestacionalizado.
 - El empleo del IMSS cuenta puestos registrados y no personas: sube también cuando una empresa registra a quien ya trabajaba.
 - Los datos por estado son originales, sin ajuste estacional, y no traen su error de muestreo: una diferencia de décimas entre dos estados puede ser azar de la muestra.
@@ -92,7 +95,7 @@ app/pronosticos.py  lee lo sellado y sus calificaciones; no calcula nada. app/va
 app/sitio.py        el marco de todas las páginas; app/dibujo.py, sus gráficas y la regla
 app/cotiza.py       el tablero de salidas, las claves cortas y el buscador
 app/temas.py        Temas y sus siete páginas; app/renglones.py, una serie en un renglón
-app/serie_html.py   la página de cada serie; productos_html.py, sectores_html.py, estados_html.py y mundo_html.py, las suyas
+app/serie_html.py   la página de cada serie; productos_html.py, sectores_html.py, estados_html.py y mundo_html.py, las suyas; curva_html.py y demanda_html.py, dos piezas de Tasas y Producción
 app/pronosticos_html.py  la página de Pronósticos; variables_html.py, las del dólar, Banxico y el PIB
 app/aprender.py     las cinco preguntas, el mapa y los ejemplos; app/glosario.py, las palabras
 app/herramientas.py la sección Herramientas: portada, API y conector; cada una en su archivo (camino, tuya, junta, cruza, parecidos, calor, bolsillo, agenda, tablero)
