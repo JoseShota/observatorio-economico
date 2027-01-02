@@ -1,12 +1,12 @@
 # Observatorio económico de México
 
-¿Cómo va la economía de México, qué la mueve y qué tan alto está un dato frente a su propia historia? Este sitio responde todos los días con cifras oficiales, pues lo hice como una herramienta para quien tiene que tomar una decisión con ellas y también para quien quiere aprender a leerlas.
+¿Cómo va la economía de México, qué la mueve y qué tan común es un dato frente a su propia historia? Este sitio responde todos los días con cifras oficiales, pues lo hice como una herramienta para quien tiene que tomar una decisión con ellas y también para quien quiere aprender a leerlas. El fin último de este laboratorio económico es practicar diariamente cómo leer la economía, hasta que se vuelva un medio común en nuestro comunicar de las ideas.
 
 **[Abrir el observatorio](https://observatorio-economico-nine.vercel.app)** · [Los pronósticos y sus errores](https://observatorio-economico-nine.vercel.app/pronosticos) · [In English](#in-english)
 
 <a href="https://observatorio-economico-nine.vercel.app"><img src="docs/portada.png" alt="La portada del 31 de diciembre de 2026, en beige, con un ojo pixelado como logotipo y un tablero de fichas: «El jitomate saca a la inflación del rango de Banxico», con la gráfica de diez años de inflación, su último dato, 4.68 %, y la economía en cinco cifras: crecimiento, desocupación, inflación, tasa de Banxico y dólar."></a>
 
-La portada del 31 de diciembre de 2026, con datos de INEGI. Lo hago yo, [José Bustamante](https://github.com/JoseShota), economista por el CIDE.
+La portada del 31 de diciembre de 2026, con datos de INEGI. Laboratorio desarrollado por [José Bustamante](https://github.com/JoseShota), economista mexicano.
 
 El sitio se ve como un diario financiero de los noventa, con papel beige, letra de periódico y un tablero de fichas como los de los aeropuertos, donde van pasando los últimos datos. [La guía de diseño](docs/diseno.md) cuenta de dónde salió cada cosa.
 
@@ -54,10 +54,10 @@ Las fuentes, las pruebas y los límites están en [el método](docs/metodo.md).
 
 ## Cuatro decisiones y por qué las tomé
 
-- **Los textos diarios los escriben reglas, pero la conclusión la escribo yo.** Las consultas son diarias, por lo que la información debe presentarse de una manera estructurada y seguir un patrón. La conclusión es mi manera de ver si pude interpretar correctamente los datos, y la escribo en [el cuaderno](docs/cuaderno.md).
-- **Cada pronóstico se guarda antes del dato y se califica en público.** Así podemos poner a prueba los modelos y corregir sus errores cada vez.
+- **Los textos diarios siguen la misma estructura para priorizar las señales que nos ofrecen los datos, aunque las conclusiones y reflexiones las escribimos nosotros.** Las consultas son diarias, por lo que la información debe presentarse de una manera estructurada y seguir un patrón. La conclusión es nuestra manera de medir qué tan bien entendemos la economía (véase [el cuaderno](docs/cuaderno.md) para entender mejor).
+- **Cada pronóstico se guarda antes del dato y se califica en público.** Así podemos poner a prueba los modelos y corregir sus errores cada vez. Ante todo, parte de la labor de un estadístico o econometrista es minimizar el error.
 - **La portada es una carta que se lee en dos minutos.** Simula la lectura de un newsletter de economía mexicana.
-- **La inflación se abre en sus 292 productos.** Creo que esta es una manera de entender qué es lo que realmente está moviendo el alza de los precios.
+- **Los indicadores se abren en sus partes.** El crecimiento se reparte entre veinte sectores, el empleo entre los estados y la inflación entre sus 292 productos. Creo que esta es una manera de entender qué es lo que realmente está moviendo la economía.
 
 ## Quién hizo cada parte
 
