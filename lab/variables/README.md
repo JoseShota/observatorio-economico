@@ -122,14 +122,14 @@ Esto se escribió antes de calcular el error de cualquier modelo propio y antes 
 | Todos los datos | Una regresión con todos los datos que ya salieron, más el IGAE y la industria del mes anterior, que encoge los coeficientes hacia cero (ridge) |
 | Promedio | El de los tres modelos propios, y es el pronóstico oficial |
 
-- **Ventana de diez años,** con al menos cinco. Los boletines empiezan en enero de 2014, así que el primer mes que se puede pronosticar es noviembre de 2018.
+- **Ventana de diez años,** con al menos cinco. Los boletines empiezan en enero de 2014, así que el primer mes que se puede pronosticar es enero de 2019.
 - **Los meses extremos no estiman.** La misma vara que en el PIB: un mes no entra en una ecuación si alguno de sus datos está a más de seis rangos intercuartílicos de la mediana de su ventana.
 - **Cuánto se encogen los coeficientes** lo decide, en cada mes, el error de dejar fuera un dato a la vez dentro de la ventana, entre siete castigos fijos: 1, 3, 10, 30, 100, 300 y 1000, con las variables estandarizadas.
 - **La banda** sale de los errores propios de los últimos 60 meses y pide al menos 24.
 
 **Qué dato lo movió.** El pronóstico oficial se vuelve a calcular cada vez que sale un dato, con el mismo método, y lo que cambia se le atribuye a ese dato. El punto de partida es la regla simple y el orden, el de publicación: IGAE e industria del mes anterior, industria de Estados Unidos, exportaciones, industria, y comercio con servicios. La suma de los cambios es exactamente la diferencia entre la regla simple y el pronóstico. Es la idea de separar las noticias de Bańbura y Modugno ([2014](https://ideas.repec.org/p/ecb/ecbwps/20101189.html)), pero recalculando en lugar de despejar. Con todo el historial se reporta cuánto mueve cada dato en promedio y cuánto baja el error después de cada uno, también si no baja.
 
-**Muestras.** Desde noviembre de 2018; esos mismos meses sin 2020 ni 2021; desde 2022; y, para comparar con INEGI, solo los meses en que publicó su estimación mensual.
+**Muestras.** Desde enero de 2019; esos mismos meses sin 2020 ni 2021; desde 2022; y, para comparar con INEGI, solo los meses en que publicó su estimación mensual.
 
 **Qué se espera encontrar.** La industria es casi un tercio del IGAE, así que en la víspera debería ganarse con claridad a la regla simple. Un mes antes, poco. Ganarle a INEGI sería una sorpresa: su modelo usa muchos más datos.
 
@@ -264,3 +264,4 @@ La raíz del error cuadrático medio, en puntos, contra la primera cifra publica
 | 2026-12-29 | Primera versión, antes de calcular errores |
 | 2026-12-29 | Todavía sin calcular errores: la encuesta sobre la tasa cuenta si se contestó después de la decisión anterior. Antes se pedía que fuera de un mes posterior, y eso quitaba tres de cada cuatro sin razón |
 | 2027-01-02 | Se agrega el IGAE, con su propia especificación, antes de calcular errores. La de diciembre decía que no había copias públicas de sus primeras cifras; están en los boletines de INEGI. Los modelos del PIB no cambian |
+| 2027-01-02 | Todavía sin calcular errores: el historial del IGAE empieza en enero de 2019 y no en noviembre de 2018. INEGI no conserva el boletín con el dato de noviembre de 2013 y las ecuaciones usan el mes anterior, así que los cinco años se completan dos meses después |
